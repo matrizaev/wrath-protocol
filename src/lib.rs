@@ -5,10 +5,11 @@
 //! Callers own sockets, session orchestration, application policy, and conversions
 //! between protocol values and application types.
 //!
-//! Fixed-target metadata is available in [`types`]. Initial logon/reconnect
-//! challenge requests, server logon challenge replies, and realm-list packets are
-//! available in [`login`]; remaining protocol messages and framing are not implied
-//! to be implemented.
+//! Fixed-target metadata is available in [`types`]. Implemented login protocol
+//! messages and framing are available in [`login`], with SRP adapters in
+//! [`crypto::login`]. Login-integrity and 2FA evidence verification remains
+//! caller-owned where published APIs are absent; world protocol coverage is not
+//! implied to be implemented.
 
 #![forbid(unsafe_code)]
 // Cargo.toml allows `disallowed_macros` so tests can assert; enforce it for production here.
@@ -16,6 +17,8 @@
 
 /// Shared checked byte-reader and writer errors.
 pub mod codec;
+/// Cryptographic boundaries backed by approved public APIs.
+pub mod crypto;
 /// Login protocol messages and codecs.
 pub mod login;
 /// Fixed-target build and protocol metadata.

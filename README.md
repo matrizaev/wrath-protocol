@@ -18,7 +18,7 @@ gameplay rules, and adapters between protocol values and application types.
 Rust source is the maintained source of truth; there is no ongoing code
 generator. Production dependencies include crates.io `wow_srp` 0.7 with default
 features disabled and `srp-default-math` plus `wrath-header`, and `thiserror` 2
-for typed codec errors. Never hand-roll cryptography. Add other compression or
+for typed protocol errors. Never hand-roll cryptography. Add other compression or
 crypto dependencies only for a concrete spec and security review.
 
 ## Architecture and current status
@@ -32,8 +32,9 @@ Fixed-target constants, architecture guards, and the completion/CI gate are in
 place. SPEC-001 challenge requests, SPEC-002 challenge replies, SPEC-003
 logon proofs/results/survey, SPEC-004 reconnect replies/proofs, SPEC-005
 realm lists, and SPEC-006 transfer messages have independent public byte tests.
-SPEC-007 adds pure directional login framing and dispatch. SPEC-001–007 are
-archived and pass full `make check`; later message codecs remain unimplemented.
+SPEC-007 adds pure directional login framing and dispatch; SPEC-008 adds
+wow_srp-backed login adapters without owning packet codecs. SPEC-001–008 are
+archived; SPEC-009 is next. Local gate results appear in `docs/bootstrap.md`.
 See [`docs/bootstrap.md`](docs/bootstrap.md) for reuse/status and
 [`docs/migration.md`](docs/migration.md) for Rustshire-owned migration adapters.
 [SPEC-001–009 research handoff](docs/evidence/spec-001-009-readiness.md) records

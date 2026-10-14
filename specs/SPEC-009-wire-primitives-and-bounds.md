@@ -1,12 +1,11 @@
 # SPEC-009: Wire primitives and bounded codec errors
 
-Status: unimplemented.
+Status: active.
 
 **Planning/evidence status:** primitive contracts, corrected source helpers and
-independent fixtures reviewed. Implementation waits for earlier specs, including
-completion of SPEC-001–008. [Evidence](../docs/evidence/wire-primitives-12340.md).
+independent fixtures reviewed. SPEC-001–008 are complete. [Evidence](../docs/evidence/wire-primitives-12340.md).
 
-Prerequisites: [SPEC-008](SPEC-008-srp-and-integrity-boundary.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-008](implemented/SPEC-008-srp-and-integrity-boundary.md). Numeric implementation order still applies.
 
 ## Goal
 
@@ -14,8 +13,8 @@ Extend reusable fixed-build wire representations without leaking application
 policy into payload codecs. Basic private byte helpers and their typed errors
 land with their first earlier codec use. Reuse and extend `codec`, never replace
 it or create a feature-local equivalent.
-This spec remains unimplemented. Reviewed concrete primitives and fixtures do
-not authorize skipping SPEC-008 or adding speculative parser/helper APIs.
+This spec is now the lowest unimplemented feature. Reviewed concrete primitives
+and fixtures do not authorize speculative parser/helper APIs.
 
 ## Scope
 

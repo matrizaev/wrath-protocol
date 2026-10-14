@@ -25,7 +25,8 @@ receiver definitions, including methods whose body has no literal opcode token.
   logon proofs/results/survey, SPEC-004 reconnect replies/proofs, SPEC-005
   realm lists, and SPEC-006 transfer messages have public codecs and byte tests.
   SPEC-007 adds static directional framing/dispatch across all16 admitted pairs;
-  SPEC-001–007 are implemented and archived. All later features remain
+  SPEC-008 adds SRP adapters without packet ownership. SPEC-001–008 are
+  implemented and archived. Later features remain
   **unimplemented**. `gt-layout` means research material exists, not that bytes,
   direction or tests have been verified.
 - Snapshot comparison left opcode/direction counts unchanged. Corrected monster

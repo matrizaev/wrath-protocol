@@ -11,16 +11,15 @@ Every protocol behavior change starts with a numbered spec in this directory.
 - [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md): exact protocol-8/Wrath codec re-exports and 429 non-null receiver method locators.
 - [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md): confirmed corrections, independent regression bodies and unresolved discrepancies. Review before implementing; corrected field tables override faulty source candidates.
 
-**SPEC-001 through SPEC-007 are implemented and archived. SPEC-008 is now
+**SPEC-001 through SPEC-008 are implemented and archived. SPEC-009 is now
 active**, as the lowest unimplemented spec. Later feature specs remain
-unimplemented. SPEC-007 passed focused and shared quality gates; local results
-appear in [bootstrap](../docs/bootstrap.md).
+unimplemented. Local SPEC-008 results appear in [bootstrap](../docs/bootstrap.md).
 Read [docs/architecture.md](../docs/architecture.md) for binding decisions and
 [docs/bootstrap.md](../docs/bootstrap.md) for implemented foundations/reuse.
 [SPEC-001–009 handoff](../docs/evidence/spec-001-009-readiness.md) records reviewed
-protocol/API contracts and 317-file corpus. SPEC-008's former approval gate is
-closed by user policy: trust wow_srp, document/accept dependency panics, and test
-our adaptation rather than upstream crypto/RNG.
+protocol/API contracts and 317-file corpus. SPEC-008 follows the approved policy:
+trust wow_srp, document/accept dependency panics, and test our adaptation rather
+than upstream crypto/RNG.
 Later specs are
 planning contracts with explicit evidence obligations; source-layout candidates
 are not proof of compatibility. Do not invent layouts for catalog-only rows or

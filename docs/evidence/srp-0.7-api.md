@@ -14,7 +14,7 @@ returning Result. Missing deterministic randomness injection/fallible entropy AP
 are not blockers. No dependency no-panic proof, runtime panic probe or forced RNG
 failure testing is required. Our own codecs still validate untrusted bytes and
 obey unchanged forbidden-construct/lint rules. This policy closes the former
-SPEC-008 approval gate; implementation remains subject to numeric order.
+SPEC-008 approval gate; the owning spec records implementation and local checks.
 
 ## Reviewed source identity and API availability
 
@@ -99,5 +99,5 @@ seed injection are not prerequisites. Do not add deep deterministic-randomness,
 entropy-failure or dependency panic tests. Known source behavior is documented,
 not promoted into an out-of-scope upstream test/security-assurance project.
 
-SPEC-008 is protocol/API-contract-reviewed and order-waiting, not implemented.
-No dependency/API approval or deterministic SRP vector gate remains.
+SPEC-008 is implemented; its owning spec records adapters, tests, and delivery
+status. No dependency/API approval or deterministic SRP vector gate remains.
