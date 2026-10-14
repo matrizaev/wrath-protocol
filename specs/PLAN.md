@@ -1,11 +1,10 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-010 are implemented and archived;
-SPEC-011 remains the active unimplemented spec. SPEC-069 is also implemented under
-its explicit approved out-of-order exception; all other later specs remain
-**unimplemented**. Specs describe the full work queue; creating them does not
-authorize parallel/out-of-order codecs.
+admitted message direction. SPEC-001 through SPEC-011 are implemented and archived.
+SPEC-069 is also implemented under its explicit approved out-of-order exception;
+all other later specs remain **unimplemented**. Specs describe the full work queue;
+creating them does not authorize parallel/out-of-order codecs.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
 guards and completion/CI configuration.
@@ -42,7 +41,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-008](implemented/SPEC-008-srp-and-integrity-boundary.md) | SRP and login-integrity boundary | 0 | 0 | 0 | implemented |
 | [SPEC-009](implemented/SPEC-009-wire-primitives-and-bounds.md) | Wire primitives and bounded codec errors | 0 | 0 | 0 | implemented |
 | [SPEC-010](implemented/SPEC-010-world-opcode-catalogs.md) | World opcode catalogs and direction metadata | 0 | 0 | 0 | implemented |
-| [SPEC-011](SPEC-011-world-framing.md) | World framing and extended server headers | 0 | 0 | 0 | unimplemented |
+| [SPEC-011](implemented/SPEC-011-world-framing.md) | World framing and extended server headers | 0 | 0 | 0 | implemented |
 | [SPEC-012](SPEC-012-wrath-header-cryptography.md) | Wrath header cryptography | 0 | 0 | 0 | unimplemented |
 | [SPEC-013](SPEC-013-compression-and-compound-envelopes.md) | Compression and compound packet envelopes | 4 | 0 | 1 | unimplemented |
 | [SPEC-014](SPEC-014-world-authentication-and-addons.md) | World authentication and addon negotiation | 4 | 0 | 0 | unimplemented |

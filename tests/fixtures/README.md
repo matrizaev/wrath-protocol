@@ -1,7 +1,9 @@
 # Protocol research fixtures
 
 Durable byte evidence for implementation plans. **Fixture files are data, not
-codec tests.** SPEC-007 is implemented and archived; researching or saving later
+codec tests.** SPEC-007 and SPEC-011 are implemented and archived. Native
+SPEC-011 disassembly evidence confirms nonminimal extended-header acceptance;
+fixture bytes remain synthetic, not captures. Researching or saving later
 fixtures does not authorize later implementation.
 
 ## Format and use
@@ -39,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**317 literal files /22 owning specs, plus the SPEC-010 catalog metadata TSV.**
+**329 literal files /23 owning specs, plus the SPEC-010 catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -55,6 +57,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-008](spec_008/README.md) | Parameter/public-key/credential inputs; no deterministic SRP-proof assurance |
 | [SPEC-009](spec_009/README.md) | Implemented public primitive codecs; all49 literals have independent read/write/length or typed-error tests |
 | [SPEC-010](spec_010/README.md) | Full candidate opcode-name/value/direction/evidence catalog fixture; metadata tests implemented, no packet bytes |
+| [SPEC-011](spec_011/README.md) | Independent client/small-server/extended-server headers, size boundaries, high opcode bits and malformed sizes; synthetic nonminimal-header regression backed by native disassembly evidence |
 | [SPEC-012](spec_012/README.md) | Independent OpenSSL-derived sequential header vectors |
 | [SPEC-016](spec_016/README.md) | Reviewed fixed-size liveness bodies/frames; BOOTME and KEEP_ALIVE unresolved |
 | [SPEC-018](spec_018/README.md) | Unresolved movement semantic-order comparison |

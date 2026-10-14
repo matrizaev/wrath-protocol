@@ -219,3 +219,44 @@ not itself certify completed plans, complete fixture matrices, safe dependency
 wrappers, full primitive-helper review or implemented codecs. Those remaining
 work items must be closed individually; do not infer readiness from acquiring
 an executable or from number of inspected instructions.
+
+## World-message framing — SPEC-011
+
+The same identity-verified WoW.exe (SHA-256 above) resolves whether the native
+build-12340 client accepts marked extended server headers, including the
+smallest structurally valid declared size (`2`):
+
+- Pinned binana profile revision `722143ab4d4d007e05ca7e40b5403ceabd7f2cbf`,
+  `profile/3.3.5a-windows-386/symbol/wowconnection/func.sym`, names
+  `WowConnection__DoMessageReads` at **00467BA0..004680CA** and
+  `WowConnection__DoReads` at **00468A90..00468B23**. Native `DoReads` dispatches
+  message-type connections to `DoMessageReads` (call at 00468ADD); stream-type
+  connections go to a different reader.
+- In `DoMessageReads`, instructions 00467DA9..00467DD5 inspect the high bit of
+  the first size octet. If set, they select a three-octet size prefix, mask the
+  marker with `& 0x7F`, assemble the remaining 23 bits in big-endian order, and
+  add three prefix bytes. The clear-marker path instead decodes two size octets
+  and adds two. The common receive path reads until that computed total and
+  passes bytes after the size prefix to the message callback (00467EE2..00467F8F).
+  There is no extended-form minimum-size/canonicality comparison against
+  `0x8000`; marker alone selects the extended branch.
+- Therefore the complete frame `80 00 02 4D 00` (marked extended header,
+  declared message size2, `SMSG_LOGOUT_COMPLETE` opcode) reaches the native
+  message callback as a complete frame. Its canonical small form is
+  `00 02 4D 00`. Opcode `0x004D` is `SMSG_LOGOUT_COMPLETE` in the pinned profile
+  message catalog; the profile also identifies the native logout-complete
+  handler. This is static disassembly evidence for framing acceptance, not a
+  runtime injection/capture or a claim about unrelated opcode/application policy.
+- Reproduce the inspected range with:
+
+  ```sh
+  sha256sum /path/to/WoW.exe
+  objdump -D -Mintel --start-address=0x467d90 --stop-address=0x467ef0 /path/to/WoW.exe
+  objdump -D -Mintel --start-address=0x468a90 --stop-address=0x468ae5 /path/to/WoW.exe
+  ```
+
+The independent `SERVER-EXTENDED-NONMINIMAL` fixture records this exact
+zero-body known-opcode case. It remains a synthetic expected-byte fixture, not a
+native capture. This evidence closes SPEC-011's native nonminimal-header
+acceptance question; it does not validate server output policy or unrelated
+frame semantics.

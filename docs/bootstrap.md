@@ -4,10 +4,9 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-010 are complete and archived. SPEC-069 is
-also complete under its explicit order exception; SPEC-011 remains the lowest
-unimplemented spec. This page is implementation status, not a new protocol
-feature or order.
+reuse them. SPEC-001 through SPEC-011 are complete and archived. SPEC-069 is
+also complete under its explicit order exception; SPEC-012 is next in numeric
+order. This page is implementation status, not a new protocol feature or order.
 
 [Current SPEC-001–009 handoff](evidence/spec-001-009-readiness.md) records
 reviewed research contracts/fixtures; this page records subsequent
@@ -35,16 +34,18 @@ first actual decoder-test use, not speculative dependencies in this bootstrap.
 | SPEC-008 SRP and login-integrity boundary | `crypto::login` | Public wow_srp role adapters; fixed parameter/credential/public-key validation; redacted live-state diagnostics; caller-owned integrity and 2FA evidence |
 | SPEC-009 shared wire primitives | `types::{guid,calendar,vector,packed,u48,string}` | Lossless GUID/float/calendar/vector/U48/packed-word representations; distinct NUL and u32-sized-NUL strings; typed bounds/errors; public exact-byte tests |
 | SPEC-010 world opcode catalog | `world::opcode` | 1,310 named slots, four aliases, raw client-u32/server-u16 wrappers, evidence/status metadata, typed direction resolution; no payload dispatch |
+| SPEC-011 world framing | `world::framing` | Pure client/server prefix and exact decoders; canonical plaintext preparation; checked u16/23-bit bounds; raw opcodes; native client accepts marked extended headers for nonminimal sizes |
 | SPEC-069 login account credentials (approved out-of-order slice) | `crypto::login` | Canonical usernames; randomized verifier provisioning; borrowed verifier/salt and fixed challenge parameter observations |
 
-No login opcode catalog, world packet/world-header framer, header-cipher wrapper,
-compression backend, or update mask is implemented. The world opcode catalog is
-implemented; its payload codecs remain unimplemented. SPEC-001 through SPEC-006
-payload codecs have independent exact-byte, truncation, boundary, malformed-input
-and arbitrary-input property tests; SPEC-007 dispatches every literal fixture from
-SPEC-001–006 and tests every split, malformed framing, and arbitrary input. SPEC-069
-adds ten public credential-API tests without changing packet codecs. This does not
-imply coverage for other messages.
+No login opcode catalog, header-cipher wrapper, compression backend, or update
+mask is implemented. SPEC-011 framing is complete and archived; build-12340
+client disassembly confirms nonminimal extended server-header acceptance. The
+world opcode catalog is implemented; payload codecs remain unimplemented. SPEC-001
+through SPEC-006 payload codecs have independent exact-byte, truncation, boundary,
+malformed-input and arbitrary-input property tests; SPEC-007 dispatches every
+literal fixture from SPEC-001–006 and tests every split, malformed framing, and
+arbitrary input. SPEC-069 adds ten public credential-API tests without changing
+packet codecs. This does not imply coverage for other messages.
 
 ## Implementer checklist
 
@@ -122,8 +123,8 @@ without recovery/rollback guarantees. No patch/private API/panic catcher needed.
 - Development-only `cargo_metadata` 0.23 reads Cargo's package/target/dependency
   model offline; `syn` 3.0.9 with `full`, `parsing`, and `visit` parses Rust ASTs;
   `toml` 1.1.8 with `parse`/`serde` parses lint and formatter configuration.
-- Development-only `proptest` 1.12 uses defaults-off/std-only for SPEC-001/002
-  arbitrary-byte and structured codec properties. Its default fork/timeout/bit-set features
+- Development-only `proptest` 1.12 uses defaults-off/std-only for arbitrary-byte
+  and structured codec properties. Its default fork/timeout/bit-set features
   remain disabled; it is not protocol crypto or fuzz infrastructure.
 
 No dependency is a wire-format parser. Further dependencies require a concrete
@@ -149,6 +150,8 @@ cargo test --test spec_006
 cargo test --test spec_007
 cargo test --test spec_008
 cargo test --test spec_009
+cargo test --test spec_010
+cargo test --test spec_011
 cargo test --test spec_069
 ```
 
@@ -171,9 +174,10 @@ prove a hosted run passed or that branch protection is set.
 Local tests include 13 architecture checks, one fixed-target test, 19 SPEC-001,
 14 SPEC-002, 14 SPEC-003, 11 SPEC-004, 14 SPEC-005, 8 SPEC-006, 15 SPEC-007,
 12 SPEC-008 adapter unit tests, 2 SPEC-008 public integration tests, 16
-SPEC-009 public primitive tests, 8 SPEC-010 public catalog tests, and 10
-SPEC-069 public credential API tests. SPEC-001–010 and SPEC-069 are archived;
-SPEC-011 remains next under the approved SPEC-069 out-of-order exception.
+SPEC-009 public primitive tests, 8 SPEC-010 public catalog tests, 12 SPEC-011
+public framing tests, and 10 SPEC-069 public credential API tests. SPEC-001–011
+and SPEC-069 are archived. SPEC-011 native framing evidence and local quality
+gates are closed; SPEC-012 remains the next unimplemented spec.
 SPEC-069 tests cover canonicalization, credential validation, storage byte
 transfer, challenge parameters, repeated role exchanges, failure mapping,
 redacted diagnostics, and arbitrary/structured canonical-name properties.
