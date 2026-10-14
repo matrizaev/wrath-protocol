@@ -42,6 +42,7 @@ The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Vehicle packets distinguish full versus packed GUIDs, signed/raw seat octets, record IDs, acknowledgement counters and optional movement data.
+- Reviewed 0479 override: CMSG_REQUEST_VEHICLE_SWITCH_SEAT is packed GUID then signed i8 seat, length `2 + popcount(mask)`, not the candidate appendix's full GUID/fixed nine-byte body. AC's explicit switch case and independently mapped Wrath parser agree. [Saved fields, provenance and five regressions](../tests/fixtures/spec_024/README.md) cover high/zero/full GUIDs and canonicalization; remaining vehicle branches stay unreviewed.
 - Seat switching through a vehicle change packet is not interchangeable with previous/next-seat opcode-only requests. Vehicle collision-height controls remain assigned to SPEC-020.
 - Retain all representable record/seat values and unknown flag bits. No seat occupancy, vehicle ownership, passenger permission, or transport physics in codecs.
 - Resolve catalog-only vehicle-record ACK/query forms using matching readers/writers, not by borrowing another vehicle request layout.

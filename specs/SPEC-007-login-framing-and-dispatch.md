@@ -2,8 +2,8 @@
 
 Status: unimplemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** message-specific native boundaries and independent
+stream witnesses reviewed; implementation not started.
 
 Prerequisites: [SPEC-006](SPEC-006-login-patch-transfer.md). Numeric implementation order still applies.
 
@@ -25,10 +25,10 @@ reference-code dependency or ongoing source generator.
 The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- Expose separate client/server login dispatch over the 15 admitted message/direction pairs. Shared numeric opcodes select different direction-specific payloads.
+- Expose separate client/server login dispatch over16 admitted message/direction pairs/11 opcodes. Shared numeric opcodes select different direction-specific payloads.
 - Login framing is message-specific: challenge requests and realm replies have explicit lengths; fixed packets, counted proofs, and transfer records use their own contracts. An incomplete slice must not be mistaken for an unsupported opcode or a complete malformed message.
 - Provide pure consumed-length/incomplete APIs for callers managing streams, alongside exact-one-message decoding. No socket buffering, async I/O, session transitions, or account lookup.
-- CMD_SURVEY_RESULT at 0x04 has protocol-3-only evidence and is not admitted merely because a generic login opcode map contains it. Keep its build-12340 status in the coverage audit.
+- Native CMD_SURVEY_RESULT04 C→S is owned by SPEC-003 and included in dispatch; complete8+u16 report length. Native proof boundaries: S01 result0=32/result4=4/otherfailure2; S03 success4/failure2; C03=58+30*K. No padding/EOF/buffer-length inference. Prefix incomplete reports0 consumed plus checked minimum_total>input length; exact decoding rejects trailing.
 
 ## Protocol boundary
 
@@ -44,9 +44,16 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 - Dispatch all literal fixtures from SPEC-001 through SPEC-006 in both relevant directions; concatenate packets and check exact consumed lengths.
 - Split every fixture at every byte; repeated inspection of incomplete input must neither consume a following packet nor manufacture a success result.
-- Reject a server realm reply through client dispatch and a client proof through server dispatch, retaining the opcode and direction context.
+- Shared opcodes can form valid alternate directional layouts; do not claim universal historical-origin detection. Known other-direction30 in client/04 in server are unambiguous WrongDirection; unknownFF is UnknownOpcode. Exact-mode structurally disambiguating fixtures fail with typed context.
 
-## Evidence and completion gate
+## Reviewed boundaries and completion gate
+
+[Stream witnesses](../tests/fixtures/spec_007/README.md) and
+[explicit boundaries](../tests/fixtures/spec_007/native-cases.md) accompany
+all earlier accepted packet fixtures. [Original native evidence](../docs/evidence/login-native-12340.md)
+closes proof-result/nonzero-key/survey applicability questions. Exact boundary
+scanner/API/error algorithms appear in [implementation plan](../.codex/spec-007-implementation-plan.md).
+Payload families retain codec ownership; no second byte engine/parser framework.
 
 Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.

@@ -5,7 +5,7 @@ Every protocol behavior change starts with a numbered spec in this directory.
 ## Complete coverage roadmap
 
 - [PLAN.md](PLAN.md): SPEC-001 through SPEC-068, implementation order and feature ownership.
-- [COVERAGE.md](COVERAGE.md): all 1,310 observed world opcode slots and 15 login message/direction pairs, aliases, evidence gaps and special classifications.
+- [COVERAGE.md](COVERAGE.md): all 1,310 observed world opcode slots and16 login message/direction pairs, aliases, evidence gaps and special classifications.
 - [CONTRACT.md](CONTRACT.md): shared validation, direction, evidence and exact-byte acceptance requirements.
 - [WIRE-TYPES.md](WIRE-TYPES.md): nested structure candidates, enum/flag catalogs, specialized helpers and all 324 reference update-field groups.
 - [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md): exact protocol-8/Wrath codec re-exports and 429 non-null receiver method locators.
@@ -16,6 +16,10 @@ architecture foundations provide fixed-target metadata, AST/Cargo guards, and
 the completion/CI gate—not native packet coverage.
 Read [docs/architecture.md](../docs/architecture.md) for binding decisions and
 [docs/bootstrap.md](../docs/bootstrap.md) for implemented foundations/reuse.
+[SPEC-001–009 handoff](../docs/evidence/spec-001-009-readiness.md) records reviewed
+protocol/API contracts and315-file corpus. SPEC-008's former approval gate is
+closed by user policy: trust wow_srp, document/accept dependency panics, and test
+our adaptation rather than upstream crypto/RNG.
 Later specs are
 planning contracts with explicit evidence obligations; source-layout candidates
 are not proof of compatibility. Do not invent layouts for catalog-only rows or

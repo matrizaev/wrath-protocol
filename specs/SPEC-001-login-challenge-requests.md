@@ -287,6 +287,26 @@ Exercise both variants, not only a shared private helper:
 - Move this spec to `specs/implemented/` only after implementation and acceptance
   tests pass. Drafting this document does not implement protocol behavior.
 
+## Property-test tooling at first actual use
+
+Follow current AGENTS.md: use labeled table-driven cases and proptest where
+relevant. SPEC-001's first decoder properties introduce proptest1.12 dev-only,
+default-features=false/features=[std], alongside thiserror2 for real errors.
+Update exact development-dependency guard and wrong-kind/version/feature/default
+regressions together; do not weaken authoritative lint/tooling policy. No live
+manifest/dependency change is made during research. [Review and test scope](../docs/evidence/spec-001-009-readiness.md)
+cover arbitrary bytes, structured valid requests and targeted length mutations;
+independent fixtures/prefix tables/named regressions remain mandatory.
+
+## Native corroboration and saved boundary cases
+
+[Identity-verified original PackLogon008CCE00..008CCEDB](../docs/evidence/login-native-12340.md)
+corroborates field order, byte-count account and body-size backfill. Existing
+mandatory two-source findings remain below. [Saved additional boundaries](../tests/fixtures/spec_001/native-cases.md)
+cover empty account, embeddedNUL and byte-count255; [original dossier](../tests/fixtures/spec_001/README.md)
+retains independent request and malformed literals. Native UI normalization/account
+policy does not replace this spec's raw UTF8 byte-preserving codec contract.
+
 ## References
 
 Inspected read-only local snapshots, identified by their actual Git revisions:

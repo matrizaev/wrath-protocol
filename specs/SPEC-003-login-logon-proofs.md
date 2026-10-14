@@ -1,9 +1,9 @@
-# SPEC-003: Login logon proofs and results
+# SPEC-003: Login logon proofs, results and login survey
 
 Status: unimplemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** native wire contracts and independent fixtures
+reviewed; implementation not started. [Native evidence](../docs/evidence/login-native-12340.md).
 
 Prerequisites: [SPEC-002](SPEC-002-login-logon-challenge-replies.md). Numeric implementation order still applies.
 
@@ -17,6 +17,7 @@ Represent protocol-8 client proofs and server proof results without performing a
 | --- | --- | --- |
 | C→S | `CMD_AUTH_LOGON_PROOF_Client` | `0x01` |
 | S→C | `CMD_AUTH_LOGON_PROOF_Server` | `0x01` |
+| C→S | `CMD_SURVEY_RESULT` | `0x04` |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -28,8 +29,9 @@ The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Client opcode 0x01 carries A[32], M1[20], integrity hash[20], u8 telemetry count, 30-byte telemetry records (u16, u32, bytes[4], proof[20]), and the u8 security mask.
-- PIN adds salt[16] and hash[20]; matrix adds proof[20]; authenticator adds a byte-length-prefixed string. Combined flags append all indicated blocks in wire order; do not treat them as mutually exclusive.
-- Server opcode 0x01 carries u8 result. Success carries M2[20], raw u32 account flags, u32 survey ID, and a u16 field; failure carries a u16 reserved field in protocol 8. Review reserved-field and result behavior before making zero a decoding restriction.
+- PIN adds salt[16] and hash[20]; matrix adds proof[20]; authenticator adds u8-counted raw bytes, including NUL/non-UTF8. Combined bits independently append PIN→matrix→token; upper bits select no tail and survive. Complete client length75+30*K+36*PIN+20*MATRIX+(1+token_bytes)*AUTH; K/token0..255.
+- Server result0 carries M2[20], raw account flags:u32, survey ID:u32, logon flags:u16 (complete32). Result4 alone carries raw flags:u16 (complete4); all other raw nonzero results carry no tail (complete2). Original native selector overrides universal reference padding. No optional-tail/buffer-length/EOF heuristic.
+- Native client survey04 carries survey ID:u32, raw error:u8, report length:u16, exact binary report bytes; complete8+N, N0..65535. Original SendSurveyData/SendSurveyFailed prove target applicability despite gtker's protocol3-only export and missing AC handler. Report generation/content interpretation remains caller-owned.
 - Account flags are a true mask; preserve unknown bits. Codec validity does not imply that a proof is cryptographically correct or that an authenticator token is acceptable.
 
 ## Protocol boundary
@@ -44,11 +46,19 @@ Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
-- Independent complete failure fixture: 01 08 00 00 is FAIL_DB_BUSY with the protocol-8 two-byte failure tail (4 bytes), not the older two-byte packet.
+- Independent native failure01 08 is complete2;01 04 34 12 is result4/flags1234 complete4. Padded01 09 00 00 is trailing at2 in exact mode; prefix consumes2. Test all nonzero result octets against this fixed rule.
 - Use two telemetry records with asymmetric values; independently check 30 bytes per record and count derivation.
 - Test each security bit and every combination, empty/maximal length-prefixed token, multibyte token byte count, missing conditional data, and excessive telemetry/token lengths.
 
-## Evidence and completion gate
+## Reviewed native evidence and completion gate
+
+[Fixture dossier](../tests/fixtures/spec_003/README.md) and
+[full branch/count cases](../tests/fixtures/spec_003/native-cases.md) fix literal
+read/write/length/error expectations. Original ProveVersion008CE720..008CED10
+confirms telemetry30/independent tails; CmdAuthLogonProof008CC7A0..008CC978
+settles result4-specific flags. Native survey writers008CDB90/008CDD00 settle
+opcode04. [Tracked evidence](../docs/evidence/login-native-12340.md) records both
+mandatory pins/functions, native hash/instructions and missing-source paths.
 
 Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.

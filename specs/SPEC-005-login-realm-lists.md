@@ -2,8 +2,8 @@
 
 Status: unimplemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** native field/boundary contract and independent
+fixtures reviewed; implementation not started. [Evidence](../docs/evidence/login-native-12340.md).
 
 Prerequisites: [SPEC-004](SPEC-004-login-reconnect-replies-and-proofs.md). Numeric implementation order still applies.
 
@@ -30,7 +30,8 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - Client opcode 0x10 has a u32 reserved request field. Server opcode 0x10 has u16 little-endian body length, u32 header field, u16 realm count, realm records, and a two-byte footer. The length includes the footer and excludes opcode and length field.
 - A realm contains u8 type, u8 locked field, u8 flag mask, NUL-terminated name/address, f32 population, u8 character count, u8 category, and u8 realm ID. SPECIFY_BUILD adds major/minor/patch u8 fields and a u16 build.
 - Do not validate a listed realm's advertised build against 12340: the advertisement itself may name a different build. This is not cross-version decoding.
-- The gtker footer constant is zero; AzerothCore emits 10 00 for Wrath. Preserve the two raw footer bytes pending native-client evidence; do not reject an observed footer solely to match either oracle.
+- Original native reader preserves arbitrary header/footer words, type/locked/category/flags and population bits. Only flag04 selects a five-byte build. Retain both observed footers00 00/10 00 and unknown words; no constant restriction.
+- Native name/address destination capacity256 establishes255 bytes excluding NUL per field. This is a field-specific native boundary, not a global CString cap. Minimum body8; record12+name+address+5*build; complete11+sum(records), body<=65535. Protect footer region from nested string/build reads; count feasibility before allocation.
 - No DNS, endpoint selection, population policy, or realm eligibility rules. Check per-string, record-count, and u16 aggregate-length arithmetic before allocation/encoding.
 
 ## Protocol boundary
@@ -49,7 +50,15 @@ truncation, malformed input, unknown-value behavior and direction checks.
 - Freeze independent empty and two-realm replies, one with SPECIFY_BUILD and one without; use different realm IDs, category values, and population bits.
 - Test both observed footer values, unknown flags/types/categories, unterminated strings, contradictory body length/count, and the aggregate u16 limit.
 
-## Evidence and completion gate
+## Reviewed native evidence and completion gate
+
+[Original CmdRealmList008CC250..008CC3D2 and CDataStore string helper](../docs/evidence/login-native-12340.md)
+resolve raw-field/mask/footer/length behavior; both mandatory source findings and
+native executable identity recorded there. [Existing literals](../tests/fixtures/spec_005/README.md)
+and [additional matrix](../tests/fixtures/spec_005/native-cases.md) include unequal
+records/raw values, selected build, protected missing NUL, name255/256,
+infeasible count and exact maximum u16 body. Increasing final address by one
+crosses aggregate limit without violating either string bound.
 
 Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.

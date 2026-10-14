@@ -2,8 +2,8 @@
 
 Status: unimplemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** native wire contracts and independent fixtures
+reviewed; implementation not started. [Native evidence](../docs/evidence/login-native-12340.md).
 
 Prerequisites: [SPEC-003](SPEC-003-login-logon-proofs.md). Numeric implementation order still applies.
 
@@ -29,8 +29,8 @@ The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Server challenge opcode 0x02 carries u8 result; success appends challenge[16] and checksum salt[16]. Failure has no success tail.
-- Client proof opcode 0x03 carries client challenge[16], proof[20], checksum[20], and u8 key count. The reference describes key count as zero; nonzero handling is an evidence obligation, not permission to discard a remainder.
-- Server proof result opcode 0x03 carries u8 result and a two-byte protocol-8 reserved field on both success and failure. No logon server-proof bytes are appended.
+- Client proof03 carries client challenge[16], proof[20], checksum[20], u8 K, then K30-byte telemetry records identical to SPEC-003; complete58+30*K, K0..255. Original native nonzero branch overrides reference constant0 and AC fixed receive struct.
+- Server proof03 carries raw result:u8; only result0 appends flags:u16 (complete4). Every failure, even result4, has no tail (complete2). Preserve arbitrary flags; no M2 or unconditional padding.
 - Preserve unauthenticated wire values. Reconnect proof calculation/verification and session-key lifetime belong to the crypto boundary and caller respectively.
 
 ## Protocol boundary
@@ -47,9 +47,18 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 - Independent complete success proof result: 03 00 00 00 (4 bytes). Independent banned challenge reply: 02 03 (2 bytes).
 - Use distinct 16/20-byte arrays to prove field boundaries; assert the client proof is 58 bytes including opcode when key count is zero.
-- Test success/failure tails, every strict prefix, nonzero key count, and old-version replies that omit the protocol-8 reserved bytes.
+- Test success/failure tails, every strict prefix, K0/2/255 and constructor256; native03 09 is complete2, padded03 09 00 00 trails at2 in exact mode. Successful03 00 without flags truncates. No EOF/buffer-length fallback.
 
-## Evidence and completion gate
+## Reviewed native evidence and completion gate
+
+[Fixture dossier](../tests/fixtures/spec_004/README.md) and
+[branch/count cases](../tests/fixtures/spec_004/native-cases.md) fix literal
+expectations. Original CmdAuthReconnectChallenge008CC980 and
+CmdAuthReconnectProof008CCA50 distinguish result-selected boundaries;
+ProveVersion reconnect branchEB77..EC30 emits nonzero telemetry records.
+[Native dossier](../docs/evidence/login-native-12340.md) records verified hash,
+precise instructions and both mandatory source findings. Native parser's buggy
+feasibility prechecks do not determine correct library stream thresholds.
 
 Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.

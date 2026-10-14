@@ -4,6 +4,9 @@ Companion to [CONTRACT.md](CONTRACT.md). Corrections here and in owning specs
 override source-layout candidate appendices. This is a reviewed defect ledger,
 not a claim that all oracle bugs have been found or that local codecs exist.
 All listed regression tests are **required, not yet implemented**.
+Durable literal inputs and per-case evidence status live under
+[`tests/fixtures/`](../tests/fixtures/README.md). Saved source-conflict cases
+under `unresolved/` must not be mistaken for accepted or rejected native bytes.
 
 ## Snapshot and review rules
 
@@ -27,6 +30,154 @@ All listed regression tests are **required, not yet implemented**.
   readers/writers/size computations and tests. Do not replace revision strings
   without checking the affected contracts. Do not copy codegen's expanded
   selector lists as native validity restrictions or lose any-bit/negation rules.
+
+## ORACLE-002: Challenge result catalog and security state
+
+Owner: [SPEC-002](SPEC-002-login-logon-challenge-replies.md).
+Reference status: defective at the pinned message revision; local codec unimplemented.
+
+- **Missing result 19:** gtker `login/common.wowm` protocol-8 `LoginResult` and
+  `version_8/cmd_auth_logon_challenge_server.rs` stop at 10. AC
+  `AuthSession::LogonChallengeCallback`, `AuthSession.cpp:362`, actually writes
+  `WOW_FAIL_UNLOCKABLE_LOCK`, defined as 19 in `Authentication/AuthCodes.h:48`.
+  Complete reply is **`00 00 19`**, three bytes, not unsupported result or success.
+  Supplemental Whoa `6923b07f6c6d3d923a20c9d866c7fcb3da443b17`,
+  `src/net/grunt/Grunt.hpp::Result`, also names value 25 decimal, and its
+  `CmdAuthLogonChallenge` takes the nonzero-result failure branch.
+- **Independent-bit clearing:** gtker `version_8/security_flag.rs::clear_pin`,
+  `clear_matrix_card`, `clear_authenticator` and the corresponding
+  `CMD_AUTH_LOGON_CHALLENGE_Server_SecurityFlag` methods use `reverse_bits()`
+  instead of complement. Starting at mask 07, clearing PIN sets mask to 00,
+  not 06. The wrapper keeps matrix/authenticator optional records and writes
+  their 13 bytes after mask 00, creating inconsistent mask/tail output.
+  Its public `new(inner, ...)` can also construct inconsistent states.
+  Do not copy these helpers or APIs; local immutable construction derives known
+  presence bits from selected independent records.
+
+Required regressions: `CHALLENGE-FAIL-UNLOCKABLE`, `CHALLENGE-MASK-0` through
+`CHALLENGE-MASK-7` in the [tracked dossier](../tests/fixtures/spec_002/README.md).
+Mask 6 is the correct independently constructed matrix/authenticator output
+when PIN is absent; do not require a speculative mutable flag API to test it.
+The dossier records exact offsets, array bytes, source functions and lengths.
+A temporary public-API probe replayed all eight literals and reproduced both
+reference defects; no native/local codec test is claimed. AC only assigns security 0/4, so its existing PIN/matrix serializer branches
+are not claimed exercised all-mask evidence. Subsequent original native
+instruction review closes reserved00, result!=0 failure3, G/P0..255, independent
+blocks/high bits and nonzero matrix count. [Native dossier](../docs/evidence/login-native-12340.md)
+records stronger evidence; no local implementation/test completion is claimed.
+
+## ORACLE-003/004: Native proof tails and reconnect telemetry
+
+Mandatory pins: wow_messages c649e09477528a36472f8c05baff60c0fc7db4d6 / AC
+015976f5298ad374c4e6f8a8d22665946cb4ec32. Exact codecs/handlers compared in
+[native dossier](../docs/evidence/login-native-12340.md). Identity-verified
+original CmdAuthLogonProof008CC7A0 reads u16 only for result04; reconnect
+CmdAuthReconnectProof008CCA50 reads u16 only for result0. Generic reference
+failure padding is wrong: S01 success32/result04=4/otherfailure2; S03 success4/
+anyfailure2. Some AC failure writers agree; other padded logon failures do not.
+No optional-tail/EOF/buffer-length fallback. Native ProveVersion reconnect branch
+emits u8 K +K30-byte telemetry records (58+30*K); gtker zero-key constant and AC
+fixed58 receive struct are incomplete, not native absence evidence.
+
+[Logon IDs/matrix](../tests/fixtures/spec_003/README.md),
+[reconnect IDs/matrix](../tests/fixtures/spec_004/README.md): former version-fail
+observations now accepted2-byte/padded-trailing regressions, plus result04
+contrast and unequal K2/K255 records. Native client survey04 applicability is
+separately established by original writers despite missing protocol8 export.
+Instruction/source review, not native execution or local codec tests.
+
+## ORACLE-005: Realm enclosing boundary and metadata loss
+
+Reference realm reader ignores advertised u16 region/padding and uses closed
+Bool/type/category/population abstractions; footer writer always0 loses AC0010.
+Original CmdRealmList008CC250 preserves raw metadata/float words, flag04 selects
+build, native string capacity256 yields field-specific255 bound. Protect footer
+from nested reads, validate count feasibility, require exact advertised body.
+[Native/source comparison](../docs/evidence/login-native-12340.md),
+[REALM-* / L005-* literal expectations](../tests/fixtures/spec_005/README.md).
+No application population/lock/build eligibility filters.
+
+## ORACLE-009: Primitive string, calendar and NamedGuid helpers
+
+[Detailed mandatory/native comparison](../docs/evidence/wire-primitives-12340.md)
+records exact helper files/functions. Sized-NUL helper subtracts1 unchecked,
+allocates before feasibility and interprets terminator through panicking Bool;
+unsized helper hides256 cap and can discard bytes without validating NUL.
+Use distinct raw WireCString/WireSizedNul and shared bounded readers.
+Calendar helper treats high8 as civil year; original WowDecodeTime0076C970 /
+WowEncodeTime0076CA50 uses five-bit year, component all-ones sentinels and retains
+high bits. Raw calendar words need no Gregorian validation. NamedGuid's
+nonzero→unprefixed UTF8 name is false for native Wrath chat; SPEC-044 owns
+context/GUID-kind u32-sized spans, no generic NamedGuid primitive.
+[49 P009-* literals](../tests/fixtures/spec_009/README.md) include corrected
+canonicalization/raw calendar/sized-string regressions; no local codec-test claim.
+
+## ORACLE-037: Open-window tail and close-result width
+
+Owner: [SPEC-037](SPEC-037-trade.md).
+Reference status: defective at the pinned message revision; local codec unimplemented.
+
+- gtker `world/trade/smsg_trade_status.wowm` and
+  `world/wrath/smsg_trade_status.rs::{read_inner,write_into_vec,size}` omit the
+  trade-ID word on status 2 OPEN_WINDOW, emitting/sizing four bytes.
+  AC `WorldSession::SendTradeStatus`, `TradeHandler.cpp:35–62`, writes status u32
+  followed by trade-ID u32 for that branch; `HandleBeginTradeOpcode` exercises
+  it for both peers. The applicable pre-4.2.2 WowPacketParser
+  `TradeHandler::HandleTradeStatus` also reads that word. Correct body length is
+  **8**; missing selected word is truncation, not a valid status-only reply.
+- The same gtker reader reads CLOSE_WINDOW inventory result u32 then **`as u8`**
+  before converting to InventoryResult; its `util/functions/base.rs::read_bool_u8`
+  **panics** on target-error octets other than 0/1 (`invalid integer for bool: 254`
+  for FE), rather than preserving them or returning a typed error. AC explicitly
+  writes uint32 result, uint8 target-error,
+  uint32 category. Retain all bits of those non-layout scalars. An unknown
+  inventory-result value does not select an unknown tail or justify narrowing.
+
+Required independent regressions:
+
+```text
+TRADE-STATUS-02: 02 00 00 00 44 33 22 11
+TRADE-CLOSE-RAW: 0c 00 00 00 04 01 00 00 fe 88 77 66 55
+```
+
+The first carries trade ID 11223344. The second carries inventory result
+00000104 (not 04), target-error FE and category 55667788. They are synthetic
+representation tests, not claims that native servers emit those raw values.
+[Tracked dossier](../tests/fixtures/spec_037/README.md) supplies 30 positive/error
+files covering all known status values 0..23, their exact tail classes,
+truncation/trailing and full-width unsupported selectors. Extended trade update
+list/count boundaries and remaining client messages still require research.
+Temporary public-API probing reproduced the short OPEN_WINDOW write, loss of
+high inventory-result bits and the FE Bool panic. Catching that panic in an
+external research probe is not a production wrapper design or lint exception.
+
+## ORACLE-025: Values type requirement and partial GUID panic
+
+Owners: [SPEC-025](SPEC-025-update-field-catalog-and-masks.md),
+[SPEC-026](SPEC-026-object-update-and-destruction.md).
+Pinned wow_messages common update-mask macro requires field2 OBJECT_FIELD_TYPE
+on every mask, including VALUES deltas; otherwise it returns `Missing object TYPE`.
+AC `Object::BuildValuesUpdate` selects changed/notified fields without requiring
+field2, so ordinary sparse updates need not repeat type. Keep a raw sparse
+UpdateFields core independent of type; never synthesize missing type, reject
+valid deltas or introduce a caller-owned object cache into protocol decoding.
+
+`helper/update_mask_common/inners.rs::get_guid` also unwraps a missing upper word
+when lower exists. Low-only mask is a structurally valid partial field, not a
+complete GUID. Its named getter must return typed `PartialField`; high-only
+presence must not silently become None. Both absent is None, both present is
+one low/high little-endian GUID. No partial state is fabricated by whole-field
+setters: prepare both words and capacity before mutating.
+
+[Core dossier](../tests/fixtures/spec_025/README.md) freezes 12 literal mask
+cases, including 255-word/highest-index boundary, padding canonicalization and
+explicit zero. [Complete VALUES bodies](../tests/fixtures/spec_026/README.md)
+freeze `OBJECT-VALUES-NO-TYPE` (17 bytes) and
+`OBJECT-VALUES-PARTIAL-GUID` (21 bytes). Public pinned-reference probing
+reproduced the no-TYPE rejection and `object_guid()` unwrap panic. These are
+synthetic structural regression bytes, not native captures or claims that
+AC normally changes GUID halves independently. All 324 named groups and
+remaining update branches still need their separate review.
 
 ## ORACLE-021: Monster movement defects fixed in the reference
 
@@ -257,6 +408,59 @@ Independent native evidence and the rest of the complete update record/branch
 matrix remain SPEC-026 completion obligations; this correction is not complete
 object-update compatibility.
 
+## ORACLE-024-PACKED-SEAT: Explicit vehicle switch GUID encoding
+
+Owner: [SPEC-024](SPEC-024-vehicle-messages.md). Opcode 0479 C→S.
+Reference `c649e09477` declares/reads/writes full GUID then u8 seat and requires
+nine body bytes. Actual `WorldSession::HandleChangeSeatsOnControlledVehicle`,
+`VehicleHandler.cpp:61–139`, explicit 0479 case, reads packed GUID then int8 seat.
+Supplemental WowPacketParser revision
+`bdb1f22f134a7b324b689aa0462677d7b5125dea` maps 12340 opcode 0479 and its
+`HandleRequestVehicleSwitchSeat` corroborates packed GUID plus seat octet.
+
+Required contract: `2 + popcount(guid_mask)` bytes; retain signed seat bits and
+semantic GUID, canonically omit present-zero GUID bytes when writing.
+[Five saved cases](../tests/fixtures/spec_024/README.md) include
+VEHICLE-SWITCH-HIGH (4), ZERO (2), FULL (10), NONCANONICAL (3) and CANONICAL (2).
+Do not demand identical re-encoded bytes for the noncanonical presence mask.
+No occupancy/permission policy or other vehicle-body layout is inferred.
+
+## ORACLE-034-USE-ITEM: Wrath prefix and trajectory order
+
+Owner: [SPEC-034](SPEC-034-inventory-and-equipment.md). Opcode 00AB C→S.
+Reference `c649e09477`, `world/item/cmsg_use_item.wowm:36–63` and matching Wrath
+`cmsg_use_item.rs` read/write/size, retains a separate spell-index octet and
+places trajectory before targets. Attached item-use source fixture is 1.12,
+not proof of the Wrath declaration.
+
+AC `SpellHandler.cpp`, `WorldSession::HandleUseItemOpcode:58–195` reads bag:u8,
+slot:u8, cast_count:u8, spell:u32, full item GUID, glyph:u32, flags:u8;
+then `targets.Read`, then `HandleClientCastFlags`. The latter selects by bit 02,
+not exclusive enum equality, and reads elevation/speed/presence before optional
+u32 opcode, packed mover GUID and movement. `SpellCastTargets::Read` in
+`Spell.cpp:126–177` consumes only u32 for zero mask. Supplemental parser's
+post-9183 `HandleUseItem2` corroborates prefix and target/trajectory order.
+
+[Saved literal cases](../tests/fixtures/spec_034/README.md): ITEM-USE-BASE 24,
+ITEM-USE-TRAJECTORY 33, ITEM-USE-MOVEMENT 68 and ITEM-USE-TRAILING 25 bytes.
+No spell-index octet in Wrath. Full mask/unknown-bit/nested-opcode coverage
+remains required; these reviewed cases are not the complete SPEC-034 contract.
+
+## ORACLE-060-RESULT-NARROWING: Referral failure selector
+
+Owner: [SPEC-060](SPEC-060-refer-a-friend.md). Opcode 0421 S→C.
+Declaration correctly casts ReferAFriendError to u32 on wire. Generated
+`smsg_refer_a_friend_failure.rs::read_inner` narrows `read_u32_le` with `as u8`
+before enum validation, potentially aliasing 00000109 to result 9. Writer/size
+use four bytes. AC `ReferAFriendHandler.cpp:23–64`,
+`WorldSession::HandleGrantLevel`, writes uint32(error) and CString only for 9.
+
+Validate the full u32 selector; unsupported-layout error retains it unchanged.
+[Saved cases](../tests/fixtures/spec_060/README.md): REFERRAL-NO-TARGET 4,
+REFERRAL-NOT-IN-GROUP 8 and REFERRAL-HIGH-RESULT 8 bytes. The last must never
+become known result 9. This is a decoder narrowing defect, not a declaration
+width defect or proof of native use of the synthetic high selector.
+
 ## Verification performed for this reference review
 
 One-time audits outside the repository checked unchanged catalog ownership,
@@ -290,8 +494,24 @@ structural/manual scope. No fuzz or native codec assurance is claimed.
 ## Remaining discrepancies and closure
 
 [CONTRACT.md](CONTRACT.md) retains unresolved player movement, teleport/calendar
-directions, realm footer, compound packets, login survey and Warden obligations.
-Neither the corrected reference revision nor this ledger resolves them.
+directions, compound packets and Warden obligations. Corrected reference revision
+alone does not resolve these. Original login instructions now close realm raw
+footer, survey04, proof tails and nonzero reconnect keys; see new entries above.
+Remaining concrete source conflicts have saved byte comparisons:
+- [SPEC-018](../tests/fixtures/spec_018/README.md): unequal sine/cosine samples
+  distinguish semantics; supplemental Wrath reader supports AC order, not a
+  supplied original native capture.
+- [SPEC-022](../tests/fixtures/spec_022/README.md): 0008 world-teleport request
+  is 24 bytes in AC versus 32 in gtker with explicit client-command evidence;
+  do not assume the shorter reader is correct.
+- [SPEC-029](../tests/fixtures/spec_029/README.md): empty-name resurrection
+  is 14 bytes in gtker versus 15/19 in AC; trace string NUL and timer branch.
+
+All remain unresolved evidence, not accepted negative/positive native fixtures.
+Independent [SPEC-012 header vectors](../tests/fixtures/spec_012/README.md)
+matched published public wow_srp APIs using random ProofSeeds and known key;
+private fixed-seed constructor is not needed for header ciphertext replay.
+
 SPEC-001 also documents permissive login length/constant readers, closed metadata
 tags and unchecked account-length writes; its independent fixtures remain required.
 

@@ -10,7 +10,8 @@ receiver definitions, including methods whose body has no literal opcode token.
 ## Audit counts and provenance
 
 - gtker fork: `c649e09477528a36472f8c05baff60c0fc7db4d6`; AzerothCore: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
-- Login protocol 8: 15 message/direction pairs over 10 opcode values.
+- Login protocol8: **16 message/direction pairs over11 opcode values**; native
+  survey04 extends the earlier reference-only baseline. [Evidence](../docs/evidence/login-native-12340.md).
 - World baseline: 1,310 unique numeric slots `0x0001..=0x051E`, assigned once.
 - 907 world slots have matching gtker declarations; 403 have no matching gtker
   declaration. Some of those 403 have AzerothCore body-use locators; all need
@@ -48,6 +49,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x02` | S→C | `CMD_AUTH_RECONNECT_CHALLENGE_Server` | [SPEC-004](SPEC-004-login-reconnect-replies-and-proofs.md) | unimplemented | `wow_message_parser/wowm/login/cmd_auth_reconnect/challenge_server.wowm:35–43` |
 | `0x03` | C→S | `CMD_AUTH_RECONNECT_PROOF_Client` | [SPEC-004](SPEC-004-login-reconnect-replies-and-proofs.md) | unimplemented | `wow_message_parser/wowm/login/cmd_auth_reconnect/proof_client.wowm:4–11` |
 | `0x03` | S→C | `CMD_AUTH_RECONNECT_PROOF_Server` | [SPEC-004](SPEC-004-login-reconnect-replies-and-proofs.md) | unimplemented | `wow_message_parser/wowm/login/cmd_auth_reconnect/proof_server.wowm:45–50` |
+| `0x04` | C→S | `CMD_SURVEY_RESULT` | [SPEC-003](SPEC-003-login-logon-proofs.md) | unimplemented / native-reviewed | Original SendSurveyData008CDB90 / SendSurveyFailed008CDD00; gtker protocol3-only declaration insufficient alone |
 | `0x10` | C→S | `CMD_REALM_LIST_Client` | [SPEC-005](SPEC-005-login-realm-lists.md) | unimplemented | `wow_message_parser/wowm/login/cmd_realm/client.wowm:3–7` |
 | `0x10` | S→C | `CMD_REALM_LIST_Server` | [SPEC-005](SPEC-005-login-realm-lists.md) | unimplemented | `wow_message_parser/wowm/login/cmd_realm/server.wowm:301–309` |
 | `0x30` | S→C | `CMD_XFER_INITIATE` | [SPEC-006](SPEC-006-login-patch-transfer.md) | unimplemented | `wow_message_parser/wowm/login/cmd_xfer.wowm:1–7` |
@@ -1379,12 +1381,14 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | World `0x051F` | `TC9_CMSG_PREPARE_FOR_REDIRECT` | custom extension; excluded from unmodified native target | SPEC-067 |
 | World `0x0520` | `TC9_SMSG_READY_FOR_REDIRECT` | custom extension; excluded from unmodified native target | SPEC-067 |
 | World `0x0521` | `NUM_MSG_TYPES` | array-bound sentinel; not a packet or u32 opcode representation limit | SPEC-010 |
-| Login `0x04` | `CMD_SURVEY_RESULT` | protocol-3-only definition; protocol-8 applicability unresolved, not admitted by copying that layout | SPEC-067 |
+| Login `0x04` | `CMD_SURVEY_RESULT` | native-reviewed C→S,8+u16 counted report bytes; missing gtker protocol8 export/AC handler recorded | SPEC-003 (SPEC-067 final catalog audit) |
 
 World sentinel/extension evidence: AzerothCore `Opcodes.h` and `Opcodes.cpp` at
 the pinned revision. Login survey evidence: gtker
 `wow_message_parser/wowm/login/survey_result.wowm` and
-`wow_login_messages/src/logon/version_8/opcodes.rs`.
+`wow_login_messages/src/logon/version_8/opcodes.rs`; original build12340
+SendSurveyData/SendSurveyFailed instructions in [native evidence](../docs/evidence/login-native-12340.md)
+resolve that reference discrepancy, rather than importing an older layout blindly.
 
 ## Nested message coverage obligations
 

@@ -43,7 +43,7 @@ reference-code dependency or ongoing source generator.
 The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- Retain full character GUIDs and result-selected logout tails; explicitly verified opcode-only messages have empty payloads, not default-valued fields.
+- Logout response is always result u32 plus raw instant u8, exactly five body bytes; result does not select any tail. Preserve both fields, including unknown non-layout result values and noncanonical instant octets. Explicitly reviewed opcode-only messages have empty payloads, not default-valued fields. CMSG_PLAYER_LOGIN and its full GUID belong to SPEC-015, not this family.
 - Ping sequence and latency, pong sequence, and time-sync counter/timestamp retain independent integer values and widths. Do not match counters or calculate latency in codecs.
 - Initial time/speed packets assigned to this feature retain packed time and floating wire bits. Connection state, idle policy, transfer authorization, and logout timing remain caller-owned.
 - CMSG_BOOTME has an empty gtker definition and a console-command comment; verify its build/direction evidence rather than copying the server's STATUS_NEVER restriction.
@@ -61,7 +61,7 @@ literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
 - Use independent empty-payload logout/ping-control fixtures and asymmetric ping sequence/latency words; validate framing lengths separately.
-- Test all logout result branches, high player GUID bytes, time counter rollover, wrong directions, truncation, and trailing data.
+- Test all known logout result values, independent instant octets, raw result/instant preservation, time counter rollover, wrong directions, truncation, and trailing data. No logout result branch or player-login GUID is owned here.
 - Inspect older shared fixtures for actual build applicability; zero-field messages still require exact opcode/frame fixtures.
 
 ## Evidence and completion gate
@@ -72,7 +72,16 @@ Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
 [COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+Reviewed fixed-size contracts, exact offsets, source functions, comparison decisions,
+and 40 independent body/frame/error/source-candidate files are recorded in
+[the fixture dossier](../tests/fixtures/spec_016/README.md). Thirteen messages
+have reviewed field contracts. BOOTME console/body applicability and KEEP_ALIVE
+exact body evidence remain open; unresolved frames are not native expectations.
+COMPLETE_MOVIE lacks an exercised AC reader; the dossier records the applicable
+supplemental TrinityCore typed reader rather than claiming AC agreement.
+All local codecs and executable compatibility tests remain unimplemented.
+
+Source-entry locations:
 
 - `src/server/game/Handlers/CharacterHandler.cpp`
 - `src/server/game/Handlers/MiscHandler.cpp`
@@ -159,8 +168,9 @@ Attached source fixture cases: 1; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
 ```text
-result: LogoutResult<u32; numeric catalog>
-speed: LogoutSpeed<u8; numeric catalog>
+result: lossless LogoutResult<u32>; known labels 0..3 do not select layout
+instant: raw u8; known 0/1, retain other octets
+(exactly 5 bytes for every result; no optional tail)
 ```
 
 ### `SMSG_LOGOUT_COMPLETE` (S→C declaration)

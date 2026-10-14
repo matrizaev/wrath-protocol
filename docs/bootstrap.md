@@ -6,6 +6,12 @@ The bootstrap is the prerequisite phase of
 [SPEC-001](../specs/SPEC-001-login-challenge-requests.md), not a new implementation
 order or completed protocol feature. SPEC-001 remains active and unimplemented.
 
+[Current SPEC-001–009 handoff](evidence/spec-001-009-readiness.md) separates
+reviewed research contracts/fixtures from absent codecs. SPEC-008 now follows
+user-approved wow_srp trust policy: document/accept dependency panics, without
+patches, panic catching or deterministic RNG test gates. Numeric order remains. New test guidance calls for labeled tables/proptest at
+first actual decoder-test use, not speculative dependencies in this bootstrap.
+
 ## Available foundations
 
 | Foundation | Location | Implemented contract |
@@ -84,6 +90,9 @@ remain manual gates. Architecture tests do not prove those properties.
 
 The production dependency is `wow_srp` 0.7, with default features disabled and
 `srp-default-math` plus `wrath-header`. No crypto wrapper is implemented yet.
+Trust its implementation; test our protocol adaptation, not upstream algorithms/
+RNG. [Known panic cases](evidence/srp-0.7-api.md) are documented and accepted,
+without recovery/rollback guarantees. No patch/private API/panic catcher needed.
 
 - Development-only `cargo_metadata` 0.23 reads Cargo's actual package/target/
   dependency model. It invokes local Cargo offline after test dependencies have
@@ -129,6 +138,14 @@ prove a hosted run passed or that branch protection is set.
 
 The local completion gate covers thirteen integration tests: twelve architecture
 checks and one fixed-target metadata test. No doctests exist yet.
+
+Latest trust-policy check: fmt/Clippy pass; rustdoc and fixed-target test pass
+separately. Full make check currently fails two manifest architecture tests under
+concurrent Cargo.toml dev-dependency updates to syn3.0.9/toml1.1.8, reporting
+"unexpected content, expected nothing". These dependency edits remain untouched;
+the policy update changes no guards, lints or runtime code. Dependency review
+versions listed above describe the earlier bootstrap baseline, not certification
+of those concurrent upgrades.
 
 Foundation and structural tests are not native codec compatibility coverage.
 Hosted CI has not been run from this working tree. Fuzz infrastructure and native

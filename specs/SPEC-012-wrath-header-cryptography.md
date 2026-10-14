@@ -29,6 +29,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - Validate encodable frame sizes before mutating crypto state. Decryption of a server header consumes four encrypted octets first and exactly one extra octet if the decrypted large-header marker is set.
 - Define incremental header ownership so incomplete retries cannot decrypt the same encrypted octets twice or advance a keystream twice. A rejected complete encrypted header cannot be safely replayed against already-mutated state.
 - Plaintext-to-encrypted transition is explicitly chosen by callers. CMSG_AUTH_SESSION and the initial challenge remain plaintext; an auth error is not assumed plaintext merely because authentication failed. No autonomous connection policy.
+- Trust approved wow_srp implementation under the shared policy. Document and accept known transitive dependency panics, including proof-seed RNG failures; no patch/fork, panic catcher, private API or deterministic RNG injection. Returned framing errors/progress remain explicit; no post-panic rollback/recovery promise.
 
 ## Protocol boundary
 
@@ -44,7 +45,7 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 - Check published independent encrypted-header vectors for both directions and a sequential small/large/small series, not only matching local encrypt/decrypt halves.
 - Split an extended encrypted header after every octet; verify equivalent keystream progress to the unsplit input and that payload bytes are untouched.
-- Test proof mismatch and oversized encode rejection before state advancement. Verify selected published wow_srp methods cannot introduce a production panic for validated inputs.
+- Test our proof-error mapping and oversized encode rejection before state advancement. Exercise public APIs and our byte/direction/progress adaptation; do not require proof of upstream panic freedom, forced entropy failure or unavailable deterministic proof seeds. Independent header fixtures remain required.
 
 ## Evidence and completion gate
 

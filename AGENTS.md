@@ -6,7 +6,8 @@
 - Own wire representations, message codecs, framing, and opcode catalogs. Sockets, connection/session orchestration, server runtime, and infrastructure are caller-owned.
 - Remain a standalone protocol layer, independent of application models and server implementations. Conversions to application types belong in caller-owned adapters.
 - Hand-maintain Rust declarations and codecs. Do not add an ongoing code generator or generated source.
-- Use `wow_srp` 0.7 with default features disabled and `srp-default-math` plus `wrath-header` for SRP and Wrath header crypto. Never implement cryptography by hand.
+- Use `wow_srp` 0.7 with default features disabled and `srp-default-math` plus `wrath-header` for SRP and Wrath header crypto. Trust its implementation unless a concrete correctness/compatibility bug is established; report such bugs rather than silently claiming correct behavior. Do not patch/fork it, hand-write replacement crypto, catch its panics, or access private/test-only APIs.
+- Own protocol adaptation, documented public-API preconditions, byte representations, safe error mapping, and normal-return state effects—not testing or hardening `wow_srp` itself. Missing deterministic randomness injection or fallible entropy APIs are not blockers. Document known dependency panic cases and accept propagation; no dependency no-panic assurance or panic recovery is required. Keep our own codec validation, forbidden-construct rules, and lint levels unchanged.
 - Keep other third-party dependencies minimal; require a concrete spec and security review for additional crypto/compression dependencies.
 
 ## Wire correctness
@@ -21,7 +22,7 @@
 - Decoders never read past the input or trust declared lengths. Truncation, overlong, and trailing-byte cases return typed errors. Prefix/stream decoders explicitly return consumed length or remainder and distinguish incomplete input from malformed input; complete-message decoders reject trailing bytes.
 - Each codec spec states evidenced input/output lengths, count widths, and conditional/nested boundaries. Validate count/length feasibility against remaining bytes before allocating or iterating; remainder arrays must make progress. Compression enforces an explicit output limit during expansion and checks declared versus actual lengths.
 - Separate native wire constraints from caller-selected application limits. A caller's decompression output limit is not a native validity rule; report its exhaustion distinctly from malformed input. Do not impose arbitrary limits that silently narrow valid build-12340 representations.
-- Document failure effects for readers, writers, output buffers, and stateful header crypto. Prepare fallible validation, size arithmetic, and capacity checks before committing coupled state changes. A failed operation must either leave affected state unchanged or report its documented consumed/written progress and recovery requirement. Never imply retry safety after irreversible crypto-state advancement.
+- Document failure effects for readers, writers, output buffers, and stateful header crypto. Prepare fallible validation, size arithmetic, and capacity checks before committing coupled state changes. A returned failure must either leave affected state unchanged or report its documented consumed/written progress and recovery requirement. Never imply retry safety after irreversible crypto-state advancement. Accepted `wow_srp` panics are not returned errors: document propagation without promising rollback or recovery.
 - Round trips alone do not prove compatibility. Test exact bytes, lengths, conditional layouts, truncation/error cases, and message directions. Differential tests against an oracle are useful but need independent expected-byte fixtures for tricky behavior.
 
 ## Rust style and quality conventions
@@ -49,6 +50,7 @@
 ### Forbidden in production code
 
 - `unwrap`, `expect`, unchecked indexing or slicing, `panic!`, `todo!`, `unimplemented!`, `dbg!`, `print!`/`eprintln!`-style output, assertion macros (`assert!`, `assert_eq!`, `assert_ne!`, `debug_assert!`, `debug_assert_eq!`, `debug_assert_ne!`), and `unsafe`. Wire invariants return typed errors.
+- These bans apply to our production source and macro expansions. They do not require patching/catching accepted `wow_srp` panics or granting new local lint exceptions.
 - Tests may use `unwrap`, `expect`, indexing, and assertions when readable.
 - `#[cfg(test)]` only gates test modules and test helpers. Never add test-only branches or backdoors to production code.
 - `#[allow(...)]` needs a justification. Prefer `#[expect(lint, reason = "...")]` scoped to the narrowest item so stale suppressions fail the build. No blanket crate-level `allow`.
@@ -79,7 +81,7 @@
 ### Tests
 
 - Test observable behavior and invariants at the narrowest useful layer; never private implementation details. Tests must use production codec paths and run without sockets, external services, or local oracle checkouts.
-- Prefer table-driven tests with labeled cases when multiple inputs exercise the same behavior. Add a named regression test for every fixed bug.
+- Use table-driven tests with labeled cases where relevant, especially when multiple inputs exercise the same behavior. Use `proptest` where relevant to check invariants across arbitrary and structured inputs. These complement, never replace, exact-byte fixtures and named regressions. Add a named regression test for every fixed bug.
 - Every decoder needs independent exact-byte fixtures plus every truncation point of representative layouts, invalid values, count/length overflow, trailing bytes where forbidden, and unknown-bit/value handling. Exercise both directions and each conditional layout. Boundary cases include zero, maximum, and maximum-plus-one where representable.
 - Add arbitrary-input/property tests when introducing a decoder: no panic, correct consumed lengths, valid successful results, and count/length checks before allocation or iteration. Test decompression output limits during expansion where relevant. Use structured inputs as well as arbitrary bytes to reach nested paths. Round trips supplement, never replace, independent fixtures.
 - Decoder and compression surfaces require fuzz targets and a reproducible smoke-run command through an approved spec. Until fuzz infrastructure exists, require arbitrary-input tests and record the fuzz gap explicitly; do not claim fuzz assurance. Retain minimized failures as named regression fixtures.

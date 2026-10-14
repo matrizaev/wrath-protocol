@@ -2,8 +2,8 @@
 
 Status: unimplemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** native applicability/layout and independent
+fixtures reviewed; implementation not started. [Evidence](../docs/evidence/login-native-12340.md).
 
 Prerequisites: [SPEC-005](SPEC-005-login-realm-lists.md). Numeric implementation order still applies.
 
@@ -33,7 +33,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - Server XFER_INITIATE (0x30) carries a byte-length-prefixed filename, little-endian u64 file size, and 16 raw digest bytes. XFER_DATA (0x31) carries u16 byte count and that many raw data bytes.
 - Client XFER_ACCEPT (0x32) and XFER_CANCEL (0x34) are opcode-only. XFER_RESUME (0x33) carries a little-endian u64 offset. Both reader and writer support every direction in this family.
 - Derive chunk counts from bytes, preserve offsets and metadata, and never implement MD5 by hand. Digest bytes are wire data; file access, path handling, resume eligibility, and checksum computation are not needed for this codec.
-- Older-build transfer fixtures establish field arithmetic, not a build-12340 compatibility capture; obtain independent native evidence before completion.
+- Original build12340 CmdXferInitiate008CCB40/CmdXferData008CCC20/FileStatus008CDE60 establish applicability and all five directional layouts. AC lacks serving handlers; record missing path, not agreement. Native filename count0..254; reject255 because original clamps copy to254 and misaligns remaining fields. Preserve binary filename/NUL/nonUTF8 inside bound. Complete sizes26+filename,3+chunk,1,9,1 respectively.
 
 ## Protocol boundary
 
@@ -48,10 +48,16 @@ literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
 - Independent complete accept/cancel fixtures: 32 and 34. Resume offset 0x0102030405060708: 33 08 07 06 05 04 03 02 01.
-- Test zero/nonempty/maximal u16 chunks, a 65536-byte encode rejection, 255/256-byte filename boundaries, binary data containing NUL, and u64 offset boundaries.
+- Test zero/nonempty/maximal u16 chunks, a 65536-byte encode rejection, 254/255-byte native filename boundaries, binary data containing NUL, and u64 offset boundaries.
 - Record when AzerothCore names a transfer opcode but supplies no corresponding serializer or handler; do not confuse file-serving absence with an empty layout.
 
-## Evidence and completion gate
+## Reviewed native evidence and completion gate
+
+[Fixture dossier](../tests/fixtures/spec_006/README.md) and
+[explicit cases](../tests/fixtures/spec_006/native-cases.md) supply independent
+read/write/length/error expectations, including binary contents, native filename
+boundary, u16 chunk maximum and u64 metadata/offset limits. [Native evidence](../docs/evidence/login-native-12340.md)
+records original executable hash/instructions and mandatory source comparison.
 
 Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.

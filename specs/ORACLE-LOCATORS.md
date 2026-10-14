@@ -36,6 +36,13 @@ source occurrence settles native applicability or disputed directions.
 | `CMD_XFER_RESUME` | `wow_login_messages/src/logon/version_2/cmd_xfer_resume.rs` | 1; review build provenance |
 | `CMD_XFER_CANCEL` | `wow_login_messages/src/logon/version_2/cmd_xfer_cancel.rs` | 1; review build provenance |
 
+Native correction: CMD_SURVEY_RESULT04 C→S has no protocol8 reference export
+and no AC handler. Original SendSurveyData008CDB90/SendSurveyFailed008CDD00
+establish8+u16 report bytes, owned by SPEC-003. Reviewed login inventory is16
+pairs, not only15 rows of exported candidate codecs above. [Native source/
+function comparisons](../docs/evidence/login-native-12340.md) and [published
+crypto API limitations](../docs/evidence/srp-0.7-api.md) govern these exceptions.
+
 ## World build-matching payload codec locators
 
 929 declaration rows cover 907 opcode values and candidate direction variants.

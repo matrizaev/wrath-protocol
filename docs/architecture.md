@@ -223,8 +223,20 @@ own the reservation, queue, or scheduler.
 Use published `wow_srp` 0.7 with default features disabled and `srp-default-math`
 plus `wrath-header`. Secret/key/cipher wrappers provide redacted `Debug`, never
 secret-bearing diagnostics or derived duplication of live cipher state.
-Never implement crypto by hand. Additional primitives require
-an implemented spec and security/dependency review. Compression must specify
+Trust `wow_srp`'s implementation unless a concrete correctness/compatibility bug
+is established. Report such bugs; do not silently advertise affected behavior as
+correct. Do not patch/fork the dependency, hand-write crypto, catch its panics,
+or use private/test-only APIs. Our boundary owns protocol adaptation, public-API
+preconditions, byte widths/order, safe errors, and normal-return state effects.
+Testing or hardening dependency internals is outside scope. Missing deterministic
+randomness injection or fallible entropy APIs do not block implementation.
+Known dependency panic cases must be documented on affected public methods and
+may propagate, including through Result-returning methods. No rollback, retry
+safety, or recovery is promised after a dependency panic. Our own codec validation
+and forbidden-construct/lint policy remain unchanged.
+
+Additional primitives require an implemented spec and security/dependency review.
+Compression must specify
 format, boundaries, checksum/trailing rules, admitted nesting, and enforced output
 limits before adding a backend. Representation is not authentication verification.
 

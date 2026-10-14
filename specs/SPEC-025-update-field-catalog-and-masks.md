@@ -28,7 +28,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - Inventory Object, Item, Container, Unit, Player, GameObject, DynamicObject and Corpse fields, including inherited indices, array spans, GUID pairs and packed subword fields. WIRE-TYPES.md records the reference field groups; validate against UpdateFields.h before assigning trusted indices.
 - A values mask carries a u8 count of little-endian u32 mask words, followed by one u32 value for each set bit in ascending field-index order. Counts and popcount must agree with available bytes.
 - Preserve raw value words and unknown representable field indices. Named field views are helpers, not permission to discard unknown fields or impose gameplay stats/DBC bounds.
-- Clarify duplicate setter, inherited-field and span behavior in public APIs. Encode mask count from the represented highest index without losing zero-valued fields whose presence bit is set.
+- Setter overwrite is last-write-wins; zero retains presence, remove clears it. Encode mask count from highest present index. Preserve arbitrary raw field words and partial multiword presence; whole-field getters distinguish absent, complete and `PartialField`. Do not copy reference GUID getter's unwrap or mandatory field2/type dispatch; see [ORACLE-025](KNOWN-ORACLE-BUGS.md#oracle-025-values-type-requirement-and-partial-guid-panic).
 
 ## Protocol boundary
 
@@ -53,6 +53,8 @@ Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
 [COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+
+Reviewed raw core: [12 independent literals and source/helper comparison](../tests/fixtures/spec_025/README.md), including count/order/length, explicit zero, padding, partial GUID and max index8159. This does not complete the named catalog's 324 groups. Prefix/error/canonicalization tests remain unimplemented.
 
 Additional reference locations to inspect, not claimed exhaustive evidence:
 

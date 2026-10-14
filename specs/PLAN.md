@@ -32,7 +32,7 @@ Exact codec and receiver paths are indexed in
 | --- | --- | --- | --- | --- | --- |
 | [SPEC-001](SPEC-001-login-challenge-requests.md) | Login challenge requests | 0 | 2 | 0 | unimplemented / active |
 | [SPEC-002](SPEC-002-login-logon-challenge-replies.md) | Login logon challenge replies | 0 | 1 | 0 | unimplemented |
-| [SPEC-003](SPEC-003-login-logon-proofs.md) | Login logon proofs and results | 0 | 2 | 0 | unimplemented |
+| [SPEC-003](SPEC-003-login-logon-proofs.md) | Login logon proofs, results and login survey | 0 | 3 | 0 | unimplemented |
 | [SPEC-004](SPEC-004-login-reconnect-replies-and-proofs.md) | Login reconnect replies and proofs | 0 | 3 | 0 | unimplemented |
 | [SPEC-005](SPEC-005-login-realm-lists.md) | Login realm lists | 0 | 2 | 0 | unimplemented |
 | [SPEC-006](SPEC-006-login-patch-transfer.md) | Login patch-transfer messages | 0 | 5 | 0 | unimplemented |
@@ -102,7 +102,7 @@ Exact codec and receiver paths are indexed in
 ## Coverage acceptance
 
 - Exactly one payload owner for each of 1,310 observed native-candidate world
-  slots and each of 15 protocol-8 login message/direction pairs. Shared framing,
+  slots and each of16 protocol8 login message/direction pairs, including native survey04. Shared framing,
   crypto, compression, catalog, type and final-dispatch specs have no duplicate
   ownership of those rows.
 - 907 world slots have gtker candidate layouts; 403 do not. Two source-backed

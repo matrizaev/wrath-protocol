@@ -34,6 +34,9 @@ Native packet codecs remain unimplemented; SPEC-001 stays active. Foundations
 do not establish native compatibility or completion of later primitive specs.
 See [`docs/bootstrap.md`](docs/bootstrap.md) for reuse/status and
 [`docs/migration.md`](docs/migration.md) for Rustshire-owned migration adapters.
+[SPEC-001–009 research handoff](docs/evidence/spec-001-009-readiness.md) records
+reviewed contracts/fixtures and trusted-wow_srp policy, including accepted,
+documented dependency panics. Missing deterministic RNG hooks are not blockers.
 
 ## Quality contract
 

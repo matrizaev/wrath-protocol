@@ -35,7 +35,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - UMSG_UPDATE_GROUP_MEMBERS, UMSG_UPDATE_GUILD, UMSG_DELETE_GUILD_CHARTER and UMSG_UPDATE_GROUP_INFO have neither gtker build-matching wire layouts nor established packet directions in this audit.
 - Determine whether each is a native wire message, internal catalog artifact or reserved slot using client/reference evidence. Do not infer both directions from UMSG or implement a zero-byte body because its handler is null.
 - If a native message is evidenced, add its complete typed codecs, selectors and both actual directions here. Otherwise document the exact reviewed non-wire evidence while retaining its numeric/name metadata.
-- Re-audit login CMD_SURVEY_RESULT's protocol-8 applicability and the two excluded TC9 extension slots; no older protocol or custom server extension is introduced without native-build evidence.
+- Preserve reviewed native login CMD_SURVEY_RESULT04 C→S classification owned by SPEC-003; original instructions resolve gtker's missing protocol8 export. Reconcile its coverage/dispatch, not re-open applicability from older catalog metadata. Audit excluded TC9 extension slots separately; no custom extension admission.
 
 ## Protocol boundary
 
@@ -51,7 +51,7 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 - Each native-admitted UMSG direction requires independent opcode/body/build fixtures and malformed/truncated tests.
 - Each non-wire classification needs reproducible references plus catalog lookup tests; prove it is not accidentally included in typed message dispatch.
-- Assert the four UMSG rows, survey discrepancy, NULL/NUM sentinels and TC9 rows remain visible in COVERAGE.md.
+- Assert four UMSG rows, native-reviewed survey04 correction, NULL/NUM sentinels and TC9 rows remain visible in COVERAGE.md.
 
 ## Evidence and completion gate
 

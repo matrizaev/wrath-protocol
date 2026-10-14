@@ -40,7 +40,8 @@ reference-code dependency or ongoing source generator.
 The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- Trade status selects partner GUID, slot/item information, currency/limit/error fields or an empty status-only tail. Resolve every admitted status value rather than assuming one constant reply length.
+- Trade status is a u32 layout selector. Status 1 adds full GUID (12 body bytes); status 2 OPEN_WINDOW adds u32 trade ID (**8 body bytes**, not the defective reference's 4); status 12 CLOSE_WINDOW adds raw u32 inventory result, raw u8 target-error and u32 category (13); statuses 22/23 add raw u8 slot (5); remaining known statuses 0..23 have no tail (4). Unsupported status errors retain all 32 bits. See [ORACLE-037](KNOWN-ORACLE-BUGS.md#oracle-037-open-window-tail-and-close-result-width).
+- CLOSE_WINDOW inventory result is not a layout selector. Preserve its full u32 and target-error octet, including noncanonical values; do not use the reference's `as u8` conversion or its Bool helper, which panics on non-0/1 octets. Trade-ID matching and slot/content eligibility remain caller policy.
 - Extended trade updates preserve trader identity, trade counters, fixed/variable item records, enchantment/socket/gift-creator fields and full GUIDs according to Wrath.
 - Client accept/control requests can be opcode-only or carry a counter; derive this per opcode. No transaction state machine, item eligibility, funds check or exchange commit.
 
@@ -56,7 +57,7 @@ Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
-- Freeze each trade-status tail and an extended update with unequal items/enchants/currency; assert fixed slot count and record lengths.
+- Exercise every reviewed trade-status tail and an extended update with unequal items/enchants/currency. Assert each evidenced count and record length without assuming AC's standard seven output slots are a universal native validity rule.
 - Test empty control requests, accept counters, high item GUID bytes and every truncated extended-record boundary.
 - Do not infer codec success from successful application-level exchange logic.
 
@@ -68,7 +69,15 @@ Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
 [COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+[Tracked status dossier](../tests/fixtures/spec_037/README.md) freezes all 24
+known status values, exact tail classes and 30 independent positive/error files,
+with source functions and comparison findings. Other eleven messages still need
+complete review, especially EXTENDED native slot-list boundaries: gtker fixes
+seven records; AC emits seven; applicable WPP reads to enclosing end. A typical
+532-byte server output does not decide shorter/longer native applicability.
+All local codecs and executable compatibility tests remain unimplemented.
+
+Source-entry locations:
 
 - `src/server/game/Handlers/TradeHandler.cpp`
 
@@ -231,15 +240,21 @@ Attached source fixture cases: 0; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
 ```text
-status: TradeStatus<u32; numeric catalog>
-if selector(status; BEGIN_TRADE):
-    unknown1: Guid<u64>
-else if selector(status; CLOSE_WINDOW):
-    inventory_result: InventoryResult<u32; numeric catalog>
-    target_error: Bool<u8>
+status: u32 LE; known selector values 0..23
+if status == 1 (BEGIN_TRADE):
+    partner: full Guid<u64>
+else if status == 2 (OPEN_WINDOW):
+    trade_id: u32
+else if status == 12 (CLOSE_WINDOW):
+    inventory_result: raw u32 (not narrowed to u8)
+    target_error: raw u8
     item_limit_category_id: u32
-else if selector(status; ONLY_CONJURED, NOT_ON_TAPLIST):
-    slot: u8
+else if status == 22 or status == 23:
+    slot: raw u8
+else if status is known:
+    (no tail)
+else:
+    (unsupported layout; retain full status)
 ```
 
 ### `SMSG_TRADE_STATUS_EXTENDED` (S→C declaration)

@@ -71,6 +71,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Bag/slot octets, item GUIDs, quantities and result-dependent failure fields have message-specific ordering. Inventory errors may append two item GUIDs and optional limit/level/category fields depending on the result.
 - Use-item includes the complete cast/target payload, not only bag/slot/spell. Equipment-set lists/use/save records include the exact equipment count and ignore/sentinel GUID semantics.
+- Reviewed 00AB override: bag:u8, slot:u8, cast_count:u8, spell:u32, full item GUID, glyph:u32, flags:u8, targets, then bit-02-selected trajectory/movement data. No separate Wrath spell-index byte. Minimal zero-target body is 24 bytes. [Saved cases and two-source findings](../tests/fixtures/spec_034/README.md) override the faulty prefix/tail order in the candidate appendix; full target-mask/flag/nested-opcode review remains required.
 - Socket/refund/wrap/enchant-time messages retain all Wrath item metadata, flags and amounts. Duplicate/nonexistent slots and account refund eligibility are application policy.
 - Appearance helm/cloak aliases retain their numeric opcodes and field representation. Vendor/bank transaction messages are owned by SPEC-035; templates by SPEC-017.
 

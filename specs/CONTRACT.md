@@ -63,8 +63,14 @@ Before implementing a message:
    native evidence rather than guessing from the other oracle. Material unresolved
    issues block the affected codec before implementation, not merely before the
    final coverage claim.
-4. Freeze independently constructed expected bytes and lengths for every layout
-   branch. Record build, direction, opcode, conditions, and evidence provenance.
+4. During research, save independently constructed literal bytes and lengths
+   under `tests/fixtures/spec_NNN/`, following the
+   [fixture convention](../tests/fixtures/README.md). Record build, direction,
+   opcode, boundary, conditions, expected fields/errors, exact source functions
+   and revisions, derivation and evidence status. Cover every layout branch
+   before handoff. Keep unresolved source comparisons under `unresolved/`,
+   separate from accepted expectations; byte storage does not resolve evidence
+   or imply implemented tests. Link fixture IDs from the owning plan.
 5. Resolve the feature's catalog-only or disputed rows. No guessed empty payload,
    reuse of an older-build layout without evidence, or opaque-payload shortcut.
 6. Before spec completion, manually verify the per-message/direction two-source
@@ -110,8 +116,10 @@ subcommands and cryptographic support for this reason.
 
 - Use idiomatic Rust APIs and typed errors. Follow the authoritative Rust/API,
   module, lint and tooling conventions in `AGENTS.md`; do not weaken them.
-  Never panic on untrusted input; forbid production `unwrap`, `expect`, unchecked
-  indexing/slicing, assertion macros, lossy casts, and unsafe code.
+  Our codecs must not panic on untrusted input; forbid production `unwrap`,
+  `expect`, unchecked indexing/slicing, assertion macros, lossy casts, and unsafe
+  code. The explicit trusted-wow_srp boundary below accepts documented dependency
+  panics, not new panic paths in our code or weaker lint levels.
 - Establish wire invariants at construction/decoding. Trusted validated values
   are not revalidated. Borrow for observation, avoid unnecessary allocations or
   hot-path clones, use standard conversion traits where appropriate, and keep
@@ -162,6 +170,14 @@ subcommands and cryptographic support for this reason.
   cryptography by hand. Additional crypto/compression libraries require a
   concrete feature contract and documented security/dependency review before
   being added. No spec pre-approves an unnamed primitive implementation.
+- Trust wow_srp unless a concrete correctness/compatibility bug is established;
+  report genuine bugs, but do not patch/fork it, replace its crypto, catch panics,
+  or use private/test-only APIs. Test our protocol adaptation, not upstream
+  cryptographic algorithms or RNG. Unavailable deterministic/fallible RNG APIs
+  are not blockers. Document known panic cases on affected entry points and
+  accept propagation, even through Result-returning methods; no rollback/recovery
+  guarantee after a dependency panic. Normal-return errors/state effects remain
+  our responsibility, as do safe diagnostics and public-API preconditions.
 - Cryptographic authentication is distinct from structural packet validity.
   PIN/matrix/authenticator data can be represented without inventing their
   verification algorithms or account policy.
@@ -187,8 +203,10 @@ subcommands and cryptographic support for this reason.
    take precedence over source candidates and differential oracle agreement.
 8. Differential checks against each available oracle are secondary evidence;
    neither source-emitted bytes nor local round trips are independent fixtures.
-9. Optional property tests supplement the above. Normal tests must not require
-   ignored reference checkouts or a running game server/client.
+9. Use labeled table-driven tests and proptest where relevant, with arbitrary
+   and structured inputs, per AGENTS.md. Properties supplement independent bytes
+   and named regressions, never replace them. Introduce dev dependency with first
+   actual approved use; normal tests need no references or running game client/server.
 
 Run focused public codec and architecture tests while iterating. The full shared
 gate is `make check`: nightly formatting, Clippy, tests including architecture,
@@ -237,15 +255,20 @@ Research found issues that must not become local codec behavior:
   cosine before sine; AzerothCore uses `uint32 fallTime` and writes sine before
   cosine. SPEC-018 requires an independent native-client resolution and captures
   with asymmetric jump components, not a blind source-layout transcription.
-- The realm-list footer is zero in the gtker declaration but `10 00` in
-  AzerothCore's Wrath writer. SPEC-005 keeps the footer lossless and requires
-  independent native-client evidence before imposing a constant.
+- Realm-list footer0 in gtker versus10 00 in AC is resolved: original native
+  reader accepts/preserves raw u16. SPEC-005 imposes no constant, protects footer
+  region and retains metadata/float words. [Native evidence](../docs/evidence/login-native-12340.md).
+- Original native proof selectors correct generic reference failure padding;
+  reconnect client supports58+30*K records. [Oracle ledger](KNOWN-ORACLE-BUGS.md)
+  and SPEC-003/004 freeze result-specific boundaries, never EOF heuristics.
 - The Wrath mini-movement declaration has a short opcode enum and older-build
   fixtures. Mini-message length exclusion, compression size fields, supported
   subopcodes, and compound boundaries need separate verification in SPEC-013.
 - The AzerothCore snapshot contains `TC9_*` redirection extension slots at
   `0x051F`/`0x0520`; they are not part of the unmodified build-12340 target.
   `NULL_OPCODE` and `NUM_MSG_TYPES` are catalog sentinels, not packets.
-- Login `CMD_SURVEY_RESULT` (`0x04`) has protocol-3-only evidence in gtker and
-  is absent from its protocol-8 dispatch. Keep this discrepancy visible; do
-  not import the older layout into build 12340 without native-client evidence.
+- Login `CMD_SURVEY_RESULT` (`0x04`) is absent from gtker's protocol8 dispatch,
+  but inspected original build12340 SendSurveyData/SendSurveyFailed prove C→S
+  applicability and u32 survey/u8 error/u16 counted report layout. Owned by
+  SPEC-003, included in16 login directional pairs. [Native evidence](../docs/evidence/login-native-12340.md)
+  overrides protocol3-only catalog metadata; AC missing handler is not agreement.

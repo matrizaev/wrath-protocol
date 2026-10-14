@@ -2,8 +2,8 @@
 
 Status: unimplemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** reviewed native wire contract and independent
+fixture matrix; implementation not started. See [native evidence](../docs/evidence/login-native-12340.md).
 
 Prerequisites: [SPEC-001](SPEC-001-login-challenge-requests.md). Numeric implementation order still applies.
 
@@ -29,7 +29,8 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - The reply begins with opcode 0x00, the one-byte protocol/reserved field, and a one-byte LoginResult. Success carries B[32], generator byte count and bytes, prime byte count and bytes, salt[32], CRC salt[16], and a u8 security bitmask.
 - PIN (0x01) adds u32 grid seed and salt[16]; MATRIX_CARD (0x02) adds four u8 parameters and u64 seed; AUTHENTICATOR (0x04) adds u8 required. Extensions follow that order and coexist. Failure does not consume the success tail.
 - Keep the wire codec separate from SRP parameter acceptance and credential policy. Preserve representable parameter arrays; validate lengths and native-client bounds from evidence rather than assuming the usual generator 7 or a fixed parameter length.
-- Unrecognized layout-controlling security bits require an explicit unsupported-layout error if their extension cannot be sized. Login result handling must distinguish the success-shaped result from failure-shaped values, including survey/download codes.
+- Reserved octet must be00. Result00 alone selects success; all raw nonzero result octets select three-byte failure. Preserve raw result values. Upper security bitsF8 select no tail in original native reader and must survive. Selected matrix challenge_count must be nonzero; other matrix octets remain raw. G/P counts independently0..255 are structural; crypto acceptance is separate.
+- Admit operational failure result 0x19 (`WOW_FAIL_UNLOCKABLE_LOCK`) as the three-byte reply `00 00 19`; the reference protocol-8 result catalog is incomplete. Derive known security presence bits from independent selected records; never copy reference `clear_*` methods using `reverse_bits()`, which destroy other bits and can leave selected tails inconsistent. See [ORACLE-002](KNOWN-ORACLE-BUGS.md#oracle-002-challenge-result-catalog-and-security-state).
 
 ## Protocol boundary
 
@@ -55,7 +56,16 @@ Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
 [COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+[Tracked byte dossier](../tests/fixtures/spec_002/README.md) and
+[native boundary cases](../tests/fixtures/spec_002/native-cases.md) fix offsets,
+all mask combinations/high bits, all-result shape rule, parameter0/33/255,
+reserved/matrix constraints and independent expectations. Original
+CmdAuthLogonChallenge008CC3E0..008CC794 closes AC's unexercised PIN/matrix gap;
+[native dossier](../docs/evidence/login-native-12340.md) records instructions,
+verified executable identity and precise source differences. No codec tests or
+native execution/capture are claimed.
+
+Additional source-entry locations:
 
 - `src/server/apps/authserver/Server/AuthSession.cpp: HandleLogonChallenge`
 

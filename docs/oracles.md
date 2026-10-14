@@ -84,6 +84,15 @@ cryptography; do not copy or reimplement those algorithms. The local
 revision when used as evidence, and check APIs against the published version
 pinned in `Cargo.lock` rather than assuming a local checkout matches it.
 
+Trust that implementation unless a concrete correctness/compatibility bug is
+established; report such bugs rather than silently claiming affected behavior is
+correct. Do not patch/fork it, reimplement crypto, catch its panics, or reach into
+private/test-only APIs. Our tests cover protocol adaptation, public preconditions,
+byte representations, safe errors and normal-return state effects, not upstream
+crypto/RNG internals. Missing deterministic/fallible RNG APIs are not blockers.
+Known dependency panics are documented and accepted; no no-panic or recovery
+assurance is required for delegated calls. Our codec/lint rules remain strict.
+
 ## AzerothCore
 
 Use `.upstream/azerothcore-wotlk`. Its matching 3.3.5
@@ -92,8 +101,64 @@ server-side wire read/write order and semantics under the review rule above.
 AzerothCore is not a complete machine-readable
 protocol catalog and is not proof of client behavior for every path.
 
+## Supplemental parser evidence
+
+TrinityCore [WowPacketParser](https://github.com/TrinityCore/WowPacketParser),
+reviewed revision `bdb1f22f134a7b324b689aa0462677d7b5125dea`, supplements but
+never replaces mandatory wow_messages/AzerothCore comparison. The research
+checkout is temporary and not needed for normal tests. Record its exact
+build-12340 numeric opcode mapping and applicable parser version branch,
+functions, differences and rationale beside any saved fixture.
+
+A generic parser method can contain later-client layouts despite sharing a
+Wrath opcode name. Commented-out handlers and read-to-end stubs are not reviewed
+native layouts. Parser agreement is not a supplied original capture/disassembly,
+and does not automatically close a material native ambiguity.
+
+## Supplemental client and server research
+
+Additional read-only research pins, not normal build dependencies or replacements
+for mandatory two-source review:
+
+| Repository | Revision | Inspected evidence and limitations |
+| --- | --- | --- |
+| [TrinityCore, 3.3.5 branch](https://github.com/TrinityCore/TrinityCore/tree/3.3.5) | `92127cd6252edb96fbfa36540db0eba17d0031fa` | Applicable typed packet readers, including explicit empty `CompleteMovie::Read` where pinned AC has NULL. Later branches do not apply. |
+| [CMaNGOS WotLK](https://github.com/cmangos/mangos-wotlk) | `a8321d4f948ac2431e1f920b09102995167f6be4` | Protocol registrations and early KEEP_ALIVE handling; NULL/ignored bodies do not establish native absence or exact empty shape. |
+| [Whoa](https://github.com/whoahq/whoa) | `6923b07f6c6d3d923a20c9d866c7fcb3da443b17` | Build-12340 client reimplementation. `ClientLink::CmdAuthLogonChallenge` reads independent security blocks; `SRP6_Client::CalculateProof` separately checks parameter lengths. TODOs, incomplete readers and random-generation gaps prevent treating it as original native proof. |
+| [binana](https://github.com/thunderbrewhq/binana) | `722143ab4d4d007e05ca7e40b5403ceabd7f2cbf` | `profile/3.3.5a-windows-386` symbol/type catalog. Addresses locate original functions; names/prototypes are not disassembly or wire layouts. |
+| [WoW335a reverse-engineering journey](https://github.com/Sylian1337/WoW335a-Reverse-Engineering-Journey) | `0bcd3981e1e08241971f4f3f43f66a3fa9019df7` | Progress notes name reversed compound/movement handlers, but inspected notes do not supply those function bodies. Do not count a “reversed” progress label as inspected code. |
+
+Useful binana original-client VA locators (Windows x86 profile):
+
+- `Grunt__ClientLink__CmdAuthLogonChallenge`: `008CC3E0..008CC794`.
+- `Grunt__ClientLink__CmdAuthLogonProof`: `008CC7A0..008CC978`.
+- `Grunt__ClientLink__CmdAuthReconnectProof`: `008CCA50..008CCB3B`.
+- `CCommand_WorldTeleport`: `00407210..00407511`.
+- `OnResurrectRequest`: `006DBD00..006DBDED`.
+- `CGUnit_C__OnMonsterMove`: `0073C8E0..0073D2A0`.
+
+Original build-12340 Windows x86 executable was extracted from Internet Archive
+item WoW_3.3.5-12340 via ZIP member/range reads, **not executed**. Local SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`
+exactly matches sample catalog; size7,704,216 bytes. [Reproducible native login
+evidence](evidence/login-native-12340.md) records acquisition, identity and
+inspected instructions resolving proof lengths/nonzero reconnect keys/security/
+realm/transfer/survey boundaries. [Primitive evidence](evidence/wire-primitives-12340.md)
+adds calendar/NamedGuid/string findings. Other listed symbols remain locators
+until their instructions are inspected; executable acquisition is not exhaustive
+native review or capture proof. Earlier IPFS failures are no longer a blocker.
+
+[SPEC-008 published API review](evidence/srp-0.7-api.md) compares checkout source
+to Cargo-locked0.7.0. Source inspection records known API/panic behavior, not a
+requirement to harden/test upstream. Dependency panics are accepted and missing
+deterministic RNG hooks do not block handoff. No runtime panic probe is required.
+Checkout-only integrity/PIN/matrix modules do not become published APIs.
+
 ## Byte evidence
 
+Save research bytes under `tests/fixtures/spec_NNN/` as each contract is
+reviewed, following the [fixture convention](../tests/fixtures/README.md).
+Keep conflicting cases under `unresolved/`, not in accepted test inputs.
 Every capture or golden fixture should record build, direction, opcode/message,
 source, and any known conditions. Prefer client captures or independently
 constructed byte fixtures for wire compatibility. Never count agreement between

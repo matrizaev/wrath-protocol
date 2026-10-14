@@ -18,7 +18,7 @@ All `.wowm` paths are relative to the pinned gtker fork
 | Reference type | Wire contract / owning feature |
 | --- | --- |
 | `Guid` / `PackedGuid` | u64 LE / presence mask plus low-to-high octets; SPEC-009 |
-| `NamedGuid` | GUID plus conditional name contract; inspect helpers; SPEC-009 and users |
+| `NamedGuid` | Defective gtker shared abstraction for Wrath chat; SPEC-044 owns context-selected Guid/u32-sized names. SPEC-009 adds no universal NamedGuid codec; [native evidence](../docs/evidence/wire-primitives-12340.md). |
 | `CString` / `String` / `SizedCString` | NUL / byte-prefixed / explicit-size-NUL forms; exact prefix/terminator coverage per field; SPEC-009 |
 | `Bool` / `Bool32` | explicit underlying width; noncanonical input handling per field; SPEC-009 |
 | `DateTime` | packed u32 calendar bits, not Unix time/host timezone; SPEC-009 and calendar/presentation users |
