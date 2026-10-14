@@ -1,5 +1,8 @@
 //! Client logon and reconnect challenge request packets for login protocol 8.
 //!
+//! Wire messages: `CMD_AUTH_LOGON_CHALLENGE_Client` (C→S, opcode `0x00`) and
+//! `CMD_AUTH_RECONNECT_CHALLENGE_Client` (C→S, opcode `0x02`).
+//!
 //! Both complete packet layouts contain a four-byte opcode/protocol/body-length
 //! header followed by a fixed 30-byte body and a one-byte-length UTF-8 name.
 

@@ -14,6 +14,14 @@ instructions.
 - Add child modules only for a real cohesive subarea: independent codecs,
   substantial shared wire structures, or a focused error module. Split for
   cohesion and file size, not to make a facade around a single implementation.
+- Name child codec modules with concise, family-relative semantic names. Do not
+  repeat native opcode prefixes (`CMD_`, `CMSG_`, `SMSG_`, `MSG_`) or the owning
+  family name in module paths. Use `client.rs` / `server.rs` only when those
+  roles are unique; add only the shortest qualifier needed to distinguish
+  siblings. Put exact native packet name, direction and opcode in module-level
+  `//!` docs instead.
+  For example, `logon_proof/client.rs` documents
+  `CMD_AUTH_LOGON_PROOF_Client` (C→S, opcode `0x01`).
 - Keep family-owned errors at `<family>/error/mod.rs`; keep cross-family byte
   engine errors in `codec`. Re-export intended public types from owning family
   root; keep implementation details private.

@@ -1,4 +1,6 @@
 //! Server logon challenge reply packet and validated security values.
+//!
+//! Wire message: `CMD_AUTH_LOGON_CHALLENGE_Server` (S→C, opcode `0x00`).
 
 use std::fmt;
 
