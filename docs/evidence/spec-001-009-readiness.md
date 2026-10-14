@@ -26,7 +26,7 @@ hardening wow_srp internals is outside scope.
 | [004](../../specs/implemented/SPEC-004-login-reconnect-replies-and-proofs.md) | contract-reviewed / implemented | 18 | reconnect58+30*K; server success/failure-specific boundaries; 11 public codec tests |
 | [005](../../specs/implemented/SPEC-005-login-realm-lists.md) | contract-reviewed / implemented after handoff | 18 | protected footer/body; field-specific255 strings; raw metadata; body/count maxima |
 | [006](../../specs/implemented/SPEC-006-login-patch-transfer.md) | contract-reviewed / order-waiting at handoff | 15 | native transfer applicability; filename0..254; binary data and metadata |
-| [007](../../specs/SPEC-007-login-framing-and-dispatch.md) | contract-reviewed / order-waiting | 6 | all16 message-direction pairs/11 opcodes; allocation-free boundary inspection |
+| [007](../../specs/implemented/SPEC-007-login-framing-and-dispatch.md) | implemented | 6 | all16 message-direction pairs/11 opcodes; allocation-free boundary inspection |
 | [008](../../specs/SPEC-008-srp-and-integrity-boundary.md) | contract-reviewed / order-waiting | 12 | trusted public crypto APIs; protocol adaptation tests; known dependency panics documented and accepted |
 | [009](../../specs/SPEC-009-wire-primitives-and-bounds.md) | contract-reviewed / order-waiting, including008 | 49 | raw GUID/float/calendar/packed words; distinct strings; no false NamedGuid/Bool abstraction |
 

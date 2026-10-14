@@ -1,8 +1,8 @@
 # Protocol research fixtures
 
 Durable byte evidence for implementation plans. **Fixture files are data, not
-codec tests.** SPEC-007 is active; researching or saving later fixtures does not
-authorize later implementation.
+codec tests.** SPEC-007 is implemented and archived; researching or saving later
+fixtures does not authorize later implementation.
 
 ## Format and use
 

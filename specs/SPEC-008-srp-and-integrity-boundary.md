@@ -7,7 +7,7 @@ The user-approved trust policy accepts documented wow_srp panics and unavailable
 deterministic RNG hooks. They are not implementation or readiness blockers.
 [Public API and known panic cases](../docs/evidence/srp-0.7-api.md).
 
-Prerequisites: [SPEC-007](SPEC-007-login-framing-and-dispatch.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-007](implemented/SPEC-007-login-framing-and-dispatch.md). Numeric implementation order still applies.
 
 ## Goal
 

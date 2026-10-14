@@ -19,6 +19,18 @@ Fixed byte runs named in table: A/public key=00..1F; M/M1/M2=20..33; checksum=40
 | L007-UNKNOWN-OPCODE | [unknown-opcode.hex](unknown-opcode.hex) | 1 | Both directions UnknownOpcode FF immediately, not Incomplete. |
 | L007-WRONG-DIRECTION | [wrong-direction.hex](wrong-direction.hex) | 26 | C→S: WrongDirection opcode30 (only S→C); no child allocation. |
 
-## Required future public tests
+## Implemented public tests
 
-Each accepted packet: read asserts every field; write constructs independent public values and compares this literal; length matches exact bytes. Every strict packet prefix truncates (prefix API reports Incomplete without consumption); appended bytes are trailing in exact mode and excluded from consumed prefix. SPEC-007 concatenations instead assert each documented complete boundary and every split/reinspection. Malformed lengths/constants may reject before full packet exists; never require Incomplete after malformed status is knowable. Constructor max-plus-one cases are constructed values, not invented overflowing wire count octets. Arbitrary bytes plus structured boundary mutations must never panic. Feasibility precedes allocation/loops. Tests choose listed paths explicitly. No loader/codec/test is implemented by these data files; fuzz infrastructure remains absent.
+`tests/spec_007.rs` reads the named stream fixtures through public directional
+codecs. It verifies `01 09 03 09` as two-byte logon failure then reconnect
+failure; `01 04 34 12 03 09` as four-byte result-04 then two-byte reconnect
+failure; `04 44 33 22 11 00 02 00 32 34 32` as a ten-byte counted survey report
+whose data contains opcode-looking bytes followed by accept; and opcode-only
+accept/cancel plus nine-byte resume. Unknown `FF` and known opposite-direction
+`30`/`04` cases retain distinct errors. Exact mode rejects concatenations;
+prefix mode reports exact consumed boundaries. Every literal fixture from all
+prior payload specs is explicitly dispatched and split at every byte; all16 direction/opcode entries,
+representative same-direction cross-products, semantic fields, exact sizes,
+malformed framing selectors, malformed payload error mapping, incomplete
+payload fixtures, trailing fixtures, and arbitrary-input behavior are tested. No loader or
+oracle dependency is added. Fuzz infrastructure remains absent.

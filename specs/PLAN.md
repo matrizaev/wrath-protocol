@@ -1,8 +1,8 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-006 are implemented and archived;
-SPEC-007 is the active unimplemented spec. Higher-numbered specs remain
+admitted message direction. SPEC-001 through SPEC-007 are implemented and archived;
+SPEC-008 is the active unimplemented spec. Higher-numbered specs remain
 **unimplemented**.
 Specs describe the full work queue;
 creating them does not authorize parallel/out-of-order codecs.
@@ -38,7 +38,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-004](implemented/SPEC-004-login-reconnect-replies-and-proofs.md) | Login reconnect replies and proofs | 0 | 3 | 0 | implemented |
 | [SPEC-005](implemented/SPEC-005-login-realm-lists.md) | Login realm lists | 0 | 2 | 0 | implemented |
 | [SPEC-006](implemented/SPEC-006-login-patch-transfer.md) | Login patch-transfer messages | 0 | 5 | 0 | implemented |
-| [SPEC-007](SPEC-007-login-framing-and-dispatch.md) | Login framing and directional dispatch | 0 | 0 | 0 | unimplemented |
+| [SPEC-007](implemented/SPEC-007-login-framing-and-dispatch.md) | Login framing and directional dispatch | 0 | 0 | 0 | implemented |
 | [SPEC-008](SPEC-008-srp-and-integrity-boundary.md) | SRP and login-integrity boundary | 0 | 0 | 0 | unimplemented |
 | [SPEC-009](SPEC-009-wire-primitives-and-bounds.md) | Wire primitives and bounded codec errors | 0 | 0 | 0 | unimplemented |
 | [SPEC-010](SPEC-010-world-opcode-catalogs.md) | World opcode catalogs and direction metadata | 0 | 0 | 0 | unimplemented |
