@@ -36,7 +36,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - SMSG_MULTIPLE_MOVES and SMSG_COMPRESSED_MOVES require separately verified aggregate-size and per-mini-message length contracts. AzerothCore's mini-message u8 size excludes that size octet and includes u16 subopcode plus payload; gtker's self-size metadata must not be copied without verification.
 - The gtker mini opcode enum is not evidence that only four mini layouts exist. Inventory all native inner opcodes and their conditional payloads; preserve or explicitly reject safely bounded unknown inner messages. Compressed output needs verified stream boundaries and inflated-length semantics.
 - SMSG_MULTIPLE_PACKETS is catalog-only in the supplied gtker snapshot. Its subheader format/direction and nesting rules are blocked on evidence; do not reuse the mini-movement format by name analogy.
-- Require a documented compression dependency/security review before implementation: format/checksum support, maintained backend, panic/unsafe surface, output/work bounds, concatenated-stream behavior, and reproducible known vectors. Do not add a library speculatively.
+- Require a documented compression dependency/security review before implementation: format/checksum support, maintained backend, panic/unsafe surface, output-limit enforcement, concatenated-stream behavior, and reproducible known vectors. Do not add a library speculatively.
 
 ## Protocol boundary
 
@@ -51,7 +51,7 @@ literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
 - Independently construct zlib streams for empty, one-object, and multiple-object bodies; verify declared output length before decoding nested data.
-- Test truncated stream/checksum, extra compressed bytes, output shorter/longer than declared, decompression budget exhaustion, nested-size overflow, and inner packets crossing outer boundaries.
+- Test truncated stream/checksum, extra compressed bytes, output shorter/longer than declared, decompression output-limit exhaustion, nested-size overflow, and inner packets crossing outer boundaries.
 - Use two mini messages with different packed-GUID lengths and asymmetric counters; prove size exclusions and compressed/uncompressed semantic agreement against independent bytes.
 
 ## Evidence and completion gate

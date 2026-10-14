@@ -1,8 +1,8 @@
 # SPEC-001: Build-12340 login challenge requests
 
-Status: unimplemented. The approved architecture-bootstrap prerequisite is
-landed; native challenge codecs remain unimplemented and independent MSRV
-verification is unavailable. Bootstrap tests do not discharge packet acceptance.
+Status: unimplemented. Shared architecture foundations are available; native
+challenge codecs remain unimplemented. Bootstrap tests do not discharge
+packet acceptance.
 
 ## Goal
 
@@ -16,11 +16,10 @@ messages. Complete build-12340 login/world coverage, both directions, remains
 the project goal. Messages outside this spec remain unimplemented, not
 unsupported by design.
 
-## Phase 0: approved shared architecture bootstrap
+## Phase 0: shared architecture foundations
 
-The user's architecture/documentation/bootstrap request approves this prerequisite
-within the active spec. No spec is renumbered, no later feature is declared
-implemented, and native message ownership/field tables remain unchanged.
+Fixed-target metadata and structural checks support this active spec without
+implementing native packet behavior or later features.
 The binding decisions are in [docs/architecture.md](../docs/architecture.md);
 implementation status and reuse instructions are in
 [docs/bootstrap.md](../docs/bootstrap.md). Consumer adoption guidance is in
@@ -31,46 +30,34 @@ implementation status and reuse instructions are in
 - Shared `types::{CLIENT_BUILD, CLIENT_VERSION, LOGIN_PROTOCOL_VERSION}` constants
   for the already selected build 12340/version 3.3.5/login-8 target, without a
   version-negotiation abstraction or native codec claim.
-- A single `codec` facade with private implementation modules, reusable public
-  `Limits`, `Budget`, `Resource`, and `CodecError`.
-- Explicit caller allocation/work/depth limits; no implicit policy default.
-  Allocation/work charges are cumulative, include temporary logical requests,
-  and are not peak heap/RSS measurements. Successful charges remain spent after
-  later failure; failed combined charges change neither balance.
-- Checked count × allocation/work charging and nesting scopes that share credit,
-  restore depth on normal success/error, and preserve child typed errors. Wire
-  feasibility must still be checked separately by future codecs.
-- `thiserror` 2.x for the implemented shared errors; development-only
-  `cargo_metadata`, `syn` 2, and `toml` for real metadata/TOML/Rust-AST guards.
-  Dependency purpose/review is recorded in `docs/bootstrap.md`. Existing
-  `wow_srp` configuration and all authoritative lint/formatter levels stay intact.
+- Development-only `cargo_metadata`, `syn` 2, and `toml` for real
+  metadata/TOML/Rust-AST guards. Dependency purpose/review is recorded in
+  `docs/bootstrap.md`. Crypto features and lint/formatter policy follow `AGENTS.md`.
 - Structural enforcement for canonical layout, dependency/visibility boundaries,
   production test backdoors, lint guards, and macro/source bypasses; adversarial
   fixtures prove selected guard behavior. Explicit manual residual review remains.
-- A shared completion script and push/pull-request CI definitions, with separate
-  quality and exact-declared-MSRV jobs. Hosted execution/branch protection is not
+- A canonical `Makefile`. `make check` runs format, Clippy, tests/doctests and
+  rustdoc; `quality`, `fmt`, `clippy`,
+  `test`, `doc`, and `architecture` support focused checks. CI runs that same
+  full target in one quality job. Hosted execution/branch protection is not
   claimed by checking in workflows.
 
 ### Foundation acceptance
 
-- A public target-metadata test checks the selected constants. Public budget
-  tests exercise exact/zero/max limits, atomic failures, both
-  multiplication overflows, depth rejection without child invocation, shared
-  nested credit, restoration after child failure, typed sources, and an exhaustive
-  small charge matrix. No private-field or cursor-internals tests.
+- A public target-metadata test checks the selected constants.
 - Guard tests inspect the actual source graph and Cargo metadata/configuration,
   and reject synthetic violations of the listed contracts without requiring
   sibling repositories, services, or local oracle checkouts.
-- Run focused foundation/guard tests and the full completion gate. Report missing
-  MSRV/fuzz tools honestly. Do not move this spec to `implemented/` until native
-  challenge acceptance also passes; unavailable mandatory checks block all-green
-  completion.
+- Run focused foundation/guard tests and `make check`. Report unavailable checks
+  and absent fuzz infrastructure honestly. Do not move this spec to `implemented/`
+  until native challenge acceptance also passes; unavailable mandatory checks
+  block all-green completion.
 
 No native codec/framing/crypto/compression rule is implemented in Phase 0, so its
-ledger/structural tests are not two-source wire compatibility evidence. The manual
-two-source gate below remains mandatory before native challenge implementation.
-Private byte cursors/writers will be added to `codec` with their first actual
-codec use; do not add unused methods or public parser-framework stubs now.
+foundation/structural tests are not two-source wire compatibility evidence. The
+manual two-source gate below remains mandatory before native implementation.
+Private byte cursors/writers and their typed errors land in `codec` with their
+first actual codec use; do not add unused methods or public parser-framework stubs.
 Advanced wire types/helpers remain owned by SPEC-009 in normal order. That spec
 extends these shared foundations rather than replacing or duplicating them.
 
@@ -88,8 +75,8 @@ extends these shared foundations rather than replacing or duplicating them.
 - Byte-slice decoding of exactly one complete request, including its opcode;
   encoding of the same complete request; observable encoded length.
 - Build/protocol validation, checked lengths, lossless metadata, and typed
-  errors. Reuse the approved shared codec/budget foundations; no additional
-  third-party dependency is needed for the native challenge codec.
+  errors. Introduce shared checked byte helpers in `codec` and `thiserror` 2.x
+  with implemented errors; no other new dependency is needed for this codec.
 
 ### Excluded
 
@@ -291,8 +278,8 @@ Exercise both variants, not only a shared private helper:
   Preserve a minimal reproducer if valid fixture behavior disagrees; resolve
   the discrepancy before declaring this spec implemented.
 - Apply the binding architecture and shared foundations. Run architecture and
-  public-budget tests alongside focused codec tests; use `bash scripts/check.sh`
-  for the full gate, including independent declared-MSRV verification.
+  fixed-target tests alongside focused codec tests; use `make check` for the
+  full gate.
 - Run focused codec tests, `cargo +nightly fmt --all --check`,
   `cargo clippy --all-targets --all-features -- -D warnings`,
   `cargo test --all-features`, and

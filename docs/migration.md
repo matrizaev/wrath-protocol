@@ -62,8 +62,7 @@ Prefer coarse login/world cutovers where practical. If a temporary mixed body-co
 bridge is necessary, own it in Rustshire and select the implementation explicitly
 by opcode before body decoding. Do not decrypt/consume headers twice or fall back
 to an old decoder after a new decoder reports malformed input. Legacy paths retain
-their existing limitations and do not count as new library coverage or budgeting
-assurance. No full dual-provider framework belongs in the library.
+their existing limitations and do not count as new library coverage. No full dual-provider framework belongs in the library.
 
 ## Transport contract
 
@@ -71,11 +70,12 @@ Preserve Rustshire's existing plaintext queue and single actual-send-order write
 Use prepared-frame opcode/header/wire/storage metadata instead of reparsing bytes
 or relying on ambiguous `server_size()` arithmetic.
 
-Admission credit must cover preparation/storage before allocation. Ordinary packets
-can preflight exact sizes. Compression needs a reviewed upper bound/available
-budget, single preparation, then exact size; do not compress twice. Expanded-input
-budgeting must happen during decoding, not only after receiving a decoded value.
-Keep queue retained-storage accounting distinct from cumulative codec charges.
+Rustshire admission credit must cover preparation/storage before allocation.
+Ordinary packets can preflight exact sizes. Compression needs a reviewed upper
+bound for admission, single preparation, then exact size; do not compress twice.
+Decoding enforces an explicit decompression output limit during expansion, not
+after receiving a decoded value. Retained queue/storage accounting stays in
+Rustshire.
 
 Required migration regressions include:
 

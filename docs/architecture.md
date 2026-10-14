@@ -19,7 +19,7 @@ and specs. Consumer-specific adoption belongs in [migration.md](migration.md).
 | A03 | No socket, runtime, session, or application ownership | Reusable across servers, clients, captures, and tools |
 | A04 | Owned messages by default; borrowed input and observations | Safe queue/thread ownership without pervasive lifetime APIs |
 | A05 | Prepare plaintext before queueing; encrypt in actual send order | Scheduling must not desynchronize header crypto |
-| A06 | One shared codec kernel and caller resource ledger | No feature-local cursors, hidden caps, or independent nested budgets |
+| A06 | Shared checked byte helpers introduced with actual codec use | Avoid duplicated cursors and endian utilities |
 | A07 | Lossless wire types; gameplay interpretation outside | Native validity is not application eligibility |
 | A08 | Sparse raw update fields with named views | Preserve unknown indices and explicitly present zero values |
 | A09 | Hand-maintained types/codecs and static directional dispatch | No generators, plugins, or production reference dependency |
@@ -56,9 +56,8 @@ Introduce these modules only as their approved behavior becomes necessary:
 src/
 ├── lib.rs
 ├── codec/
-│   ├── mod.rs              public errors, limits, budget; private byte engine
-│   ├── error/mod.rs
-│   ├── budget/mod.rs
+│   ├── mod.rs              shared errors and private byte engine
+│   ├── error/mod.rs        concrete byte-engine failures
 │   ├── reader/mod.rs       crate-private checked byte cursor
 │   └── writer/mod.rs       crate-private checked output buffer
 ├── types/mod.rs            cross-family wire primitives and representations
@@ -107,10 +106,11 @@ into every payload codec.
 
 ## Shared codec kernel
 
-All features reuse `codec`. No local byte cursor, endian helpers, allocation
-ledger, or alternative generic reader/writer abstraction inside a feature.
-Add a needed primitive to the common kernel under the active spec, then reuse it.
-Do not preimplement later native wire types to avoid numeric implementation order.
+All features reuse `codec`. No local byte cursor, endian helpers, or alternative
+generic reader/writer abstraction inside a feature. Introduce the module and
+needed primitives with their first actual codec use under the active spec, then
+reuse them. Do not preimplement later native wire types to avoid numeric
+implementation order.
 
 ### Byte engine
 
@@ -120,8 +120,8 @@ or numeric values, using checked offsets and slice access. Failed reads do not
 advance the cursor. No unchecked indexing, native-layout struct casts, `unsafe`,
 or globally assumed string encoding.
 
-The private writer builds caller-budgeted output with checked lengths and
-fallible reservation. Validate sizes/capacity before appending; a failed append
+The private writer builds output with checked lengths and fallible reservation.
+Validate sizes/capacity before appending; a failed append
 must not silently leave an undocumented prefix. Return owned bytes only after
 successful completion. Any buffer-reuse API must separately document effects
 on length, contents, capacity, and retry safety.
@@ -132,47 +132,37 @@ packing rules still require feature evidence and exact-byte fixtures.
 
 ### Errors
 
-`codec::CodecError` is the shared infrastructure error, extended only for concrete
-implemented needs. Feature/framing/algorithm errors belong to their owning
-modules and preserve common errors and dependency failures as typed sources.
+Introduce shared byte-engine errors in `codec` only for concrete implemented
+failures. Feature/framing/algorithm errors belong to their owning modules and
+preserve shared errors and dependency failures as typed sources.
 Do not flatten failures into strings or invent one placeholder mega-enum.
 Public extensible error/dispatch enums are non-exhaustive where future coverage
 adds cases; layout selectors have their own explicit native unknown-case rule.
 
 Keep these distinctions: truncation, trailing bytes, inconsistent lengths,
 unknown opcode, known-but-unimplemented codec, wrong direction, malformed value,
-unsupported layout, resource exhaustion, allocation failure, decompression
-failure, and cryptographic verification failure. Retain raw offending values
-where appropriate. Library-unimplemented and application-unhandled are different.
+unsupported layout, decompression output-limit exhaustion, allocation failure,
+decompression failure, and cryptographic verification failure. Retain raw offending
+values where appropriate. Library-unimplemented and application-unhandled are
+different.
 
-### Resource accounting
+### Wire bounds and decompression
 
-`codec::Limits` and `codec::Budget` are the single resource ledger. There are no
-implicit defaults or application-specific caps. Create one budget per top-level
-operation; all lists, nested structures, and compression paths share it.
+Each codec documents evidenced lengths, count widths, conditional fields, and
+nested byte boundaries. Check offsets, count × element size, and encoded lengths
+with checked arithmetic before allocation or iteration. Variable-sized elements
+must fit their enclosing payload; remainder arrays must consume bytes per item.
+Validate wire feasibility independently of allocation capacity.
 
-- Allocation/work charges are cumulative and monotonic, including temporary
-  requests. Dropping storage does not refund credit. This conservative policy
-  is not a peak-heap/RSS measurement or wall-clock timeout.
-- Charge before allocation/iteration/expansion. Derive storage charges from the
-  requested representation, not merely compressed or wire length. Count × size
-  and count × work use checked arithmetic.
-- A combined failed charge changes neither balance. Successful charges remain
-  spent if later parsing/allocation fails. Discard the ledger when the top-level
-  operation ends; do not reset it for children or retry claims.
-- Nesting measures concurrent child entries, with top-level depth zero. Depth is
-  restored on normal success/error returns; spent credit remains spent.
-- Every codec documents its numeric cost model, wire feasibility checks, input/
-  output limits, nesting, and aggregate requests. The ledger is not an allocator
-  and cannot bound code that fails to charge itself.
-- Caller queue accounting is separate: account retained storage/capacity and
-  pending frames without double-counting or confusing it with cumulative codec
-  charges. Shared budgeting does not promise total process-memory accounting.
+Compression enforces an explicit output limit during expansion, not after
+allocating the result. Check declared output length before expansion and actual
+length afterward. A caller-selected output limit is distinct from native wire
+validity; its exhaustion has a distinct typed error. Envelope specs establish
+admitted nesting and inner packet boundaries from native evidence.
 
-Native width/framing constraints and caller limits are separate. Budget failure
-is not evidence of malformed input. Never copy an oracle server's resource cap
-into native validity. Check count feasibility against remaining wire bytes even
-when a caller supplies large resource limits.
+Callers own queue/storage accounting, connection quotas, scheduling, and timeouts.
+Never copy an oracle server's resource cap into native validity. Add further
+limits only for concrete implemented behavior justified in its owning spec.
 
 ## Payload and dispatch APIs
 
@@ -212,8 +202,8 @@ storage-accounting observations. Consumers do not recover opcodes by indexing
 serialized headers or duplicating short/extended-header parsing.
 
 Preparation validates representation, performs checked size/capacity work, and
-serializes before irreversible cipher advancement. A caller admits/prepares
-under its budget and queues the plaintext frame by ownership. One writer seals
+serializes before irreversible cipher advancement. A caller applies its admission
+policy and queues the prepared plaintext frame by ownership. One writer seals
 headers in actual send order immediately before socket transmission. Do not
 pre-encrypt scheduled frames, share/clone stream cipher progress, or maintain
 two independent framing/crypto owners on one stream.
@@ -224,9 +214,9 @@ contracts must state recovery requirements, not imply retry safety after state
 advancement. Successive packets and short/extended headers need independent tests.
 
 Ordinary payload size calculations must agree with serialization. Exact compressed
-length generally requires compression: prepare once under a shared budget, then
-expose measured size. Do not compress twice merely to satisfy a universal size
-trait, or label an upper bound as exact. Queue admission may reserve a reviewed
+length generally requires compression: prepare once, then expose measured size.
+Do not compress twice merely to satisfy a universal size trait, or label an upper
+bound as exact. Queue admission may reserve a reviewed
 upper bound or supply available credit before preparation; the library does not
 own the reservation, queue, or scheduler.
 
@@ -235,8 +225,8 @@ plus `wrath-header`. Secret/key/cipher wrappers provide redacted `Debug`, never
 secret-bearing diagnostics or derived duplication of live cipher state.
 Never implement crypto by hand. Additional primitives require
 an implemented spec and security/dependency review. Compression must specify
-format, boundaries, checksum/trailing rules, nesting, expanded size, and work
-before adding a backend. Representation is not authentication verification.
+format, boundaries, checksum/trailing rules, admitted nesting, and enforced output
+limits before adding a backend. Representation is not authentication verification.
 
 ## Wire values and update fields
 
@@ -284,9 +274,11 @@ checkouts. Fuzz targets/smoke commands accompany decoder/compression work throug
 approved scope; absent fuzzing must be reported, not claimed.
 
 `AGENTS.md` and Cargo lint policy remain authoritative. Nightly formatting,
-all-target Clippy with warnings denied, tests/doctests, warning-free rustdoc,
-and independent declared-MSRV checking form the completion gate. Supported
-feature combinations require explicit matrix checks when approved features exist.
+all-target Clippy with warnings denied, tests/doctests and warning-free rustdoc
+form the completion gate. The root `Makefile` is its sole definition:
+`make check`, also used by CI. Checks use the installed compiler.
+Supported feature combinations require explicit matrix checks when approved
+features exist.
 Production behavior has one path; test predicates may gate only external test
 modules/support and the root lint-policy exception. No unapproved lint weakening.
 
@@ -294,6 +286,6 @@ Structural guards use Cargo metadata, parsed TOML, and Rust ASTs, not source-lin
 or documentation matching. Compiler visibility/lints complement them. They are
 not a full Rust name resolver, macro-expansion proof, evidence-review system, or
 proof of resource bounds. Review re-exported capabilities, aliases/shadowing,
-non-expression macro grammars/expansions, cost models, and invariant protection
+non-expression macro grammars/expansions, wire bounds, and invariant protection
 manually. CI definitions do not prove hosted runs or branch protection; maintainers
-must require both configured gate jobs before merging.
+must require the configured quality job before merging.

@@ -29,16 +29,16 @@ not feature-local decisions.
 
 - Canonical owning family and cohesive feature modules:
 - Existing shared `codec` helpers/types reused; necessary additions only:
-- One `codec::Budget` shared across the top-level operation and all children:
-- Numeric allocation/work/depth cost model and separate wire feasibility:
+- Evidenced lengths/counts, checked arithmetic, and nested byte boundaries:
+- Decompression output limits, where relevant:
 - Concrete owned message types, coupled invariants, and explicit body/packet/frame API:
 - Typed owning errors retaining shared/dependency sources and raw values:
 - Framing/envelope/crypto preparation boundaries and failure progress, where relevant:
 - Dependencies/features/targets requiring concrete review and guard/matrix updates:
 - Architectural deviations needing explicit user approval (none by default):
 
-No feature-local generic byte engine, resource ledger, hidden cap, runtime/session
-framework, generated source, or production oracle dependency. Advanced helpers
+No feature-local generic byte engine, hidden cap, runtime/session framework,
+generated source, or production oracle dependency. Advanced helpers
 land only in numeric order; the shared bootstrap is not completion of later specs.
 
 ## Wire contract
@@ -73,7 +73,7 @@ candidates do not automatically establish a compatible wire contract.
 - Reviewed resolution and required independent evidence for each blocker:
 - Known-oracle-defect IDs and named local byte regressions:
 - Manual two-source review completed; automation must not be claimed unless implemented:
-- Required project checks from `AGENTS.md` and `bash scripts/check.sh`, including architecture and independent MSRV checks:
+- Required project checks from `AGENTS.md` and `make check`, including architecture tests:
 - Decoder arbitrary-input tests, fuzz target/smoke run, and explicitly reported unavailable infrastructure:
 - Coverage statuses, reviewed field tables and local fixture IDs to update:
 

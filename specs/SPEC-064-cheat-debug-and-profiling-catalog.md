@@ -120,7 +120,7 @@ literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
 - Every admitted request and response requires independent literal bytes and direction/build provenance, including multi-record debug replies.
-- Test count/length/terminator/selector errors and budget limits on large profiling/object/geometry data without guessing a format.
+- Test count/length/terminator/selector errors and payload feasibility before allocation or iteration on large profiling/object/geometry data without guessing a format.
 - Audit all assigned slots for codec evidence or a reviewed non-native classification, with no blanket STATUS_NEVER exclusion.
 
 ## Evidence and completion gate

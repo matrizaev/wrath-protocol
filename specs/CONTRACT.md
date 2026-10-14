@@ -1,7 +1,7 @@
 # Shared build-12340 specification contract
 
 Applies to all feature work. SPEC-001 retains its explicit request contract and
-independent byte fixtures, plus the approved shared-architecture prerequisite.
+independent byte fixtures, plus shared architecture foundations.
 This document describes shared codec requirements, not server behavior or an
 additional numbered feature. [Architecture](../docs/architecture.md) is binding;
 [bootstrap](../docs/bootstrap.md) records actual reusable infrastructure.
@@ -89,18 +89,17 @@ subcommands and cryptographic support for this reason.
 - One standalone crate with canonical `codec`, `types`, `login`, `world`, `crypto`,
   and `compression` root families. Introduce only needed modules; no alternative
   architecture/ownership choices inside feature specs.
-- Reuse `codec::{Budget, Limits, CodecError, Resource}`. Add missing private
-  reader/writer primitives to `codec` with actual approved uses. No local cursor,
-  endian utility library, resource ledger, or public parser framework.
+- Introduce private reader/writer primitives and typed errors in `codec` with
+  their first actual approved uses, then reuse them. No local cursor, endian
+  utility library, or public parser framework.
 - Owned decoded messages by default, borrowed input/accessors, static directional
   dispatch. Explicit body/packet/frame length coverage; gameplay adapters outside.
 - Frame preparation happens before irreversible cipher state; actual send-order
   header encryption remains separate from consumer queues/scheduling. Compressed
-  output is prepared once under budget before exposing exact size.
-- One budget per top-level operation and all children. Atomic failed charges,
-  monotonic successful allocation/work charges including temporaries, and restored
-  nested depth. Document logical cost models separately from retained queue/RSS
-  accounting; the shared ledger cannot bound uncharged code.
+  output is prepared once before exposing exact size.
+- Validate lengths/counts against the enclosing byte boundary before allocation
+  or iteration. Nested codecs stay within that boundary. Caller queue/storage
+  accounting and connection quotas remain outside the library.
 - Update fields use a sparse raw-word core plus named views. Unknown representable
   indices and explicitly present zeros are preserved; no gameplay defaults.
 - Architecture/Cargo/AST checks run with normal tests. Manual evidence, macro,
@@ -150,12 +149,14 @@ subcommands and cryptographic support for this reason.
 
 - Check count × element size and all offsets against available bytes before
   allocation or iteration. Remainder arrays must make progress per element.
-- Resource budgets may be explicit caller configuration. Budget rejection must
-  be distinct from malformed input, not a hidden gameplay or server-policy cap.
-  The representable wire maximum follows field widths and framing limits.
+- The representable wire maximum follows field widths and framing limits, not
+  hidden gameplay or server-policy caps. Additional limits need a concrete
+  implemented use and justification in the owning spec.
 - Compression must state zlib/raw-DEFLATE choice, compressed-region boundaries,
-  declared output size, checksum handling, trailing-stream rules, and output/
-  nesting/work limits. Check lengths before and after decompression.
+  declared output size, checksum handling, trailing-stream rules, admitted nesting,
+  and an explicit output limit enforced during expansion. Check lengths before
+  and after decompression. Caller-selected output-limit exhaustion is distinct
+  from malformed wire input.
 - SRP and Wrath header cryptography use crates.io `wow_srp` 0.7 with default
   features disabled and `srp-default-math` plus `wrath-header`. Never implement
   cryptography by hand. Additional crypto/compression libraries require a
@@ -165,7 +166,8 @@ subcommands and cryptographic support for this reason.
   PIN/matrix/authenticator data can be represented without inventing their
   verification algorithms or account policy.
 - Unknown opcodes, known-but-not-yet-implemented opcodes, wrong directions,
-  malformed payloads, unsupported layouts, resource limits, decompression
+  malformed payloads, unsupported layouts, decompression output limits, allocation
+  failures, decompression
   errors, and cryptographic verification failures remain distinguishable.
 
 ## Acceptance matrix for every admitted message/direction
@@ -189,7 +191,8 @@ subcommands and cryptographic support for this reason.
    ignored reference checkouts or a running game server/client.
 
 Run focused public codec and architecture tests while iterating. The full shared
-gate is `bash scripts/check.sh`, including independent declared-MSRV verification.
+gate is `make check`: nightly formatting, Clippy, tests including architecture,
+and warning-free rustdoc using the installed compiler.
 Before completion run
 `cargo +nightly fmt --all --check`,
 `cargo clippy --all-targets --all-features -- -D warnings`,

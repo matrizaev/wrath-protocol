@@ -20,19 +20,4 @@ jobs:
           rustup toolchain install nightly --profile minimal --component rustfmt
           rustup default stable
       - name: Format, Clippy, tests (including architecture), rustdoc
-        run: bash scripts/check.sh quality
-
-  msrv:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-      - name: Install declared MSRV
-        run: |
-          MSRV=$(python3 -c 'import pathlib, tomllib; print(tomllib.loads(pathlib.Path("Cargo.toml").read_text())["package"]["rust-version"])')
-          rustup toolchain install "$MSRV" --profile minimal
-      - name: Resolve lockfile then check every target on declared MSRV
-        run: |
-          cargo generate-lockfile
-          bash scripts/check.sh msrv
+        run: make check

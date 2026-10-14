@@ -5,13 +5,12 @@
 //! Callers own sockets, session orchestration, application policy, and conversions
 //! between protocol values and application types.
 //!
-//! Shared [`codec`] resource accounting and typed failures are available. Native
-//! message codecs remain unimplemented; these foundations do not imply packet
-//! compatibility or a completed protocol surface.
+//! Fixed-target metadata is available in [`types`]. Native message codecs remain
+//! unimplemented; these constants do not imply packet compatibility or a completed
+//! protocol surface.
 
 #![forbid(unsafe_code)]
 // Cargo.toml allows `disallowed_macros` so tests can assert; enforce it for production here.
 #![cfg_attr(not(test), deny(clippy::disallowed_macros))]
 
-pub mod codec;
 pub mod types;

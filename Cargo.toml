@@ -2,7 +2,6 @@
 name = "wrath-protocol"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.99"
 description = "Hand-maintained client/server protocol for Wrath of the Lich King 3.3.5a build 12340"
 
 [lib]
@@ -14,7 +13,6 @@ wow_srp = { version = "0.7", default-features = false, features = [
     "srp-default-math",
     "wrath-header",
 ] }
-thiserror = "2"
 
 [dev-dependencies]
 cargo_metadata = { version = "0.23", default-features = false }

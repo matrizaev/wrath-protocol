@@ -40,7 +40,7 @@ Reference status: corrected in `c649e09477`; local codec status: unimplemented.
 | ENTER_CYCLE selected animation; animation ID was `u32` | Only ANIMATION selects `u8` ID + `u32` start time; `MM-ENTER-CYCLE`, `MM-ANIMATION` |
 | Smooth paths passed through packed-path helper | Either FLYING or CATMULLROM selects count full vectors; test each bit, both and unrelated bits; `MM-FULL` |
 | Packed offsets decoded without correct sign/fraction semantics | Full destination first, then signed 11/11/10-bit quarter-unit midpoint offsets; `MM-LINEAR-SIGNED` |
-| Count/allocation or tail handling relied on permissive helpers | Check remaining bytes and budgets before allocation; every strict prefix, oversized count, trailing bytes and failed-write effects |
+| Count/allocation or tail handling relied on permissive helpers | Check count arithmetic and remaining bytes before allocation; every strict prefix, oversized count, trailing bytes and failed-write effects |
 
 Reference evidence:
 
@@ -282,15 +282,10 @@ reference emitted pre-existing unused/dead-code warnings. These runs establish
 reference regression behavior only, not native capture validation or local
 codec coverage. Reference checkout remains clean.
 
-At the time of this reference review, local formatting, Clippy, Cargo tests and
-warning-denied rustdoc passed with zero local tests. The later
-[architecture bootstrap](../docs/bootstrap.md) adds local foundation/structural
-tests, not native codec coverage or these oracle-defect regressions.
-Separate declared-version verification via
-`cargo +1.99 check --all-targets --all-features --locked` remains blocked because
-the named `1.99` toolchain is not installed, although current stable reports 1.99.0.
-No independent MSRV or fuzz assurance is claimed; structural-guard scope and its
-manual residual obligations are recorded in the bootstrap document.
+Local fixed-target and structural tests are not native codec coverage or these
+oracle-defect regressions. Current completion checks run through `make check`.
+See the [bootstrap document](../docs/bootstrap.md) for gate coverage and
+structural/manual scope. No fuzz or native codec assurance is claimed.
 
 ## Remaining discrepancies and closure
 

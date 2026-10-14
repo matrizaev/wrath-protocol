@@ -155,7 +155,7 @@ fn crypto_primitives_and_layer_dependencies_have_single_owners() {
         .contains(&"body-boundary")
     );
     assert_clean("use crate::crypto::HeaderCipher;", &["world", "framing"]);
-    assert_clean("use crate::codec::Budget;", &["types"]);
+    assert_clean("use crate::codec::error::ReadError;", &["types"]);
     assert!(rules("use super::world::Opcode;", &["codec"]).contains(&"layer-boundary"));
     assert!(
         rules(
@@ -174,7 +174,7 @@ fn root_and_byte_engine_visibility_cannot_drift() {
         rules("pub use self::reader::Reader as PacketReader;", &["codec"])
             .contains(&"codec-visibility")
     );
-    assert_clean("pub use self::budget::Budget;", &["codec"]);
+    assert_clean("pub use self::error::ReadError;", &["codec"]);
 }
 
 #[test]

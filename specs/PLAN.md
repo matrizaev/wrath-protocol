@@ -5,8 +5,8 @@ admitted message direction. All specs below are **unimplemented**. Existing
 SPEC-001 remains the only active implementation spec. Later specs describe the
 full work queue; creating them does not authorize parallel/out-of-order codecs.
 
-SPEC-001 includes the approved architecture-bootstrap prerequisite: shared typed
-errors/resource accounting, AST/Cargo guards and completion/CI configuration.
+SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
+guards and completion/CI configuration.
 This is not native packet coverage or completion of SPEC-009. Feature work must
 reuse the binding [architecture](../docs/architecture.md) and
 [available foundations](../docs/bootstrap.md); no feature-local architecture fork.

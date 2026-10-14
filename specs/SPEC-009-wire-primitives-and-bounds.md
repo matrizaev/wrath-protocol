@@ -10,9 +10,9 @@ Prerequisites: [SPEC-008](SPEC-008-srp-and-integrity-boundary.md). Numeric imple
 ## Goal
 
 Extend reusable fixed-build wire representations without leaking application
-policy into payload codecs. Shared resource/error infrastructure is bootstrapped
-in SPEC-001; basic private byte helpers land with their first earlier codec use.
-Reuse and extend `codec`, never replace it or create a feature-local equivalent.
+policy into payload codecs. Basic private byte helpers and their typed errors
+land with their first earlier codec use. Reuse and extend `codec`, never replace
+it or create a feature-local equivalent.
 This spec remains unimplemented: GUID/string/vector/nonstandard-width and other
 native primitive behavior still needs its own reviewed evidence and fixtures.
 
@@ -30,8 +30,8 @@ reference-code dependency or ongoing source generator.
 The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- Extend the shared private `codec::reader`/`codec::writer` for little-endian integers including signed/nonstandard-width values, big-endian frame lengths, IEEE-754 f32 words, fixed bytes, full u64 GUIDs, and packed GUIDs. Do not introduce a second cursor, generic parser framework, error ledger, or resource policy.
-- Use `codec::{Budget, Limits, CodecError, Resource}` and the binding [architecture](../docs/architecture.md). Forward one budget through nested operations and document each primitive's cost/failure effects.
+- Extend the shared private `codec::reader`/`codec::writer` for little-endian integers including signed/nonstandard-width values, big-endian frame lengths, IEEE-754 f32 words, fixed bytes, full u64 GUIDs, and packed GUIDs. Do not introduce a second cursor or generic parser framework.
+- Follow the binding [architecture](../docs/architecture.md). Check lengths/counts against the enclosing input before allocation or iteration, preserve nested byte boundaries, and document each primitive's failure effects.
 - Packed GUID: one presence-mask byte followed by selected GUID octets from least to most significant. Zero is mask 00; bit 7 selects the high octet. Accept or explicitly document noncanonical present-zero octets; canonical encoding may use a shorter mask.
 - Distinguish raw NUL-terminated strings, u8-length-prefixed strings, and sized-NUL string forms. Document whether each size includes its terminator. Raw string storage does not globally require UTF-8.
 - Named GUIDs, packed calendar time, vectors, 32-bit numeric spell/item/money fields, counted/remainder arrays, sentinel arrays, and specialized masks need explicit wire types. WIRE-TYPES.md inventories their reference declarations, not application invariants.

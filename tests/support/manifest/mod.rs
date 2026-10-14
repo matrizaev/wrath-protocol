@@ -227,7 +227,6 @@ fn dependencies(package: &Package) {
                             BTreeSet::from(["srp-default-math", "wrath-header"])
                         );
                     }
-                    "thiserror" => assert_eq!(dependency.req.to_string(), "^2"),
                     other => panic!("unreviewed production dependency: {other}"),
                 }
             }
@@ -237,7 +236,7 @@ fn dependencies(package: &Package) {
             _ => panic!("build/unknown dependencies need explicit approval"),
         }
     }
-    assert_eq!(normal, BTreeSet::from(["thiserror", "wow_srp"]));
+    assert_eq!(normal, BTreeSet::from(["wow_srp"]));
     assert_eq!(
         development,
         BTreeSet::from(["cargo_metadata", "syn", "toml"])

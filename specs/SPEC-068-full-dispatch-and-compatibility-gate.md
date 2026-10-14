@@ -45,7 +45,7 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 - Check one-to-one feature ownership and complete per-direction fixture matrix for every admitted login/world message; no unresolved or opaque-only support row may remain.
 - Run independent native-client sequence/capture comparisons for login, reconnect, realm list, world auth, character operations, updates/movement and each available feature; exercise client and server codecs, not only server output.
-- Malformed-input/property regression suite covers all selectors, masks, counts, compression budgets, encrypted extended headers and concatenated frames. Normal tests need no ignored checkouts.
+- Malformed-input/property regression suite covers all selectors, masks, counts, decompression output limits, encrypted extended headers and concatenated frames. Normal tests need no ignored checkouts.
 - Run all project quality gates and retain reproducible audit counts, exclusions and fixture provenance before declaring complete build-12340 support.
 
 ## Evidence and completion gate

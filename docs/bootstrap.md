@@ -2,7 +2,7 @@
 
 The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
-The bootstrap is the user-approved prerequisite phase of
+The bootstrap is the prerequisite phase of
 [SPEC-001](../specs/SPEC-001-login-challenge-requests.md), not a new implementation
 order or completed protocol feature. SPEC-001 remains active and unimplemented.
 
@@ -11,22 +11,14 @@ order or completed protocol feature. SPEC-001 remains active and unimplemented.
 | Foundation | Location | Implemented contract |
 | --- | --- | --- |
 | Fixed target | `types::{CLIENT_BUILD, CLIENT_VERSION, LOGIN_PROTOCOL_VERSION}` | Build 12340, version 3.3.5, login 8; no version negotiation |
-| Shared errors | `src/codec/error/mod.rs` | Typed size overflow and resource exhaustion; raw amounts retained |
-| Explicit limits | `codec::Limits` | Allocation bytes, work units, nesting; no default policy caps |
-| Shared ledger | `codec::Budget` | Atomic multi-resource charges, checked element arithmetic, shared child credit, depth restoration |
-| Public API tests | `tests/budget.rs`, `tests/target.rs` | Ten ledger tests plus one target check; 8,100 small charge combinations, overflow/maxima, failure effects and typed sources |
+| Public API test | `tests/target.rs` | Fixed build, client version, and login protocol constants |
 | Structural guards | `tests/architecture.rs`, `tests/support/` | Twelve tests: real repository checks and adversarial guard fixtures |
-| Completion command | `scripts/check.sh` | Nightly formatting, Clippy, tests/doctests, rustdoc, independent declared-MSRV check |
-| Hosted CI definition | `.github/workflows/check.yml` | Separate `quality` and `msrv` jobs for push and pull requests |
+| Completion command | `Makefile`: `make check` | Sole gate definition: nightly formatting, Clippy, tests/doctests and rustdoc |
+| Hosted CI definition | `.github/workflows/check.yml` | One quality job running `make check` on push and pull requests |
 
 No native packet, opcode catalog, byte cursor/writer, header framer/cipher wrapper,
 compression backend, or update mask is implemented by this bootstrap. Do not
 report foundation tests as native compatibility coverage.
-
-The ledger is implemented accounting, not automatic enforcement of an absent
-codec. Each future codec must prove wire feasibility and actually charge its
-allocation/work paths. Cumulative allocation requests deliberately differ from
-retained queue storage and total process memory.
 
 ## Implementer checklist
 
@@ -37,16 +29,16 @@ retained queue storage and total process memory.
    before native codec/framing work. Record revisions/functions, comparisons,
    decisions, independent bytes, and material unresolved gaps in the owning spec.
 3. Place code in its canonical family. Feature-private helper files are allowed;
-   alternative generic cursors, endian utilities, budgets, framing, crypto,
-   and compression implementations are not.
-4. Reuse fixed-target constants from `types` and
-   `codec::{Budget, Limits, CodecError, Resource}`. Document one top-level
-   cost model and forward the same budget through every child. Check count
-   feasibility separately; `charge_elements` does not inspect wire bytes.
-5. Add missing byte primitives to private `codec::reader`/`codec::writer` when
-   the first approved codec uses them. Add no unused primitive methods, public
-   parser framework, or stub functions. Extend common errors for actual needs;
-   feature-specific errors retain typed common/dependency sources.
+   alternative generic cursors, endian utilities, framing, crypto, and compression
+   implementations are not.
+4. Reuse fixed-target constants from `types`. Document evidenced lengths, count
+   widths, and conditional/nested boundaries. Check count and length feasibility
+   against available bytes before allocation or iteration. Enforce decompression
+   output limits during expansion where relevant.
+5. Introduce private `codec::reader`/`codec::writer` helpers with their first
+   approved codec use, then extend them as needed. Add no unused primitive methods,
+   public parser framework, or stub functions. Introduce shared errors only for
+   implemented failures; feature errors retain typed shared/dependency sources.
 6. Define owned validated packet types and direction-explicit entry points.
    Encode body/packet/frame length coverage explicitly. Protect coupled
    flag/content/count invariants; leave application interpretation outside.
@@ -55,7 +47,7 @@ retained queue storage and total process memory.
    fuzz targets and reproducible smoke commands through approved decoder scope;
    record any absent fuzz infrastructure explicitly.
 8. Run focused tests, then the full completion command. Review macro expansions,
-   visibility/re-exports, cost models, wire evidence, and failure effects manually.
+   visibility/re-exports, wire bounds, evidence, and failure effects manually.
    Do not change guards or architectural defaults merely to make a feature pass.
 
 ## Structural enforcement scope
@@ -85,18 +77,14 @@ full name resolver or macro-expansion/type-system proof. They conservatively
 inspect ordinary imports/aliases; review shadowing, transitive public re-exports,
 non-expression macro token grammars, and proc-macro output manually. Local macros
 need explicit reviewed guard approval; no packet DSL or code generator is approved.
-Two-source review, native completeness, invariant protection, and resource cost
-models remain manual gates. Architecture tests do not prove those properties.
+Two-source review, native completeness, invariant protection, and wire bounds
+remain manual gates. Architecture tests do not prove those properties.
 
 ## Dependencies and review
 
-The existing `wow_srp` 0.7 configuration is unchanged. The bootstrap does not
-exercise crypto or replace its algorithms.
+The production dependency is `wow_srp` 0.7, with default features disabled and
+`srp-default-math` plus `wrath-header`. No crypto wrapper is implemented yet.
 
-- Production `thiserror` 2.x serves the implemented typed error and source chain.
-  It is an established derive-only error helper, not a crypto/compression backend;
-  errors use standard `std::error::Error` contracts. Its proc-macro dependencies
-  run at build time and remain supply-chain review considerations.
 - Development-only `cargo_metadata` 0.23 reads Cargo's actual package/target/
   dependency model. It invokes local Cargo offline after test dependencies have
   been built; no oracle checkout or remote service is used by tests.
@@ -104,59 +92,44 @@ exercise crypto or replace its algorithms.
   `toml` 0.8 with `parse` reads lint/formatter configuration structurally.
   Their serde/parser transitive dependencies are tooling only, not wire parsing.
 
-All added dependencies serve implemented behavior. No compression, extra crypto,
-logging, production serde, runtime, generator, or speculative property-test
-framework is added. Source/API review used locally cached published crate docs;
-Context7 tools were unavailable in this session.
+Development dependencies serve structural checks, not protocol behavior. Introduce
+`thiserror` 2.x with the first implemented typed errors; other dependencies require
+a concrete owning spec and review.
 
 ## Running checks
 
-From any working directory, invoke the repository script by its path:
+From the repository root:
 
 ```sh
-bash scripts/check.sh
+make check          # Default target; full gate
+make quality        # Format, Clippy, tests/doctests, rustdoc
+make architecture   # Focused structural tests
+make fmt
+make clippy
+make test
+make doc
+cargo test --test target
 ```
 
-Requires nightly with rustfmt, stable/current toolchain with Clippy, Python 3.11+
-(for TOML reading), and the exact declared MSRV toolchain. The script reads
-`package.rust-version`; it never substitutes current stable or installs tools.
+From elsewhere use `make -C /path/to/wrath-protocol check`. GNU Make, a POSIX
+shell, the installed Rust toolchain with Clippy, and nightly rustfmt are required.
+Targets contain the single gate definition. `check`/`quality` prerequisites are
+serial and fail-fast even with `make -j`.
 
-Focused/diagnostic commands:
-
-```sh
-cargo test --test budget
-cargo test --test architecture
-bash scripts/check.sh quality
-bash scripts/check.sh msrv
-```
-
-Only the default/`all` mode, or both split jobs, represents the full gate.
 Architecture tests run under normal `cargo test`, including CI's quality job.
 There are currently no crate features; adding one requires a documented
 supported feature matrix and corresponding commands in the gate.
 
-CI uses read-only permissions and a revision-pinned checkout action. Toolchains
-are installed through rustup, with MSRV read from the manifest. Both jobs must
-be required in repository branch protection by its maintainers. A checked-in
-workflow does not prove a hosted run passed or that branch protection is set.
-The ignored lockfile is resolved before CI's locked MSRV check; this does not
-claim reproducible dependency selection across runs.
+CI uses read-only permissions and a revision-pinned checkout action. It installs
+stable for building and nightly for formatting, then runs `make check`. Maintainers
+must require the quality job in branch protection. A checked-in workflow does not
+prove a hosted run passed or that branch protection is set.
 
 ## Verification results and gaps
 
-The local quality gate passed nightly formatting, warning-denied Clippy,
-23 integration tests plus one doctest, and warning-denied rustdoc. These are
-foundation/structural tests, not native codec compatibility tests. The full gate
-still exits with failure at independent MSRV verification below.
+The local completion gate covers thirteen integration tests: twelve architecture
+checks and one fixed-target metadata test. No doctests exist yet.
 
-The local environment has stable reporting `rustc 1.99.0` and nightly, but lacks
-named `1.99-x86_64-unknown-linux-gnu` toolchain. Independent MSRV checking fails:
-
-```text
-error: toolchain '1.99-x86_64-unknown-linux-gnu' is not installed
-```
-
-Do not mark this unavailable check as passed or bootstrap/full feature completion
-as all-green. Declared `rust-version` and lint/formatter policy are unchanged.
+Foundation and structural tests are not native codec compatibility coverage.
 Hosted CI has not been run from this working tree. Fuzz infrastructure and native
 protocol codecs remain absent; no fuzz or native compatibility assurance is claimed.
