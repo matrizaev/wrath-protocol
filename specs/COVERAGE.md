@@ -21,8 +21,10 @@ receiver definitions, including methods whose body has no literal opcode token.
   direction counts. Teleport/calendar direction conflicts remain explicit.
 - Four alternate names share existing numeric values; they are aliases, not
   additional packets. Two TC9 extension slots are outside the native target.
-- All local payload codecs remain **unimplemented**. `gt-layout` means research
-  material exists, not that bytes, direction or tests have been verified.
+- SPEC-001's two client challenge-request variants have public codecs and byte
+  tests; its spec is implemented and archived. All other payload codecs remain
+  **unimplemented**. `gt-layout` means research material exists, not that bytes,
+  direction or tests have been verified.
 - Snapshot comparison left opcode/direction counts unchanged. Corrected monster
   bodies and nine attached movement fixtures are indexed in SPEC-021 and
   ORACLE-LOCATORS.md. Six reputation rows retain defective reference fields;
@@ -41,11 +43,11 @@ field tables; `registration` is emulator metadata, not a codec policy.
 
 | Opcode | Direction | Message | Owner | Codec status | Definition locator |
 | --- | --- | --- | --- | --- | --- |
-| `0x00` | C→S | `CMD_AUTH_LOGON_CHALLENGE_Client` | [SPEC-001](SPEC-001-login-challenge-requests.md) | unimplemented | `wow_message_parser/wowm/login/cmd_auth_logon/challenge_client.wowm:21–39` |
+| `0x00` | C→S | `CMD_AUTH_LOGON_CHALLENGE_Client` | [SPEC-001](implemented/SPEC-001-login-challenge-requests.md) | implemented | `wow_message_parser/wowm/login/cmd_auth_logon/challenge_client.wowm:21–39` |
 | `0x00` | S→C | `CMD_AUTH_LOGON_CHALLENGE_Server` | [SPEC-002](SPEC-002-login-logon-challenge-replies.md) | unimplemented | `wow_message_parser/wowm/login/cmd_auth_logon/challenge_server.wowm:300–343` |
 | `0x01` | C→S | `CMD_AUTH_LOGON_PROOF_Client` | [SPEC-003](SPEC-003-login-logon-proofs.md) | unimplemented | `wow_message_parser/wowm/login/cmd_auth_logon/proof_client.wowm:365–390` |
 | `0x01` | S→C | `CMD_AUTH_LOGON_PROOF_Server` | [SPEC-003](SPEC-003-login-logon-proofs.md) | unimplemented | `wow_message_parser/wowm/login/cmd_auth_logon/proof_server.wowm:61–73` |
-| `0x02` | C→S | `CMD_AUTH_RECONNECT_CHALLENGE_Client` | [SPEC-001](SPEC-001-login-challenge-requests.md) | unimplemented | `wow_message_parser/wowm/login/cmd_auth_reconnect/challenge_client.wowm:5–23` |
+| `0x02` | C→S | `CMD_AUTH_RECONNECT_CHALLENGE_Client` | [SPEC-001](implemented/SPEC-001-login-challenge-requests.md) | implemented | `wow_message_parser/wowm/login/cmd_auth_reconnect/challenge_client.wowm:5–23` |
 | `0x02` | S→C | `CMD_AUTH_RECONNECT_CHALLENGE_Server` | [SPEC-004](SPEC-004-login-reconnect-replies-and-proofs.md) | unimplemented | `wow_message_parser/wowm/login/cmd_auth_reconnect/challenge_server.wowm:35–43` |
 | `0x03` | C→S | `CMD_AUTH_RECONNECT_PROOF_Client` | [SPEC-004](SPEC-004-login-reconnect-replies-and-proofs.md) | unimplemented | `wow_message_parser/wowm/login/cmd_auth_reconnect/proof_client.wowm:4–11` |
 | `0x03` | S→C | `CMD_AUTH_RECONNECT_PROOF_Server` | [SPEC-004](SPEC-004-login-reconnect-replies-and-proofs.md) | unimplemented | `wow_message_parser/wowm/login/cmd_auth_reconnect/proof_server.wowm:45–50` |

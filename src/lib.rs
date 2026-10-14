@@ -5,12 +5,17 @@
 //! Callers own sockets, session orchestration, application policy, and conversions
 //! between protocol values and application types.
 //!
-//! Fixed-target metadata is available in [`types`]. Native message codecs remain
-//! unimplemented; these constants do not imply packet compatibility or a completed
-//! protocol surface.
+//! Fixed-target metadata is available in [`types`]. The initial logon and reconnect
+//! challenge request codecs are available in [`login`]; remaining protocol messages
+//! and framing are not implied to be implemented.
 
 #![forbid(unsafe_code)]
 // Cargo.toml allows `disallowed_macros` so tests can assert; enforce it for production here.
 #![cfg_attr(not(test), deny(clippy::disallowed_macros))]
 
+/// Shared checked byte-reader and writer errors.
+pub mod codec;
+/// Login protocol messages and codecs.
+pub mod login;
+/// Fixed-target build and protocol metadata.
 pub mod types;

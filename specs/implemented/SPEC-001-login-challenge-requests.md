@@ -1,8 +1,7 @@
 # SPEC-001: Build-12340 login challenge requests
 
-Status: unimplemented. Shared architecture foundations are available; native
-challenge codecs remain unimplemented. Bootstrap tests do not discharge
-packet acceptance.
+Status: implemented; challenge request codecs and acceptance tests pass the full
+repository gate. Archived at `specs/implemented/SPEC-001-login-challenge-requests.md`.
 
 ## Goal
 
@@ -20,10 +19,10 @@ unsupported by design.
 
 Fixed-target metadata and structural checks support this active spec without
 implementing native packet behavior or later features.
-The binding decisions are in [docs/architecture.md](../docs/architecture.md);
+The binding decisions are in [docs/architecture.md](../../docs/architecture.md);
 implementation status and reuse instructions are in
-[docs/bootstrap.md](../docs/bootstrap.md). Consumer adoption guidance is in
-[docs/migration.md](../docs/migration.md), not a library application dependency.
+[docs/bootstrap.md](../../docs/bootstrap.md). Consumer adoption guidance is in
+[docs/migration.md](../../docs/migration.md), not a library application dependency.
 
 ### Included foundations
 
@@ -294,18 +293,58 @@ relevant. SPEC-001's first decoder properties introduce proptest1.12 dev-only,
 default-features=false/features=[std], alongside thiserror2 for real errors.
 Update exact development-dependency guard and wrong-kind/version/feature/default
 regressions together; do not weaken authoritative lint/tooling policy. No live
-manifest/dependency change is made during research. [Review and test scope](../docs/evidence/spec-001-009-readiness.md)
+manifest/dependency change is made during research. [Review and test scope](../../docs/evidence/spec-001-009-readiness.md)
 cover arbitrary bytes, structured valid requests and targeted length mutations;
 independent fixtures/prefix tables/named regressions remain mandatory.
 
 ## Native corroboration and saved boundary cases
 
-[Identity-verified original PackLogon008CCE00..008CCEDB](../docs/evidence/login-native-12340.md)
+[Identity-verified original PackLogon008CCE00..008CCEDB](../../docs/evidence/login-native-12340.md)
 corroborates field order, byte-count account and body-size backfill. Existing
-mandatory two-source findings remain below. [Saved additional boundaries](../tests/fixtures/spec_001/native-cases.md)
-cover empty account, embeddedNUL and byte-count255; [original dossier](../tests/fixtures/spec_001/README.md)
+mandatory two-source findings remain below. [Saved additional boundaries](../../tests/fixtures/spec_001/native-cases.md)
+cover empty account, embeddedNUL and byte-count255; [original dossier](../../tests/fixtures/spec_001/README.md)
 retains independent request and malformed literals. Native UI normalization/account
 policy does not replace this spec's raw UTF8 byte-preserving codec contract.
+
+## Implementation record
+
+Implemented public API: `login::messages::challenge::{ChallengeRequest,
+ChallengeData, ChallengeMetadata, ChallengeError}`. Shared checked reader/writer
+and typed errors live in `codec`. Public exact-byte tests cover fixtures
+`S001-LOGON-A`, `S001-RECONNECT-B`, `S001-BAD-PROTOCOL`,
+`S001-BAD-NAME-LENGTH`, `S001-BAD-UTF8`, `S001-TRAILING`,
+`L001-LOGON-EMPTY`, `L001-RECONNECT-NUL`, and `L001-LOGON-MAX`, plus all-prefix,
+length, metadata, UTF-8, and property regressions in `tests/spec_001.rs`.
+
+Manual implementation review reconfirmed wow_messages commit
+`c649e09477528a36472f8c05baff60c0fc7db4d6` and AzerothCore commit
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`. The former's logon and reconnect
+`read_inner`, `write_into_vec`, `size`, `.wowm` declarations, and protocol-8
+client dispatch agree on the shared field order, IPv4 octets, and opcodes. Its
+readers ignore `size`/game-name validation, closed tag enums reject unknown
+bytes, and writers narrow name lengths unchecked; these are not adopted. The
+latter's packed `AUTH_LOGON_CHALLENGE_C`, `AuthSession::ReadHandler`,
+`HandleLogonChallenge`, and `HandleReconnectChallenge` confirm header/body
+size coverage and `S = 30 + N` for both paths. Its 16-byte accepted-name cap
+is server policy, not codec validity. Independent fixtures were hand-derived,
+not emitted by either oracle. Original-client `PackLogon` corroboration is
+recorded in [native evidence](../../docs/evidence/login-native-12340.md).
+
+A temporary offline scratch crate compared both independent literals with the
+pinned wow_messages public `Message::write` encoder and protocol-8
+`ClientOpcodeMessage::read` dispatch/decoder. It constructed each oracle message
+using the fixture's known tags, version/build, timezone, IP, and name. Command:
+`CARGO_TARGET_DIR=/tmp/wow-login-oracle-target cargo run --manifest-path /tmp/wow-login-oracle-check/Cargo.toml --offline`.
+Result: both oracle encodings matched the literal arrays byte-for-byte, and both
+decoded oracle values matched every expected field and opcode variant. The
+scratch crate is outside this repository and is not a test/build dependency.
+
+Local results: all 19 SPEC-001 public codec tests, target test, and 13
+architecture tests pass. `make check` passes nightly formatting, all-target /
+all-feature Clippy, all tests/doctests, and warning-denied rustdoc. The manifest
+guard parsing issue was fixed by using `toml::from_str` for complete TOML
+documents; no lint or guard was weakened. Hosted CI has not been run. Fuzz
+infrastructure is absent; property tests do not claim fuzz assurance.
 
 ## References
 

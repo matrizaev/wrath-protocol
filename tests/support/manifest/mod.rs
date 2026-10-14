@@ -3,7 +3,7 @@ use std::fs;
 use std::path::Path;
 use std::slice;
 
-use cargo_metadata::{DependencyKind, MetadataCommand, Package, Source};
+use cargo_metadata::{Dependency, DependencyKind, MetadataCommand, Package, Source};
 use toml::Value;
 
 use super::Violation;
@@ -88,6 +88,25 @@ fn level(value: &Value) -> Option<&str> {
     value
         .as_str()
         .or_else(|| value.get("level").and_then(Value::as_str))
+}
+
+pub(crate) fn proptest_dependency_is_approved(dependency: &Dependency) -> bool {
+    dependency.name == "proptest"
+        && dependency.kind == DependencyKind::Development
+        && dependency.req.to_string() == "^1.12"
+        && !dependency.uses_default_features
+        && dependency
+            .features
+            .iter()
+            .map(String::as_str)
+            .collect::<BTreeSet<_>>()
+            == BTreeSet::from(["std"])
+        && dependency.source.as_ref().is_some_and(Source::is_crates_io)
+        && dependency.registry.is_none()
+        && dependency.path.is_none()
+        && dependency.rename.is_none()
+        && dependency.target.is_none()
+        && !dependency.optional
 }
 
 pub(crate) fn lint_policy(manifest: &Value, clippy: &Value) -> Vec<Violation> {
@@ -215,6 +234,9 @@ fn dependencies(package: &Package) {
             DependencyKind::Normal => {
                 normal.insert(dependency.name.as_str());
                 match dependency.name.as_str() {
+                    "thiserror" => {
+                        assert_eq!(dependency.req.to_string(), "^2");
+                    }
                     "wow_srp" => {
                         assert_eq!(dependency.req.to_string(), "^0.7");
                         assert!(!dependency.uses_default_features);
@@ -232,14 +254,17 @@ fn dependencies(package: &Package) {
             }
             DependencyKind::Development => {
                 development.insert(dependency.name.as_str());
+                if dependency.name == "proptest" {
+                    assert!(proptest_dependency_is_approved(dependency));
+                }
             }
             _ => panic!("build/unknown dependencies need explicit approval"),
         }
     }
-    assert_eq!(normal, BTreeSet::from(["wow_srp"]));
+    assert_eq!(normal, BTreeSet::from(["thiserror", "wow_srp"]));
     assert_eq!(
         development,
-        BTreeSet::from(["cargo_metadata", "syn", "toml"])
+        BTreeSet::from(["cargo_metadata", "proptest", "syn", "toml"])
     );
 }
 
@@ -266,20 +291,14 @@ pub(crate) fn repository(root: &Path) {
     );
     targets(package, root);
     dependencies(package);
-    let manifest: Value = fs::read_to_string(root.join("Cargo.toml"))
-        .unwrap()
-        .parse()
-        .unwrap();
-    let clippy: Value = fs::read_to_string(root.join("clippy.toml"))
-        .unwrap()
-        .parse()
-        .unwrap();
+    let manifest_source = fs::read_to_string(root.join("Cargo.toml")).unwrap();
+    let manifest: Value = toml::from_str(&manifest_source).unwrap();
+    let clippy_source = fs::read_to_string(root.join("clippy.toml")).unwrap();
+    let clippy: Value = toml::from_str(&clippy_source).unwrap();
     let failures = lint_policy(&manifest, &clippy);
     assert!(failures.is_empty(), "lint policy violations: {failures:#?}");
-    let rustfmt: Value = fs::read_to_string(root.join("rustfmt.toml"))
-        .unwrap()
-        .parse()
-        .unwrap();
+    let rustfmt_source = fs::read_to_string(root.join("rustfmt.toml")).unwrap();
+    let rustfmt: Value = toml::from_str(&rustfmt_source).unwrap();
     assert_eq!(
         rustfmt.get("group_imports").and_then(Value::as_str),
         Some("StdExternalCrate")

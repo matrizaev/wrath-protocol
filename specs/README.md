@@ -11,9 +11,9 @@ Every protocol behavior change starts with a numbered spec in this directory.
 - [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md): exact protocol-8/Wrath codec re-exports and 429 non-null receiver method locators.
 - [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md): confirmed corrections, independent regression bodies and unresolved discrepancies. Review before implementing; corrected field tables override faulty source candidates.
 
-All feature specs are unimplemented. **SPEC-001 remains active.** Its
-architecture foundations provide fixed-target metadata, AST/Cargo guards, and
-the completion/CI gate—not native packet coverage.
+**SPEC-001 is implemented and archived. SPEC-002 is now active**, as the lowest
+unimplemented spec. Later feature specs remain unimplemented. Completion uses
+the shared gate; `make check` passes.
 Read [docs/architecture.md](../docs/architecture.md) for binding decisions and
 [docs/bootstrap.md](../docs/bootstrap.md) for implemented foundations/reuse.
 [SPEC-001–009 handoff](../docs/evidence/spec-001-009-readiness.md) records reviewed

@@ -3,6 +3,7 @@
 use std::fs;
 use std::path::Path;
 
+use cargo_metadata::{DependencyKind, MetadataCommand};
 use toml::Value;
 
 #[cfg(test)]
@@ -156,6 +157,7 @@ fn crypto_primitives_and_layer_dependencies_have_single_owners() {
     );
     assert_clean("use crate::crypto::HeaderCipher;", &["world", "framing"]);
     assert_clean("use crate::codec::error::ReadError;", &["types"]);
+    assert_clean("use super::ReadError;", &["codec", "reader"]);
     assert!(rules("use super::world::Opcode;", &["codec"]).contains(&"layer-boundary"));
     assert!(
         rules(
@@ -175,6 +177,8 @@ fn root_and_byte_engine_visibility_cannot_drift() {
             .contains(&"codec-visibility")
     );
     assert_clean("pub use self::error::ReadError;", &["codec"]);
+    assert_clean("pub(crate) struct Reader;", &["codec", "reader"]);
+    assert_clean("pub(crate) fn take() {}", &["codec", "reader"]);
 }
 
 #[test]
@@ -209,16 +213,58 @@ fn import_and_module_order_is_structural() {
 }
 
 #[test]
+fn proptest_manifest_policy_rejects_wrong_kind_version_features_and_defaults() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let metadata = MetadataCommand::new()
+        .manifest_path(root.join("Cargo.toml"))
+        .no_deps()
+        .other_options(vec!["--offline".into(), "--locked".into()])
+        .exec()
+        .unwrap();
+    let dependency = metadata
+        .root_package()
+        .unwrap()
+        .dependencies
+        .iter()
+        .find(|dependency| dependency.name == "proptest")
+        .unwrap()
+        .clone();
+    assert!(support::manifest::proptest_dependency_is_approved(
+        &dependency
+    ));
+
+    let mut wrong_kind = dependency.clone();
+    wrong_kind.kind = DependencyKind::Normal;
+    assert!(!support::manifest::proptest_dependency_is_approved(
+        &wrong_kind
+    ));
+
+    let mut wrong_version = dependency.clone();
+    wrong_version.req = "^1.11".parse().unwrap();
+    assert!(!support::manifest::proptest_dependency_is_approved(
+        &wrong_version
+    ));
+
+    let mut wrong_features = dependency.clone();
+    wrong_features.features = vec!["std".into(), "fork".into()];
+    assert!(!support::manifest::proptest_dependency_is_approved(
+        &wrong_features
+    ));
+
+    let mut defaults_enabled = dependency;
+    defaults_enabled.uses_default_features = true;
+    assert!(!support::manifest::proptest_dependency_is_approved(
+        &defaults_enabled
+    ));
+}
+
+#[test]
 fn manifest_mutations_cannot_weaken_lints_or_assertion_policy() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let manifest: Value = fs::read_to_string(root.join("Cargo.toml"))
-        .unwrap()
-        .parse()
-        .unwrap();
-    let clippy: Value = fs::read_to_string(root.join("clippy.toml"))
-        .unwrap()
-        .parse()
-        .unwrap();
+    let manifest_source = fs::read_to_string(root.join("Cargo.toml")).unwrap();
+    let manifest: Value = toml::from_str(&manifest_source).unwrap();
+    let clippy_source = fs::read_to_string(root.join("clippy.toml")).unwrap();
+    let clippy: Value = toml::from_str(&clippy_source).unwrap();
     let violations = support::manifest::lint_policy(&manifest, &clippy);
     assert!(
         violations.is_empty(),

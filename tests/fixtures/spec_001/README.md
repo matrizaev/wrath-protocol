@@ -1,6 +1,6 @@
 # SPEC-001: challenge request fixtures
 
-Status: **reviewed contract; local codec tests not implemented**.
+Status: **implemented and archived; public codec tests and full repository gate pass**.
 Target: WoW 3.3.5a build 12340, login protocol 8, C→S, complete login packets
 including opcode. Derived by hand from field widths and integer byte order;
 not captures or oracle output. Account restrictions remain caller policy.
@@ -40,7 +40,8 @@ not construct invalid trusted messages to reproduce them.
   Attached older-build source tests are not build-12340 capture evidence.
 
 [Additional literal boundaries](native-cases.md): empty, embeddedNUL and maximum
-255 account bytes. Original PackLogon corroboration and verified artifact identity:
+255 account bytes. Public tests in `tests/spec_001.rs` exercise all three saved
+packets. Original PackLogon corroboration and verified artifact identity:
 [native evidence](../../../docs/evidence/login-native-12340.md).
 
 Full contract/error priority and additional boundary/property obligations:

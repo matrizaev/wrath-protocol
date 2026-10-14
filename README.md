@@ -16,10 +16,10 @@ Callers own sockets, connection/session orchestration, runtime infrastructure,
 gameplay rules, and adapters between protocol values and application types.
 
 Rust source is the maintained source of truth; there is no ongoing code
-generator. The production dependency is crates.io `wow_srp` 0.7 with default
-features disabled and `srp-default-math` plus `wrath-header`. Never hand-roll
-cryptography. Add other compression or crypto dependencies only for a concrete
-spec and security review.
+generator. Production dependencies include crates.io `wow_srp` 0.7 with default
+features disabled and `srp-default-math` plus `wrath-header`, and `thiserror` 2
+for typed codec errors. Never hand-roll cryptography. Add other compression or
+crypto dependencies only for a concrete spec and security review.
 
 ## Architecture and current status
 
@@ -28,10 +28,10 @@ header crypto and compression boundaries. Owned messages, checked byte helpers,
 prepared plaintext frames and static directional dispatch are binding choices—not
 decisions for each feature implementer to make again.
 
-Fixed-target constants, their public API test, Cargo/Rust-AST architecture guards
-and a completion/CI gate are bootstrapped.
-Native packet codecs remain unimplemented; SPEC-001 stays active. Foundations
-do not establish native compatibility or completion of later primitive specs.
+Fixed-target constants, architecture guards, and the completion/CI gate are in
+place. SPEC-001 logon/reconnect challenge request codecs and public byte tests
+are implemented; its spec is archived after the full `make check` gate passed.
+SPEC-002 is active; all later message codecs remain unimplemented.
 See [`docs/bootstrap.md`](docs/bootstrap.md) for reuse/status and
 [`docs/migration.md`](docs/migration.md) for Rustshire-owned migration adapters.
 [SPEC-001–009 research handoff](docs/evidence/spec-001-009-readiness.md) records

@@ -516,6 +516,6 @@ SPEC-001 also documents permissive login length/constant readers, closed metadat
 tags and unchecked account-length writes; its independent fixtures remain required.
 
 These are evidence/fixture requirements for future implementation in numeric
-spec order. No world or reputation codecs may bypass active SPEC-001. Mark a
+spec order. No world or reputation codecs may bypass the active spec. Mark a
 regression implemented only when its production codec and public-byte tests
 exist and pass without ignored references; retain its fixture ID and provenance.

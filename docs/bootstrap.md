@@ -2,12 +2,14 @@
 
 The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
-The bootstrap is the prerequisite phase of
-[SPEC-001](../specs/SPEC-001-login-challenge-requests.md), not a new implementation
-order or completed protocol feature. SPEC-001 remains active and unimplemented.
+The bootstrap records shared foundations established while implementing
+[SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
+reuse them. SPEC-001 is complete and archived. SPEC-002 is now active; this page
+is implementation status, not a new protocol feature or implementation order.
 
-[Current SPEC-001–009 handoff](evidence/spec-001-009-readiness.md) separates
-reviewed research contracts/fixtures from absent codecs. SPEC-008 now follows
+[Current SPEC-001–009 handoff](evidence/spec-001-009-readiness.md) records
+reviewed research contracts/fixtures; this page records subsequent
+implementation and validation status. SPEC-008 now follows
 user-approved wow_srp trust policy: document/accept dependency panics, without
 patches, panic catching or deterministic RNG test gates. Numeric order remains. New test guidance calls for labeled tables/proptest at
 first actual decoder-test use, not speculative dependencies in this bootstrap.
@@ -18,13 +20,15 @@ first actual decoder-test use, not speculative dependencies in this bootstrap.
 | --- | --- | --- |
 | Fixed target | `types::{CLIENT_BUILD, CLIENT_VERSION, LOGIN_PROTOCOL_VERSION}` | Build 12340, version 3.3.5, login 8; no version negotiation |
 | Public API test | `tests/target.rs` | Fixed build, client version, and login protocol constants |
-| Structural guards | `tests/architecture.rs`, `tests/support/` | Twelve tests: real repository checks and adversarial guard fixtures |
+| Structural guards | `tests/architecture.rs`, `tests/support/` | Thirteen tests: repository checks and adversarial guard fixtures; all pass |
 | Completion command | `Makefile`: `make check` | Sole gate definition: nightly formatting, Clippy, tests/doctests and rustdoc |
 | Hosted CI definition | `.github/workflows/check.yml` | One quality job running `make check` on push and pull requests |
+| SPEC-001 request codecs | `login::messages::challenge` | Complete logon/reconnect request encode/decode with bounded shared reader/writer |
 
-No native packet, opcode catalog, byte cursor/writer, header framer/cipher wrapper,
-compression backend, or update mask is implemented by this bootstrap. Do not
-report foundation tests as native compatibility coverage.
+No login replies/proofs, opcode catalog, world packet, header framer/cipher
+wrapper, compression backend, or update mask is implemented. SPEC-001 challenge
+requests have independent exact-byte, truncation, boundary, malformed-input and
+property tests. Do not treat these as coverage for any other message.
 
 ## Implementer checklist
 
@@ -78,8 +82,9 @@ The approved dependency set is intentionally closed. A concrete owning spec and
 review must update the set when a real dependency, target, or feature is added.
 That is not permission to weaken ownership or forbidden-construct checks.
 
-Compiler visibility and Clippy remain part of enforcement. AST guards are not a
-full name resolver or macro-expansion/type-system proof. They conservatively
+Compiler visibility and Clippy remain part of enforcement. Restricted visibility
+paths are not import paths and are left to rustc's effective-visibility checks.
+AST guards are not a full name resolver or macro-expansion/type-system proof. They conservatively
 inspect ordinary imports/aliases; review shadowing, transitive public re-exports,
 non-expression macro token grammars, and proc-macro output manually. Local macros
 need explicit reviewed guard approval; no packet DSL or code generator is approved.
@@ -88,22 +93,24 @@ remain manual gates. Architecture tests do not prove those properties.
 
 ## Dependencies and review
 
-The production dependency is `wow_srp` 0.7, with default features disabled and
-`srp-default-math` plus `wrath-header`. No crypto wrapper is implemented yet.
+Production dependencies are `wow_srp` 0.7, with default features disabled and
+`srp-default-math` plus `wrath-header`, and `thiserror` 2 for typed codec errors.
+No crypto wrapper is implemented yet.
 Trust its implementation; test our protocol adaptation, not upstream algorithms/
 RNG. [Known panic cases](evidence/srp-0.7-api.md) are documented and accepted,
 without recovery/rollback guarantees. No patch/private API/panic catcher needed.
 
-- Development-only `cargo_metadata` 0.23 reads Cargo's actual package/target/
-  dependency model. It invokes local Cargo offline after test dependencies have
-  been built; no oracle checkout or remote service is used by tests.
-- Development-only `syn` 2 with `full`, `parsing`, and `visit` parses Rust ASTs.
-  `toml` 0.8 with `parse` reads lint/formatter configuration structurally.
-  Their serde/parser transitive dependencies are tooling only, not wire parsing.
+- Production `thiserror` 2.x derives typed codec errors and preserves safe
+  standard-library sources.
+- Development-only `cargo_metadata` 0.23 reads Cargo's package/target/dependency
+  model offline; `syn` 3.0.9 with `full`, `parsing`, and `visit` parses Rust ASTs;
+  `toml` 1.1.8 with `parse`/`serde` parses lint and formatter configuration.
+- Development-only `proptest` 1.12 uses defaults-off/std-only for SPEC-001 arbitrary
+  byte and structured request properties. Its default fork/timeout/bit-set features
+  remain disabled; it is not protocol crypto or fuzz infrastructure.
 
-Development dependencies serve structural checks, not protocol behavior. Introduce
-`thiserror` 2.x with the first implemented typed errors; other dependencies require
-a concrete owning spec and review.
+No dependency is a wire-format parser. Further dependencies require a concrete
+owning spec and review.
 
 ## Running checks
 
@@ -118,6 +125,7 @@ make clippy
 make test
 make doc
 cargo test --test target
+cargo test --test spec_001
 ```
 
 From elsewhere use `make -C /path/to/wrath-protocol check`. GNU Make, a POSIX
@@ -136,17 +144,10 @@ prove a hosted run passed or that branch protection is set.
 
 ## Verification results and gaps
 
-The local completion gate covers thirteen integration tests: twelve architecture
-checks and one fixed-target metadata test. No doctests exist yet.
-
-Latest trust-policy check: fmt/Clippy pass; rustdoc and fixed-target test pass
-separately. Full make check currently fails two manifest architecture tests under
-concurrent Cargo.toml dev-dependency updates to syn3.0.9/toml1.1.8, reporting
-"unexpected content, expected nothing". These dependency edits remain untouched;
-the policy update changes no guards, lints or runtime code. Dependency review
-versions listed above describe the earlier bootstrap baseline, not certification
-of those concurrent upgrades.
-
-Foundation and structural tests are not native codec compatibility coverage.
-Hosted CI has not been run from this working tree. Fuzz infrastructure and native
-protocol codecs remain absent; no fuzz or native compatibility assurance is claimed.
+Local tests include 13 architecture checks, one fixed-target test, and 19
+SPEC-001 public codec tests. The TOML guards now parse complete documents through
+`toml::from_str`, rather than `Value::FromStr`'s single-value parser. `make check`
+passes: nightly formatting, all-target/all-feature Clippy, all tests/doctests,
+and warning-denied rustdoc. SPEC-001 is archived; SPEC-002 is next. Hosted CI
+has not been run. Fuzz infrastructure is absent; property tests do not claim
+fuzz assurance.

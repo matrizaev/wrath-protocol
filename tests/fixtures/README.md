@@ -1,7 +1,7 @@
 # Protocol research fixtures
 
 Durable byte evidence for implementation plans. **No native codec tests are
-implemented by adding these files.** SPEC-001 remains active; researching or
+implemented by adding these files.** SPEC-002 is active; researching or
 saving later fixtures does not authorize later implementation.
 
 ## Format and use

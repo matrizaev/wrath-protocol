@@ -1,11 +1,11 @@
 # SPEC-002: Login logon challenge replies
 
-Status: unimplemented.
+Status: active; unimplemented.
 
 **Planning/evidence status:** reviewed native wire contract and independent
 fixture matrix; implementation not started. See [native evidence](../docs/evidence/login-native-12340.md).
 
-Prerequisites: [SPEC-001](SPEC-001-login-challenge-requests.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-001](implemented/SPEC-001-login-challenge-requests.md). Numeric implementation order still applies.
 
 ## Goal
 

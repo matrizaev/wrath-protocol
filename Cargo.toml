@@ -9,6 +9,7 @@ name = "wrath_protocol"
 path = "src/lib.rs"
 
 [dependencies]
+thiserror = "2"
 wow_srp = { version = "0.7", default-features = false, features = [
     "srp-default-math",
     "wrath-header",
@@ -16,6 +17,7 @@ wow_srp = { version = "0.7", default-features = false, features = [
 
 [dev-dependencies]
 cargo_metadata = { version = "0.23", default-features = false }
+proptest = { version = "1.12", default-features = false, features = ["std"] }
 syn = { version = "3.0.9", default-features = false, features = [
     "full",
     "parsing",

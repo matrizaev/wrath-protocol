@@ -384,6 +384,9 @@ impl<'ast> Visit<'ast> for SourceGuard<'_> {
         }
     }
 
+    // Restricted visibility is checked by rustc, not treated as an import path.
+    fn visit_visibility(&mut self, _: &'ast Visibility) {}
+
     fn visit_path(&mut self, path: &'ast syn::Path) {
         self.check_path(
             &path

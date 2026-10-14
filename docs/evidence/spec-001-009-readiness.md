@@ -1,8 +1,10 @@
 # SPEC-001–009 implementation handoff
 
-## Current result
+## Research handoff snapshot
 
-SPEC-001 remains active; no protocol codecs were implemented during this research.
+At this research handoff, SPEC-001 remained active and no protocol codecs had
+been implemented. Subsequent implementation status is recorded in
+[bootstrap](../bootstrap.md) and the owning spec.
 SPEC-001–009 have reviewed protocol/API contracts and concrete implementation
 plans. Wire fixtures cover codec layouts; SPEC-008's inputs cover adapter
 boundaries, not upstream cryptographic algorithms. The user clarified that
@@ -18,7 +20,7 @@ hardening wow_srp internals is outside scope.
 
 | Spec | Handoff | Saved literal files | Main decisions |
 | --- | --- | ---: | --- |
-| [001](../../specs/SPEC-001-login-challenge-requests.md) | contract-ready / active | 9 | account UTF8 octets0..255; immutable metadata; exact packet/error priority |
+| [001](../../specs/implemented/SPEC-001-login-challenge-requests.md) | contract-ready / active | 9 | account UTF8 octets0..255; immutable metadata; exact packet/error priority |
 | [002](../../specs/SPEC-002-login-logon-challenge-replies.md) | contract-reviewed / order-waiting | 35 | reserved00; raw results; independent security/high bits; G/P0..255; matrix count1..255 |
 | [003](../../specs/SPEC-003-login-logon-proofs.md) | contract-reviewed / order-waiting | 34 | all proof tails; raw token/K records; result04-only flags; native survey04 |
 | [004](../../specs/SPEC-004-login-reconnect-replies-and-proofs.md) | contract-reviewed / order-waiting | 18 | reconnect58+30*K; server success/failure-specific boundaries |
@@ -91,7 +93,8 @@ RNG/support bitflags/chacha20/core_detect/rand_xorshift/unarray. Disabling defau
 omits fork/timeout/bit-set and associated rusty-fork/tempfile/bit-vec dependencies.
 These are test generation dependencies, not approved protocol cryptography.
 Context7 unavailable; review uses installed published source, not remote freshness
-claims. No dependency is added now; check resolved versions/graph at actual use.
+claims. No dependency was added at handoff; SPEC-001 implementation later adds
+reviewed thiserror 2 and defaults-off/std-only proptest 1.12.
 
 001 plan specifies exact dev guard/version/feature changes and negative guard
 regressions; production proptest remains forbidden. Preserve independent bytes,
