@@ -28,6 +28,15 @@ Fixed byte runs named in table: A/public key=00..1F; M/M1/M2=20..33; checksum=40
 | L006-CANCEL-TRAILING | [cancel-trailing.hex](cancel-trailing.hex) | 2 | C→S34; TrailingBytes offset1 remaining1. |
 | L006-DATA-SHORT | [data-short.hex](data-short.hex) | 4 | S→C31; Truncated at3 needed2 remaining1. |
 
-## Required future public tests
+## Implemented public tests
 
-Each accepted packet: read asserts every field; write constructs independent public values and compares this literal; length matches exact bytes. Every strict packet prefix truncates (prefix API reports Incomplete without consumption); appended bytes are trailing in exact mode and excluded from consumed prefix. SPEC-007 concatenations instead assert each documented complete boundary and every split/reinspection. Malformed lengths/constants may reject before full packet exists; never require Incomplete after malformed status is knowable. Constructor max-plus-one cases are constructed values, not invented overflowing wire count octets. Arbitrary bytes plus structured boundary mutations must never panic. Feasibility precedes allocation/loops. Tests choose listed paths explicitly. No loader/codec/test is implemented by these data files; fuzz infrastructure remains absent.
+`tests/spec_006.rs` reads each accepted packet and asserts every field; independently
+constructs values and compares exact literal encodings; checks exact lengths,
+all strict prefixes, trailing data, wrong opcodes and malformed counted input.
+Prefix/incomplete scanning remains SPEC-007; these complete decoders reject every
+strict prefix. Count255 is rejected before consuming filename/fixed fields.
+Constructor max-plus-one cases are constructed values, not invented overflowing
+wire count octets. Arbitrary bytes and structured u8/u16 mutations run through
+production decoders; successful decodes re-encode exactly. Count feasibility is
+checked before allocation. No fixture loader or oracle dependency enters
+production. Fuzz infrastructure remains absent and no fuzz assurance is claimed.

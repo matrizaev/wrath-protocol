@@ -4,6 +4,9 @@ pub use self::realm_list::{
     AdvertisedBuild, Realm, RealmFields, RealmListError, RealmListReply, RealmListRequest,
 };
 pub use self::result::{LoginFailure, LoginResult, LoginResultError};
+pub use self::transfer::{
+    TransferAccept, TransferCancel, TransferData, TransferError, TransferInitiate, TransferResume,
+};
 
 /// Client proofs, server proof results, and security-proof values.
 pub mod logon_proof;
@@ -11,6 +14,8 @@ pub mod logon_proof;
 pub mod realm_list;
 /// Client survey-result packet and binary report.
 pub mod survey;
+/// Login patch-transfer messages in both native directions.
+pub mod transfer;
 
 /// Client-to-server logon and reconnect challenge requests.
 pub mod challenge_request;

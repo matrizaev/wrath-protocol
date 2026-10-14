@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** message-specific native boundaries and independent
 stream witnesses reviewed; implementation not started.
 
-Prerequisites: [SPEC-006](SPEC-006-login-patch-transfer.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-006](implemented/SPEC-006-login-patch-transfer.md). Numeric implementation order still applies.
 
 ## Goal
 

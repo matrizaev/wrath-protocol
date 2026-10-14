@@ -30,10 +30,10 @@ decisions for each feature implementer to make again.
 
 Fixed-target constants, architecture guards, and the completion/CI gate are in
 place. SPEC-001 challenge requests, SPEC-002 challenge replies, SPEC-003
-logon proofs/results/survey, SPEC-004 reconnect replies/proofs, and SPEC-005
-realm lists have independent public byte tests and pass full `make check`.
-SPEC-001–005 are archived; SPEC-006 is active and later message codecs remain
-unimplemented.
+logon proofs/results/survey, SPEC-004 reconnect replies/proofs, SPEC-005
+realm lists, and SPEC-006 transfer messages have independent public byte tests
+and pass full `make check`. SPEC-001–006 are archived; SPEC-007 is active and
+later message codecs remain unimplemented.
 See [`docs/bootstrap.md`](docs/bootstrap.md) for reuse/status and
 [`docs/migration.md`](docs/migration.md) for Rustshire-owned migration adapters.
 [SPEC-001–009 research handoff](docs/evidence/spec-001-009-readiness.md) records
