@@ -53,7 +53,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-006](spec_006/README.md) | All five native transfers, binary fields and maxima; public read/write/length/error tests implemented |
 | [SPEC-007](spec_007/README.md) | Prefix stream/result boundaries and direction witnesses |
 | [SPEC-008](spec_008/README.md) | Parameter/public-key/credential inputs; no deterministic SRP-proof assurance |
-| [SPEC-009](spec_009/README.md) | Reviewed primitives, canonicalization and raw native calendar/packed/string boundaries |
+| [SPEC-009](spec_009/README.md) | Implemented public primitive codecs; all49 literals have independent read/write/length or typed-error tests |
 | [SPEC-012](spec_012/README.md) | Independent OpenSSL-derived sequential header vectors |
 | [SPEC-016](spec_016/README.md) | Reviewed fixed-size liveness bodies/frames; BOOTME and KEEP_ALIVE unresolved |
 | [SPEC-018](spec_018/README.md) | Unresolved movement semantic-order comparison |

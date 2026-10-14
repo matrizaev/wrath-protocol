@@ -120,7 +120,10 @@ high bits. Raw calendar words need no Gregorian validation. NamedGuid's
 nonzero→unprefixed UTF8 name is false for native Wrath chat; SPEC-044 owns
 context/GUID-kind u32-sized spans, no generic NamedGuid primitive.
 [49 P009-* literals](../tests/fixtures/spec_009/README.md) include corrected
-canonicalization/raw calendar/sized-string regressions; no local codec-test claim.
+canonicalization/raw calendar/sized-string regressions. SPEC-009 implements the
+public primitive codecs; `tests/spec_009.rs` covers all49 literals, independent
+writes, canonical output, boundaries and arbitrary/structured inputs. Fuzz
+infrastructure remains absent; property tests are not fuzz assurance.
 
 ## ORACLE-037: Open-window tail and close-result width
 

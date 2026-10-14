@@ -4,7 +4,7 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-008 are complete and archived; SPEC-009 is now
+reuse them. SPEC-001 through SPEC-009 are complete and archived; SPEC-010 is now
 active. This page is implementation status, not a new protocol feature or order.
 
 [Current SPEC-001–009 handoff](evidence/spec-001-009-readiness.md) records
@@ -31,6 +31,7 @@ first actual decoder-test use, not speculative dependencies in this bootstrap.
 | SPEC-006 login transfer messages | `login::messages::transfer` | Five directional codecs; binary filename/data, native 254-byte filename boundary, checked u16 chunk count and raw u64 metadata/offsets |
 | SPEC-007 login framing and dispatch | `login::framing` | Pure client/server prefix and exact decoders for all16 directional pairs; message-specific checked boundaries, static owned enums, direct codec encoding and typed child errors |
 | SPEC-008 SRP and login-integrity boundary | `crypto::login` | Public wow_srp role adapters; fixed parameter/credential/public-key validation; redacted live-state diagnostics; caller-owned integrity and 2FA evidence |
+| SPEC-009 shared wire primitives | `types::{guid,calendar,vector,packed,u48,string}` | Lossless GUID/float/calendar/vector/U48/packed-word representations; distinct NUL and u32-sized-NUL strings; typed bounds/errors; public exact-byte tests |
 
 No login opcode catalog, world packet/world-header framer, header-cipher wrapper,
 compression backend, or update mask is implemented. SPEC-001 through SPEC-006
@@ -141,6 +142,7 @@ cargo test --test spec_005
 cargo test --test spec_006
 cargo test --test spec_007
 cargo test --test spec_008
+cargo test --test spec_009
 ```
 
 From elsewhere use `make -C /path/to/wrath-protocol check`. GNU Make, a POSIX
@@ -161,8 +163,9 @@ prove a hosted run passed or that branch protection is set.
 
 Local tests include 13 architecture checks, one fixed-target test, 19 SPEC-001,
 14 SPEC-002, 14 SPEC-003, 11 SPEC-004, 14 SPEC-005, 8 SPEC-006, 15 SPEC-007,
-12 SPEC-008 adapter unit tests, and 2 SPEC-008 public integration tests.
-SPEC-001–008 are archived; SPEC-009 is next. `make check` passes locally:
+12 SPEC-008 adapter unit tests, 2 SPEC-008 public integration tests, and 16
+SPEC-009 public primitive tests. SPEC-001–009 are archived; SPEC-010 is next.
+`make check` passes locally:
 nightly formatting, all-target/all-feature Clippy, all tests/doctests, and
 warning-denied rustdoc. Hosted CI has not been run. Fuzz infrastructure is absent;
 property tests do not claim fuzz assurance.

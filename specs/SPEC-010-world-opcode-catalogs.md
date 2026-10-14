@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-009](SPEC-009-wire-primitives-and-bounds.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-009](implemented/SPEC-009-wire-primitives-and-bounds.md). Numeric implementation order still applies.
 
 ## Goal
 
