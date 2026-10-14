@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** native applicability/layout and independent
 fixtures reviewed; implementation not started. [Evidence](../docs/evidence/login-native-12340.md).
 
-Prerequisites: [SPEC-005](SPEC-005-login-realm-lists.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-005](implemented/SPEC-005-login-realm-lists.md). Numeric implementation order still applies.
 
 ## Goal
 

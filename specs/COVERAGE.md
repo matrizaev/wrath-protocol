@@ -22,9 +22,9 @@ receiver definitions, including methods whose body has no literal opcode token.
 - Four alternate names share existing numeric values; they are aliases, not
   additional packets. Two TC9 extension slots are outside the native target.
 - SPEC-001 challenge requests, SPEC-002 logon challenge replies, SPEC-003
-  logon proofs/results/survey, and SPEC-004 reconnect replies/proofs have public
-  codecs and byte tests; all four specs are implemented and archived. All later
-  payload codecs remain **unimplemented**. `gt-layout` means research material
+  logon proofs/results/survey, SPEC-004 reconnect replies/proofs, and SPEC-005
+  realm lists have public codecs and byte tests; all five specs are implemented
+  and archived. All later payload codecs remain **unimplemented**. `gt-layout` means research material
   exists, not that bytes, direction or tests have been verified.
 - Snapshot comparison left opcode/direction counts unchanged. Corrected monster
   bodies and nine attached movement fixtures are indexed in SPEC-021 and
@@ -53,8 +53,8 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x03` | C→S | `CMD_AUTH_RECONNECT_PROOF_Client` | [SPEC-004](implemented/SPEC-004-login-reconnect-replies-and-proofs.md) | implemented | `wow_message_parser/wowm/login/cmd_auth_reconnect/proof_client.wowm:4–11`; `L004-PROOF-*` |
 | `0x03` | S→C | `CMD_AUTH_RECONNECT_PROOF_Server` | [SPEC-004](implemented/SPEC-004-login-reconnect-replies-and-proofs.md) | implemented | `wow_message_parser/wowm/login/cmd_auth_reconnect/proof_server.wowm:45–50`; `L004-SERVER-*` |
 | `0x04` | C→S | `CMD_SURVEY_RESULT` | [SPEC-003](implemented/SPEC-003-login-logon-proofs.md) | implemented / native-reviewed | Original SendSurveyData008CDB90 / SendSurveyFailed008CDD00; gtker protocol3-only declaration insufficient alone |
-| `0x10` | C→S | `CMD_REALM_LIST_Client` | [SPEC-005](SPEC-005-login-realm-lists.md) | unimplemented | `wow_message_parser/wowm/login/cmd_realm/client.wowm:3–7` |
-| `0x10` | S→C | `CMD_REALM_LIST_Server` | [SPEC-005](SPEC-005-login-realm-lists.md) | unimplemented | `wow_message_parser/wowm/login/cmd_realm/server.wowm:301–309` |
+| `0x10` | C→S | `CMD_REALM_LIST_Client` | [SPEC-005](implemented/SPEC-005-login-realm-lists.md) | implemented | `wow_message_parser/wowm/login/cmd_realm/client.wowm:3–7` |
+| `0x10` | S→C | `CMD_REALM_LIST_Server` | [SPEC-005](implemented/SPEC-005-login-realm-lists.md) | implemented | `wow_message_parser/wowm/login/cmd_realm/server.wowm:301–309` |
 | `0x30` | S→C | `CMD_XFER_INITIATE` | [SPEC-006](SPEC-006-login-patch-transfer.md) | unimplemented | `wow_message_parser/wowm/login/cmd_xfer.wowm:1–7` |
 | `0x31` | S→C | `CMD_XFER_DATA` | [SPEC-006](SPEC-006-login-patch-transfer.md) | unimplemented | `wow_message_parser/wowm/login/cmd_xfer.wowm:23–28` |
 | `0x32` | C→S | `CMD_XFER_ACCEPT` | [SPEC-006](SPEC-006-login-patch-transfer.md) | unimplemented | `wow_message_parser/wowm/login/cmd_xfer.wowm:42–44` |

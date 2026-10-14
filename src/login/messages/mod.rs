@@ -1,9 +1,14 @@
 //! Complete typed login message payloads and packet codecs.
 
+pub use self::realm_list::{
+    AdvertisedBuild, Realm, RealmFields, RealmListError, RealmListReply, RealmListRequest,
+};
 pub use self::result::{LoginFailure, LoginResult, LoginResultError};
 
 /// Client proofs, server proof results, and security-proof values.
 pub mod logon_proof;
+/// Client requests and server replies for protocol-8 realm lists.
+pub mod realm_list;
 /// Client survey-result packet and binary report.
 pub mod survey;
 

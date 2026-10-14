@@ -1,6 +1,6 @@
 # SPEC-005: realm request, footer and advertised-build cases
 
-Status: **native contract/fixture matrix reviewed; codec not implemented**.
+Status: **native contract reviewed; public codecs and exact-byte regressions implemented**.
 Build 12340, login protocol 8, complete packets including opcode 10. Synthetic
 bytes independently assembled from field arithmetic, not captures or encoder
 output. Request C→S; replies S→C.
@@ -34,8 +34,9 @@ For these positives assert each public field, independent constructed writes,
 exact lengths, every strict prefix and forbidden trailing data. Additional
 [native cases](native-cases.md) fix unequal multi-realm records, raw non-UTF8,
 other flags/locked octets, nonfinite population words, string255/256, protected
-footer failures and u16 maximum body. No remaining fixture-count substitute for
-implementation review/tests. [Original native evidence](../../../docs/evidence/login-native-12340.md)
+footer failures, signed-zero population bits and u16 maximum body. The public
+SPEC-005 test suite exercises the reviewed positive and malformed cases; fixture
+counts do not substitute for review or tests. [Original native evidence](../../../docs/evidence/login-native-12340.md)
 records exact reader/helpers, artifact identity and two-source comparison.
 
 ## Source comparison
@@ -51,8 +52,8 @@ records exact reader/helpers, artifact identity and two-source comparison.
   One attached protocol-8 fixture advertises build 5875, not a 12340 capture.
 - AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`:
   `src/server/apps/authserver/Server/AuthSession.cpp`,
-  `AuthSession::InitHandlers`, `HandleRealmList:730–844`: request boundary is
-  five bytes; post-BC writer emits u8 type/locked/flags, names, f32 population,
+  `AuthSession::InitHandlers`, `ReadHandler`, `HandleRealmList:730–844`: request
+  boundary is five bytes; post-BC writer emits u8 type/locked/flags, names, f32 population,
   u8 count/category/realm ID, selected version u8/u8/u8/u16; raw footer 10 00;
   u32 zero header and u16 record count; u16 body size excludes first three bytes.
   `ByteBuffer::operator<<(std::string_view)` appends NUL. Server lock, realm

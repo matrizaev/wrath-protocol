@@ -16,6 +16,12 @@ pub enum ReadError {
         /// Number of bytes available from `offset`.
         remaining: usize,
     },
+    /// A NUL-terminated field ended before its terminator appeared.
+    #[error("missing NUL terminator at byte {offset}")]
+    MissingTerminator {
+        /// Start offset of the unterminated field.
+        offset: usize,
+    },
     /// Bytes remain after a complete value was decoded.
     #[error("{remaining} trailing bytes at offset {offset}")]
     TrailingBytes {

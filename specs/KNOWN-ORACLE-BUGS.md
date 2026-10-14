@@ -104,8 +104,8 @@ Original CmdRealmList008CC250 preserves raw metadata/float words, flag04 selects
 build, native string capacity256 yields field-specific255 bound. Protect footer
 from nested reads, validate count feasibility, require exact advertised body.
 [Native/source comparison](../docs/evidence/login-native-12340.md),
-[REALM-* / L005-* literal expectations](../tests/fixtures/spec_005/README.md).
-No application population/lock/build eligibility filters.
+[REALM-* / L005-* literal expectations and public regressions](../tests/fixtures/spec_005/README.md).
+SPEC-005 codecs and exact-byte tests are implemented. No application population/lock/build eligibility filters.
 
 ## ORACLE-009: Primitive string, calendar and NamedGuid helpers
 

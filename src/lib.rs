@@ -6,8 +6,9 @@
 //! between protocol values and application types.
 //!
 //! Fixed-target metadata is available in [`types`]. Initial logon/reconnect
-//! challenge requests and server logon challenge replies are available in [`login`];
-//! remaining protocol messages and framing are not implied to be implemented.
+//! challenge requests, server logon challenge replies, and realm-list packets are
+//! available in [`login`]; remaining protocol messages and framing are not implied
+//! to be implemented.
 
 #![forbid(unsafe_code)]
 // Cargo.toml allows `disallowed_macros` so tests can assert; enforce it for production here.

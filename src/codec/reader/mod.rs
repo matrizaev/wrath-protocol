@@ -5,12 +5,17 @@ use super::ReadError;
 pub(crate) struct Reader<'a> {
     input: &'a [u8],
     offset: usize,
+    end: usize,
 }
 
 impl<'a> Reader<'a> {
     /// Creates a cursor at the start of `input`.
     pub(crate) const fn new(input: &'a [u8]) -> Self {
-        Self { input, offset: 0 }
+        Self {
+            input,
+            offset: 0,
+            end: input.len(),
+        }
     }
 
     fn checked_region(&self, length: usize) -> Result<(usize, &'a [u8]), ReadError> {
@@ -18,15 +23,81 @@ impl<'a> Reader<'a> {
         let end = start.checked_add(length).ok_or(ReadError::LengthOverflow {
             field: "reader slice end",
         })?;
-        let remaining = self.input.get(start..).ok_or(ReadError::LengthOverflow {
-            field: "reader cursor",
-        })?;
-        let bytes = self.input.get(start..end).ok_or(ReadError::Truncated {
-            offset: start,
-            needed: length,
-            remaining: remaining.len(),
-        })?;
+        let remaining = self
+            .end
+            .checked_sub(start)
+            .ok_or(ReadError::LengthOverflow {
+                field: "reader cursor",
+            })?;
+        if end > self.end {
+            return Err(ReadError::Truncated {
+                offset: start,
+                needed: length,
+                remaining,
+            });
+        }
+        let bytes = self
+            .input
+            .get(start..end)
+            .ok_or(ReadError::LengthOverflow {
+                field: "reader slice boundary",
+            })?;
         Ok((end, bytes))
+    }
+
+    /// Creates a bounded child over exactly `length` bytes.
+    ///
+    /// Failure leaves this reader unchanged. Success advances this reader by
+    /// `length` before the child is parsed; child parse failure is not retry-safe.
+    pub(crate) fn subreader(&mut self, length: usize) -> Result<Self, ReadError> {
+        let start = self.offset;
+        let (end, _) = self.checked_region(length)?;
+        self.offset = end;
+        Ok(Self {
+            input: self.input,
+            offset: start,
+            end,
+        })
+    }
+
+    /// Returns bytes remaining in this bounded region.
+    pub(crate) fn remaining(&self) -> Result<usize, ReadError> {
+        self.end
+            .checked_sub(self.offset)
+            .ok_or(ReadError::LengthOverflow {
+                field: "reader remaining length",
+            })
+    }
+
+    /// Reads bytes through the first NUL within this bounded region.
+    ///
+    /// Missing terminators return an error without advancing the cursor.
+    pub(crate) fn c_string(&mut self) -> Result<&'a [u8], ReadError> {
+        let start = self.offset;
+        let remaining = self
+            .input
+            .get(start..self.end)
+            .ok_or(ReadError::LengthOverflow {
+                field: "reader string region",
+            })?;
+        let terminator = remaining
+            .iter()
+            .position(|byte| *byte == 0)
+            .ok_or(ReadError::MissingTerminator { offset: start })?;
+        let value = remaining
+            .get(..terminator)
+            .ok_or(ReadError::LengthOverflow {
+                field: "reader string value",
+            })?;
+        let consumed = terminator.checked_add(1).ok_or(ReadError::LengthOverflow {
+            field: "reader string terminator",
+        })?;
+        self.offset = start
+            .checked_add(consumed)
+            .ok_or(ReadError::LengthOverflow {
+                field: "reader string end",
+            })?;
+        Ok(value)
     }
 
     /// Borrows exactly `length` bytes, leaving the cursor unchanged on failure.
@@ -107,7 +178,7 @@ impl<'a> Reader<'a> {
         self.read_array::<4>().map(i32::from_le_bytes)
     }
 
-    /// Returns number of bytes consumed from this bounded region.
+    /// Returns the absolute offset into the original input slice.
     pub(crate) const fn position(&self) -> usize {
         self.offset
     }
@@ -116,7 +187,7 @@ impl<'a> Reader<'a> {
     pub(crate) fn finish(&self) -> Result<(), ReadError> {
         let remaining = self
             .input
-            .get(self.offset..)
+            .get(self.offset..self.end)
             .ok_or(ReadError::LengthOverflow {
                 field: "reader cursor",
             })?;

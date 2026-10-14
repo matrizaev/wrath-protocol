@@ -3,6 +3,14 @@
 //! These constants identify the only supported native client. They are not a
 //! version negotiation API or evidence that message codecs are implemented.
 
+pub use self::error::PrimitiveError;
+pub use self::float::F32Bits;
+pub use self::string::WireCString;
+
+mod error;
+mod float;
+mod string;
+
 /// The only supported unmodified World of Warcraft client build.
 pub const CLIENT_BUILD: u16 = 12_340;
 
