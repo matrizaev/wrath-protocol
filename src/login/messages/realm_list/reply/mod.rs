@@ -109,20 +109,9 @@ impl RealmListReply {
         let mut records = body.subreader(records_length)?;
         let header = records.read_u32_le()?;
         let count = records.read_u16_le()?;
-        let count_usize = usize::from(count);
-        let minimum_bytes = count_usize.checked_mul(MINIMUM_REALM_RECORD_LENGTH).ok_or(
-            RealmListError::LengthOverflow {
-                field: "minimum realm record bytes",
-            },
-        )?;
         let remaining = records.remaining()?;
-        if minimum_bytes > remaining {
-            return Err(RealmListError::InfeasibleCount {
-                count: count_usize,
-                minimum_bytes,
-                remaining,
-            });
-        }
+        Self::validate_count_feasibility(count, remaining)?;
+        let count_usize = usize::from(count);
 
         let mut realms = Vec::new();
         realms
@@ -150,6 +139,27 @@ impl RealmListReply {
             body_length,
             encoded_packet_length,
         })
+    }
+
+    /// Rejects counts whose minimum-size records exceed available record bytes.
+    pub(crate) fn validate_count_feasibility(
+        count: u16,
+        remaining: usize,
+    ) -> Result<(), RealmListError> {
+        let count_usize = usize::from(count);
+        let minimum_bytes = count_usize.checked_mul(MINIMUM_REALM_RECORD_LENGTH).ok_or(
+            RealmListError::LengthOverflow {
+                field: "minimum realm record bytes",
+            },
+        )?;
+        if minimum_bytes > remaining {
+            return Err(RealmListError::InfeasibleCount {
+                count: count_usize,
+                minimum_bytes,
+                remaining,
+            });
+        }
+        Ok(())
     }
 
     /// Encodes this reply as a newly allocated complete packet.

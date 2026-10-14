@@ -817,6 +817,22 @@ fn inspect_realm_list_reply(
         usize::from(body_length),
         "realm-list packet",
     )?;
+    if let Some(minimum_total) = skip(reader, input, 4)? {
+        return Ok(Boundary::Incomplete { minimum_total });
+    }
+    let count = match read_u16(reader, input)? {
+        ScanStep::Incomplete { minimum_total } => {
+            return Ok(Boundary::Incomplete { minimum_total });
+        }
+        ScanStep::Value(count) => count,
+    };
+    let record_bytes = usize::from(body_length)
+        .checked_sub(usize::from(REALM_LIST_MINIMUM_BODY_LENGTH))
+        .ok_or(LoginFrameError::LengthOverflow {
+            field: "realm-list record region",
+        })?;
+    RealmListReply::validate_count_feasibility(count, record_bytes)
+        .map_err(LoginFrameError::Realm)?;
     Ok(finish_at(input, ServerKind::RealmList, length))
 }
 

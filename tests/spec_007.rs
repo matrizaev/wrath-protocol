@@ -1310,6 +1310,86 @@ fn earliest_known_framing_errors_do_not_become_incomplete() {
 }
 
 #[test]
+fn realm_prefix_rejects_counts_impossible_from_declared_body() {
+    fn has_expected_count_error(
+        error: &LoginFrameError,
+        count: usize,
+        minimum_bytes: usize,
+        remaining: usize,
+    ) -> bool {
+        matches!(
+            error,
+            LoginFrameError::Realm(
+                wrath_protocol::login::messages::realm_list::RealmListError::InfeasibleCount {
+                    count: actual_count,
+                    minimum_bytes: actual_minimum,
+                    remaining: actual_remaining,
+                }
+            ) if *actual_count == count
+                && *actual_minimum == minimum_bytes
+                && *actual_remaining == remaining
+        )
+    }
+
+    let cases = [
+        (
+            "L005-COUNT-IMPOSSIBLE",
+            include_str!("fixtures/spec_005/count-impossible.hex"),
+            65_535usize,
+            786_420usize,
+            0usize,
+        ),
+        (
+            "L005-COUNT-OVER-FEASIBLE",
+            include_str!("fixtures/spec_005/count-over-feasible.hex"),
+            5_461,
+            65_532,
+            65_520,
+        ),
+    ];
+
+    for (id, text, count, minimum_bytes, remaining) in cases {
+        let packet = parse_fixture(text);
+        let before_count = must_some(packet.get(..8));
+        assert!(
+            matches!(
+                decode_server_prefix(before_count),
+                Ok(LoginPrefix::Incomplete { minimum_total: 9 })
+            ),
+            "{id}: count field is incomplete"
+        );
+
+        let count_prefix = must_some(packet.get(..9));
+        let prefix_result = decode_server_prefix(count_prefix);
+        assert!(
+            matches!(
+                &prefix_result,
+                Err(error) if has_expected_count_error(
+                    error,
+                    count,
+                    minimum_bytes,
+                    remaining,
+                )
+            ),
+            "{id}: prefix decoder"
+        );
+        let exact_result = decode_server_packet(count_prefix);
+        assert!(
+            matches!(
+                &exact_result,
+                Err(error) if has_expected_count_error(
+                    error,
+                    count,
+                    minimum_bytes,
+                    remaining,
+                )
+            ),
+            "{id}: exact decoder"
+        );
+    }
+}
+
+#[test]
 fn incomplete_payload_fixtures_truncate_and_remain_stable_at_every_split() {
     for (id, text) in [
         (
