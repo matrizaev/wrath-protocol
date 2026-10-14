@@ -1,0 +1,67 @@
+# Spec loop
+
+Run `scripts/spec-loop.sh` from any directory inside this Git worktree. Script
+finds lowest-numbered regular spec file present in `specs/` but not archived as a
+regular file under `specs/implemented/`, then loads matching
+`.codex/spec-NNN-implementation-plan.md`. Each implementation and review runs as
+a separate non-interactive `pi` process.
+
+```sh
+./scripts/spec-loop.sh
+```
+
+Requires Bash, Git, GNU Make, Cargo, `cmp`, `pi` on `PATH`, and configured Pi
+model/provider credentials. Set `PI_BIN` to use another `pi` executable path.
+Script requires a clean Git worktree at startup and creates logs/prompts outside
+the checkout, even when `TMPDIR` points inside it.
+
+## State transitions
+
+```mermaid
+stateDiagram-v2
+    [*] --> CheckWorktree
+    CheckWorktree --> DiscoverSpec: clean Git worktree and dependencies present
+    CheckWorktree --> Stop: dirty worktree / missing dependency / no external temp dir
+    DiscoverSpec --> Stop: matching .codex plan missing
+    DiscoverSpec --> Implement: lowest unimplemented spec found
+    DiscoverSpec --> Done: no unimplemented specs
+    Implement --> Stop: Pi failure / malformed result / Git HEAD changed
+    Implement --> Stop: evidence or order blocker
+    Implement --> Validate: ready for checks
+    Validate --> Repair: focused test or make check fails
+    Validate --> PrepareReview: checks pass
+    PrepareReview --> Stop: no changes to review
+    PrepareReview --> Review: stage and snapshot patch
+    Review --> Stop: Pi failure / malformed result / reviewer changed Git state
+    Review --> Repair: actionable issues
+    Repair --> Implement: next pass fixes same spec
+    Review --> VerifyArchive: no issues
+    VerifyArchive --> Stop: spec not archived
+    VerifyArchive --> Commit: reviewed patch unchanged
+    Commit --> Stop: commit failure / worktree remains dirty
+    Commit --> DiscoverSpec: commit succeeded
+    Done --> [*]
+    Stop --> [*]
+```
+
+Implementation agent must end response with exactly
+`SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW` or
+`SPEC_LOOP_IMPLEMENTATION=BLOCKED`. It gets file/search tools, not shell,
+MCP, or extensions, so it cannot run Git commands or commit. Script runs
+`cargo test --test spec_NNN` and `make check`; failed checks feed next repair
+pass. Reviewer gets read-only tools and full staged patch in prompt. Script
+stages changes before review, snapshots Git state, and refuses commit if reviewer
+or other process changes that state.
+
+Reviewer must end with exactly `SPEC_LOOP_REVIEW=ISSUES` or
+`SPEC_LOOP_REVIEW=NO_ISSUES`. Missing or malformed markers fail closed. Findings
+feed next implementation pass for same spec. `NO_ISSUES` only advances when
+matching spec exists as a regular file in `specs/implemented/` and reviewed
+patch remains unchanged.
+
+Script commits staged changes as `Implement SPEC-NNN`, then discovers next
+spec. It refuses to start on a dirty worktree, so commit these script files
+before running it. Pi must not commit. Script stops on blockers, missing plans,
+failed commands, unclear review state, or no changes to commit; inspect and
+resolve remaining worktree changes before restarting. It does not skip blocked
+specs or infer wire layouts.

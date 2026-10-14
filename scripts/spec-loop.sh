@@ -1,0 +1,368 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+export LC_ALL=C
+
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+REPO_ROOT=$(cd -- "$SCRIPT_DIR/.." && pwd -P)
+PI_BIN=${PI_BIN:-pi}
+
+cd -- "$REPO_ROOT"
+
+for command_name in "$PI_BIN" git make cargo cmp; do
+    if ! command -v "$command_name" >/dev/null 2>&1; then
+        printf 'Required command not found: %s\n' "$command_name" >&2
+        exit 127
+    fi
+done
+if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
+    printf 'Run script inside a Git worktree.\n' >&2
+    exit 2
+fi
+
+initial_status=$(git status --porcelain=v1 --untracked-files=all)
+if [[ -n "$initial_status" ]]; then
+    printf 'Refusing to start: Git worktree must be clean.\n%s\n' "$initial_status" >&2
+    exit 2
+fi
+
+make_temp_dir() {
+    local base candidate
+    for base in "${TMPDIR:-}" /var/tmp /tmp; do
+        [[ -n "$base" && -d "$base" ]] || continue
+        if ! candidate=$(mktemp -d "$base/wrath-spec-loop.XXXXXX" 2>/dev/null); then
+            continue
+        fi
+        candidate=$(cd -- "$candidate" && pwd -P)
+        if [[ "$REPO_ROOT" == / || "$candidate" == "$REPO_ROOT" || "$candidate" == "$REPO_ROOT/"* ]]; then
+            rm -rf -- "$candidate"
+            continue
+        fi
+        printf '%s\n' "$candidate"
+        return 0
+    done
+    printf 'Could not create temporary directory outside repository.\n' >&2
+    return 1
+}
+
+temp_dir=$(make_temp_dir)
+cleanup() {
+    rm -rf -- "$temp_dir"
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+is_archived() {
+    local spec_id=$1
+    local archive
+    local -a archives
+    shopt -s nullglob
+    archives=("specs/implemented/SPEC-${spec_id}-"*.md)
+    for archive in "${archives[@]}"; do
+        if [[ -f "$archive" ]]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+find_spec_path() {
+    local spec_id=$1
+    local spec
+    local -a specs
+    shopt -s nullglob
+    specs=("specs/implemented/SPEC-${spec_id}-"*.md)
+    for spec in "${specs[@]}"; do
+        if [[ -f "$spec" ]]; then
+            printf '%s\n' "$spec"
+            return 0
+        fi
+    done
+    specs=("specs/SPEC-${spec_id}-"*.md)
+    for spec in "${specs[@]}"; do
+        if [[ -f "$spec" ]]; then
+            printf '%s\n' "$spec"
+            return 0
+        fi
+    done
+    return 1
+}
+
+next_active_spec() {
+    local spec spec_id
+    local -a specs
+    shopt -s nullglob
+    specs=(specs/SPEC-[0-9][0-9][0-9]-*.md)
+    for spec in "${specs[@]}"; do
+        [[ -f "$spec" ]] || continue
+        spec_id=${spec#specs/SPEC-}
+        spec_id=${spec_id%%-*}
+        if is_archived "$spec_id"; then
+            continue
+        fi
+        printf '%s\n' "$spec"
+        return 0
+    done
+    return 1
+}
+
+last_nonempty_line() {
+    awk 'NF { sub(/\r$/, ""); line = $0 } END { print line }' "$1"
+}
+
+run_pi() {
+    local output_file=$1
+    local prompt_file=$2
+    shift 2
+    if ! "$PI_BIN" "$@" -p "@$prompt_file" 2>&1 | tee "$output_file"; then
+        printf 'pi failed; stopping without committing.\n' >&2
+        return 1
+    fi
+}
+
+make_implementation_prompt() {
+    local prompt_file=$1
+    local spec_id=$2
+    local spec_file=$3
+    local plan_file=$4
+    local iteration=$5
+    local previous_feedback=${6:-}
+
+    if (( iteration == 1 )); then
+        cat >"$prompt_file" <<EOF
+Implement the currently active repository spec end-to-end.
+
+Active spec: SPEC-${spec_id}
+Spec: ${spec_file}
+Implementation plan: ${plan_file}
+
+Read and follow AGENTS.md, specs/README.md, the active spec, its .codex plan,
+.codex/IMPLEMENTATION-CONTRACT.md, .codex/EVIDENCE-BLOCKERS.md,
+docs/architecture.md, docs/bootstrap.md, docs/oracles.md, and
+specs/KNOWN-ORACLE-BUGS.md as applicable. Follow every project instruction and
+spec acceptance gate. Implement only this active spec; do not implement later
+specs or weaken checks. Do not commit or run shell commands. This Pi process has
+file and search tools only; the script runs the required tests and quality gate.
+
+Complete implementation and required documentation/status updates. Move the
+completed spec into specs/implemented/ when its lifecycle requires it. If a
+material evidence/order/dependency gate blocks implementation, do not guess or
+make partial protocol changes: explain blocker and finish with this exact final
+line:
+SPEC_LOOP_IMPLEMENTATION=BLOCKED
+
+If implementation is complete and ready for automated checks and independent
+review, finish with this exact final line:
+SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW
+EOF
+    else
+        cat >"$prompt_file" <<EOF
+Fix findings or automated check failures from previous pass for SPEC-${spec_id},
+then prepare same implementation for another check and independent review.
+
+Active spec: SPEC-${spec_id}
+Spec: ${spec_file}
+Implementation plan: ${plan_file}
+
+Read and follow AGENTS.md, specs/README.md, the active spec, its .codex plan,
+.codex/IMPLEMENTATION-CONTRACT.md, .codex/EVIDENCE-BLOCKERS.md,
+docs/architecture.md, docs/bootstrap.md, docs/oracles.md, and
+specs/KNOWN-ORACLE-BUGS.md as applicable. Address every finding below. Do not
+expand scope, weaken checks, commit, or run shell commands. The script runs the
+required tests and quality gate after this pass.
+
+If a material gate prevents safe completion, explain it and finish with this
+exact final line:
+SPEC_LOOP_IMPLEMENTATION=BLOCKED
+
+Otherwise, after fixing findings and completing the active spec, finish with
+this exact final line:
+SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW
+
+Previous-pass feedback:
+EOF
+        printf '\n--- Findings and check output ---\n' >>"$prompt_file"
+        cat -- "$previous_feedback" >>"$prompt_file"
+    fi
+}
+
+make_review_prompt() {
+    local prompt_file=$1
+    local spec_id=$2
+    local spec_file=$3
+    local plan_file=$4
+    local changed_files=$5
+    local diff_stat=$6
+    local check_result=$7
+    local patch_file=$8
+
+    cat >"$prompt_file" <<EOF
+Independently review current implementation of SPEC-${spec_id} for actionable
+correctness, safety, scope, test, documentation, and project-policy issues.
+
+Spec: ${spec_file}
+Implementation plan: ${plan_file}
+Changed paths (staged before review):
+${changed_files}
+
+Staged diff summary:
+${diff_stat}
+Automated checks: ${check_result}
+
+Review complete patch below, plus changed files and relevant surrounding
+code/spec/plan. Apply AGENTS.md, specs/README.md,
+.codex/IMPLEMENTATION-CONTRACT.md, docs/architecture.md, docs/bootstrap.md,
+docs/oracles.md, and specs/KNOWN-ORACLE-BUGS.md as applicable. Do not edit
+files, run commands, commit, or treat implementer claims as proof. Report
+concrete issues with file paths and reasons. Ignore style preferences unless
+they violate project rules.
+
+If any actionable issue, incomplete acceptance gate, or material uncertainty
+remains, report findings and finish with this exact final line:
+SPEC_LOOP_REVIEW=ISSUES
+
+Only if implementation has no actionable issues, required acceptance work is
+complete, and SPEC-${spec_id} has been properly archived, finish with this exact
+final line:
+SPEC_LOOP_REVIEW=NO_ISSUES
+
+--- Full staged patch (git diff HEAD) ---
+EOF
+    cat -- "$patch_file" >>"$prompt_file"
+}
+
+while true; do
+    if ! active_spec=$(next_active_spec); then
+        printf 'No unimplemented specs remain.\n'
+        exit 0
+    fi
+
+    spec_id=${active_spec#specs/SPEC-}
+    spec_id=${spec_id%%-*}
+    plan_file=".codex/spec-${spec_id}-implementation-plan.md"
+    if [[ ! -f "$plan_file" ]]; then
+        printf 'Missing implementation plan for SPEC-%s: %s\n' "$spec_id" "$plan_file" >&2
+        exit 2
+    fi
+
+    printf '\n=== Active spec: SPEC-%s ===\n' "$spec_id"
+    iteration=1
+    previous_feedback=''
+
+    while true; do
+        spec_file=$(find_spec_path "$spec_id") || {
+            printf 'Cannot find spec file for SPEC-%s.\n' "$spec_id" >&2
+            exit 2
+        }
+        implementation_prompt="$temp_dir/implement-${spec_id}-${iteration}.md"
+        implementation_log="$temp_dir/implement-${spec_id}-${iteration}.log"
+        make_implementation_prompt "$implementation_prompt" "$spec_id" "$spec_file" "$plan_file" "$iteration" "$previous_feedback"
+
+        head_before_implementation=$(git rev-parse HEAD)
+        printf '\n--- Implementation pass %s ---\n' "$iteration"
+        run_pi "$implementation_log" "$implementation_prompt" --no-mcp --no-extensions --no-skills --no-prompt-templates --tools read,grep,find,ls,edit,write
+        head_after_implementation=$(git rev-parse HEAD)
+        if [[ "$head_before_implementation" != "$head_after_implementation" ]]; then
+            printf 'Implementation process changed Git HEAD; stopping before review.\n' >&2
+            exit 2
+        fi
+
+        implementation_result=$(last_nonempty_line "$implementation_log")
+        case "$implementation_result" in
+            SPEC_LOOP_IMPLEMENTATION=BLOCKED)
+                printf 'SPEC-%s blocked. Stopping without commit.\n' "$spec_id" >&2
+                exit 2
+                ;;
+            SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW)
+                ;;
+            *)
+                printf 'Unexpected implementation result for SPEC-%s: %s\n' "$spec_id" "$implementation_result" >&2
+                printf 'Stopping without commit.\n' >&2
+                exit 2
+                ;;
+        esac
+        spec_file=$(find_spec_path "$spec_id") || {
+            printf 'Cannot find spec file for SPEC-%s after implementation.\n' "$spec_id" >&2
+            exit 2
+        }
+
+        check_log="$temp_dir/check-${spec_id}-${iteration}.log"
+        check_feedback="$temp_dir/check-feedback-${spec_id}-${iteration}.log"
+        printf '\n--- Focused test and full quality gate ---\n'
+        if { cargo test --test "spec_${spec_id}" && make check; } 2>&1 | tee "$check_log"; then
+            check_result='passed: focused test and make check'
+        else
+            {
+                printf 'Automated checks failed. Fix failures before review.\n\n'
+                cat -- "$check_log"
+            } >"$check_feedback"
+            previous_feedback=$check_feedback
+            iteration=$((iteration + 1))
+            continue
+        fi
+
+        git add --all
+        if git diff --cached --quiet HEAD; then
+            printf 'No changes to review or commit for SPEC-%s; stopping.\n' "$spec_id" >&2
+            exit 2
+        fi
+
+        review_prompt="$temp_dir/review-${spec_id}-${iteration}.md"
+        review_log="$temp_dir/review-${spec_id}-${iteration}.log"
+        review_patch="$temp_dir/review-${spec_id}-${iteration}.patch"
+        status_before_review=$(git status --porcelain=v1 --untracked-files=all)
+        changed_files=$(git status --short)
+        diff_stat=$(git diff --stat HEAD)
+        git diff --no-ext-diff --no-color --binary HEAD -- >"$review_patch"
+        make_review_prompt "$review_prompt" "$spec_id" "$spec_file" "$plan_file" "$changed_files" "$diff_stat" "$check_result" "$review_patch"
+
+        head_before_review=$(git rev-parse HEAD)
+        printf '\n--- Independent review pass %s (read-only) ---\n' "$iteration"
+        run_pi "$review_log" "$review_prompt" --no-mcp --no-extensions --no-skills --no-prompt-templates --tools read,grep,find,ls
+        head_after_review=$(git rev-parse HEAD)
+        status_after_review=$(git status --porcelain=v1 --untracked-files=all)
+        git diff --no-ext-diff --no-color --binary HEAD -- >"$temp_dir/post-review.patch"
+        if [[ "$head_before_review" != "$head_after_review" || "$status_before_review" != "$status_after_review" ]] || ! cmp -s "$review_patch" "$temp_dir/post-review.patch"; then
+            printf 'Reviewer changed Git state despite read-only configuration; stopping.\n' >&2
+            exit 2
+        fi
+
+        review_result=$(last_nonempty_line "$review_log")
+        case "$review_result" in
+            SPEC_LOOP_REVIEW=ISSUES)
+                previous_feedback=$review_log
+                iteration=$((iteration + 1))
+                ;;
+            SPEC_LOOP_REVIEW=NO_ISSUES)
+                if ! is_archived "$spec_id"; then
+                    printf 'Reviewer approved SPEC-%s, but spec is not archived; refusing commit.\n' "$spec_id" >&2
+                    exit 2
+                fi
+                head_before_commit=$(git rev-parse HEAD)
+                status_before_commit=$(git status --porcelain=v1 --untracked-files=all)
+                git diff --no-ext-diff --no-color --binary HEAD -- >"$temp_dir/pre-commit.patch"
+                if [[ "$head_before_commit" != "$head_after_review" || "$status_before_commit" != "$status_after_review" ]] || ! cmp -s "$review_patch" "$temp_dir/pre-commit.patch"; then
+                    printf 'Reviewed Git state changed before commit; refusing commit.\n' >&2
+                    exit 2
+                fi
+                if git diff --cached --quiet HEAD; then
+                    printf 'No staged changes to commit for SPEC-%s; stopping.\n' "$spec_id" >&2
+                    exit 2
+                fi
+                git commit -m "Implement SPEC-${spec_id}"
+                if [[ -n $(git status --porcelain=v1 --untracked-files=all) ]]; then
+                    printf 'Worktree not clean after commit; stopping before next spec.\n' >&2
+                    exit 2
+                fi
+                printf 'Committed SPEC-%s.\n' "$spec_id"
+                break
+                ;;
+            *)
+                printf 'Unexpected review result for SPEC-%s: %s\n' "$spec_id" "$review_result" >&2
+                printf 'Stopping without commit.\n' >&2
+                exit 2
+                ;;
+        esac
+    done
+done
