@@ -26,10 +26,13 @@ receiver definitions, including methods whose body has no literal opcode token.
   realm lists, and SPEC-006 transfer messages have public codecs and byte tests.
   SPEC-007 adds static directional framing/dispatch across all16 admitted pairs;
   SPEC-008 adds SRP adapters without packet ownership; SPEC-009 adds shared wire
-  primitives without packet ownership. SPEC-001–009 are implemented and archived.
-  Later features remain
-  **unimplemented**. `gt-layout` means research material exists, not that bytes,
+  primitives without packet ownership. SPEC-001–010 are implemented and archived;
+  SPEC-010 owns static catalog/direction metadata only. Later features remain
+  **unimplemented** at the payload-codec layer. `gt-layout` means research material exists, not that bytes,
   direction or tests have been verified.
+- `world::opcode` contains the checked 1,310-slot catalog, aliases, sentinels,
+  excluded TC9 extensions, and unresolved/disputed direction metadata. The table's
+  `unimplemented` status continues to mean payload codec, not catalog availability.
 - Snapshot comparison left opcode/direction counts unchanged. Corrected monster
   bodies and nine attached movement fixtures are indexed in SPEC-021 and
   ORACLE-LOCATORS.md. Six reputation rows retain defective reference fields;

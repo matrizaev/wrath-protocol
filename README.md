@@ -34,8 +34,9 @@ logon proofs/results/survey, SPEC-004 reconnect replies/proofs, SPEC-005
 realm lists, and SPEC-006 transfer messages have independent public byte tests.
 SPEC-007 adds pure directional login framing and dispatch; SPEC-008 adds
 wow_srp-backed login adapters without owning packet codecs; SPEC-009 adds
-shared, publicly tested wire primitives. SPEC-001–009 are archived; SPEC-010 is
-next. Local gate results appear in `docs/bootstrap.md`.
+shared, publicly tested wire primitives. SPEC-010 adds the static world opcode
+catalog and preserves unresolved direction evidence; SPEC-001–010 are archived,
+and SPEC-011 is active. Local gate results appear in `docs/bootstrap.md`.
 See [`docs/bootstrap.md`](docs/bootstrap.md) for reuse/status and
 [`docs/migration.md`](docs/migration.md) for Rustshire-owned migration adapters.
 [SPEC-001–009 research handoff](docs/evidence/spec-001-009-readiness.md) records

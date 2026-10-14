@@ -7,9 +7,9 @@
 //!
 //! Fixed-target metadata is available in [`types`]. Implemented login protocol
 //! messages and framing are available in [`login`], with SRP adapters in
-//! [`crypto::login`]. Login-integrity and 2FA evidence verification remains
-//! caller-owned where published APIs are absent; world protocol coverage is not
-//! implied to be implemented.
+//! [`crypto::login`]. The world opcode catalog is available in [`world::opcode`];
+//! payload codecs and world framing remain unimplemented. Login-integrity and 2FA
+//! evidence verification remains caller-owned where published APIs are absent.
 
 #![forbid(unsafe_code)]
 // Cargo.toml allows `disallowed_macros` so tests can assert; enforce it for production here.
@@ -23,3 +23,5 @@ pub mod crypto;
 pub mod login;
 /// Fixed-target build and protocol metadata.
 pub mod types;
+/// World-protocol catalogs and codecs.
+pub mod world;

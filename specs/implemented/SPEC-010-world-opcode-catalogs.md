@@ -1,0 +1,130 @@
+# SPEC-010: World opcode catalogs and direction metadata
+
+Status: implemented.
+
+**Evidence status:** complete static catalog and source comparisons. Candidate
+payload layouts, native admission, and disputed message directions remain
+unverified and are preserved as metadata; no payload codec or typed dispatch is
+claimed here.
+
+Prerequisites: [SPEC-009](SPEC-009-wire-primitives-and-bounds.md).
+
+## Goal
+
+Own the complete named build-12340 world catalog independently of which payload
+codecs are implemented.
+
+## Scope
+
+This is a shared protocol catalog feature; packet ownership remains with the
+message features in [COVERAGE.md](../COVERAGE.md).
+
+Excluded: socket/runtime/session orchestration, application conversions,
+persistence and gameplay policy; unrelated feature opcodes. No production
+reference-code dependency or ongoing source generator.
+
+## Wire contract
+
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
+bounds, directions, errors, evidence and completion. Additional requirements:
+
+- The native-candidate catalog contains all 1,310 unique numeric slots from
+  `0x0001` through `0x051E`. Records retain numeric values, canonical names,
+  aliases, direction claims, payload-codec state, and source-evidence status.
+- CMSG/SMSG catalog class is direction metadata, not native admission. MSG and
+  UMSG candidates retain unresolved claims until message-specific review. For a
+  one-sided MSG candidate, the unclaimed direction remains `Unresolved`, not
+  `NotIndicated`/`WrongDirection`. Disputed claims remain distinct from both.
+- Keep the four named aliases at `0x01E0`, `0x0291`, `0x02B9`, and `0x02BA` on
+  their single numeric records; aliases are not duplicate opcode entries.
+- Client header opcodes remain raw `u32`; server header opcodes remain raw
+  `u16`. Unknown client values above `0xFFFF` are not narrowed.
+- `NULL_OPCODE` `0x0000` and `NUM_MSG_TYPES` `0x0521` are sentinels. TC9 slots
+  `0x051F`/`0x0520` are excluded extensions, not admitted client packets.
+  AzerothCore's handler-array bound does not define representable client
+  opcodes.
+- Catalog lookup reports metadata only. Directional resolution distinguishes
+  unknown, known-unimplemented, unresolved, disputed, wrong-direction,
+  excluded-extension, and sentinel states. It does not implement full payload
+  dispatch; SPEC-068 owns that integration.
+
+## Protocol boundary
+
+Use strong protocol-specific values and typed errors. Catalog metadata establishes
+neither payload validity nor identity, authorization, game-content validity, or
+eligibility. Caller-owned adapters perform application interpretation.
+
+## Acceptance tests
+
+`tests/spec_010.rs` compares every native-candidate numeric slot, canonical name,
+alias, direction claim, evidence status, and codec status against the reviewed
+metadata fixture `tests/fixtures/spec_010/catalog.tsv`.
+
+- `complete_catalog_matches_independent_metadata_fixture` checks all 1,310
+  values/names, uniqueness, all four aliases, and candidate/evidence counts.
+- `four_aliases_share_single_numeric_records` checks each alias's canonical name
+  and shared numeric slot directly.
+- `client_and_server_opcodes_keep_distinct_wire_widths` checks full-width
+  unknown client values including `0x0001_0000` and `u32::MAX`, plus unknown
+  server `u16::MAX`, without narrowing.
+- `asymmetric_direction_lookups_preserve_known_unimplemented_and_wrong_direction`
+  checks client/server asymmetry and raw-width preservation.
+- `unresolved_and_disputed_message_directions_remain_distinct` freezes
+  `MSG_MOVE_TELEPORT` (`0x00C5`), calendar `0x0447`, and unresolved MSG claims.
+- `one_sided_msg_candidates_keep_opposite_direction_unresolved` checks all 15
+  one-sided candidates: neither side resolves as wrong-direction without review.
+- `sentinels_and_custom_extensions_are_not_native_packets` checks NULL,
+  NUM_MSG_TYPES, and both TC9 extension classifications.
+- `catalog_boundary_and_candidate_statuses_are_explicit` checks first/last
+  slots, catalog-only evidence, and bidirectional MSG review state.
+
+These are metadata tests, not packet-byte fixtures or proof of native client
+admission. Payload codecs retain their owning specs' exact-byte and evidence
+gates.
+
+## Evidence and completion
+
+Pinned gtker fork revision:
+`c649e09477528a36472f8c05baff60c0fc7db4d6`. Pinned AzerothCore revision:
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`.
+
+Catalog comparison reviewed:
+
+- gtker `wow_world_messages/src/helper/wrath/opcode_to_name.rs::opcode_to_name`
+  and `wow_world_messages/src/world/wrath/opcodes.rs::ClientOpcodeMessage` /
+  `ServerOpcodeMessage` declarations, `read_body`, and unencrypted writer
+  dispatch;
+- AzerothCore `src/server/game/Server/Protocol/Opcodes.h::Opcodes` and
+  `OpcodeMisc`, plus `src/server/game/Server/Protocol/Opcodes.cpp` client/server
+  handler tables and `OpcodeTable::ValidateAndSetClientOpcode` /
+  `ValidateAndSetServerOpcode` bounds.
+
+At the pinned revisions, AzerothCore names every slot `0x0001..=0x051E`;
+all 1,310 values and canonical names match the coverage snapshot. gtker maps
+907 slots: 903 names match exactly, while four alternate names are retained as
+aliases. The other 403 slots remain catalog-only, not excluded. `Opcodes.h` places the TC9
+extensions after `0x051E`, then defines `NUM_MSG_TYPES`; its `NULL_OPCODE` is a
+separate sentinel. The handler-table bounds are implementation details, not a
+client wire-width cap.
+
+Named direction regressions retain evidence without choosing a payload contract:
+
+- `MSG_MOVE_TELEPORT` `0x00C5`: gtker `.wowm` and Wrath codec declare a client
+  direction and client dispatch; AzerothCore defines the same slot but
+  `Unit::SendTeleportPacket` constructs, serializes, and sends
+  `MSG_MOVE_TELEPORT`. Conflict remains disputed.
+- `CMSG_CALENDAR_GET_NUM_PENDING` `0x0447`: gtker declares `msg` and generated
+  Wrath dispatch exposes both roles; AzerothCore receives the request in
+  `HandleCalendarGetNumPending` and sends distinct
+  `SMSG_CALENDAR_SEND_NUM_PENDING`. Client-to-server claim is retained;
+  server-to-client claim remains disputed.
+
+No native capture resolves either dispute. Source registration or catalog names
+do not prove native admission. Per-message payload reader/writer review remains
+owned by later specs; this catalog does not mark those codecs implemented.
+
+Local verification: `cargo test --test spec_010`,
+`cargo test --test architecture --test target`,
+`cargo clippy --all-targets --all-features -- -D warnings`, and `make check`.
+See [bootstrap](../../docs/bootstrap.md) for complete gate results and remaining
+manual-evidence limitations.

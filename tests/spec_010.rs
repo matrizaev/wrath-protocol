@@ -1,0 +1,355 @@
+//! Public catalog and direction-resolution contract for SPEC-010.
+
+use std::collections::HashSet;
+
+use wrath_protocol::world::opcode::{
+    ClientOpcode, CodecStatus, DirectionClaim, EvidenceStatus, OpcodeError, OpcodeValue,
+    PacketDirection, ServerOpcode, opcode_catalog, opcode_info, resolve_client_opcode,
+    resolve_server_opcode,
+};
+
+const CATALOG_FIXTURE: &str = include_str!("fixtures/spec_010/catalog.tsv");
+
+#[test]
+fn complete_catalog_matches_independent_metadata_fixture() {
+    let catalog: Vec<_> = opcode_catalog().collect();
+    assert_eq!(
+        CATALOG_FIXTURE.lines().next(),
+        Some(
+            "# value|canonical name|aliases|C-to-S claim|S-to-C claim|evidence status|codec status"
+        )
+    );
+    assert_eq!(catalog.len(), 1_310);
+
+    let mut seen_values = HashSet::new();
+    let mut seen_names = HashSet::new();
+    for (index, line) in CATALOG_FIXTURE.lines().skip(1).enumerate() {
+        let fields: Vec<_> = line.split('|').collect();
+        let value = u16::from_str_radix(fields[0], 16).unwrap();
+        let info = catalog.get(index).unwrap();
+
+        assert_eq!(usize::from(info.opcode()), index + 1);
+        assert_eq!(info.opcode(), value);
+        assert_eq!(info.canonical_name(), fields[1]);
+        assert_eq!(info.aliases(), &parse_names(fields[2]));
+        assert_eq!(
+            format!("{:?}", info.direction().client_to_server()),
+            fields[3]
+        );
+        assert_eq!(
+            format!("{:?}", info.direction().server_to_client()),
+            fields[4]
+        );
+        assert_eq!(format!("{:?}", info.evidence_status()), fields[5]);
+        assert_eq!(format!("{:?}", info.codec_status()), fields[6]);
+        assert!(seen_values.insert(info.opcode()));
+        assert!(seen_names.insert(info.canonical_name()));
+        for alias in info.aliases() {
+            assert!(seen_names.insert(alias));
+        }
+        assert_eq!(opcode_info(u32::from(value)), Some(*info));
+    }
+    assert_eq!(seen_values.len(), 1_310);
+    assert_eq!(seen_names.len(), 1_314);
+    assert_eq!(
+        catalog
+            .iter()
+            .filter(|info| info.evidence_status() == EvidenceStatus::LayoutCandidate)
+            .count(),
+        830
+    );
+    assert_eq!(
+        catalog
+            .iter()
+            .filter(|info| info.evidence_status() == EvidenceStatus::CatalogOnly)
+            .count(),
+        403
+    );
+    assert_eq!(
+        catalog
+            .iter()
+            .filter(|info| info.evidence_status() == EvidenceStatus::DirectionReviewRequired)
+            .count(),
+        69
+    );
+    assert_eq!(
+        catalog
+            .iter()
+            .filter(|info| info.evidence_status() == EvidenceStatus::CorrectionRequired)
+            .count(),
+        6
+    );
+    assert_eq!(
+        catalog
+            .iter()
+            .filter(|info| info.evidence_status() == EvidenceStatus::DirectionDisputed)
+            .count(),
+        2
+    );
+}
+
+#[test]
+fn four_aliases_share_single_numeric_records() {
+    let cases = [
+        (0x01E0, "CMSG_SET_SHEATHED", "CMSG_SETSHEATHED"),
+        (0x0291, "SMSG_CHAT_SERVER_MESSAGE", "SMSG_SERVER_MESSAGE"),
+        (0x02B9, "CMSG_SHOWING_HELM", "CMSG_TOGGLE_HELM"),
+        (0x02BA, "CMSG_SHOWING_CLOAK", "CMSG_TOGGLE_CLOAK"),
+    ];
+
+    for (opcode, canonical, alias) in cases {
+        let info = opcode_info(opcode).unwrap();
+        assert_eq!(info.canonical_name(), canonical);
+        assert_eq!(info.aliases(), &[alias]);
+    }
+}
+
+#[test]
+fn client_and_server_opcodes_keep_distinct_wire_widths() {
+    let client = ClientOpcode::new(u32::MAX);
+    assert_eq!(client.value(), u32::MAX);
+    assert_eq!(opcode_info(client.value()), None);
+    assert!(matches!(
+        resolve_client_opcode(client),
+        Err(OpcodeError::UnknownOpcode {
+            opcode: OpcodeValue::Client(raw),
+            direction: PacketDirection::ClientToServer,
+        }) if raw.value() == u32::MAX
+    ));
+
+    let server = ServerOpcode::new(u16::MAX);
+    assert_eq!(server.value(), u16::MAX);
+    assert!(matches!(
+        resolve_server_opcode(server),
+        Err(OpcodeError::UnknownOpcode {
+            opcode: OpcodeValue::Server(raw),
+            direction: PacketDirection::ServerToClient,
+        }) if raw.value() == u16::MAX
+    ));
+
+    let high_client = ClientOpcode::new(0x0001_0000);
+    assert_eq!(high_client.value(), 0x0001_0000);
+    assert!(matches!(
+        resolve_client_opcode(high_client),
+        Err(OpcodeError::UnknownOpcode {
+            opcode: OpcodeValue::Client(raw),
+            direction: PacketDirection::ClientToServer,
+        }) if raw.value() == 0x0001_0000
+    ));
+}
+
+#[test]
+fn asymmetric_direction_lookups_preserve_known_unimplemented_and_wrong_direction() {
+    assert!(matches!(
+        resolve_client_opcode(ClientOpcode::new(0x0008)),
+        Err(OpcodeError::KnownUnimplemented {
+            opcode: OpcodeValue::Client(raw),
+            direction: PacketDirection::ClientToServer,
+            ..
+        }) if raw.value() == 0x0008
+    ));
+    assert!(matches!(
+        resolve_server_opcode(ServerOpcode::new(0x0008)),
+        Err(OpcodeError::WrongDirection {
+            direction: PacketDirection::ServerToClient,
+            ..
+        })
+    ));
+
+    assert!(matches!(
+        resolve_server_opcode(ServerOpcode::new(0x0005)),
+        Err(OpcodeError::KnownUnimplemented {
+            opcode: OpcodeValue::Server(raw),
+            direction: PacketDirection::ServerToClient,
+            ..
+        }) if raw.value() == 0x0005
+    ));
+    assert!(matches!(
+        resolve_client_opcode(ClientOpcode::new(0x0005)),
+        Err(OpcodeError::WrongDirection {
+            direction: PacketDirection::ClientToServer,
+            ..
+        })
+    ));
+}
+
+#[test]
+fn unresolved_and_disputed_message_directions_remain_distinct() {
+    assert!(matches!(
+        resolve_client_opcode(ClientOpcode::new(0x00C4)),
+        Err(OpcodeError::DirectionUnresolved {
+            direction: PacketDirection::ClientToServer,
+            ..
+        })
+    ));
+    assert!(matches!(
+        resolve_server_opcode(ServerOpcode::new(0x00C4)),
+        Err(OpcodeError::DirectionUnresolved {
+            direction: PacketDirection::ServerToClient,
+            ..
+        })
+    ));
+
+    assert!(matches!(
+        resolve_client_opcode(ClientOpcode::new(0x00C5)),
+        Err(OpcodeError::DirectionDisputed {
+            direction: PacketDirection::ClientToServer,
+            ..
+        })
+    ));
+    assert!(matches!(
+        resolve_server_opcode(ServerOpcode::new(0x00C5)),
+        Err(OpcodeError::DirectionDisputed {
+            direction: PacketDirection::ServerToClient,
+            ..
+        })
+    ));
+
+    assert!(matches!(
+        resolve_client_opcode(ClientOpcode::new(0x0447)),
+        Err(OpcodeError::KnownUnimplemented {
+            direction: PacketDirection::ClientToServer,
+            ..
+        })
+    ));
+    assert!(matches!(
+        resolve_server_opcode(ServerOpcode::new(0x0447)),
+        Err(OpcodeError::DirectionDisputed {
+            direction: PacketDirection::ServerToClient,
+            ..
+        })
+    ));
+}
+
+#[test]
+fn one_sided_msg_candidates_keep_opposite_direction_unresolved() {
+    let cases = [
+        (0x00C6, PacketDirection::ServerToClient),
+        (0x00EC, PacketDirection::ServerToClient),
+        (0x00ED, PacketDirection::ServerToClient),
+        (0x00F1, PacketDirection::ServerToClient),
+        (0x0139, PacketDirection::ServerToClient),
+        (0x013A, PacketDirection::ServerToClient),
+        (0x02B0, PacketDirection::ServerToClient),
+        (0x02E0, PacketDirection::ClientToServer),
+        (0x0319, PacketDirection::ServerToClient),
+        (0x037E, PacketDirection::ServerToClient),
+        (0x038E, PacketDirection::ClientToServer),
+        (0x03AD, PacketDirection::ServerToClient),
+        (0x03C6, PacketDirection::ClientToServer),
+        (0x045B, PacketDirection::ServerToClient),
+        (0x04D2, PacketDirection::ServerToClient),
+    ];
+
+    for (opcode, candidate_direction) in cases {
+        let info = opcode_info(u32::from(opcode)).unwrap();
+        let (client_claim, server_claim) = (
+            info.direction().client_to_server(),
+            info.direction().server_to_client(),
+        );
+        match candidate_direction {
+            PacketDirection::ClientToServer => {
+                assert_eq!(client_claim, DirectionClaim::CandidateUnreviewed);
+                assert_eq!(server_claim, DirectionClaim::Unresolved);
+            }
+            PacketDirection::ServerToClient => {
+                assert_eq!(client_claim, DirectionClaim::Unresolved);
+                assert_eq!(server_claim, DirectionClaim::CandidateUnreviewed);
+            }
+        }
+
+        assert!(matches!(
+            resolve_client_opcode(ClientOpcode::new(u32::from(opcode))),
+            Err(OpcodeError::DirectionUnresolved {
+                direction: PacketDirection::ClientToServer,
+                ..
+            })
+        ));
+        assert!(matches!(
+            resolve_server_opcode(ServerOpcode::new(opcode)),
+            Err(OpcodeError::DirectionUnresolved {
+                direction: PacketDirection::ServerToClient,
+                ..
+            })
+        ));
+    }
+}
+
+#[test]
+fn sentinels_and_custom_extensions_are_not_native_packets() {
+    let null = opcode_info(0).unwrap();
+    assert_eq!(null.canonical_name(), "NULL_OPCODE");
+    assert_eq!(null.codec_status(), CodecStatus::Sentinel);
+    assert!(matches!(
+        resolve_client_opcode(ClientOpcode::new(0)),
+        Err(OpcodeError::Sentinel { .. })
+    ));
+
+    let client_extension = opcode_info(0x051F).unwrap();
+    assert_eq!(
+        client_extension.canonical_name(),
+        "TC9_CMSG_PREPARE_FOR_REDIRECT"
+    );
+    assert_eq!(
+        client_extension.codec_status(),
+        CodecStatus::ExcludedExtension
+    );
+    assert!(matches!(
+        resolve_client_opcode(ClientOpcode::new(0x051F)),
+        Err(OpcodeError::ExcludedExtension { .. })
+    ));
+
+    let server_extension = opcode_info(0x0520).unwrap();
+    assert_eq!(
+        server_extension.canonical_name(),
+        "TC9_SMSG_READY_FOR_REDIRECT"
+    );
+    assert_eq!(
+        server_extension.codec_status(),
+        CodecStatus::ExcludedExtension
+    );
+    assert!(matches!(
+        resolve_server_opcode(ServerOpcode::new(0x0520)),
+        Err(OpcodeError::ExcludedExtension { .. })
+    ));
+
+    let bound = opcode_info(0x0521).unwrap();
+    assert_eq!(bound.canonical_name(), "NUM_MSG_TYPES");
+    assert_eq!(bound.codec_status(), CodecStatus::Sentinel);
+    assert!(matches!(
+        resolve_server_opcode(ServerOpcode::new(0x0521)),
+        Err(OpcodeError::Sentinel { .. })
+    ));
+}
+
+#[test]
+fn catalog_boundary_and_candidate_statuses_are_explicit() {
+    let mut catalog = opcode_catalog();
+    let first = catalog.next().unwrap();
+    let last = catalog.last().unwrap();
+    assert_eq!(first.opcode(), 0x0001);
+    assert_eq!(last.opcode(), 0x051E);
+    assert_eq!(last.canonical_name(), "SMSG_MULTIPLE_MOVES");
+
+    let catalog_only = opcode_info(0x0003).unwrap();
+    assert_eq!(catalog_only.evidence_status(), EvidenceStatus::CatalogOnly);
+    assert_eq!(catalog_only.codec_status(), CodecStatus::Unimplemented);
+
+    let both_candidate = opcode_info(0x02B1).unwrap();
+    assert_eq!(
+        both_candidate.direction().client_to_server(),
+        DirectionClaim::CandidateUnreviewed
+    );
+    assert_eq!(
+        both_candidate.direction().server_to_client(),
+        DirectionClaim::CandidateUnreviewed
+    );
+}
+
+fn parse_names(value: &str) -> Vec<&str> {
+    if value.is_empty() {
+        Vec::new()
+    } else {
+        value.split(',').collect()
+    }
+}

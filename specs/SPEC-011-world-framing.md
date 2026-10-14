@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-010](SPEC-010-world-opcode-catalogs.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-010](implemented/SPEC-010-world-opcode-catalogs.md). Numeric implementation order still applies.
 
 ## Goal
 

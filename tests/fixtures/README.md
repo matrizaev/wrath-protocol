@@ -39,8 +39,8 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**317 literal files /22 owning specs.** Data/research evidence, not native codec
-coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
+**317 literal files /22 owning specs, plus the SPEC-010 catalog metadata TSV.**
+Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
 | Owner | Evidence |
@@ -54,6 +54,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-007](spec_007/README.md) | Prefix stream/result boundaries and direction witnesses |
 | [SPEC-008](spec_008/README.md) | Parameter/public-key/credential inputs; no deterministic SRP-proof assurance |
 | [SPEC-009](spec_009/README.md) | Implemented public primitive codecs; all49 literals have independent read/write/length or typed-error tests |
+| [SPEC-010](spec_010/README.md) | Full candidate opcode-name/value/direction/evidence catalog fixture; metadata tests implemented, no packet bytes |
 | [SPEC-012](spec_012/README.md) | Independent OpenSSL-derived sequential header vectors |
 | [SPEC-016](spec_016/README.md) | Reviewed fixed-size liveness bodies/frames; BOOTME and KEEP_ALIVE unresolved |
 | [SPEC-018](spec_018/README.md) | Unresolved movement semantic-order comparison |
