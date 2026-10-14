@@ -7,8 +7,14 @@ regular file under `specs/implemented/`, then loads matching
 a separate non-interactive `pi` process.
 
 ```sh
-./scripts/spec-loop.sh
+./scripts/spec-loop.sh             # Loop through specs in numeric order
+./scripts/spec-loop.sh --spec 013  # Run only SPEC-013, including repair/review passes
 ```
+
+`--spec NNN` runs one selected spec and exits after its successful commit. To
+preserve repository order, selected spec must be the lowest-numbered
+unimplemented spec. Without `--spec`, script continues to next spec after each
+commit.
 
 Requires Bash, Git, GNU Make, Cargo, `cmp`, `pi` on `PATH`, and configured Pi
 model/provider credentials. Set `PI_BIN` to use another `pi` executable path.
@@ -39,7 +45,8 @@ stateDiagram-v2
     VerifyArchive --> Stop: spec not archived
     VerifyArchive --> Commit: reviewed patch unchanged
     Commit --> Stop: commit failure / worktree remains dirty
-    Commit --> DiscoverSpec: commit succeeded
+    Commit --> Done: selected spec committed
+    Commit --> DiscoverSpec: no selection; commit succeeded
     Done --> [*]
     Stop --> [*]
 ```

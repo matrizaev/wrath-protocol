@@ -6,6 +6,41 @@ export LC_ALL=C
 SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 REPO_ROOT=$(cd -- "$SCRIPT_DIR/.." && pwd -P)
 PI_BIN=${PI_BIN:-pi}
+requested_spec=''
+
+usage() {
+    printf 'Usage: %s [--spec NNN]\n' "${0##*/}"
+    printf 'Run all active specs, or stop after one selected active spec.\n'
+}
+
+while (($# > 0)); do
+    case "$1" in
+        --spec)
+            if (($# < 2)) || [[ "$2" == --* ]]; then
+                printf 'Option --spec requires three-digit spec number.\n' >&2
+                usage >&2
+                exit 2
+            fi
+            requested_spec=$2
+            shift 2
+            ;;
+        --help|-h)
+            usage
+            exit 0
+            ;;
+        *)
+            printf 'Unknown option: %s\n' "$1" >&2
+            usage >&2
+            exit 2
+            ;;
+    esac
+done
+
+if [[ -n "$requested_spec" && ! "$requested_spec" =~ ^[0-9]{3}$ ]]; then
+    printf 'Invalid spec number: %s (expected three digits, e.g. 013).\n' "$requested_spec" >&2
+    usage >&2
+    exit 2
+fi
 
 cd -- "$REPO_ROOT"
 
@@ -234,12 +269,20 @@ EOF
 
 while true; do
     if ! active_spec=$(next_active_spec); then
+        if [[ -n "$requested_spec" ]]; then
+            printf 'Requested SPEC-%s is not an unimplemented spec.\n' "$requested_spec" >&2
+            exit 2
+        fi
         printf 'No unimplemented specs remain.\n'
         exit 0
     fi
 
     spec_id=${active_spec#specs/SPEC-}
     spec_id=${spec_id%%-*}
+    if [[ -n "$requested_spec" && "$requested_spec" != "$spec_id" ]]; then
+        printf 'Requested SPEC-%s is not next in numeric order; active spec is SPEC-%s.\n' "$requested_spec" "$spec_id" >&2
+        exit 2
+    fi
     plan_file=".codex/spec-${spec_id}-implementation-plan.md"
     if [[ ! -f "$plan_file" ]]; then
         printf 'Missing implementation plan for SPEC-%s: %s\n' "$spec_id" "$plan_file" >&2
@@ -365,4 +408,9 @@ while true; do
                 ;;
         esac
     done
+
+    if [[ -n "$requested_spec" ]]; then
+        printf 'Completed selected SPEC-%s; stopping before next spec.\n' "$requested_spec"
+        exit 0
+    fi
 done
