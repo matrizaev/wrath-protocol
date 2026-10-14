@@ -4,7 +4,7 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 and SPEC-002 are complete and archived; SPEC-003 is now
+reuse them. SPEC-001 through SPEC-003 are complete and archived; SPEC-004 is now
 active. This page is implementation status, not a new protocol feature or order.
 
 [Current SPEC-001–009 handoff](evidence/spec-001-009-readiness.md) records
@@ -25,12 +25,13 @@ first actual decoder-test use, not speculative dependencies in this bootstrap.
 | Hosted CI definition | `.github/workflows/check.yml` | One quality job running `make check` on push and pull requests |
 | SPEC-001 request codecs | `login::messages::challenge_request` | Complete logon/reconnect request encode/decode with bounded shared reader/writer |
 | SPEC-002 logon challenge reply | `login::messages::logon_challenge_reply` | Complete server reply encode/decode; shared raw result/failure values; bounded counted fields and independent security extensions |
+| SPEC-003 logon proofs/results/survey | `login::messages::{logon_proof,survey}` | Client proof with telemetry/security tails; result-specific server reply and prefix decoder; bounded binary survey report |
 
-No login proofs, opcode catalog, world packet, header framer/cipher wrapper,
-compression backend, or update mask is implemented. SPEC-001 requests and
-SPEC-002 replies have independent exact-byte, truncation, boundary,
-malformed-input and property tests. This does not imply coverage for other
-messages.
+No login reconnect replies, opcode catalog, world packet, header framer/cipher
+wrapper, compression backend, or update mask is implemented. SPEC-001 requests,
+SPEC-002 replies, and SPEC-003 proof/survey codecs have independent exact-byte,
+truncation, boundary, malformed-input and arbitrary-input property tests. This
+does not imply coverage for other messages.
 
 ## Implementer checklist
 
@@ -147,8 +148,8 @@ prove a hosted run passed or that branch protection is set.
 
 ## Verification results and gaps
 
-Local tests include 13 architecture checks, one fixed-target test, 19 SPEC-001
-codec tests, and 14 SPEC-002 codec tests. `make check` passes: nightly formatting,
+Local tests include 13 architecture checks, one fixed-target test, 19 SPEC-001,
+14 SPEC-002, and 14 SPEC-003 codec tests. `make check` passes: nightly formatting,
 all-target/all-feature Clippy, all tests/doctests, and warning-denied rustdoc.
-SPEC-001/002 are archived; SPEC-003 is next. Hosted CI has not been run. Fuzz
+SPEC-001–003 are archived; SPEC-004 is next. Hosted CI has not been run. Fuzz
 infrastructure is absent; property tests do not claim fuzz assurance.

@@ -25,6 +25,7 @@ Fixed byte runs named in table: A/public key=00..1F; M/M1/M2=20..33; checksum=40
 | L003-TOKEN-EMPTY | [token-empty.hex](token-empty.hex) | 76 | C→S01; K0,mask4, raw tokenempty; count is octets, not UTF-8 characters; no added NUL. |
 | L003-TOKEN-UTF8 | [token-utf8.hex](token-utf8.hex) | 79 | C→S01; K0,mask4, raw tokenc38941; count is octets, not UTF-8 characters; no added NUL. |
 | L003-PROOF-UPPER | [proof-upper.hex](proof-upper.hex) | 75 | C→S01; K0, raw extra bitsE0, no known blocks; complete75; preserve mask. |
+| L003-PROOF-ALL-UPPER | [proof-all-upper.hex](proof-all-upper.hex) | 75 | C→S01; K0, raw extra bitsF8, no known blocks; complete75; preserve every upper bit. |
 | L003-KEYS-SHORT | [keys-short.hex](keys-short.hex) | 104 | C→S01; K2 but only30 key bytes available; shared Truncated at74 needed at least61 incl mask, remaining30; reject before key allocation/iteration. |
 | L003-TOKEN-SHORT | [token-short.hex](token-short.hex) | 77 | C→S01; token declares3, available1; Truncated at76 needed3 remaining1. |
 | L003-SERVER-SUCCESS | [server-success.hex](server-success.hex) | 32 | S→C01 success; M2=20..33; account flags11223344, survey55667788, logon flags99AA; complete32. |
@@ -45,6 +46,14 @@ Fixed byte runs named in table: A/public key=00..1F; M/M1/M2=20..33; checksum=40
 | L003-SURVEY-MAX | [survey-max.hex](survey-max.hex) | 65543 | C→S04; survey11223344, raw error00, u16 report length65535; report bytesA5 repeated65535; complete8+N; no decompression/report interpretation. |
 | L003-SURVEY-SHORT | [survey-short.hex](survey-short.hex) | 9 | C→S04 count2, available1; Truncated at8 needed2 remaining1. |
 
-## Required future public tests
+## Public test coverage
 
-Each accepted packet: read asserts every field; write constructs independent public values and compares this literal; length matches exact bytes. Every strict packet prefix truncates (prefix API reports Incomplete without consumption); appended bytes are trailing in exact mode and excluded from consumed prefix. SPEC-007 concatenations instead assert each documented complete boundary and every split/reinspection. Malformed lengths/constants may reject before full packet exists; never require Incomplete after malformed status is knowable. Constructor max-plus-one cases are constructed values, not invented overflowing wire count octets. Arbitrary bytes plus structured boundary mutations must never panic. Feasibility precedes allocation/loops. Tests choose listed paths explicitly. No loader/codec/test is implemented by these data files; fuzz infrastructure remains absent.
+`tests/spec_003.rs` reads accepted layouts and independently constructs public
+values for literal writes/lengths. Every strict prefix in tested complete packets
+returns typed truncation; server `decode_prefix` reports consumed bytes only
+after a complete selected result shape. Appended bytes fail exact decoding.
+SPEC-007 concatenations separately own stream-boundary and split handling.
+Constructor max-plus-one cases are constructed values, not invented overflowing
+wire count octets. Arbitrary bytes and structured mutations are covered without
+panic; feasibility precedes allocation/loops. Tests select fixture paths
+explicitly. Fuzz infrastructure remains absent.

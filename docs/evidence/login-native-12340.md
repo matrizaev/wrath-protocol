@@ -136,10 +136,11 @@ Thus `01 09` is complete; `01 09 00 00` has two trailing bytes in exact decoding
 Prefix scanning consumes2 even when subsequent bytes exist. This is not an
 optional-tail, buffer-length, EOF or transport-close heuristic.
 
-AC's unknown-account result04 +u16 agrees; its version failure09 agrees with
-native two-byte layout. Gtker's universal nonzero padding is defective. Any AC
-branch padding another failure result is a server bug/extension, not native
-wire validity. Preserve selected u16 rather than asserting zero.
+AC's two padded `HandleLogonProof` failures both use unknown-account result04;
+its version failure09 is unpadded. These exercised branches agree with native;
+no padded non-04 branch appears in the reviewed handler. Gtker's universal
+nonzero failure padding is defective. Native evidence closes unexercised results;
+preserve selected result04 u16 flags rather than asserting zero.
 
 ## Reconnect replies — SPEC-004
 

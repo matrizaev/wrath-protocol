@@ -22,7 +22,7 @@ hardening wow_srp internals is outside scope.
 | --- | --- | ---: | --- |
 | [001](../../specs/implemented/SPEC-001-login-challenge-requests.md) | contract-ready / active | 9 | account UTF8 octets0..255; immutable metadata; exact packet/error priority |
 | [002](../../specs/implemented/SPEC-002-login-logon-challenge-replies.md) | contract-reviewed / order-waiting | 35 | reserved00; raw results; independent security/high bits; G/P0..255; matrix count1..255 |
-| [003](../../specs/SPEC-003-login-logon-proofs.md) | contract-reviewed / order-waiting | 34 | all proof tails; raw token/K records; result04-only flags; native survey04 |
+| [003](../../specs/implemented/SPEC-003-login-logon-proofs.md) | contract-reviewed / implemented after handoff | 34 | all proof tails; raw token/K records; result04-only flags; native survey04 |
 | [004](../../specs/SPEC-004-login-reconnect-replies-and-proofs.md) | contract-reviewed / order-waiting | 18 | reconnect58+30*K; server success/failure-specific boundaries |
 | [005](../../specs/SPEC-005-login-realm-lists.md) | contract-reviewed / order-waiting | 17 | protected footer/body; field-specific255 strings; raw metadata; body/count maxima |
 | [006](../../specs/SPEC-006-login-patch-transfer.md) | contract-reviewed / order-waiting | 15 | native transfer applicability; filename0..254; binary data and metadata |

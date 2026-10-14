@@ -1,7 +1,7 @@
 # Protocol research fixtures
 
 Durable byte evidence for implementation plans. **Fixture files are data, not
-codec tests.** SPEC-003 is active; researching or saving later fixtures does not
+codec tests.** SPEC-004 is active; researching or saving later fixtures does not
 authorize later implementation.
 
 ## Format and use
@@ -39,7 +39,7 @@ authorize later implementation.
 
 ## Current inventory
 
-**315 literal files /22 owning specs.** Data/research evidence, not native codec
+**316 literal files /22 owning specs.** Data/research evidence, not native codec
 coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -47,7 +47,7 @@ separates contract review, dependency limits and still-required implementation t
 | --- | --- |
 | [SPEC-001](spec_001/README.md) | Complete challenge requests and focused malformed cases |
 | [SPEC-002](spec_002/README.md) | Eight independent security layouts, result-19 and malformed replies; public read/write/length tests implemented |
-| [SPEC-003](spec_003/README.md) | Native result-specific proof tails, all client masks/keys/tokens and survey04; padded failures now explicit trailing regressions |
+| [SPEC-003](spec_003/README.md) | Implemented public tests for native result-specific proof tails, all client masks/keys/tokens (including F8 upper bits) and survey04; padded failures are trailing regressions |
 | [SPEC-004](spec_004/README.md) | Native reconnect success/failure tails and K0/2/255 telemetry |
 | [SPEC-005](spec_005/README.md) | Protected realm bodies, raw fields, string255/256 and exact aggregate maximum |
 | [SPEC-006](spec_006/README.md) | All five native transfers, binary fields and maxima |

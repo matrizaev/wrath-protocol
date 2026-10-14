@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** native wire contracts and independent fixtures
 reviewed; implementation not started. [Native evidence](../docs/evidence/login-native-12340.md).
 
-Prerequisites: [SPEC-003](SPEC-003-login-logon-proofs.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-003](implemented/SPEC-003-login-logon-proofs.md). Numeric implementation order still applies.
 
 ## Goal
 

@@ -79,10 +79,13 @@ Mandatory pins: wow_messages c649e09477528a36472f8c05baff60c0fc7db4d6 / AC
 015976f5298ad374c4e6f8a8d22665946cb4ec32. Exact codecs/handlers compared in
 [native dossier](../docs/evidence/login-native-12340.md). Identity-verified
 original CmdAuthLogonProof008CC7A0 reads u16 only for result04; reconnect
-CmdAuthReconnectProof008CCA50 reads u16 only for result0. Generic reference
-failure padding is wrong: S01 success32/result04=4/otherfailure2; S03 success4/
-anyfailure2. Some AC failure writers agree; other padded logon failures do not.
-No optional-tail/EOF/buffer-length fallback. Native ProveVersion reconnect branch
+CmdAuthReconnectProof008CCA50 reads u16 only for result0. `wow_messages`
+universal failure padding is wrong: S01 success32/result04=4/otherfailure2; S03 success4/
+anyfailure2. AC `HandleLogonProof`'s two padded failure branches emit result04;
+version-invalid result09 is unpadded. No padded non-04 branch appears in that
+handler. These exercised AC outputs agree with native; native evidence closes
+unexercised result values. No optional-tail/EOF/buffer-length fallback. Native
+ProveVersion reconnect branch
 emits u8 K +K30-byte telemetry records (58+30*K); gtker zero-key constant and AC
 fixed58 receive struct are incomplete, not native absence evidence.
 

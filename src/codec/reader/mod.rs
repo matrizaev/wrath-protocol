@@ -107,6 +107,11 @@ impl<'a> Reader<'a> {
         self.read_array::<4>().map(i32::from_le_bytes)
     }
 
+    /// Returns number of bytes consumed from this bounded region.
+    pub(crate) const fn position(&self) -> usize {
+        self.offset
+    }
+
     /// Rejects any bytes left in this bounded region.
     pub(crate) fn finish(&self) -> Result<(), ReadError> {
         let remaining = self

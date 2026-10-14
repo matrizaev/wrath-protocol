@@ -1,11 +1,11 @@
 # SPEC-003: Login logon proofs, results and login survey
 
-Status: unimplemented.
+Status: implemented; codecs, public byte tests and local quality gates pass.
 
-**Planning/evidence status:** native wire contracts and independent fixtures
-reviewed; implementation not started. [Native evidence](../docs/evidence/login-native-12340.md).
+**Evidence status:** native wire contracts, independent fixtures, and two-source
+comparison reviewed. [Native evidence](../../docs/evidence/login-native-12340.md).
 
-Prerequisites: [SPEC-002](implemented/SPEC-002-login-logon-challenge-replies.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-002](SPEC-002-login-logon-challenge-replies.md). Numeric implementation order still applies.
 
 ## Goal
 
@@ -25,7 +25,7 @@ reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Client opcode 0x01 carries A[32], M1[20], integrity hash[20], u8 telemetry count, 30-byte telemetry records (u16, u32, bytes[4], proof[20]), and the u8 security mask.
@@ -42,40 +42,81 @@ or eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
 - Independent native failure01 08 is complete2;01 04 34 12 is result4/flags1234 complete4. Padded01 09 00 00 is trailing at2 in exact mode; prefix consumes2. Test all nonzero result octets against this fixed rule.
 - Use two telemetry records with asymmetric values; independently check 30 bytes per record and count derivation.
 - Test each security bit and every combination, empty/maximal length-prefixed token, multibyte token byte count, missing conditional data, and excessive telemetry/token lengths.
+- Run every strict server fixture prefix through both complete and prefix decoders; require typed truncation. Check wrong opcode and concatenate each 32/4/2-byte server shape with a following packet; assert consumed length and unchanged remainder.
 
 ## Reviewed native evidence and completion gate
 
-[Fixture dossier](../tests/fixtures/spec_003/README.md) and
-[full branch/count cases](../tests/fixtures/spec_003/native-cases.md) fix literal
+[Fixture dossier](../../tests/fixtures/spec_003/README.md) and
+[full branch/count cases](../../tests/fixtures/spec_003/native-cases.md) fix literal
 read/write/length/error expectations. Original ProveVersion008CE720..008CED10
 confirms telemetry30/independent tails; CmdAuthLogonProof008CC7A0..008CC978
 settles result4-specific flags. Native survey writers008CDB90/008CDD00 settle
-opcode04. [Tracked evidence](../docs/evidence/login-native-12340.md) records both
+opcode04. [Tracked evidence](../../docs/evidence/login-native-12340.md) records both
 mandatory pins/functions, native hash/instructions and missing-source paths.
 
 Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+[COVERAGE.md](../COVERAGE.md); registration status is not a wire-validity rule.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+## Implementation and two-source review record
 
-- `src/server/apps/authserver/Server/AuthSession.cpp: AUTH_LOGON_PROOF_C, AUTH_LOGON_PROOF_S, HandleLogonProof`
+Reviewed `wow_messages` fork `c649e09477528a36472f8c05baff60c0fc7db4d6`:
+`proof_client.wowm:365–390`, `proof_server.wowm:61–73`, and matching protocol-8
+`cmd_auth_logon_proof_{client,server}.rs::{read_inner,write_into_vec,size}`.
+`version_2/telemetry_key.rs::{read,write_into_vec}` confirms wire record order
+u16LE/u32LE/raw[4]/proof[20], total30 bytes. Client paths agree on fixed fields,
+all independent security bits, and PIN→matrix→token order. The reference client
+reader allocates from K before feasibility, decodes authenticator bytes as
+UTF-8, and writes a byte count from `String`; local code checks K*30 before
+reserve/loop and represents authenticator as binary octets. Reference proof
+reply writer emits u16 padding for every failure and uses a closed result
+catalog; neither behavior is copied. Its success field order and widths agree.
+Attached reference tests were inspected, but are not independent local fixtures.
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
-Run all project quality gates, update coverage/fixture statuses, then move only
-this completed active spec to `implemented/`.
+The protocol-3 `survey_result.wowm` and matching version-3
+`cmd_survey_result.rs::{read_inner,write_into_vec,size,tests}` were inspected.
+They establish a counted u32/u8/u16/data candidate only, not protocol-8
+applicability. The reference writer narrows data length and reader allocates
+before proving bytes exist. No protocol-8 survey codec/export exists.
+
+Reviewed AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`:
+`AuthSession.cpp::{AUTH_LOGON_PROOF_C,AUTH_LOGON_PROOF_S,ReadHandler,
+HandleLogonProof}`. Success writer emits the 32-byte shape; both padded
+failure paths emit result04 with u16 flags, while version-invalid result09 emits
+only opcode/result. These exercised branches do not establish the original
+native boundary; its disassembly remains authoritative. Its client receive
+struct/read-size is fixed at75 and does not consume K telemetry records or PIN/
+matrix tails; its TOTP path reads a counted token after that fixed struct. These
+paths do not establish optional branches. AzerothCore has no survey04 handler;
+this absence is not treated as exclusion or agreement. Original native
+`ProveVersion008CE720..008CED10`, `CmdAuthLogonProof008CC7A0..008CC978`, and
+`SendSurveyData008CDB90..008CDCFB` / `SendSurveyFailed008CDD00..008CDE54`
+resolve these gaps and the result-specific boundary. No native execution or
+capture is claimed.
+
+Independent fixture IDs are exercised in `tests/spec_003.rs`: all eight
+`L003-PROOF-MASK-*`, `L003-PROOF-MIN/MAX`, `L003-PROOF-UPPER/ALL-UPPER`,
+`L003-TOKEN-EMPTY/UTF8`, `L003-KEYS-SHORT`, `L003-TOKEN-SHORT`, all listed
+`L003-SERVER-*`, both `LOGON-VERSION-FAIL-*`, and `L003-SURVEY-*`. Tests compare
+independently built public values against literal files, assert exact lengths,
+strict-prefix truncation in both server decoders, trailing bytes, K/token/report
+boundaries, all raw nonzero result octets, 32/4/2-byte prefix consumption and
+remainder preservation, and
+arbitrary plus structured inputs. Decode uses the shared checked reader and
+writer; `Reader::position` was added for the required result-prefix API.
+
+Fuzz infrastructure remains absent; arbitrary-input property tests do not
+claim fuzz assurance. Local completion checks and outcomes are recorded in
+`docs/bootstrap.md`. No dependency or tooling policy changed.
 
 ## Source-layout candidate appendix
 
@@ -84,7 +125,7 @@ behavior. Scalars are little-endian unless framing/field evidence says
 otherwise. `mask predicate` retains the source selector names; review whether
 it tests any/all bits and its branch precedence. Optional tails and self-size
 coverage require field-specific review. Specialized types and nested records
-are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
+are indexed in [WIRE-TYPES.md](../WIRE-TYPES.md). Source constants/ranges are
 observations, not automatically valid input restrictions.
 
 ### `CMD_AUTH_LOGON_PROOF_Client` (C→S declaration)
