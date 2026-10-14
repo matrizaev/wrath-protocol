@@ -1,0 +1,8 @@
+# `group_imports` is an unstable rustfmt option that stable `cargo fmt` silently
+# ignores, so formatting must run on nightly:
+#
+#     cargo +nightly fmt --all
+#
+group_imports = "StdExternalCrate"
+reorder_imports = true
+

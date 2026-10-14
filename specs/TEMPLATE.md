@@ -1,0 +1,90 @@
+# SPEC-NNN: <message or wire behavior>
+
+Status: unimplemented.
+
+Prerequisites: <Earlier numbered specs; numeric implementation order still applies.>
+
+Planning/evidence status: <Reviewed contract or explicit blocking evidence work.>
+
+## Goal
+
+<Observable build-12340 wire behavior and reason.>
+
+## Scope
+
+### Included
+
+- Direction and message/opcode:
+- Layout/codec behavior:
+- Exact message/direction rows owned in `COVERAGE.md`:
+
+### Excluded
+
+- ...
+
+## Architecture integration
+
+Follow `docs/architecture.md` and `docs/bootstrap.md`; these choices are binding,
+not feature-local decisions.
+
+- Canonical owning family and cohesive feature modules:
+- Existing shared `codec` helpers/types reused; necessary additions only:
+- One `codec::Budget` shared across the top-level operation and all children:
+- Numeric allocation/work/depth cost model and separate wire feasibility:
+- Concrete owned message types, coupled invariants, and explicit body/packet/frame API:
+- Typed owning errors retaining shared/dependency sources and raw values:
+- Framing/envelope/crypto preparation boundaries and failure progress, where relevant:
+- Dependencies/features/targets requiring concrete review and guard/matrix updates:
+- Architectural deviations needing explicit user approval (none by default):
+
+No feature-local generic byte engine, resource ledger, hidden cap, runtime/session
+framework, generated source, or production oracle dependency. Advanced helpers
+land only in numeric order; the shared bootstrap is not completion of later specs.
+
+## Wire contract
+
+Apply `CONTRACT.md` and record reviewed per-message field tables. Source-layout
+candidates do not automatically establish a compatible wire contract.
+
+- Field order, widths, signedness, endianness, bit layout:
+- Conditional/length rules:
+- Unknown-value and error behavior:
+
+## Protocol boundary
+
+- Protocol-specific types and validation:
+- Caller-owned interpretation and policy:
+
+## Acceptance tests
+
+- Exact-byte read fixture:
+- Exact-byte write fixture:
+- Size/length and truncation cases:
+- Every admitted message/direction and conditional branch:
+- Differential/oracle check and independent evidence:
+
+## Evidence and completion gate
+
+- Catalog-only layouts, disputed directions and native-build applicability:
+- Mandatory per-message/direction comparison of both wow_messages and AzerothCore, including conditional branches and helpers:
+- Exact revisions/functions, agreement/disagreement, chosen contract and rationale:
+- AzerothCore primary operational evidence; stronger native evidence or reasons to depart:
+- Missing source paths, supporting evidence and decision; independent native evidence resolving any remaining ambiguity:
+- Reviewed resolution and required independent evidence for each blocker:
+- Known-oracle-defect IDs and named local byte regressions:
+- Manual two-source review completed; automation must not be claimed unless implemented:
+- Required project checks from `AGENTS.md` and `bash scripts/check.sh`, including architecture and independent MSRV checks:
+- Decoder arbitrary-input tests, fuzz target/smoke run, and explicitly reported unavailable infrastructure:
+- Coverage statuses, reviewed field tables and local fixture IDs to update:
+
+No invented empty layout or opaque-only support may discharge a known message's
+codec requirements. Prove any non-native/internal exclusion with reviewed
+evidence; absence from an oracle is insufficient. Apply the mandatory review in
+`docs/oracles.md`: material unresolved conflicts or evidence gaps block affected
+codec implementation and spec completion. Do not adopt server policy as wire
+validity or count hand-constructed fixtures as proof of disputed assumptions.
+
+## References
+
+- <Exact wow_messages/AzerothCore revisions and source/test/manual-helper locations.>
+- <Captures or independently constructed fixtures with build/direction/opcode/conditions.>

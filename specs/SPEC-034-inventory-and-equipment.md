@@ -1,0 +1,641 @@
+# SPEC-034: Inventory, equipment and item services
+
+Status: unimplemented.
+
+**Planning/evidence status:** source-backed candidate contracts and explicit
+blocking research obligations; not a claim of completed compatibility.
+
+Prerequisites: [SPEC-033](SPEC-033-spellbooks-talents-and-skills.md). Numeric implementation order still applies.
+
+## Goal
+
+Cover item use/read/open, slot operations, inventory failures, equipment sets, sockets, refunds and timed item metadata.
+
+## Scope
+
+Own the following 41 world opcode slots, including catalog-only rows.
+Encode and decode every independently admitted direction.
+
+| Opcode | Message / aliases | Direction evidence | Layout evidence |
+| --- | --- | --- | --- |
+| `0x0013` | `CMSG_CREATEITEM` | C→S | catalog-only |
+| `0x0057` | `CMSG_ITEM_QUERY_MULTIPLE` | C→S | catalog-only |
+| `0x0059` | `SMSG_ITEM_QUERY_MULTIPLE_RESPONSE` | S→C | catalog-only |
+| `0x00AB` | `CMSG_USE_ITEM` | C→S | gt-layout |
+| `0x00AC` | `CMSG_OPEN_ITEM` | C→S | gt-layout |
+| `0x00AD` | `CMSG_READ_ITEM` | C→S | gt-layout |
+| `0x00AE` | `SMSG_READ_ITEM_OK` | S→C | gt-layout |
+| `0x00AF` | `SMSG_READ_ITEM_FAILED` | S→C | gt-layout |
+| `0x00B0` | `SMSG_ITEM_COOLDOWN` | S→C | gt-layout |
+| `0x00B2` | `CMSG_DESTROY_ITEMS` | C→S | catalog-only |
+| `0x0106` | `CMSG_AUTOEQUIP_GROUND_ITEM` | C→S | catalog-only |
+| `0x0107` | `CMSG_AUTOSTORE_GROUND_ITEM` | C→S | catalog-only |
+| `0x010A` | `CMSG_AUTOEQUIP_ITEM` | C→S | gt-layout |
+| `0x010B` | `CMSG_AUTOSTORE_BAG_ITEM` | C→S | gt-layout |
+| `0x010C` | `CMSG_SWAP_ITEM` | C→S | gt-layout |
+| `0x010D` | `CMSG_SWAP_INV_ITEM` | C→S | gt-layout |
+| `0x010E` | `CMSG_SPLIT_ITEM` | C→S | gt-layout |
+| `0x010F` | `CMSG_AUTOEQUIP_ITEM_SLOT` | C→S | gt-layout |
+| `0x0111` | `CMSG_DESTROYITEM` | C→S | gt-layout |
+| `0x0112` | `SMSG_INVENTORY_CHANGE_FAILURE` | S→C | gt-layout |
+| `0x0113` | `SMSG_OPEN_CONTAINER` | S→C | catalog-only |
+| `0x0114` | `CMSG_INSPECT` | C→S | gt-layout |
+| `0x0137` | `SMSG_EQUIPMENT_SET_SAVED` | S→C | catalog-only |
+| `0x0166` | `SMSG_ITEM_PUSH_RESULT` | S→C | gt-layout |
+| `0x01A5` | `SMSG_BUY_FAILED` | S→C | gt-layout |
+| `0x01D3` | `CMSG_WRAP_ITEM` | C→S | gt-layout |
+| `0x01EA` | `SMSG_ITEM_TIME_UPDATE` | S→C | gt-layout |
+| `0x01EB` | `SMSG_ITEM_ENCHANT_TIME_UPDATE` | S→C | gt-layout |
+| `0x0268` | `CMSG_SET_AMMO` | C→S | gt-layout |
+| `0x02B9` | `CMSG_SHOWING_HELM`, `CMSG_TOGGLE_HELM` | C→S | gt-layout |
+| `0x02BA` | `CMSG_SHOWING_CLOAK`, `CMSG_TOGGLE_CLOAK` | C→S | gt-layout |
+| `0x0347` | `CMSG_SOCKET_GEMS` | C→S | gt-layout |
+| `0x04B2` | `SMSG_ITEM_REFUND_INFO_RESPONSE` | S→C | gt-layout |
+| `0x04B3` | `CMSG_ITEM_REFUND_INFO` | C→S | gt-layout |
+| `0x04B4` | `CMSG_ITEM_REFUND` | C→S | gt-layout |
+| `0x04B5` | `SMSG_ITEM_REFUND_RESULT` | S→C | gt-layout |
+| `0x04BC` | `SMSG_EQUIPMENT_SET_LIST` | S→C | gt-layout |
+| `0x04BD` | `CMSG_EQUIPMENT_SET_SAVE` | C→S | gt-layout |
+| `0x04D5` | `CMSG_EQUIPMENT_SET_USE` | C→S | gt-layout |
+| `0x04D6` | `SMSG_EQUIPMENT_SET_USE_RESULT` | S→C | gt-layout |
+| `0x050B` | `SMSG_SOCKET_GEMS_RESULT` | S→C | gt-layout |
+
+Excluded: socket/runtime/session orchestration, application conversions,
+persistence and gameplay policy; unrelated feature opcodes. No production
+reference-code dependency or ongoing source generator.
+
+## Wire contract
+
+The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+bounds, directions, errors, evidence and completion. Additional requirements:
+
+- Bag/slot octets, item GUIDs, quantities and result-dependent failure fields have message-specific ordering. Inventory errors may append two item GUIDs and optional limit/level/category fields depending on the result.
+- Use-item includes the complete cast/target payload, not only bag/slot/spell. Equipment-set lists/use/save records include the exact equipment count and ignore/sentinel GUID semantics.
+- Socket/refund/wrap/enchant-time messages retain all Wrath item metadata, flags and amounts. Duplicate/nonexistent slots and account refund eligibility are application policy.
+- Appearance helm/cloak aliases retain their numeric opcodes and field representation. Vendor/bank transaction messages are owned by SPEC-035; templates by SPEC-017.
+
+## Protocol boundary
+
+Use strong protocol-specific values and typed errors. A decoded packet proves
+its reviewed wire structure, not identity, authorization, game-content validity
+or eligibility. Caller-owned adapters perform application interpretation.
+
+## Acceptance tests
+
+Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
+literal independent read/write fixtures, exact sizes, all conditional shapes,
+truncation, malformed input, unknown-value behavior and direction checks.
+
+- Fixture matrix covers each inventory-error tail and bag sentinel, full use-item target branch, split/swap variants and equipment GUID ignore values.
+- Use nonzero socket/refund arrays and high GUID bytes; assert equipment fixed count, item quantity widths and timestamp/duration units.
+- Test unknown item IDs, representable but gameplay-invalid slot values, contradictory counts, truncation and excessive strings/sets.
+
+## Evidence and completion gate
+
+Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
+Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
+Paths in source notes are relative to the corresponding reference checkout.
+Opcode registration/body-use locators for every owned row appear in
+[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+
+Additional reference locations to inspect, not claimed exhaustive evidence:
+
+- `src/server/game/Handlers/ItemHandler.cpp`
+- `src/server/game/Server/Packets/ItemPackets.cpp`
+
+Blocking rows (8):
+
+- `0x0013` `CMSG_CREATEITEM` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x0057` `CMSG_ITEM_QUERY_MULTIPLE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x0059` `SMSG_ITEM_QUERY_MULTIPLE_RESPONSE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x00B2` `CMSG_DESTROY_ITEMS` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x0106` `CMSG_AUTOEQUIP_GROUND_ITEM` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x0107` `CMSG_AUTOSTORE_GROUND_ITEM` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x0113` `SMSG_OPEN_CONTAINER` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x0137` `SMSG_EQUIPMENT_SET_SAVED` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+
+Before implementation, inspect matching source declarations, Rust codecs/manual
+helpers and tests plus AzerothCore readers/writers; freeze reviewed field
+tables and independent expected bytes. Resolve every blocker and native-build
+discrepancy. Do not declare coverage from round trips or opaque forwarding.
+Run all project quality gates, update coverage/fixture statuses, then move only
+this completed active spec to `implemented/`.
+
+## Source-layout candidate appendix
+
+Field order below is a research baseline, not an unchecked adoption of oracle
+behavior. Scalars are little-endian unless framing/field evidence says
+otherwise. `mask predicate` retains the source selector names; review whether
+it tests any/all bits and its branch precedence. Optional tails and self-size
+coverage require field-specific review. Specialized types and nested records
+are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
+observations, not automatically valid input restrictions.
+
+### `CMSG_USE_ITEM` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_use_item.wowm:36–59`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_use_item.rs`.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+bag_index: u8
+bag_slot: u8
+spell_index: u8
+cast_count: u8
+spell: Spell
+item: Guid<u64>
+glyph_index: u32
+cast_flags: ClientCastFlags<u8; numeric catalog>
+if selector(cast_flags; EXTRA):
+    elevation: f32 bits
+    speed: f32 bits
+    movement_data: ClientMovementData<u8; numeric catalog>
+    if selector(movement_data; PRESENT):
+        opcode: u32
+        guid: PackedGuid
+        info: MovementInfo
+targets: SpellCastTargets
+```
+
+### `CMSG_OPEN_ITEM` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_open_item.wowm:3–8`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+bag_index: u8
+slot: u8
+```
+
+### `CMSG_READ_ITEM` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_read_item.wowm:3–8`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+bag_index: u8
+slot: u8
+```
+
+### `SMSG_READ_ITEM_OK` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_read_item_ok.wowm:3–7`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+guid: Guid<u64>
+```
+
+### `SMSG_READ_ITEM_FAILED` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_read_item_failed.wowm:4–8`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+guid: Guid<u64>
+```
+
+### `SMSG_ITEM_COOLDOWN` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_item_cooldown.wowm:3–8`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+guid: Guid<u64>
+id: Spell
+```
+
+### `CMSG_AUTOEQUIP_ITEM` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_autoequip_item.wowm:1–6`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 1; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+source_bag: u8
+source_slot: u8
+```
+
+### `CMSG_AUTOSTORE_BAG_ITEM` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_autostore_bag_item.wowm:3–9`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+source_bag: u8
+source_slot: u8
+destination_bag: u8
+```
+
+### `CMSG_SWAP_ITEM` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_swap_item.wowm:3–10`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+destination_bag: u8
+destionation_slot: u8
+source_bag: u8
+source_slot: u8
+```
+
+### `CMSG_SWAP_INV_ITEM` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_swap_inv_item.wowm:15–20`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_swap_inv_item.rs`.
+
+Attached source fixture cases: 1; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+destination_slot: ItemSlot<u8; numeric catalog>
+source_slot: ItemSlot<u8; numeric catalog>
+```
+
+### `CMSG_SPLIT_ITEM` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_split_item.wowm:13–23`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_split_item.rs`.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+source_bag: u8
+source_slot: u8
+destination_bag: u8
+destination_slot: u8
+amount: u32; reference range 1..255 (review)
+```
+
+### `CMSG_AUTOEQUIP_ITEM_SLOT` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_autoequip_item_slot.wowm:1–6`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+guid: Guid<u64>
+destination_slot: u8
+```
+
+### `CMSG_DESTROYITEM` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_destroyitem.wowm:3–12`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+bag: u8
+slot: u8
+amount: u8
+unknown1: u8
+unknown2: u8
+unknown3: u8
+```
+
+### `SMSG_INVENTORY_CHANGE_FAILURE` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_inventory_change_failure.wowm:17–31`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_inventory_change_failure.rs`.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+result: InventoryResult<u8; numeric catalog>
+if selector(result; CANT_EQUIP_LEVEL_I, CANT_EQUIP_SKILL, ITEM_DOESNT_GO_TO_SLOT, BAG_FULL, NONEMPTY_BAG_OVER_OTHER_BAG, CANT_TRADE_EQUIP_BAGS, ONLY_AMMO_CAN_GO_HERE, NO_REQUIRED_PROFICIENCY, NO_EQUIPMENT_SLOT_AVAILABLE, YOU_CAN_NEVER_USE_THAT_ITEM, YOU_CAN_NEVER_USE_THAT_ITEM2, NO_EQUIPMENT_SLOT_AVAILABLE2, CANT_EQUIP_WITH_TWOHANDED, CANT_DUAL_WIELD, ITEM_DOESNT_GO_INTO_BAG, ITEM_DOESNT_GO_INTO_BAG2, CANT_CARRY_MORE_OF_THIS, NO_EQUIPMENT_SLOT_AVAILABLE3, ITEM_CANT_STACK, ITEM_CANT_BE_EQUIPPED, ITEMS_CANT_BE_SWAPPED, SLOT_IS_EMPTY, ITEM_NOT_FOUND, CANT_DROP_SOULBOUND, OUT_OF_RANGE, TRIED_TO_SPLIT_MORE_THAN_COUNT, COULDNT_SPLIT_ITEMS, MISSING_REAGENT, NOT_ENOUGH_MONEY, NOT_A_BAG, CAN_ONLY_DO_WITH_EMPTY_BAGS, DONT_OWN_THAT_ITEM, CAN_EQUIP_ONLY1_QUIVER, MUST_PURCHASE_THAT_BAG_SLOT, TOO_FAR_AWAY_FROM_BANK, ITEM_LOCKED, YOU_ARE_STUNNED, YOU_ARE_DEAD, CANT_DO_RIGHT_NOW, INT_BAG_ERROR, CAN_EQUIP_ONLY1_BOLT, CAN_EQUIP_ONLY1_AMMOPOUCH, STACKABLE_CANT_BE_WRAPPED, EQUIPPED_CANT_BE_WRAPPED, WRAPPED_CANT_BE_WRAPPED, BOUND_CANT_BE_WRAPPED, UNIQUE_CANT_BE_WRAPPED, BAGS_CANT_BE_WRAPPED, ALREADY_LOOTED, INVENTORY_FULL, BANK_FULL, ITEM_IS_CURRENTLY_SOLD_OUT, BAG_FULL3, ITEM_NOT_FOUND2, ITEM_CANT_STACK2, BAG_FULL4, ITEM_SOLD_OUT, OBJECT_IS_BUSY, NONE, NOT_IN_COMBAT, NOT_WHILE_DISARMED, BAG_FULL6, CANT_EQUIP_RANK, CANT_EQUIP_REPUTATION, TOO_MANY_SPECIAL_BAGS, LOOT_CANT_LOOT_THAT_NOW, ITEM_UNIQUE_EQUIPABLE, VENDOR_MISSING_TURNINS, NOT_ENOUGH_HONOR_POINTS, NOT_ENOUGH_ARENA_POINTS, ITEM_MAX_COUNT_SOCKETED, MAIL_BOUND_ITEM, NO_SPLIT_WHILE_PROSPECTING, ITEM_MAX_COUNT_EQUIPPED_SOCKETED, ITEM_UNIQUE_EQUIPPABLE_SOCKETED, TOO_MUCH_GOLD, NOT_DURING_ARENA_MATCH, CANNOT_TRADE_THAT, PERSONAL_ARENA_RATING_TOO_LOW, EVENT_AUTOEQUIP_BIND_CONFIRM, ARTEFACTS_ONLY_FOR_OWN_CHARACTERS, ITEM_MAX_LIMIT_CATEGORY_COUNT_EXCEEDED, ITEM_MAX_LIMIT_CATEGORY_SOCKETED_EXCEEDED, SCALING_STAT_ITEM_LEVEL_EXCEEDED, PURCHASE_LEVEL_TOO_LOW, CANT_EQUIP_NEED_TALENT, ITEM_MAX_LIMIT_CATEGORY_EQUIPPED_EXCEEDED):
+    item1: Guid<u64>
+    item2: Guid<u64>
+    bag_type_subclass: u8
+if selector(result; CANT_EQUIP_LEVEL_I):
+    required_level: Level32
+```
+
+### `CMSG_INSPECT` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_inspect.wowm:3–7`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+guid: Guid<u64>
+```
+
+### `SMSG_ITEM_PUSH_RESULT` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_item_push_result.wowm:69–86`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+guid: Guid<u64>
+source: NewItemSource<u32; numeric catalog>
+creation_type: NewItemCreationType<u32; numeric catalog>
+alert_chat: NewItemChatAlert<u32; numeric catalog>
+bag_slot: u8
+item_slot: u32
+item: Item
+item_suffix_factor: u32
+item_random_property_id: u32
+item_count: u32
+item_count_in_inventory: u32
+```
+
+### `SMSG_BUY_FAILED` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_buy_failed.wowm:16–21`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+guid: Guid<u64>
+item: Item
+result: BuyResult<u8; numeric catalog>
+```
+
+### `CMSG_WRAP_ITEM` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_wrap_item.wowm:3–10`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+gift_bag_index: u8
+gift_slot: u8
+item_bag_index: u8
+item_slot: u8
+```
+
+### `SMSG_ITEM_TIME_UPDATE` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_item_time_update.wowm:3–8`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+guid: Guid<u64>
+duration: u32
+```
+
+### `SMSG_ITEM_ENCHANT_TIME_UPDATE` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_item_enchant_time_update.wowm:3–11`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+item: Guid<u64>
+slot: u32
+duration: u32
+player: Guid<u64>
+```
+
+### `CMSG_SET_AMMO` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_set_ammo.wowm:3–7`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+item: Item
+```
+
+### `CMSG_TOGGLE_HELM` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_toggle_helm.wowm:3–5`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+(empty payload in this reference declaration; verify native applicability)
+```
+
+### `CMSG_TOGGLE_CLOAK` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_toggle_cloak.wowm:3–4`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+(empty payload in this reference declaration; verify native applicability)
+```
+
+### `CMSG_SOCKET_GEMS` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_socket_gems.wowm:1–6`.
+
+Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+item: Guid<u64>
+gems: Guid<u64>[3]
+```
+
+### `SMSG_ITEM_REFUND_INFO_RESPONSE` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_item_refund_info_response.wowm:8–19`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_item_refund_info_response.rs`.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+item: Guid<u64>
+money_cost: Gold
+honor_point_cost: u32
+arena_point_cost: u32
+extra_items: ItemRefundExtra[5]
+unknown1: u32
+time_since_loss: u32
+```
+
+### `CMSG_ITEM_REFUND_INFO` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_item_refund_info.wowm:1–5`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_item_refund_info.rs`.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+item: Guid<u64>
+```
+
+### `CMSG_ITEM_REFUND` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_item_refund.wowm:1–5`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_item_refund.rs`.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+item: Guid<u64>
+```
+
+### `SMSG_ITEM_REFUND_RESULT` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_item_refund_result.wowm:8–19`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_item_refund_result.rs`.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+item: Guid<u64>
+result: ItemRefundResult<u8; numeric catalog>
+if selector(result; SUCCESS):
+    cost: Gold
+    honor_point_cost: u32
+    arena_point_cost: u32
+    extra_items: ItemRefundExtra[5]
+```
+
+### `SMSG_EQUIPMENT_SET_LIST` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_equipment_set_list.wowm:10–15`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_equipment_set_list.rs`.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+amount_of_equipment_sets: u32; count/length for equipment_sets
+equipment_sets: EquipmentSetListItem[amount_of_equipment_sets]
+```
+
+### `CMSG_EQUIPMENT_SET_SAVE` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_equipment_set_save.wowm:1–9`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_equipment_set_save.rs`.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+guid: PackedGuid
+index: u32
+name: CString<NUL>
+icon_name: CString<NUL>
+equipment: Guid<u64>[19]
+```
+
+### `CMSG_EQUIPMENT_SET_USE` (C→S declaration)
+
+Definition: `wow_message_parser/wowm/world/item/cmsg_equipment_set_use.wowm:9–13`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_equipment_set_use.rs`.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+sets: EquipmentSet[19]
+```
+
+### `SMSG_EQUIPMENT_SET_USE_RESULT` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_equipment_set_use_result.wowm:1–5`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_equipment_set_use_result.rs`.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+result: u8
+```
+
+### `SMSG_SOCKET_GEMS_RESULT` (S→C declaration)
+
+Definition: `wow_message_parser/wowm/world/item/smsg_socket_gems_result.wowm:1–6`.
+
+Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_socket_gems_result.rs`.
+
+Attached source fixture cases: 0; inspect actual version/build
+provenance. These are not independent local expected-byte fixtures.
+
+```text
+item: Guid<u64>
+sockets: u32[3]
+```

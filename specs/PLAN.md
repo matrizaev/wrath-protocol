@@ -1,0 +1,124 @@
+# Complete protocol feature plan
+
+Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
+admitted message direction. All specs below are **unimplemented**. Existing
+SPEC-001 remains the only active implementation spec. Later specs describe the
+full work queue; creating them does not authorize parallel/out-of-order codecs.
+
+SPEC-001 includes the approved architecture-bootstrap prerequisite: shared typed
+errors/resource accounting, AST/Cargo guards and completion/CI configuration.
+This is not native packet coverage or completion of SPEC-009. Feature work must
+reuse the binding [architecture](../docs/architecture.md) and
+[available foundations](../docs/bootstrap.md); no feature-local architecture fork.
+
+Read [CONTRACT.md](CONTRACT.md), the exhaustive [COVERAGE.md](COVERAGE.md), and
+[WIRE-TYPES.md](WIRE-TYPES.md) and [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md).
+The reference now includes monster-move fixes; reputation corrections remain
+explicit local contract overrides. Every applicable named regression is required.
+Source-backed candidate appendices are research
+baselines; catalog-only/direction-conflict rows are blocking evidence work.
+This plan covers the entire observed catalog without claiming that every
+historical/internal slot is a native packet or that missing layouts are known.
+
+## Feature sequence
+
+The blocker column counts missing gtker layouts and explicitly disputed world
+opcode directions only. Movement, Warden, compression and other source-backed
+features still have their separately stated layout/evidence/crypto gates.
+Exact codec and receiver paths are indexed in
+[ORACLE-LOCATORS.md](ORACLE-LOCATORS.md).
+
+| Spec | Feature | Owned world slots | Login pairs | Catalog/direction blockers | Status |
+| --- | --- | --- | --- | --- | --- |
+| [SPEC-001](SPEC-001-login-challenge-requests.md) | Login challenge requests | 0 | 2 | 0 | unimplemented / active |
+| [SPEC-002](SPEC-002-login-logon-challenge-replies.md) | Login logon challenge replies | 0 | 1 | 0 | unimplemented |
+| [SPEC-003](SPEC-003-login-logon-proofs.md) | Login logon proofs and results | 0 | 2 | 0 | unimplemented |
+| [SPEC-004](SPEC-004-login-reconnect-replies-and-proofs.md) | Login reconnect replies and proofs | 0 | 3 | 0 | unimplemented |
+| [SPEC-005](SPEC-005-login-realm-lists.md) | Login realm lists | 0 | 2 | 0 | unimplemented |
+| [SPEC-006](SPEC-006-login-patch-transfer.md) | Login patch-transfer messages | 0 | 5 | 0 | unimplemented |
+| [SPEC-007](SPEC-007-login-framing-and-dispatch.md) | Login framing and directional dispatch | 0 | 0 | 0 | unimplemented |
+| [SPEC-008](SPEC-008-srp-and-integrity-boundary.md) | SRP and login-integrity boundary | 0 | 0 | 0 | unimplemented |
+| [SPEC-009](SPEC-009-wire-primitives-and-bounds.md) | Wire primitives and bounded codec errors | 0 | 0 | 0 | unimplemented |
+| [SPEC-010](SPEC-010-world-opcode-catalogs.md) | World opcode catalogs and direction metadata | 0 | 0 | 0 | unimplemented |
+| [SPEC-011](SPEC-011-world-framing.md) | World framing and extended server headers | 0 | 0 | 0 | unimplemented |
+| [SPEC-012](SPEC-012-wrath-header-cryptography.md) | Wrath header cryptography | 0 | 0 | 0 | unimplemented |
+| [SPEC-013](SPEC-013-compression-and-compound-envelopes.md) | Compression and compound packet envelopes | 4 | 0 | 1 | unimplemented |
+| [SPEC-014](SPEC-014-world-authentication-and-addons.md) | World authentication and addon negotiation | 4 | 0 | 0 | unimplemented |
+| [SPEC-015](SPEC-015-character-screen.md) | Character enumeration and character services | 25 | 0 | 4 | unimplemented |
+| [SPEC-016](SPEC-016-world-login-logout-and-liveness.md) | World login/logout and liveness | 15 | 0 | 0 | unimplemented |
+| [SPEC-017](SPEC-017-queries-and-template-responses.md) | Queries and template responses | 33 | 0 | 9 | unimplemented |
+| [SPEC-018](SPEC-018-movement-info.md) | Shared Wrath movement information | 0 | 0 | 0 | unimplemented |
+| [SPEC-019](SPEC-019-player-movement.md) | Player movement messages | 24 | 0 | 1 | unimplemented |
+| [SPEC-020](SPEC-020-movement-control-and-acknowledgements.md) | Movement controls and acknowledgements | 98 | 0 | 32 | unimplemented |
+| [SPEC-021](SPEC-021-monster-and-spline-movement.md) | Monster and spline movement | 29 | 0 | 1 | unimplemented |
+| [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | World transfers, teleports and bind metadata | 19 | 0 | 5 | unimplemented |
+| [SPEC-023](SPEC-023-taxi-and-mount-messages.md) | Taxi and mount messages | 21 | 0 | 6 | unimplemented |
+| [SPEC-024](SPEC-024-vehicle-messages.md) | Vehicle messages | 13 | 0 | 3 | unimplemented |
+| [SPEC-025](SPEC-025-update-field-catalog-and-masks.md) | Update-field catalog and masks | 0 | 0 | 0 | unimplemented |
+| [SPEC-026](SPEC-026-object-update-and-destruction.md) | Object updates and destruction | 2 | 0 | 0 | unimplemented |
+| [SPEC-027](SPEC-027-gameobject-interactions.md) | Gameobject interactions and notifications | 11 | 0 | 3 | unimplemented |
+| [SPEC-028](SPEC-028-combat-control-and-duels.md) | Combat control and duels | 24 | 0 | 1 | unimplemented |
+| [SPEC-029](SPEC-029-death-and-resurrection.md) | Death and resurrection messages | 13 | 0 | 1 | unimplemented |
+| [SPEC-030](SPEC-030-spell-casting-and-targets.md) | Spell casting, channeling and targets | 22 | 0 | 4 | unimplemented |
+| [SPEC-031](SPEC-031-aura-cooldown-and-spell-state.md) | Auras, cooldowns and spell state | 49 | 0 | 13 | unimplemented |
+| [SPEC-032](SPEC-032-combat-spell-and-threat-logs.md) | Combat, spell and threat logs | 24 | 0 | 6 | unimplemented |
+| [SPEC-033](SPEC-033-spellbooks-talents-and-skills.md) | Spellbooks, talents, glyphs and skills | 21 | 0 | 6 | unimplemented |
+| [SPEC-034](SPEC-034-inventory-and-equipment.md) | Inventory, equipment and item services | 41 | 0 | 8 | unimplemented |
+| [SPEC-035](SPEC-035-vendors-banks-and-trainers.md) | Vendors, banks and trainers | 21 | 0 | 0 | unimplemented |
+| [SPEC-036](SPEC-036-loot-and-rolls.md) | Loot and rolls | 23 | 0 | 4 | unimplemented |
+| [SPEC-037](SPEC-037-trade.md) | Trade messages | 12 | 0 | 0 | unimplemented |
+| [SPEC-038](SPEC-038-auctions.md) | Auction messages | 14 | 0 | 0 | unimplemented |
+| [SPEC-039](SPEC-039-mail.md) | Mail messages | 13 | 0 | 0 | unimplemented |
+| [SPEC-040](SPEC-040-quests.md) | Quest messages | 41 | 0 | 4 | unimplemented |
+| [SPEC-041](SPEC-041-gossip-and-npc-dialog.md) | Gossip and NPC dialog | 8 | 0 | 2 | unimplemented |
+| [SPEC-042](SPEC-042-groups-and-raids.md) | Groups and raids | 58 | 0 | 9 | unimplemented |
+| [SPEC-043](SPEC-043-social-contacts-and-who.md) | Social contacts and who queries | 24 | 0 | 1 | unimplemented |
+| [SPEC-044](SPEC-044-chat-and-emotes.md) | Chat, emotes and user-list messages | 26 | 0 | 4 | unimplemented |
+| [SPEC-045](SPEC-045-channels-and-voice-control.md) | Channels and voice control | 45 | 0 | 21 | unimplemented |
+| [SPEC-046](SPEC-046-guilds.md) | Guild messages | 29 | 0 | 0 | unimplemented |
+| [SPEC-047](SPEC-047-guild-banks.md) | Guild bank messages | 12 | 0 | 0 | unimplemented |
+| [SPEC-048](SPEC-048-petitions-and-tabards.md) | Petitions, charters and tabards | 16 | 0 | 1 | unimplemented |
+| [SPEC-049](SPEC-049-pets-and-stables.md) | Pets, stables and pet talents | 37 | 0 | 5 | unimplemented |
+| [SPEC-050](SPEC-050-progression-and-reputation.md) | Progression, reputation and titles | 14 | 0 | 3 | unimplemented |
+| [SPEC-051](SPEC-051-battlegrounds-and-pvp.md) | Battlegrounds and PvP | 47 | 0 | 16 | unimplemented |
+| [SPEC-052](SPEC-052-arena-teams-and-commentator.md) | Arena teams and commentator messages | 40 | 0 | 21 | unimplemented |
+| [SPEC-053](SPEC-053-lfg-and-meetingstone.md) | Looking-for-group and meetingstone messages | 28 | 0 | 2 | unimplemented |
+| [SPEC-054](SPEC-054-achievements.md) | Achievement messages | 9 | 0 | 1 | unimplemented |
+| [SPEC-055](SPEC-055-calendar.md) | Calendar messages | 37 | 0 | 3 | unimplemented |
+| [SPEC-056](SPEC-056-account-cache-and-client-settings.md) | Account cache and client settings | 19 | 0 | 0 | unimplemented |
+| [SPEC-057](SPEC-057-world-state-and-client-presentation.md) | World state, instances and client presentation | 29 | 0 | 18 | unimplemented |
+| [SPEC-058](SPEC-058-warden-wire-contract.md) | Warden envelopes, subcommands and crypto boundary | 2 | 0 | 0 | unimplemented |
+| [SPEC-059](SPEC-059-support-tickets-and-surveys.md) | Support tickets, surveys and reports | 26 | 0 | 4 | unimplemented |
+| [SPEC-060](SPEC-060-refer-a-friend.md) | Refer-a-friend and level grants | 7 | 0 | 3 | unimplemented |
+| [SPEC-061](SPEC-061-dance-and-minigame-catalog.md) | Dance, minigame and lottery catalog families | 23 | 0 | 23 | unimplemented |
+| [SPEC-062](SPEC-062-console-and-developer-catalog.md) | Console and developer catalog families | 19 | 0 | 18 | unimplemented |
+| [SPEC-063](SPEC-063-gm-administration-catalog.md) | GM administration catalog families | 33 | 0 | 33 | unimplemented |
+| [SPEC-064](SPEC-064-cheat-debug-and-profiling-catalog.md) | Cheat, debug and profiling catalog families | 74 | 0 | 74 | unimplemented |
+| [SPEC-065](SPEC-065-legacy-services-and-reserved-slots.md) | Legacy services and reserved-looking slots | 17 | 0 | 17 | unimplemented |
+| [SPEC-066](SPEC-066-legacy-world-auth-and-redirection.md) | Legacy world authentication and redirection | 11 | 0 | 10 | unimplemented |
+| [SPEC-067](SPEC-067-umsg-and-catalog-boundaries.md) | UMSG and catalog boundary audit | 4 | 0 | 4 | unimplemented |
+| [SPEC-068](SPEC-068-full-dispatch-and-compatibility-gate.md) | Full directional dispatch and compatibility gate | 0 | 0 | 0 | unimplemented |
+
+## Coverage acceptance
+
+- Exactly one payload owner for each of 1,310 observed native-candidate world
+  slots and each of 15 protocol-8 login message/direction pairs. Shared framing,
+  crypto, compression, catalog, type and final-dispatch specs have no duplicate
+  ownership of those rows.
+- 907 world slots have gtker candidate layouts; 403 do not. Two source-backed
+  slots have explicitly disputed directions. These counts describe evidence,
+  not local support. Candidate MSG direction counts are never treated as proof.
+- Infrastructure specs also cover complete framing, crypto boundaries, nested
+  messages, all update fields and specialized shared types; not just top-level
+  opcodes used by a server implementation.
+- No optional family, opaque-only fallback, guessed empty packet or blanket
+  exclusion of obsolete/debug/GM/voice/dance/Warden traffic may satisfy full
+  native coverage. Reviewed non-native/internal slots remain in the inventory.
+- Before each implementation, freeze reviewed field tables and independent
+  expected-byte cases, resolving its evidence blockers. SPEC-068 requires every
+  admitted direction/branch to have public codecs and independent fixture IDs.
+- Native messages discovered outside the current reference union require an
+  inventory update and a new spec before declaring compatibility complete.
+
+Maintain these Markdown documents directly. No source/code generator or new
+production dependency is introduced by the roadmap.

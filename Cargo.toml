@@ -1,0 +1,55 @@
+[package]
+name = "wrath-protocol"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Hand-maintained client/server protocol for Wrath of the Lich King 3.3.5a build 12340"
+
+[lib]
+name = "wrath_protocol"
+path = "src/lib.rs"
+
+[dependencies]
+wow_srp = { version = "0.7", default-features = false, features = [
+    "srp-default-math",
+    "wrath-header",
+] }
+thiserror = "2"
+
+[dev-dependencies]
+cargo_metadata = { version = "0.23", default-features = false }
+syn = { version = "2", default-features = false, features = ["full", "parsing", "visit"] }
+toml = { version = "0.8", default-features = false, features = ["parse"] }
+
+[lints.rust]
+unsafe_code = "forbid"
+unreachable_pub = "deny"
+unused_imports = "deny"
+unused_must_use = "deny"
+unused_qualifications = "deny"
+missing_docs = "deny"
+missing_debug_implementations = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+redundant_clone = "deny"
+let_underscore_must_use = "deny"
+self_named_module_files = "forbid"
+wildcard_imports = "deny"
+disallowed_macros = "allow"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+arithmetic_side_effects = "deny"
+cast_possible_truncation = "deny"
+cast_sign_loss = "deny"
+cast_possible_wrap = "deny"
+allow_attributes_without_reason = "deny"
+undocumented_unsafe_blocks = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+print_stdout = "deny"
+print_stderr = "deny"

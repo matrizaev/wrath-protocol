@@ -1,0 +1,41 @@
+# Specification lifecycle
+
+Every protocol behavior change starts with a numbered spec in this directory.
+
+## Complete coverage roadmap
+
+- [PLAN.md](PLAN.md): SPEC-001 through SPEC-068, implementation order and feature ownership.
+- [COVERAGE.md](COVERAGE.md): all 1,310 observed world opcode slots and 15 login message/direction pairs, aliases, evidence gaps and special classifications.
+- [CONTRACT.md](CONTRACT.md): shared validation, direction, evidence and exact-byte acceptance requirements.
+- [WIRE-TYPES.md](WIRE-TYPES.md): nested structure candidates, enum/flag catalogs, specialized helpers and all 324 reference update-field groups.
+- [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md): exact protocol-8/Wrath codec re-exports and 429 non-null receiver method locators.
+- [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md): confirmed corrections, independent regression bodies and unresolved discrepancies. Review before implementing; corrected field tables override faulty source candidates.
+
+All feature specs are unimplemented. **SPEC-001 remains active.** Its approved
+architecture-bootstrap prerequisite adds shared errors/resource accounting,
+AST/Cargo guards, and the completion/CI gate—not native packet coverage.
+Read [docs/architecture.md](../docs/architecture.md) for binding decisions and
+[docs/bootstrap.md](../docs/bootstrap.md) for implemented foundations/reuse.
+Later specs are
+planning contracts with explicit evidence obligations; source-layout candidates
+are not proof of compatibility. Do not invent layouts for catalog-only rows or
+count opaque forwarding as complete codec support.
+
+## Lifecycle
+
+- The active spec is the lowest-numbered unimplemented spec.
+- Implement only the active spec. Higher-numbered specs wait.
+- Move completed specs to `implemented/` as history; do not use them as current requirements. Update roadmap and coverage links/statuses, retaining reviewed wire evidence and fixture IDs.
+- Specs state observable wire behavior: direction, opcode, layout, conditional rules, errors, compatibility evidence, and acceptance tests.
+- Feature specs follow the binding architecture, canonical modules and shared `codec` kernel. Record reuse and additions in the template's architecture section. Do not choose alternate general architecture, duplicate generic helpers/budgets, add runtime ownership, or weaken guards without an approved architecture change.
+- Run `cargo test --test architecture` while changing structure and `bash scripts/check.sh` before completion. Hosted CI configuration does not prove hosted execution or branch protection.
+- Keep specs cohesive and independently verifiable. Incremental delivery must not silently narrow complete build-12340 login/world coverage.
+- Mandatory two-source review applies to every codec/framing implementation or change, including SPEC-001: inspect both wow_messages and AzerothCore per message/direction/conditional branch. Treat matching, exercised AzerothCore packet code as primary operational wire evidence, subject to stronger native-client evidence; never copy server policy as wire validity.
+- Record exact revisions/functions, comparison findings, contract decisions and independent fixture/regression IDs. Document missing source paths and supporting evidence without claiming agreement; remaining layout/direction/native-applicability ambiguity requires independent native evidence. Material unresolved gaps/conflicts block affected implementation and spec completion. This is a manual gate, not implemented automation. See [docs/oracles.md](../docs/oracles.md#mandatory-two-source-implementation-review).
+
+Use `TEMPLATE.md` for new specs. Allocate the next unused number after the full
+spec history; never restart numbering or silently reuse an existing number.
+If no unimplemented spec exists, draft the next cohesive protocol slice first;
+do not implement behavior until its spec exists. New native-message discoveries
+extend the coverage inventory and require an owning spec before full coverage
+can be claimed.

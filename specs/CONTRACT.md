@@ -1,0 +1,248 @@
+# Shared build-12340 specification contract
+
+Applies to all feature work. SPEC-001 retains its explicit request contract and
+independent byte fixtures, plus the approved shared-architecture prerequisite.
+This document describes shared codec requirements, not server behavior or an
+additional numbered feature. [Architecture](../docs/architecture.md) is binding;
+[bootstrap](../docs/bootstrap.md) records actual reusable infrastructure.
+
+## Scope and ownership
+
+- Support exactly the unmodified WoW 3.3.5a client, build 12340, login protocol 8.
+- Implement both encoding and decoding in every evidenced message direction.
+  A client opcode needs a client encoder and server decoder; a server opcode
+  needs a server encoder and client decoder. Bidirectional messages need both
+  direction-specific layouts, which need not match.
+- Own packet representations, opcode metadata, bounded byte codecs, framing,
+  and protocol cryptographic/compression boundaries. No sockets, asynchronous
+  runtime, account lookup, persistence, gameplay decisions, or application models.
+- Hand-maintain Rust declarations and codecs. Reference-generated Rust and
+  intermediate representations are research material, not production source.
+  These Markdown catalogs are reviewable snapshots; no ongoing generator is
+  added to this repository.
+
+## What the roadmap does and does not establish
+
+[PLAN.md](PLAN.md) assigns work. [COVERAGE.md](COVERAGE.md) assigns every observed
+world opcode slot to exactly one feature and lists the login message directions.
+A catalog slot is not proof that a native client sends a packet using it.
+
+Each new numbered spec is **unimplemented**. Its source-layout appendix is a
+candidate extracted from the version-matching reference declarations, not a
+claim that all referenced bytes, directions, comments, or test cases are correct.
+Feature-specific corrections and independent evidence take precedence.
+
+The [mandatory two-source review](../docs/oracles.md#mandatory-two-source-implementation-review)
+applies to every codec/framing implementation or change, including SPEC-001.
+AzerothCore's matching, exercised build-12340 packet code is the primary
+operational wire oracle; wow_messages is the secondary declaration/catalog/codec
+oracle. Native evidence can override either. Priority is not permission to copy
+server policy or silently choose a source when native behavior remains ambiguous.
+
+Before implementing a message:
+
+1. Consult [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md) for confirmed corrections,
+   unresolved disputes and mandatory named regressions. Inspect the pinned
+   `.wowm` definition, matching Wrath Rust codec/manual helper,
+   its size computation, and its tests. Exact codec/re-export and receiver
+   locators are in [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md), including shared
+   modules and opcode-only declarations. Record when no relevant test exists or
+   when its fixture actually belongs to another build.
+2. Inspect the listed AzerothCore opcode registration and matching packet
+   reader/writer, including shared structures and append helpers.
+   A source occurrence is a research locator, not proof of a complete layout.
+   Trace actual packet reads/writes and their helpers, not just registration.
+3. Write a reviewed field table: order, widths, signedness, byte order, length
+   coverage, selectors, optional tails, nested structures, reserved constants,
+   permitted values, and preservation/rejection rules. Resolve disagreement
+   with captures or independent evidence; do not choose by majority vote.
+   Record both revisions and exact functions, comparison findings, chosen
+   contract and rationale. Document missing relevant paths, supporting evidence
+   and the decision; do not claim agreement where only one layout exists. If
+   layout, direction or native applicability remains ambiguous, obtain independent
+   native evidence rather than guessing from the other oracle. Material unresolved
+   issues block the affected codec before implementation, not merely before the
+   final coverage claim.
+4. Freeze independently constructed expected bytes and lengths for every layout
+   branch. Record build, direction, opcode, conditions, and evidence provenance.
+5. Resolve the feature's catalog-only or disputed rows. No guessed empty payload,
+   reuse of an older-build layout without evidence, or opaque-payload shortcut.
+6. Before spec completion, manually verify the per-message/direction two-source
+   comparison and each conflict/gap resolution, linking the reviewed contract
+   to independent local fixture/regression IDs. Automated evidence-review
+   enforcement does not yet exist; never describe this manual gate as automated.
+
+Where the supplied references do not establish a layout or direction, the spec
+contains a **blocking evidence obligation**, not permission to invent behavior.
+A feature cannot be declared implemented until each owned row has an evidenced
+native codec, or a reviewed explanation proving it is not a native wire message.
+Missing server handlers, `STATUS_NEVER`, `STATUS_UNHANDLED`, names containing
+`OBSOLETE`/`UNUSED`, and absence from gtker are not sufficient exclusion evidence.
+
+Raw preservation APIs are useful for research and forward-facing tooling, but
+raw byte forwarding does not count as typed codec coverage for a defined layout.
+The Warden specs distinguish their known outer envelopes from unresolved inner
+subcommands and cryptographic support for this reason.
+
+## Shared architecture integration
+
+- One standalone crate with canonical `codec`, `types`, `login`, `world`, `crypto`,
+  and `compression` root families. Introduce only needed modules; no alternative
+  architecture/ownership choices inside feature specs.
+- Reuse `codec::{Budget, Limits, CodecError, Resource}`. Add missing private
+  reader/writer primitives to `codec` with actual approved uses. No local cursor,
+  endian utility library, resource ledger, or public parser framework.
+- Owned decoded messages by default, borrowed input/accessors, static directional
+  dispatch. Explicit body/packet/frame length coverage; gameplay adapters outside.
+- Frame preparation happens before irreversible cipher state; actual send-order
+  header encryption remains separate from consumer queues/scheduling. Compressed
+  output is prepared once under budget before exposing exact size.
+- One budget per top-level operation and all children. Atomic failed charges,
+  monotonic successful allocation/work charges including temporaries, and restored
+  nested depth. Document logical cost models separately from retained queue/RSS
+  accounting; the shared ledger cannot bound uncharged code.
+- Update fields use a sparse raw-word core plus named views. Unknown representable
+  indices and explicitly present zeros are preserved; no gameplay defaults.
+- Architecture/Cargo/AST checks run with normal tests. Manual evidence, macro,
+  invariant/resource and recovery review remains mandatory. Changes to these
+  contracts require explicit approval and updated architecture/spec/guards.
+
+## Public codec contract
+
+- Use idiomatic Rust APIs and typed errors. Follow the authoritative Rust/API,
+  module, lint and tooling conventions in `AGENTS.md`; do not weaken them.
+  Never panic on untrusted input; forbid production `unwrap`, `expect`, unchecked
+  indexing/slicing, assertion macros, lossy casts, and unsafe code.
+- Establish wire invariants at construction/decoding. Trusted validated values
+  are not revalidated. Borrow for observation, avoid unnecessary allocations or
+  hot-path clones, use standard conversion traits where appropriate, and keep
+  public contracts narrow and documented.
+- Message-body decoders consume exactly their supplied payload slice. Truncation,
+  inconsistent lengths/counts, invalid selectors/constants, and trailing bytes
+  are errors unless a documented field consumes the remainder.
+- Pure framing APIs may return a consumed byte count and an incomplete-input
+  result for concatenated frames. Incomplete input is distinct from a malformed
+  complete packet. A body decoder does not silently consume a following packet.
+- Derive encoded counts and lengths from validated content with checked
+  arithmetic and conversions. Do not let callers supply mutually inconsistent
+  count/content or flag/conditional-field pairs.
+- Preserve unknown numeric IDs and uninterpreted metadata. Do not turn DBC
+  catalogs into validity restrictions on otherwise representable wire values.
+- True flags preserve unknown bits unless an evidenced contract requires
+  rejection. Unknown bits that imply an unparseable extension return a typed
+  unsupported-layout error with the raw bits, never silently drop bytes.
+- Layout-discriminating enums need an explicit unknown-case rule per message.
+  If the unknown case cannot be sized safely, reject it and retain its raw value.
+  Non-layout numeric catalogs should remain lossless protocol newtypes.
+- Boolean width and noncanonical-value behavior are field-specific. Do not
+  assume every wire integer called a boolean is a one-byte `0`/`1` enum.
+- Strings distinguish raw bytes, NUL termination, and byte-length prefixes.
+  Preserve spelling and case. Do not normalize names, truncate at Unicode
+  boundaries, or infer UTF-8 for all string-like fields. SPEC-001 explicitly
+  requires UTF-8; other fields must state their own encoding contract.
+- Preserve IEEE-754 wire bits where the wire contract does not prohibit them,
+  including signed zero and non-finite values. Gameplay coordinate/speed policy
+  is not a codec rule. Quantization rules require exact fixtures.
+- Public encoded-length observations must agree with actual bytes, including
+  conditional tails, nested lists, sentinels, packing, and framing overhead.
+
+## Bounds and dependencies
+
+- Check count × element size and all offsets against available bytes before
+  allocation or iteration. Remainder arrays must make progress per element.
+- Resource budgets may be explicit caller configuration. Budget rejection must
+  be distinct from malformed input, not a hidden gameplay or server-policy cap.
+  The representable wire maximum follows field widths and framing limits.
+- Compression must state zlib/raw-DEFLATE choice, compressed-region boundaries,
+  declared output size, checksum handling, trailing-stream rules, and output/
+  nesting/work limits. Check lengths before and after decompression.
+- SRP and Wrath header cryptography use crates.io `wow_srp` 0.7 with default
+  features disabled and `srp-default-math` plus `wrath-header`. Never implement
+  cryptography by hand. Additional crypto/compression libraries require a
+  concrete feature contract and documented security/dependency review before
+  being added. No spec pre-approves an unnamed primitive implementation.
+- Cryptographic authentication is distinct from structural packet validity.
+  PIN/matrix/authenticator data can be represented without inventing their
+  verification algorithms or account policy.
+- Unknown opcodes, known-but-not-yet-implemented opcodes, wrong directions,
+  malformed payloads, unsupported layouts, resource limits, decompression
+  errors, and cryptographic verification failures remain distinguishable.
+
+## Acceptance matrix for every admitted message/direction
+
+1. Decode a literal independent expected-byte fixture and assert public fields.
+2. Encode an independently constructed value and compare the same literal bytes.
+3. Assert exact payload length, opcode width/value, frame length, and direction.
+4. Test every conditional branch and relevant flag combination; independent
+   presence bits are not mutually exclusive enum discriminants.
+5. Test all strict prefixes of nonempty fixtures, count/length boundary errors,
+   missing terminators/sentinels, wrong constants/selectors, and trailing data.
+6. Test unknown-value/unknown-bit preservation or specified rejection, with raw
+   offending values retained in errors. Test excessive encodable input too.
+7. Named regressions cover every applicable defect/fixture ID in the known-bug
+   ledger, oracle discrepancies, packing, high GUID bytes, byte-order asymmetry,
+   extended server headers, and nontrivial signed values. Reviewed corrections
+   take precedence over source candidates and differential oracle agreement.
+8. Differential checks against each available oracle are secondary evidence;
+   neither source-emitted bytes nor local round trips are independent fixtures.
+9. Optional property tests supplement the above. Normal tests must not require
+   ignored reference checkouts or a running game server/client.
+
+Run focused public codec and architecture tests while iterating. The full shared
+gate is `bash scripts/check.sh`, including independent declared-MSRV verification.
+Before completion run
+`cargo +nightly fmt --all --check`,
+`cargo clippy --all-targets --all-features -- -D warnings`,
+`cargo test --all-features`, and
+`RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`.
+Move only the completed active spec into `implemented/`, update coverage
+statuses and index links, and leave higher-numbered specs unimplemented.
+
+## Pinned research snapshots and observed discrepancies
+
+- gtker definitions/codecs via the inspected matrizaev fork:
+  `c649e09477528a36472f8c05baff60c0fc7db4d6`.
+- AzerothCore local snapshot: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
+- `wow_srp` reference checkout: `25ffab6433e1ee5eee629200cf42b592c1f36121`;
+  published crate APIs must still be checked against the locked 0.7 release.
+
+Confirmed corrections and independent regression bodies are maintained in
+[KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md). The current reference fixes monster
+movement, but still contains the reputation defects. Remaining discrepancies
+below are not resolved by changing the checkout.
+
+Research found issues that must not become local codec behavior:
+
+- Previous monster-move codecs omitted the signed transport seat, gave STOP a
+  movement tail, used ENTER_CYCLE and a four-byte animation ID, confused full
+  and packed paths, and mishandled signed quarter-unit offsets. SPEC-021 uses
+  the corrected `c649e09477` structure and independent regressions, not the older
+  candidates. Native zero-count/cyclic behavior still needs evidence.
+- Five reputation messages still use closed `Faction<u16>` instead of `u32`
+  reputation-list indices. SPEC-050 overrides them, preserves watched-none
+  `0xFFFFFFFF`, scalar nonzero toggle bytes and 32-bit standing words. Forced
+  reactions separately need `u32` base faction IDs, not list indices or `u16`.
+- gtker's world catalog covers 907 opcode values; AzerothCore names 1,310 slots
+  through `0x051E`. The difference is an evidence backlog, not an unsupported
+  packet list. Four opcode names differ between the catalogs; retain aliases.
+- `MSG_MOVE_TELEPORT` (`0x00C5`) has a `_Server` name/comment but a `cmsg`
+  declaration and client dispatch. Direction is disputed; see SPEC-022.
+- `CMSG_CALENDAR_GET_NUM_PENDING` (`0x0447`) is declared `msg` by gtker, giving
+  it both dispatch directions. AzerothCore receives it and sends the distinct
+  `SMSG_CALENDAR_SEND_NUM_PENDING`. Do not assume the disputed server direction.
+- gtker movement declarations call `fall_time` an `f32` and order the jump
+  cosine before sine; AzerothCore uses `uint32 fallTime` and writes sine before
+  cosine. SPEC-018 requires an independent native-client resolution and captures
+  with asymmetric jump components, not a blind source-layout transcription.
+- The realm-list footer is zero in the gtker declaration but `10 00` in
+  AzerothCore's Wrath writer. SPEC-005 keeps the footer lossless and requires
+  independent native-client evidence before imposing a constant.
+- The Wrath mini-movement declaration has a short opcode enum and older-build
+  fixtures. Mini-message length exclusion, compression size fields, supported
+  subopcodes, and compound boundaries need separate verification in SPEC-013.
+- The AzerothCore snapshot contains `TC9_*` redirection extension slots at
+  `0x051F`/`0x0520`; they are not part of the unmodified build-12340 target.
+  `NULL_OPCODE` and `NUM_MSG_TYPES` are catalog sentinels, not packets.
+- Login `CMD_SURVEY_RESULT` (`0x04`) has protocol-3-only evidence in gtker and
+  is absent from its protocol-8 dispatch. Keep this discrepancy visible; do
+  not import the older layout into build 12340 without native-client evidence.

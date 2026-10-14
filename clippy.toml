@@ -1,0 +1,16 @@
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+allow-dbg-in-tests = true
+allow-print-in-tests = true
+
+disallowed-macros = [
+    { path = "std::assert", reason = "production invariants must return typed errors or use state transitions" },
+    { path = "std::assert_eq", reason = "production invariants must return typed errors or use state transitions" },
+    { path = "std::assert_ne", reason = "production invariants must return typed errors or use state transitions" },
+    { path = "std::debug_assert", reason = "production invariants must return typed errors or use state transitions" },
+    { path = "std::debug_assert_eq", reason = "production invariants must return typed errors or use state transitions" },
+    { path = "std::debug_assert_ne", reason = "production invariants must return typed errors or use state transitions" },
+]
+
