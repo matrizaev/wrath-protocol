@@ -10,28 +10,18 @@ use wrath_protocol::login::messages::challenge::{
     ChallengeData, ChallengeError, ChallengeMetadata, ChallengeRequest,
 };
 
-const LOGON_A: [u8; 38] = [
-    0x00, 0x08, 0x22, 0x00, 0x57, 0x6f, 0x57, 0x00, 0x03, 0x03, 0x05, 0x34, 0x30, 0x36, 0x38, 0x78,
-    0x00, 0x6e, 0x69, 0x57, 0x00, 0x53, 0x55, 0x6e, 0x65, 0xd4, 0xfe, 0xff, 0xff, 0xc0, 0x00, 0x02,
-    0x0a, 0x04, 0x54, 0x45, 0x53, 0x54,
-];
-
-const RECONNECT_B: [u8; 37] = [
-    0x02, 0x08, 0x21, 0x00, 0x57, 0x6f, 0x57, 0x00, 0x03, 0x03, 0x05, 0x34, 0x30, 0x43, 0x50, 0x50,
-    0x00, 0x58, 0x53, 0x4f, 0x00, 0x55, 0x52, 0x75, 0x72, 0xb4, 0x00, 0x00, 0x00, 0xcb, 0x00, 0x71,
-    0x07, 0x03, 0xc3, 0x89, 0x41,
-];
-
 fn parse_hex_fixture(text: &str) -> Result<Vec<u8>, std::num::ParseIntError> {
     text.split_whitespace()
         .map(|octet| u8::from_str_radix(octet, 16))
         .collect()
 }
 
-fn checked_fixture(text: &str, expected: &[u8]) -> Result<Vec<u8>, std::num::ParseIntError> {
-    let parsed = parse_hex_fixture(text)?;
-    assert_eq!(parsed, expected);
-    Ok(parsed)
+fn logon_fixture() -> Vec<u8> {
+    parse_hex_fixture(include_str!("fixtures/spec_001/logon-a.hex")).unwrap()
+}
+
+fn reconnect_fixture() -> Vec<u8> {
+    parse_hex_fixture(include_str!("fixtures/spec_001/reconnect-b.hex")).unwrap()
 }
 
 fn logon_metadata() -> ChallengeMetadata {
@@ -71,7 +61,7 @@ fn assert_request_data(
 
 #[test]
 fn logon_fixture_read_write_and_length_are_independent_exact_bytes() {
-    let fixture = checked_fixture(include_str!("fixtures/spec_001/logon-a.hex"), &LOGON_A).unwrap();
+    let fixture = logon_fixture();
     let decoded = ChallengeRequest::decode_packet(&fixture).unwrap();
     assert!(matches!(decoded, ChallengeRequest::Logon(_)));
     assert_eq!(decoded.opcode(), 0x00);
@@ -79,17 +69,14 @@ fn logon_fixture_read_write_and_length_are_independent_exact_bytes() {
 
     let constructed = ChallengeRequest::logon(logon_metadata(), "TEST".to_owned()).unwrap();
     assert!(matches!(constructed, ChallengeRequest::Logon(_)));
-    assert_eq!(constructed.encoded_packet_len(), LOGON_A.len());
-    assert_eq!(constructed.encode_packet().unwrap(), LOGON_A);
+    assert_eq!(fixture.len(), 38);
+    assert_eq!(constructed.encoded_packet_len(), 38);
+    assert_eq!(constructed.encode_packet().unwrap(), fixture);
 }
 
 #[test]
 fn reconnect_fixture_read_write_and_length_are_independent_exact_bytes() {
-    let fixture = checked_fixture(
-        include_str!("fixtures/spec_001/reconnect-b.hex"),
-        &RECONNECT_B,
-    )
-    .unwrap();
+    let fixture = reconnect_fixture();
     let decoded = ChallengeRequest::decode_packet(&fixture).unwrap();
     assert!(matches!(decoded, ChallengeRequest::Reconnect(_)));
     assert_eq!(decoded.opcode(), 0x02);
@@ -97,13 +84,14 @@ fn reconnect_fixture_read_write_and_length_are_independent_exact_bytes() {
 
     let constructed = ChallengeRequest::reconnect(reconnect_metadata(), "ÉA".to_owned()).unwrap();
     assert!(matches!(constructed, ChallengeRequest::Reconnect(_)));
-    assert_eq!(constructed.encoded_packet_len(), RECONNECT_B.len());
-    assert_eq!(constructed.encode_packet().unwrap(), RECONNECT_B);
+    assert_eq!(fixture.len(), 37);
+    assert_eq!(constructed.encoded_packet_len(), 37);
+    assert_eq!(constructed.encode_packet().unwrap(), fixture);
 }
 
 #[test]
 fn logon_fixture_opcode_alone_selects_reconnect_variant() {
-    let mut expected = LOGON_A;
+    let mut expected = logon_fixture();
     expected[0] = 0x02;
     let decoded = ChallengeRequest::decode_packet(&expected).unwrap();
     assert!(matches!(decoded, ChallengeRequest::Reconnect(_)));
@@ -116,8 +104,8 @@ fn logon_fixture_opcode_alone_selects_reconnect_variant() {
 #[test]
 fn every_strict_fixture_prefix_is_truncated() {
     for (fixture_id, bytes) in [
-        ("S001-LOGON-A", &LOGON_A[..]),
-        ("S001-RECONNECT-B", &RECONNECT_B[..]),
+        ("S001-LOGON-A", logon_fixture()),
+        ("S001-RECONNECT-B", reconnect_fixture()),
     ] {
         for prefix_length in 0..bytes.len() {
             let result = ChallengeRequest::decode_packet(&bytes[..prefix_length]);
@@ -130,8 +118,8 @@ fn every_strict_fixture_prefix_is_truncated() {
             );
         }
     }
-    assert!(ChallengeRequest::decode_packet(&LOGON_A).is_ok());
-    assert!(ChallengeRequest::decode_packet(&RECONNECT_B).is_ok());
+    assert!(ChallengeRequest::decode_packet(&logon_fixture()).is_ok());
+    assert!(ChallengeRequest::decode_packet(&reconnect_fixture()).is_ok());
 }
 
 #[test]
@@ -325,7 +313,7 @@ fn off_by_one_and_contradictory_name_lengths_are_rejected() {
     for (label, declared_body, append_byte) in
         [("one short", 33_u16, false), ("one long", 35, true)]
     {
-        let mut packet = LOGON_A.to_vec();
+        let mut packet = logon_fixture();
         if append_byte {
             packet.push(0);
         } else {
@@ -345,7 +333,7 @@ fn off_by_one_and_contradictory_name_lengths_are_rejected() {
     }
 
     for name_bytes in [3_u8, 5, u8::MAX] {
-        let mut packet = LOGON_A;
+        let mut packet = logon_fixture();
         packet[33] = name_bytes;
         assert!(matches!(
             ChallengeRequest::decode_packet(&packet),
@@ -356,7 +344,7 @@ fn off_by_one_and_contradictory_name_lengths_are_rejected() {
         ));
     }
 
-    let mut minimum_body = LOGON_A;
+    let mut minimum_body = logon_fixture();
     minimum_body[2..4].copy_from_slice(&30_u16.to_le_bytes());
     assert!(matches!(
         ChallengeRequest::decode_packet(&minimum_body),
@@ -370,7 +358,7 @@ fn off_by_one_and_contradictory_name_lengths_are_rejected() {
 #[test]
 fn opcode_protocol_client_tuple_and_game_tag_mutations_are_typed() {
     for opcode in [0x01, 0x03, 0x10, 0xff] {
-        let mut packet = LOGON_A;
+        let mut packet = logon_fixture();
         packet[0] = opcode;
         assert!(matches!(
             ChallengeRequest::decode_packet(&packet),
@@ -378,7 +366,7 @@ fn opcode_protocol_client_tuple_and_game_tag_mutations_are_typed() {
         ));
     }
 
-    let mut unsupported_protocol = LOGON_A;
+    let mut unsupported_protocol = logon_fixture();
     unsupported_protocol[1] = 7;
     assert!(matches!(
         ChallengeRequest::decode_packet(&unsupported_protocol),
@@ -388,7 +376,7 @@ fn opcode_protocol_client_tuple_and_game_tag_mutations_are_typed() {
     for (version_offset, expected_version) in
         [(8_usize, [4, 3, 5]), (9, [3, 4, 5]), (10, [3, 3, 6])]
     {
-        let mut packet = LOGON_A;
+        let mut packet = logon_fixture();
         packet[version_offset] = expected_version[version_offset - 8];
         assert!(matches!(
             ChallengeRequest::decode_packet(&packet),
@@ -399,7 +387,7 @@ fn opcode_protocol_client_tuple_and_game_tag_mutations_are_typed() {
         ));
     }
 
-    let mut unsupported_build = LOGON_A;
+    let mut unsupported_build = logon_fixture();
     unsupported_build[11..13].copy_from_slice(&12_341_u16.to_le_bytes());
     assert!(matches!(
         ChallengeRequest::decode_packet(&unsupported_build),
@@ -410,7 +398,7 @@ fn opcode_protocol_client_tuple_and_game_tag_mutations_are_typed() {
     ));
 
     for game_offset in 4..8 {
-        let mut packet = LOGON_A;
+        let mut packet = logon_fixture();
         packet[game_offset] ^= 0x01;
         let mut expected_tag = *b"WoW\0";
         expected_tag[game_offset - 4] ^= 0x01;
@@ -439,7 +427,7 @@ fn names_preserve_case_unicode_and_embedded_nul_without_normalization() {
 
 #[test]
 fn invalid_utf8_is_rejected_with_precise_account_byte_offset() {
-    let mut packet = LOGON_A;
+    let mut packet = logon_fixture();
     packet[34] = 0xff;
     assert!(matches!(
         ChallengeRequest::decode_packet(&packet),
@@ -569,7 +557,7 @@ fn structured_metadata_and_utf8_names_preserve_all_representable_values() {
 #[test]
 fn structured_all_u8_name_lengths_produce_exact_complete_packets() {
     proptest!(|(name_bytes in any::<u8>())| {
-        let mut packet = LOGON_A.to_vec();
+        let mut packet = logon_fixture();
         packet[33] = name_bytes;
         let expected_packet_len = 34_usize.saturating_add(usize::from(name_bytes));
         packet.resize(expected_packet_len, 0);
@@ -584,7 +572,7 @@ fn structured_all_u8_name_lengths_produce_exact_complete_packets() {
 
 #[test]
 fn shared_errors_remain_accessible_through_public_error_sources() {
-    let mut trailing = LOGON_A.to_vec();
+    let mut trailing = logon_fixture();
     trailing.push(0);
     let error = ChallengeRequest::decode_packet(&trailing).unwrap_err();
     let source = Error::source(&error).unwrap();
