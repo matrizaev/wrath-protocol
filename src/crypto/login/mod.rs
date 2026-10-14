@@ -10,7 +10,7 @@ use wow_srp::client::{SrpClient, SrpClientChallenge};
 use wow_srp::normalized_string::NormalizedString;
 use wow_srp::server::{SrpProof, SrpServer, SrpVerifier};
 use wow_srp::{
-    LARGE_SAFE_PRIME_LITTLE_ENDIAN, PublicKey, error::MatchProofsError,
+    GENERATOR, LARGE_SAFE_PRIME_LITTLE_ENDIAN, PublicKey, error::MatchProofsError,
     error::NormalizedStringError,
 };
 
@@ -20,6 +20,71 @@ mod error;
 #[cfg(test)]
 mod tests;
 
+/// Canonical account identity accepted by build-12340 SRP credential rules.
+///
+/// The value contains a 1–16-byte, noncontrol ASCII username in uppercase. It
+/// does not contain a password or SRP state. Matching uses canonical spelling;
+/// wire account names remain case-preserving and are validated independently.
+/// Its `Debug` output shows canonical spelling only.
+///
+/// ```
+/// use std::error::Error;
+///
+/// use wrath_protocol::crypto::login::{CanonicalUsername, ServerVerifier};
+/// use wrath_protocol::login::messages::logon_challenge_reply::{
+///     LogonChallengeReply, LogonChallengeSuccess, SecurityChallenge,
+/// };
+///
+/// # fn main() -> Result<(), Box<dyn Error>> {
+/// let provisioned = ServerVerifier::from_credentials("Alice", "secret")?;
+/// let account_name = CanonicalUsername::try_from(provisioned.username())?;
+/// let verifier = *provisioned.password_verifier();
+/// let salt = *provisioned.salt();
+///
+/// let incoming_name = CanonicalUsername::try_from("aLiCe")?;
+/// if incoming_name.as_ref() == account_name.as_ref() {
+///     let challenge = ServerVerifier::from_database(account_name.as_ref(), verifier, salt)?
+///         .challenge();
+///     let success = LogonChallengeSuccess::try_new(
+///         *challenge.server_public_key(),
+///         vec![challenge.generator()],
+///         challenge.large_safe_prime().to_vec(),
+///         *challenge.salt(),
+///         [0; 16],
+///         SecurityChallenge::try_new(None, None, None, 0)?,
+///     )?;
+///     let _packet = LogonChallengeReply::Success(success).encode_packet()?;
+/// }
+/// # Ok(())
+/// # }
+/// ```
+#[derive(Clone, Eq, Hash, Ord, PartialEq, PartialOrd)]
+#[must_use]
+pub struct CanonicalUsername(NormalizedString);
+
+impl TryFrom<&str> for CanonicalUsername {
+    type Error = LoginCryptoError;
+
+    fn try_from(value: &str) -> Result<Self, Self::Error> {
+        normalize_credential(value, CredentialField::Username).map(Self)
+    }
+}
+
+impl AsRef<str> for CanonicalUsername {
+    fn as_ref(&self) -> &str {
+        self.0.as_ref()
+    }
+}
+
+impl fmt::Debug for CanonicalUsername {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_tuple("CanonicalUsername")
+            .field(&self.as_ref())
+            .finish()
+    }
+}
+
 /// Server-side verifier prepared from stored build-12340 account ingredients.
 ///
 /// This owns a normalized username and opaque verifier/salt values. Stored
@@ -28,6 +93,53 @@ mod tests;
 pub struct ServerVerifier(SrpVerifier);
 
 impl ServerVerifier {
+    /// Validates credentials and provisions randomized SRP verifier and salt.
+    ///
+    /// Username is validated before password; both must be 1–16-byte,
+    /// noncontrol ASCII and use published SRP uppercase normalization. The
+    /// password is not retained in the returned wrapper. Returned verifier
+    /// material is sensitive and should not be logged; callers own its storage
+    /// and protection. Transient dependency values are not promised to be erased.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`LoginCryptoError::InvalidCredential`] for the first invalid
+    /// field, with username taking priority over password.
+    ///
+    /// # Panics
+    ///
+    /// Propagates `wow_srp` panics if randomized salt generation fails. No
+    /// rollback or recovery is promised after a dependency panic; see this
+    /// crate's `wow_srp` trust policy.
+    pub fn from_credentials(username: &str, password: &str) -> Result<Self, LoginCryptoError> {
+        let username = normalize_credential(username, CredentialField::Username)?;
+        let password = normalize_credential(password, CredentialField::Password)?;
+        Ok(Self(SrpVerifier::from_username_and_password(
+            username, password,
+        )))
+    }
+
+    /// Borrows this verifier's canonical uppercase username.
+    #[must_use]
+    pub fn username(&self) -> &str {
+        self.0.username()
+    }
+
+    /// Borrows the 32-byte stored password verifier in native little-endian order.
+    ///
+    /// Verifier material is sensitive even though it is not a public key; callers
+    /// should not log it.
+    #[must_use]
+    pub const fn password_verifier(&self) -> &[u8; 32] {
+        self.0.password_verifier()
+    }
+
+    /// Borrows the 32-byte salt in native little-endian order.
+    #[must_use]
+    pub const fn salt(&self) -> &[u8; 32] {
+        self.0.salt()
+    }
+
     /// Validates username for SRP and wraps stored verifier and salt bytes.
     ///
     /// `verifier` and `salt` are preserved as fixed 32-byte little-endian arrays.
@@ -76,6 +188,18 @@ impl fmt::Debug for ServerVerifier {
 pub struct ServerChallenge(SrpProof);
 
 impl ServerChallenge {
+    /// Returns the fixed build-12340 SRP generator `7`.
+    #[must_use]
+    pub const fn generator(&self) -> u8 {
+        GENERATOR
+    }
+
+    /// Borrows the fixed build-12340 32-byte prime in native little-endian order.
+    #[must_use]
+    pub const fn large_safe_prime(&self) -> &[u8; 32] {
+        &LARGE_SAFE_PRIME_LITTLE_ENDIAN
+    }
+
     /// Borrows the 32-byte server public key B without byte reversal.
     #[must_use]
     pub const fn server_public_key(&self) -> &[u8; 32] {
@@ -168,7 +292,7 @@ impl ClientChallenge {
         server_public_key: [u8; 32],
         salt: [u8; 32],
     ) -> Result<Self, LoginCryptoError> {
-        if generator != [wow_srp::GENERATOR] || prime != LARGE_SAFE_PRIME_LITTLE_ENDIAN {
+        if generator != [GENERATOR] || prime != LARGE_SAFE_PRIME_LITTLE_ENDIAN {
             return Err(LoginCryptoError::UnsupportedParameters);
         }
         let username = normalize_credential(username, CredentialField::Username)?;
@@ -182,7 +306,7 @@ impl ClientChallenge {
         Ok(Self(SrpClientChallenge::new(
             username,
             password,
-            wow_srp::GENERATOR,
+            GENERATOR,
             LARGE_SAFE_PRIME_LITTLE_ENDIAN,
             server_public_key,
             salt,

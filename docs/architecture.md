@@ -40,7 +40,11 @@ Support is not restricted to packets used by one application.
 
 Callers own sockets, connections, buffering around codec entry points, queues,
 backpressure, scheduling, session transitions, account lookup, persistence,
-gameplay, and policy. Callers convert protocol values into their own trusted
+gameplay, and policy. The crypto facade may supply validated credential
+normalization and verifier-provisioning primitives; callers decide whether and
+when to provision, select accounts, retain verifier material, and apply policy.
+Those primitives do not create an account service or move storage/workflow
+ownership into this crate. Callers convert protocol values into their own trusted
 application/domain types. No dependency on those models belongs here.
 
 Library state is wire/algorithm state: partial frame progress and header-cipher

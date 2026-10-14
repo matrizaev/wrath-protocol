@@ -4,17 +4,18 @@ Every protocol behavior change starts with a numbered spec in this directory.
 
 ## Complete coverage roadmap
 
-- [PLAN.md](PLAN.md): SPEC-001 through SPEC-068, implementation order and feature ownership.
+- [PLAN.md](PLAN.md): SPEC-001 through SPEC-069, implementation order and feature ownership, including SPEC-069's approved out-of-order exception.
 - [COVERAGE.md](COVERAGE.md): all 1,310 observed world opcode slots and16 login message/direction pairs, aliases, evidence gaps and special classifications.
 - [CONTRACT.md](CONTRACT.md): shared validation, direction, evidence and exact-byte acceptance requirements.
 - [WIRE-TYPES.md](WIRE-TYPES.md): nested structure candidates, enum/flag catalogs, specialized helpers and all 324 reference update-field groups.
 - [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md): exact protocol-8/Wrath codec re-exports and 429 non-null receiver method locators.
 - [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md): confirmed corrections, independent regression bodies and unresolved discrepancies. Review before implementing; corrected field tables override faulty source candidates.
 
-**SPEC-001 through SPEC-010 are implemented and archived. SPEC-011 is now
-active**, as the lowest unimplemented spec. Later feature specs remain
-unimplemented. SPEC-010 catalog results and quality gates appear in
-[bootstrap](../docs/bootstrap.md).
+**SPEC-001 through SPEC-010 are implemented and archived. SPEC-069 is also
+implemented and archived under its explicitly approved out-of-order exception.
+SPEC-011 remains active**, as the lowest unimplemented spec. Other later feature
+specs remain unimplemented. SPEC-010 catalog and SPEC-069 credential results and
+quality gates appear in [bootstrap](../docs/bootstrap.md).
 Read [docs/architecture.md](../docs/architecture.md) for binding decisions and
 [docs/bootstrap.md](../docs/bootstrap.md) for implemented foundations/reuse.
 [SPEC-001–009 handoff](../docs/evidence/spec-001-009-readiness.md) records reviewed

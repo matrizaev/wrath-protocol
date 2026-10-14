@@ -2,10 +2,10 @@
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
 admitted message direction. SPEC-001 through SPEC-010 are implemented and archived;
-SPEC-011 is the active unimplemented spec. Higher-numbered specs remain
-**unimplemented**.
-Specs describe the full work queue;
-creating them does not authorize parallel/out-of-order codecs.
+SPEC-011 remains the active unimplemented spec. SPEC-069 is also implemented under
+its explicit approved out-of-order exception; all other later specs remain
+**unimplemented**. Specs describe the full work queue; creating them does not
+authorize parallel/out-of-order codecs.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
 guards and completion/CI configuration.
@@ -100,6 +100,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-066](SPEC-066-legacy-world-auth-and-redirection.md) | Legacy world authentication and redirection | 11 | 0 | 10 | unimplemented |
 | [SPEC-067](SPEC-067-umsg-and-catalog-boundaries.md) | UMSG and catalog boundary audit | 4 | 0 | 4 | unimplemented |
 | [SPEC-068](SPEC-068-full-dispatch-and-compatibility-gate.md) | Full directional dispatch and compatibility gate | 0 | 0 | 0 | unimplemented |
+| [SPEC-069](implemented/SPEC-069-login-account-credentials.md) | Login account credentials and dependency-free facade | 0 | 0 | 0 | implemented (approved out-of-order slice) |
 
 ## Coverage acceptance
 
