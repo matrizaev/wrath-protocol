@@ -2,7 +2,8 @@
 
 Build **12340**, login protocol **8**, opcode **00**, **S→C**.
 Every file is a complete unframed login packet, including opcode. Synthetic
-independent literals, not captures, valid SRP exchanges, or executable codec tests.
+independent literals, not captures or valid SRP exchanges. Public codec tests
+consume these fixtures; no native execution or capture is claimed.
 [Additional native boundary matrix](native-cases.md) supplies19 cases;
 [original instruction evidence](../../../docs/evidence/login-native-12340.md)
 closes mask/parameter/result questions absent from exercised AC paths.
@@ -138,13 +139,14 @@ Original CmdAuthLogonChallenge instructions now establish all independent
 tails/high bits, result!=0 three-byte failure, reserved00, G/P0..255 and selected
 matrix count!=0. See native dossier for exact addresses and stronger-evidence
 decisions; no two-reference agreement is claimed for AC's missing branches.
-Fixture storage/source review is not completed implementation or codec tests.
+Fixture storage alone is research evidence; public codec tests are maintained
+in `tests/spec_002.rs`.
 
 A temporary external Rust probe against pinned public reference APIs read and
 re-encoded all eight literals unchanged, reproduced result-19 rejection, and
 reproduced `clear_pin` producing mask 00 while retaining matrix/authenticator
-bytes. This is source-defect reproduction, **not native client assurance or
-implemented local codec tests**. The probe/reference checkout is not required
+bytes. This is source-defect reproduction, **not native client assurance**.
+Local public codec tests are maintained in `tests/spec_002.rs`. The probe/reference checkout is not required
 by normal builds and was not added as a production/dev dependency.
 
 Original client symbol locators from binana
@@ -153,4 +155,4 @@ Original client symbol locators from binana
 `Grunt__ClientLink__CmdAuthLogonChallenge` at VA **008CC3E0..008CC794**.
 Symbols alone remain locators. Original executable was subsequently obtained,
 hash-verified and instructions inspected, never run; native dossier supplies
-that stronger proof. See [SPEC-002](../../../specs/SPEC-002-login-logon-challenge-replies.md).
+that stronger proof. See [SPEC-002](../../../specs/implemented/SPEC-002-login-logon-challenge-replies.md).

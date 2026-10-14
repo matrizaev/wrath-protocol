@@ -5,9 +5,9 @@
 //! Callers own sockets, session orchestration, application policy, and conversions
 //! between protocol values and application types.
 //!
-//! Fixed-target metadata is available in [`types`]. The initial logon and reconnect
-//! challenge request codecs are available in [`login`]; remaining protocol messages
-//! and framing are not implied to be implemented.
+//! Fixed-target metadata is available in [`types`]. Initial logon/reconnect
+//! challenge requests and server logon challenge replies are available in [`login`];
+//! remaining protocol messages and framing are not implied to be implemented.
 
 #![forbid(unsafe_code)]
 // Cargo.toml allows `disallowed_macros` so tests can assert; enforce it for production here.

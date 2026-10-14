@@ -47,6 +47,16 @@ impl Writer {
         self.write_bytes(&value.to_le_bytes())
     }
 
+    /// Appends an unsigned little-endian 32-bit integer.
+    pub(crate) fn write_u32_le(&mut self, value: u32) -> Result<(), WriteError> {
+        self.write_bytes(&value.to_le_bytes())
+    }
+
+    /// Appends an unsigned little-endian 64-bit integer.
+    pub(crate) fn write_u64_le(&mut self, value: u64) -> Result<(), WriteError> {
+        self.write_bytes(&value.to_le_bytes())
+    }
+
     /// Returns completed owned output.
     pub(crate) fn finish(self) -> Vec<u8> {
         self.output

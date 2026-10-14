@@ -4,8 +4,8 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 is complete and archived. SPEC-002 is now active; this page
-is implementation status, not a new protocol feature or implementation order.
+reuse them. SPEC-001 and SPEC-002 are complete and archived; SPEC-003 is now
+active. This page is implementation status, not a new protocol feature or order.
 
 [Current SPEC-001–009 handoff](evidence/spec-001-009-readiness.md) records
 reviewed research contracts/fixtures; this page records subsequent
@@ -23,12 +23,14 @@ first actual decoder-test use, not speculative dependencies in this bootstrap.
 | Structural guards | `tests/architecture.rs`, `tests/support/` | Thirteen tests: repository checks and adversarial guard fixtures; all pass |
 | Completion command | `Makefile`: `make check` | Sole gate definition: nightly formatting, Clippy, tests/doctests and rustdoc |
 | Hosted CI definition | `.github/workflows/check.yml` | One quality job running `make check` on push and pull requests |
-| SPEC-001 request codecs | `login::messages::challenge` | Complete logon/reconnect request encode/decode with bounded shared reader/writer |
+| SPEC-001 request codecs | `login::messages::challenge_request` | Complete logon/reconnect request encode/decode with bounded shared reader/writer |
+| SPEC-002 logon challenge reply | `login::messages::logon_challenge_reply` | Complete server reply encode/decode; shared raw result/failure values; bounded counted fields and independent security extensions |
 
-No login replies/proofs, opcode catalog, world packet, header framer/cipher
-wrapper, compression backend, or update mask is implemented. SPEC-001 challenge
-requests have independent exact-byte, truncation, boundary, malformed-input and
-property tests. Do not treat these as coverage for any other message.
+No login proofs, opcode catalog, world packet, header framer/cipher wrapper,
+compression backend, or update mask is implemented. SPEC-001 requests and
+SPEC-002 replies have independent exact-byte, truncation, boundary,
+malformed-input and property tests. This does not imply coverage for other
+messages.
 
 ## Implementer checklist
 
@@ -105,8 +107,8 @@ without recovery/rollback guarantees. No patch/private API/panic catcher needed.
 - Development-only `cargo_metadata` 0.23 reads Cargo's package/target/dependency
   model offline; `syn` 3.0.9 with `full`, `parsing`, and `visit` parses Rust ASTs;
   `toml` 1.1.8 with `parse`/`serde` parses lint and formatter configuration.
-- Development-only `proptest` 1.12 uses defaults-off/std-only for SPEC-001 arbitrary
-  byte and structured request properties. Its default fork/timeout/bit-set features
+- Development-only `proptest` 1.12 uses defaults-off/std-only for SPEC-001/002
+  arbitrary-byte and structured codec properties. Its default fork/timeout/bit-set features
   remain disabled; it is not protocol crypto or fuzz infrastructure.
 
 No dependency is a wire-format parser. Further dependencies require a concrete
@@ -126,6 +128,7 @@ make test
 make doc
 cargo test --test target
 cargo test --test spec_001
+cargo test --test spec_002
 ```
 
 From elsewhere use `make -C /path/to/wrath-protocol check`. GNU Make, a POSIX
@@ -144,10 +147,8 @@ prove a hosted run passed or that branch protection is set.
 
 ## Verification results and gaps
 
-Local tests include 13 architecture checks, one fixed-target test, and 19
-SPEC-001 public codec tests. The TOML guards now parse complete documents through
-`toml::from_str`, rather than `Value::FromStr`'s single-value parser. `make check`
-passes: nightly formatting, all-target/all-feature Clippy, all tests/doctests,
-and warning-denied rustdoc. SPEC-001 is archived; SPEC-002 is next. Hosted CI
-has not been run. Fuzz infrastructure is absent; property tests do not claim
-fuzz assurance.
+Local tests include 13 architecture checks, one fixed-target test, 19 SPEC-001
+codec tests, and 14 SPEC-002 codec tests. `make check` passes: nightly formatting,
+all-target/all-feature Clippy, all tests/doctests, and warning-denied rustdoc.
+SPEC-001/002 are archived; SPEC-003 is next. Hosted CI has not been run. Fuzz
+infrastructure is absent; property tests do not claim fuzz assurance.

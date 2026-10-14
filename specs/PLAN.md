@@ -1,8 +1,9 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 is implemented and archived; SPEC-002 is
-the active unimplemented spec. Higher-numbered specs remain **unimplemented**.
+admitted message direction. SPEC-001 and SPEC-002 are implemented and archived;
+SPEC-003 is the active unimplemented spec. Higher-numbered specs remain
+**unimplemented**.
 Specs describe the full work queue;
 creating them does not authorize parallel/out-of-order codecs.
 
@@ -32,7 +33,7 @@ Exact codec and receiver paths are indexed in
 | Spec | Feature | Owned world slots | Login pairs | Catalog/direction blockers | Status |
 | --- | --- | --- | --- | --- | --- |
 | [SPEC-001](implemented/SPEC-001-login-challenge-requests.md) | Login challenge requests | 0 | 2 | 0 | implemented |
-| [SPEC-002](SPEC-002-login-logon-challenge-replies.md) | Login logon challenge replies | 0 | 1 | 0 | active / unimplemented |
+| [SPEC-002](implemented/SPEC-002-login-logon-challenge-replies.md) | Login logon challenge replies | 0 | 1 | 0 | implemented |
 | [SPEC-003](SPEC-003-login-logon-proofs.md) | Login logon proofs, results and login survey | 0 | 3 | 0 | unimplemented |
 | [SPEC-004](SPEC-004-login-reconnect-replies-and-proofs.md) | Login reconnect replies and proofs | 0 | 3 | 0 | unimplemented |
 | [SPEC-005](SPEC-005-login-realm-lists.md) | Login realm lists | 0 | 2 | 0 | unimplemented |

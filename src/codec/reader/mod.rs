@@ -36,17 +36,50 @@ impl<'a> Reader<'a> {
         Ok(bytes)
     }
 
-    /// Reads a fixed-width byte array without advancing on conversion failure.
-    pub(crate) fn read_array<const N: usize>(&mut self) -> Result<[u8; N], ReadError> {
+    /// Borrows a fixed-width byte array without advancing on conversion failure.
+    pub(crate) fn take_array<const N: usize>(&mut self) -> Result<&'a [u8; N], ReadError> {
         let start = self.offset;
         let (end, bytes) = self.checked_region(N)?;
-        let array = <[u8; N]>::try_from(bytes).map_err(|_| ReadError::Truncated {
+        let array = <&[u8; N]>::try_from(bytes).map_err(|_| ReadError::Truncated {
             offset: start,
             needed: N,
             remaining: bytes.len(),
         })?;
         self.offset = end;
         Ok(array)
+    }
+
+    /// Reads a fixed-width byte array without advancing on conversion failure.
+    pub(crate) fn read_array<const N: usize>(&mut self) -> Result<[u8; N], ReadError> {
+        self.take_array::<N>().copied()
+    }
+
+    /// Takes a counted region only when `minimum_remaining` bytes also fit.
+    pub(crate) fn take_with_minimum_remaining(
+        &mut self,
+        length: usize,
+        minimum_remaining: usize,
+    ) -> Result<&'a [u8], ReadError> {
+        let required_length =
+            length
+                .checked_add(minimum_remaining)
+                .ok_or(ReadError::LengthOverflow {
+                    field: "counted region with required suffix",
+                })?;
+        let (required_end, required_region) = self.checked_region(required_length)?;
+        let bytes = required_region
+            .get(..length)
+            .ok_or(ReadError::LengthOverflow {
+                field: "counted region boundary",
+            })?;
+        let count_end =
+            required_end
+                .checked_sub(minimum_remaining)
+                .ok_or(ReadError::LengthOverflow {
+                    field: "counted region end",
+                })?;
+        self.offset = count_end;
+        Ok(bytes)
     }
 
     /// Reads one byte.
@@ -57,6 +90,16 @@ impl<'a> Reader<'a> {
     /// Reads an unsigned little-endian 16-bit integer.
     pub(crate) fn read_u16_le(&mut self) -> Result<u16, ReadError> {
         self.read_array::<2>().map(u16::from_le_bytes)
+    }
+
+    /// Reads an unsigned little-endian 32-bit integer.
+    pub(crate) fn read_u32_le(&mut self) -> Result<u32, ReadError> {
+        self.read_array::<4>().map(u32::from_le_bytes)
+    }
+
+    /// Reads an unsigned little-endian 64-bit integer.
+    pub(crate) fn read_u64_le(&mut self) -> Result<u64, ReadError> {
+        self.read_array::<8>().map(u64::from_le_bytes)
     }
 
     /// Reads a signed little-endian 32-bit integer.

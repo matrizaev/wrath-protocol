@@ -10,6 +10,7 @@ pub use self::error::ChallengeError;
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 use crate::types::{CLIENT_BUILD, CLIENT_VERSION, LOGIN_PROTOCOL_VERSION};
+
 mod error;
 
 const LOGON_OPCODE: u8 = 0x00;

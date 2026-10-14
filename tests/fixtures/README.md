@@ -1,8 +1,8 @@
 # Protocol research fixtures
 
-Durable byte evidence for implementation plans. **No native codec tests are
-implemented by adding these files.** SPEC-002 is active; researching or
-saving later fixtures does not authorize later implementation.
+Durable byte evidence for implementation plans. **Fixture files are data, not
+codec tests.** SPEC-003 is active; researching or saving later fixtures does not
+authorize later implementation.
 
 ## Format and use
 
@@ -46,7 +46,7 @@ separates contract review, dependency limits and still-required implementation t
 | Owner | Evidence |
 | --- | --- |
 | [SPEC-001](spec_001/README.md) | Complete challenge requests and focused malformed cases |
-| [SPEC-002](spec_002/README.md) | Eight independent security layouts, result-19 and malformed replies |
+| [SPEC-002](spec_002/README.md) | Eight independent security layouts, result-19 and malformed replies; public read/write/length tests implemented |
 | [SPEC-003](spec_003/README.md) | Native result-specific proof tails, all client masks/keys/tokens and survey04; padded failures now explicit trailing regressions |
 | [SPEC-004](spec_004/README.md) | Native reconnect success/failure tails and K0/2/255 telemetry |
 | [SPEC-005](spec_005/README.md) | Protected realm bodies, raw fields, string255/256 and exact aggregate maximum |

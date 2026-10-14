@@ -1,0 +1,31 @@
+# Source module layout
+
+Applies to production Rust files under `src/`, alongside repository-root
+instructions.
+
+## Cohesive module families
+
+- Keep modules inside fixed root families from `docs/architecture.md`.
+  A directory module's `mod.rs` is owning source for its cohesive family and
+  public facade.
+- Put implementation directly in family `mod.rs` for one protocol message or
+  tightly coupled variants that share wire representation and codec flow.
+  Do not add one-child opcode-named modules that only forward public exports.
+- Add child modules only for a real cohesive subarea: independent codecs,
+  substantial shared wire structures, or a focused error module. Split for
+  cohesion and file size, not to make a facade around a single implementation.
+- Keep family-owned errors at `<family>/error/mod.rs`; keep cross-family byte
+  engine errors in `codec`. Re-export intended public types from owning family
+  root; keep implementation details private.
+- Use semantic family names that distinguish direction and message purpose.
+  For example, `login::messages::challenge_request` owns client-to-server
+  logon/reconnect requests, while
+  `login::messages::logon_challenge_reply` owns server-to-client logon replies.
+  Opcode equality does not make their wire layouts interchangeable.
+- A tightly coupled family may contain more than one packet variant directly
+  in its `mod.rs`. If independent codecs later accumulate, introduce explicit
+  child modules then; do not pre-create speculative extension points.
+
+Follow root rules for one-file-per-module layout, import/module/definition order,
+checked codecs, public documentation, and the 1,500-line production file target.
+Never use `#[path]` or duplicate generic byte engines to force this layout.

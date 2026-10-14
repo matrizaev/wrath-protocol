@@ -6,7 +6,7 @@ use std::net::Ipv4Addr;
 use proptest::prelude::any;
 use proptest::{prop_assert, prop_assert_eq, proptest};
 use wrath_protocol::codec::ReadError;
-use wrath_protocol::login::messages::challenge::{
+use wrath_protocol::login::messages::challenge_request::{
     ChallengeData, ChallengeError, ChallengeMetadata, ChallengeRequest,
 };
 
@@ -16,10 +16,18 @@ fn parse_hex_fixture(text: &str) -> Result<Vec<u8>, std::num::ParseIntError> {
         .collect()
 }
 
+#[expect(
+    clippy::unwrap_used,
+    reason = "checked-in logon fixture is valid hexadecimal"
+)]
 fn logon_fixture() -> Vec<u8> {
     parse_hex_fixture(include_str!("fixtures/spec_001/logon-a.hex")).unwrap()
 }
 
+#[expect(
+    clippy::unwrap_used,
+    reason = "checked-in reconnect fixture is valid hexadecimal"
+)]
 fn reconnect_fixture() -> Vec<u8> {
     parse_hex_fixture(include_str!("fixtures/spec_001/reconnect-b.hex")).unwrap()
 }

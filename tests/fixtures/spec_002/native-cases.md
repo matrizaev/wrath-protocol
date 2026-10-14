@@ -32,6 +32,11 @@ Fixed byte runs named in table: A/public key=00..1F; M/M1/M2=20..33; checksum=40
 | L002-FAILURE-21 | [failure-21.hex](failure-21.hex) | 3 | S→C00 failure raw result21; complete3; no conditional tail; catalog labels do not select another layout. |
 | L002-FAILURE-FF | [failure-ff.hex](failure-ff.hex) | 3 | S→C00 failure raw resultFF; complete3; no conditional tail; catalog labels do not select another layout. |
 
-## Required future public tests
+## Implemented public test coverage
 
-Each accepted packet: read asserts every field; write constructs independent public values and compares this literal; length matches exact bytes. Every strict packet prefix truncates (prefix API reports Incomplete without consumption); appended bytes are trailing in exact mode and excluded from consumed prefix. SPEC-007 concatenations instead assert each documented complete boundary and every split/reinspection. Malformed lengths/constants may reject before full packet exists; never require Incomplete after malformed status is knowable. Constructor max-plus-one cases are constructed values, not invented overflowing wire count octets. Arbitrary bytes plus structured boundary mutations must never panic. Feasibility precedes allocation/loops. Tests choose listed paths explicitly. No loader/codec/test is implemented by these data files; fuzz infrastructure remains absent.
+`tests/spec_002.rs` explicitly reads accepted packets, constructs values
+independently for exact-byte writes, checks exact lengths, every strict prefix,
+trailing bytes, malformed reserved/count fields, and arbitrary input. Prefix
+framing belongs to SPEC-007. Constructor max-plus-one cases are constructed
+values, not invented overflowing wire count octets. Feasibility precedes
+allocation. Fuzz infrastructure remains absent; no fuzz assurance is claimed.

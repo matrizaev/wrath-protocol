@@ -2,8 +2,10 @@
 
 Companion to [CONTRACT.md](CONTRACT.md). Corrections here and in owning specs
 override source-layout candidate appendices. This is a reviewed defect ledger,
-not a claim that all oracle bugs have been found or that local codecs exist.
-All listed regression tests are **required, not yet implemented**.
+not a claim that all oracle bugs have been found or that every owning codec
+is implemented. Any unimplemented regression obligations remain required;
+completion status is tracked in owning specs. ORACLE-002's regressions are
+implemented and tested.
 Durable literal inputs and per-case evidence status live under
 [`tests/fixtures/`](../tests/fixtures/README.md). Saved source-conflict cases
 under `unresolved/` must not be mistaken for accepted or rejected native bytes.
@@ -33,8 +35,9 @@ under `unresolved/` must not be mistaken for accepted or rejected native bytes.
 
 ## ORACLE-002: Challenge result catalog and security state
 
-Owner: [SPEC-002](SPEC-002-login-logon-challenge-replies.md).
-Reference status: defective at the pinned message revision; local codec unimplemented.
+Owner: [SPEC-002](implemented/SPEC-002-login-logon-challenge-replies.md).
+Reference status: defective at the pinned message revision. Local codec and
+ORACLE-002 public regressions are implemented under SPEC-002.
 
 - **Missing result 19:** gtker `login/common.wowm` protocol-8 `LoginResult` and
   `version_8/cmd_auth_logon_challenge_server.rs` stop at 10. AC
@@ -54,17 +57,21 @@ Reference status: defective at the pinned message revision; local codec unimplem
   Do not copy these helpers or APIs; local immutable construction derives known
   presence bits from selected independent records.
 
-Required regressions: `CHALLENGE-FAIL-UNLOCKABLE`, `CHALLENGE-MASK-0` through
-`CHALLENGE-MASK-7` in the [tracked dossier](../tests/fixtures/spec_002/README.md).
+Regression fixtures, covered by SPEC-002 public tests:
+`CHALLENGE-FAIL-UNLOCKABLE`, `CHALLENGE-MASK-0` through `CHALLENGE-MASK-7` in
+the [tracked dossier](../tests/fixtures/spec_002/README.md).
 Mask 6 is the correct independently constructed matrix/authenticator output
 when PIN is absent; do not require a speculative mutable flag API to test it.
 The dossier records exact offsets, array bytes, source functions and lengths.
 A temporary public-API probe replayed all eight literals and reproduced both
-reference defects; no native/local codec test is claimed. AC only assigns security 0/4, so its existing PIN/matrix serializer branches
-are not claimed exercised all-mask evidence. Subsequent original native
-instruction review closes reserved00, result!=0 failure3, G/P0..255, independent
-blocks/high bits and nonzero matrix count. [Native dossier](../docs/evidence/login-native-12340.md)
-records stronger evidence; no local implementation/test completion is claimed.
+reference defects; it is not native-client evidence. Public codec regressions
+for all eight masks and result 19 live in `tests/spec_002.rs`. AC only assigns
+security masks 0 and 4, so its PIN/matrix serializer branches do not provide
+all-mask evidence. Subsequent original native instruction review establishes
+reserved `00`, three-byte nonzero-result failures, generator/prime lengths
+0–255, independent blocks/high bits, and nonzero matrix count. [Native dossier](../docs/evidence/login-native-12340.md)
+records stronger native evidence; SPEC-002 implementation and tests are
+complete. No native execution or capture is claimed.
 
 ## ORACLE-003/004: Native proof tails and reconnect telemetry
 

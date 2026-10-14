@@ -308,7 +308,7 @@ policy does not replace this spec's raw UTF8 byte-preserving codec contract.
 
 ## Implementation record
 
-Implemented public API: `login::messages::challenge::{ChallengeRequest,
+Implemented public API: `login::messages::challenge_request::{ChallengeRequest,
 ChallengeData, ChallengeMetadata, ChallengeError}`. Shared checked reader/writer
 and typed errors live in `codec`. Public exact-byte tests cover fixtures
 `S001-LOGON-A`, `S001-RECONNECT-B`, `S001-BAD-PROTOCOL`,

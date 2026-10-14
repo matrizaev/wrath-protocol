@@ -26,9 +26,9 @@ manual implementation review remains mandatory.
 5. Create `src/codec/reader/mod.rs` and `src/codec/writer/mod.rs`; expose only
    crate-visible methods exercised by this codec. No GUID/string framework yet.
 6. Create `src/login/mod.rs`, `src/login/messages/mod.rs`, and
-   `src/login/messages/challenge/mod.rs`. Publicly expose `login::messages::challenge`
+   `src/login/messages/challenge_request/mod.rs`. Publicly expose `login::messages::challenge_request`
    and its `ChallengeRequest`, `ChallengeData`, `ChallengeMetadata`, `ChallengeError`.
-   Put errors in `src/login/messages/challenge/error/mod.rs` and re-export them.
+   Put errors in `src/login/messages/challenge_request/error/mod.rs` and re-export them.
 7. Add `tests/spec_001.rs`. Use public API only. Preserve target/architecture tests.
 8. Update bootstrap availability and SPEC-001's implementation evidence/fixtures;
    move the spec only after every acceptance item passes.
