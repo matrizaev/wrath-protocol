@@ -1,15 +1,22 @@
-//! Pure, unencrypted world-frame readers and plaintext frame preparation.
+//! Pure world-frame readers, plaintext preparation, and encrypted-header integration.
 //!
 //! Client frames use a six-byte header and server frames use four- or five-byte
-//! headers. This module owns framing only: opcodes remain raw protocol values,
-//! and payload interpretation, sockets, and header cryptography remain separate.
+//! headers. This module owns framing and header-crypto composition only: opcodes
+//! remain raw protocol values, payload interpretation and sockets stay outside.
 
+pub use self::encrypted::{
+    ClientHeaderProgress, EncryptedFrameError, PendingEncryptedHeader, SealedClientFrame,
+    SealedServerFrame, ServerHeaderProgress, seal_client_frame, seal_server_frame,
+};
 pub use self::error::FrameError;
+pub use self::header::{ClientFrameHeader, ServerFrameHeader};
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 use crate::world::opcode::{ClientOpcode, ServerOpcode};
 
+mod encrypted;
 mod error;
+mod header;
 
 const CLIENT_HEADER_LENGTH: usize = 6;
 const CLIENT_OPCODE_LENGTH: u16 = 4;
@@ -353,8 +360,8 @@ pub fn decode_client_prefix(input: &[u8]) -> Result<FramePrefix<ClientFrame<'_>>
     if input.len() < 2 {
         return Ok(FramePrefix::Incomplete { minimum_total: 2 });
     }
-    let mut reader = Reader::new(input);
-    let size = u16::from_be_bytes(reader.read_array::<2>()?);
+    let mut size_reader = Reader::new(input);
+    let size = u16::from_be_bytes(size_reader.read_array::<2>()?);
     if size < CLIENT_OPCODE_LENGTH {
         return Err(FrameError::ClientSizeUnderflow { size });
     }
@@ -363,30 +370,27 @@ pub fn decode_client_prefix(input: &[u8]) -> Result<FramePrefix<ClientFrame<'_>>
             minimum_total: CLIENT_HEADER_LENGTH,
         });
     }
-    let opcode = ClientOpcode::new(reader.read_u32_le()?);
-    let body_size = size
-        .checked_sub(CLIENT_OPCODE_LENGTH)
-        .ok_or(FrameError::ClientSizeUnderflow { size })?;
-    let body_len = usize::from(body_size);
-    let wire_len =
-        CLIENT_HEADER_LENGTH
-            .checked_add(body_len)
-            .ok_or(FrameError::LengthOverflow {
-                field: "client decoded wire length",
-            })?;
-    if input.len() < wire_len {
+    let header_bytes = input
+        .get(..CLIENT_HEADER_LENGTH)
+        .ok_or(FrameError::LengthOverflow {
+            field: "client header boundary",
+        })?;
+    let header = header::parse_client_header(header_bytes)?;
+    if input.len() < header.wire_len() {
         return Ok(FramePrefix::Incomplete {
-            minimum_total: wire_len,
+            minimum_total: header.wire_len(),
         });
     }
-    let body = reader.take(body_len)?;
+    let mut reader = Reader::new(input);
+    reader.take(CLIENT_HEADER_LENGTH)?;
+    let body = reader.take(header.body_len())?;
     Ok(FramePrefix::Complete {
         frame: ClientFrame {
-            opcode,
+            opcode: header.opcode(),
             body,
-            wire_len,
+            wire_len: header.wire_len(),
         },
-        consumed: wire_len,
+        consumed: header.wire_len(),
     })
 }
 
@@ -434,20 +438,23 @@ pub fn decode_server_prefix(input: &[u8]) -> Result<FramePrefix<ServerFrame<'_>>
         return Ok(FramePrefix::Incomplete { minimum_total: 2 });
     };
     let extended = *first & 0x80 != 0;
-    let mut reader = Reader::new(input);
-    let (size, header_len) = if extended {
-        if input.len() < 3 {
-            return Ok(FramePrefix::Incomplete { minimum_total: 3 });
-        }
-        let [first_size, second_size, third_size] = reader.read_array::<3>()?;
-        let size = u32::from_be_bytes([0, first_size & 0x7F, second_size, third_size]);
-        (size, SERVER_EXTENDED_HEADER_LENGTH)
+    let header_len = if extended {
+        SERVER_EXTENDED_HEADER_LENGTH
     } else {
-        if input.len() < 2 {
-            return Ok(FramePrefix::Incomplete { minimum_total: 2 });
-        }
-        let size = u32::from(u16::from_be_bytes(reader.read_array::<2>()?));
-        (size, SERVER_SMALL_HEADER_LENGTH)
+        SERVER_SMALL_HEADER_LENGTH
+    };
+    let size_width = if extended { 3 } else { 2 };
+    if input.len() < size_width {
+        return Ok(FramePrefix::Incomplete {
+            minimum_total: size_width,
+        });
+    }
+    let mut size_reader = Reader::new(input);
+    let size = if extended {
+        let [first_size, second_size, third_size] = size_reader.read_array::<3>()?;
+        u32::from_be_bytes([0, first_size & 0x7F, second_size, third_size])
+    } else {
+        u32::from(u16::from_be_bytes(size_reader.read_array::<2>()?))
     };
     if size < SERVER_OPCODE_LENGTH {
         return Err(FrameError::ServerSizeUnderflow { size });
@@ -457,32 +464,26 @@ pub fn decode_server_prefix(input: &[u8]) -> Result<FramePrefix<ServerFrame<'_>>
             minimum_total: header_len,
         });
     }
-    let opcode = ServerOpcode::new(reader.read_u16_le()?);
-    let body_size = size
-        .checked_sub(SERVER_OPCODE_LENGTH)
-        .ok_or(FrameError::ServerSizeUnderflow { size })?;
-    let body_len = usize::try_from(body_size).map_err(|_| FrameError::LengthOverflow {
-        field: "server decoded body length",
+    let header_bytes = input.get(..header_len).ok_or(FrameError::LengthOverflow {
+        field: "server header boundary",
     })?;
-    let wire_len = header_len
-        .checked_add(body_len)
-        .ok_or(FrameError::LengthOverflow {
-            field: "server decoded wire length",
-        })?;
-    if input.len() < wire_len {
+    let header = header::parse_server_header(header_bytes)?;
+    if input.len() < header.wire_len() {
         return Ok(FramePrefix::Incomplete {
-            minimum_total: wire_len,
+            minimum_total: header.wire_len(),
         });
     }
-    let body = reader.take(body_len)?;
+    let mut reader = Reader::new(input);
+    reader.take(header.header_len())?;
+    let body = reader.take(header.body_len())?;
     Ok(FramePrefix::Complete {
         frame: ServerFrame {
-            opcode,
+            opcode: header.opcode(),
             body,
-            header_len,
-            wire_len,
+            header_len: header.header_len(),
+            wire_len: header.wire_len(),
         },
-        consumed: wire_len,
+        consumed: header.wire_len(),
     })
 }
 

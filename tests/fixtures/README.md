@@ -58,7 +58,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-009](spec_009/README.md) | Implemented public primitive codecs; all49 literals have independent read/write/length or typed-error tests |
 | [SPEC-010](spec_010/README.md) | Full candidate opcode-name/value/direction/evidence catalog fixture; metadata tests implemented, no packet bytes |
 | [SPEC-011](spec_011/README.md) | Independent client/small-server/extended-server headers, size boundaries, high opcode bits and malformed sizes; synthetic nonminimal-header regression backed by native disassembly evidence |
-| [SPEC-012](spec_012/README.md) | Independent OpenSSL-derived sequential header vectors |
+| [SPEC-012](spec_012/README.md) | Independent OpenSSL-derived sequential header vectors and implemented crypto/framing regressions |
 | [SPEC-016](spec_016/README.md) | Reviewed fixed-size liveness bodies/frames; BOOTME and KEEP_ALIVE unresolved |
 | [SPEC-018](spec_018/README.md) | Unresolved movement semantic-order comparison |
 | [SPEC-021](spec_021/README.md) | Monster-movement regressions; degenerate-path comparisons remain unresolved |

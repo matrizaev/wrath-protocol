@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-012](SPEC-012-wrath-header-cryptography.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-012](implemented/SPEC-012-wrath-header-cryptography.md). Numeric implementation order still applies.
 
 ## Goal
 

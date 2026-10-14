@@ -76,6 +76,12 @@ impl AsRef<str> for CanonicalUsername {
     }
 }
 
+impl CanonicalUsername {
+    pub(crate) const fn as_normalized(&self) -> &NormalizedString {
+        &self.0
+    }
+}
+
 impl fmt::Debug for CanonicalUsername {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter

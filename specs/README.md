@@ -11,12 +11,15 @@ Every protocol behavior change starts with a numbered spec in this directory.
 - [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md): exact protocol-8/Wrath codec re-exports and 429 non-null receiver method locators.
 - [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md): confirmed corrections, independent regression bodies and unresolved discrepancies. Review before implementing; corrected field tables override faulty source candidates.
 
-**SPEC-001 through SPEC-011 are implemented and archived. SPEC-069 is also
+**SPEC-001 through SPEC-012 are implemented and archived. SPEC-069 is also
 implemented and archived under its explicitly approved out-of-order exception.
-SPEC-012 is next in numeric order; its evidence gate remains open. SPEC-011's
+SPEC-013 is next in numeric order; its evidence gate remains open. SPEC-011's
 native nonminimal-header acceptance evidence and quality gates are recorded in
 [its archived spec](implemented/SPEC-011-world-framing.md) and the
-[native dossier](../docs/evidence/login-native-12340.md). Other later feature
+[native dossier](../docs/evidence/login-native-12340.md). SPEC-012's independent
+header vectors, source review, wrapper/progress tests, and quality gates are in
+[its archived spec](implemented/SPEC-012-wrath-header-cryptography.md) and
+[fixture dossier](../tests/fixtures/spec_012/README.md). Other later feature
 specs remain unimplemented. Catalog and credential results and quality gates
 appear in [bootstrap](../docs/bootstrap.md).
 Read [docs/architecture.md](../docs/architecture.md) for binding decisions and

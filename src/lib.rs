@@ -7,9 +7,11 @@
 //!
 //! Fixed-target metadata is available in [`types`]. Implemented login protocol
 //! messages and framing are available in [`login`], with SRP adapters in
-//! [`crypto::login`]. The world opcode catalog is available in [`world::opcode`];
-//! payload codecs and world framing remain unimplemented. Login-integrity and 2FA
-//! evidence verification remains caller-owned where published APIs are absent.
+//! [`crypto::login`] and Wrath header crypto in [`crypto::header`]. The world
+//! opcode catalog and framing are available in [`world::opcode`] and
+//! [`world::framing`]; world payload codecs remain unimplemented. Login-integrity
+//! and 2FA evidence verification remains caller-owned where published APIs are
+//! absent.
 
 #![forbid(unsafe_code)]
 // Cargo.toml allows `disallowed_macros` so tests can assert; enforce it for production here.

@@ -4,8 +4,8 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-011 are complete and archived. SPEC-069 is
-also complete under its explicit order exception; SPEC-012 is next in numeric
+reuse them. SPEC-001 through SPEC-012 are complete and archived. SPEC-069 is
+also complete under its explicit order exception; SPEC-013 is next in numeric
 order. This page is implementation status, not a new protocol feature or order.
 
 [Current SPEC-001–009 handoff](evidence/spec-001-009-readiness.md) records
@@ -35,13 +35,15 @@ first actual decoder-test use, not speculative dependencies in this bootstrap.
 | SPEC-009 shared wire primitives | `types::{guid,calendar,vector,packed,u48,string}` | Lossless GUID/float/calendar/vector/U48/packed-word representations; distinct NUL and u32-sized-NUL strings; typed bounds/errors; public exact-byte tests |
 | SPEC-010 world opcode catalog | `world::opcode` | 1,310 named slots, four aliases, raw client-u32/server-u16 wrappers, evidence/status metadata, typed direction resolution; no payload dispatch |
 | SPEC-011 world framing | `world::framing` | Pure client/server prefix and exact decoders; canonical plaintext preparation; checked u16/23-bit bounds; raw opcodes; native client accepts marked extended headers for nonminimal sizes |
+| SPEC-012 Wrath header cryptography | `crypto::header`, `world::framing::encrypted` | Public wow_srp proof transitions; redacted role-specific halves; prepare-before-encrypt sealing; fixed-storage incremental decrypt progress; header-only crypto and terminal malformed-header errors |
 | SPEC-069 login account credentials (approved out-of-order slice) | `crypto::login` | Canonical usernames; randomized verifier provisioning; borrowed verifier/salt and fixed challenge parameter observations |
 
-No login opcode catalog, header-cipher wrapper, compression backend, or update
-mask is implemented. SPEC-011 framing is complete and archived; build-12340
-client disassembly confirms nonminimal extended server-header acceptance. The
-world opcode catalog is implemented; payload codecs remain unimplemented. SPEC-001
-through SPEC-006 payload codecs have independent exact-byte, truncation, boundary,
+No login opcode catalog, compression backend, or update mask is implemented.
+SPEC-011 framing and SPEC-012 header crypto are complete and archived;
+build-12340 client disassembly confirms nonminimal extended server-header
+acceptance. The world opcode catalog is implemented; payload codecs remain
+unimplemented. SPEC-001 through SPEC-006 payload codecs have independent
+exact-byte, truncation, boundary,
 malformed-input and arbitrary-input property tests; SPEC-007 dispatches every
 literal fixture from SPEC-001–006 and tests every split, malformed framing, and
 arbitrary input. SPEC-069 adds ten public credential-API tests without changing
@@ -152,6 +154,7 @@ cargo test --test spec_008
 cargo test --test spec_009
 cargo test --test spec_010
 cargo test --test spec_011
+cargo test --test spec_012
 cargo test --test spec_069
 ```
 
@@ -175,9 +178,10 @@ Local tests include 13 architecture checks, one fixed-target test, 19 SPEC-001,
 14 SPEC-002, 14 SPEC-003, 11 SPEC-004, 14 SPEC-005, 8 SPEC-006, 15 SPEC-007,
 12 SPEC-008 adapter unit tests, 2 SPEC-008 public integration tests, 16
 SPEC-009 public primitive tests, 8 SPEC-010 public catalog tests, 12 SPEC-011
-public framing tests, and 10 SPEC-069 public credential API tests. SPEC-001–011
-and SPEC-069 are archived. SPEC-011 native framing evidence and local quality
-gates are closed; SPEC-012 remains the next unimplemented spec.
+public framing tests, 11 SPEC-012 public header-crypto/framing tests, and 10
+SPEC-069 public credential API tests. SPEC-001–012 and SPEC-069 are archived.
+SPEC-011 native framing evidence and SPEC-012 source/vector evidence and local
+quality gates are closed; SPEC-013 is next unimplemented spec.
 SPEC-069 tests cover canonicalization, credential validation, storage byte
 transfer, challenge parameters, repeated role exchanges, failure mapping,
 redacted diagnostics, and arbitrary/structured canonical-name properties.
