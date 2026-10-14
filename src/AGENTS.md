@@ -21,7 +21,14 @@ instructions.
   siblings. Put exact native packet name, direction and opcode in module-level
   `//!` docs instead.
   For example, `logon_proof/client.rs` documents
-  `CMD_AUTH_LOGON_PROOF_Client` (C→S, opcode `0x01`).
+  `CMD_AUTH_LOGON_PROOF_Client` (C→S, opcode `0x01`). Feature plans may specify
+  intended ownership and APIs, but their proposed filenames do not override this
+  naming rule. If a plan repeats a native prefix or owning family in a path,
+  translate it to a concise semantic module and update the plan's file list.
+  For example, under `login::messages::reconnect`, use
+  `reconnect::challenge_server`, not
+  `reconnect::cmd_auth_reconnect_challenge_server`; retain the full native name
+  in that module's `//! Wire message:` documentation.
 - Keep family-owned errors at `<family>/error/mod.rs`; keep cross-family byte
   engine errors in `codec`. Re-export intended public types from owning family
   root; keep implementation details private.

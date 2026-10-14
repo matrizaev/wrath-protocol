@@ -29,10 +29,10 @@ prepared plaintext frames and static directional dispatch are binding choices—
 decisions for each feature implementer to make again.
 
 Fixed-target constants, architecture guards, and the completion/CI gate are in
-place. SPEC-001 challenge requests, SPEC-002 challenge replies, and SPEC-003
-logon proofs/results/survey have independent public byte tests; all three specs
-passed full `make check` and are archived. SPEC-004 is active; all later message codecs remain
-unimplemented.
+place. SPEC-001 challenge requests, SPEC-002 challenge replies, SPEC-003
+logon proofs/results/survey, and SPEC-004 reconnect replies/proofs have
+independent public byte tests; all four specs passed full `make check` and are
+archived. SPEC-005 is active; all later message codecs remain unimplemented.
 See [`docs/bootstrap.md`](docs/bootstrap.md) for reuse/status and
 [`docs/migration.md`](docs/migration.md) for Rustshire-owned migration adapters.
 [SPEC-001–009 research handoff](docs/evidence/spec-001-009-readiness.md) records

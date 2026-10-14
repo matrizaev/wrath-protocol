@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** native field/boundary contract and independent
 fixtures reviewed; implementation not started. [Evidence](../docs/evidence/login-native-12340.md).
 
-Prerequisites: [SPEC-004](SPEC-004-login-reconnect-replies-and-proofs.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-004](implemented/SPEC-004-login-reconnect-replies-and-proofs.md). Numeric implementation order still applies.
 
 ## Goal
 

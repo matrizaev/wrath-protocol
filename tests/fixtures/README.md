@@ -1,7 +1,7 @@
 # Protocol research fixtures
 
 Durable byte evidence for implementation plans. **Fixture files are data, not
-codec tests.** SPEC-004 is active; researching or saving later fixtures does not
+codec tests.** SPEC-005 is active; researching or saving later fixtures does not
 authorize later implementation.
 
 ## Format and use

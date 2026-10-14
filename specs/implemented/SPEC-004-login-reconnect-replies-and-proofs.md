@@ -1,11 +1,10 @@
 # SPEC-004: Login reconnect replies and proofs
 
-Status: unimplemented.
+Status: implemented.
 
-**Planning/evidence status:** native wire contracts and independent fixtures
-reviewed; implementation not started. [Native evidence](../docs/evidence/login-native-12340.md).
+Native wire contracts and independent fixtures reviewed. [Native evidence](../../docs/evidence/login-native-12340.md).
 
-Prerequisites: [SPEC-003](implemented/SPEC-003-login-logon-proofs.md). Numeric implementation order still applies.
+Prerequisite: [SPEC-003](SPEC-003-login-logon-proofs.md). Numeric implementation order remains.
 
 ## Goal
 
@@ -25,7 +24,7 @@ reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Server challenge opcode 0x02 carries u8 result; success appends challenge[16] and checksum salt[16]. Failure has no success tail.
@@ -41,7 +40,7 @@ or eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
@@ -51,12 +50,12 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 ## Reviewed native evidence and completion gate
 
-[Fixture dossier](../tests/fixtures/spec_004/README.md) and
-[branch/count cases](../tests/fixtures/spec_004/native-cases.md) fix literal
+[Fixture dossier](../../tests/fixtures/spec_004/README.md) and
+[branch/count cases](../../tests/fixtures/spec_004/native-cases.md) fix literal
 expectations. Original CmdAuthReconnectChallenge008CC980 and
 CmdAuthReconnectProof008CCA50 distinguish result-selected boundaries;
 ProveVersion reconnect branchEB77..EC30 emits nonzero telemetry records.
-[Native dossier](../docs/evidence/login-native-12340.md) records verified hash,
+[Native dossier](../../docs/evidence/login-native-12340.md) records verified hash,
 precise instructions and both mandatory source findings. Native parser's buggy
 feasibility prechecks do not determine correct library stream thresholds.
 
@@ -64,18 +63,44 @@ Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+[COVERAGE.md](../COVERAGE.md); registration status is not a wire-validity rule.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+Two-source implementation review also inspected AzerothCore
+`src/server/apps/authserver/Server/AuthSession.cpp` at `InitHandlers`,
+`ReadHandler`, `HandleReconnectChallenge`, `ReconnectChallengeCallback`, and
+`HandleReconnectProof`; comparisons and native overrides are recorded below.
 
-- `src/server/apps/authserver/Server/AuthSession.cpp: HandleReconnectChallenge, HandleReconnectProof`
+## Implementation evidence and verification
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
-Run all project quality gates, update coverage/fixture statuses, then move only
-this completed active spec to `implemented/`.
+Reviewed pinned wow_messages sources directly: challenge declaration and
+version-8 `read_inner`/`write_into_vec`/`size`/tests;
+version-2 proof-client `read_inner`/writer/size/tests; version-8 proof-server
+reader/writer/size/tests. They confirm conditional challenge arrays and field
+widths, but their closed result enum, fixed-zero client count, and unconditional
+server padding do not represent native build-12340 behavior.
+
+Reviewed pinned AzerothCore `AuthSession.cpp` directly: `InitHandlers`/`ReadHandler`,
+`HandleReconnectChallenge`/`ReconnectChallengeCallback`, and
+`HandleReconnectProof`. It writes challenge success as 34 bytes, accepts the
+fixed zero-key client proof shape operationally, and writes proof success as
+four bytes and version failure as two. That fixed client struct does not
+establish absence of nonzero native keys. Original build-12340 instructions in
+the linked dossier close both differences: challenge reads arrays only on
+success, reconnect proof reads flags only on success, and `ProveVersion` emits
+K 30-byte records. No unresolved wire-layout or direction blocker remains.
+
+Public integration tests in `tests/spec_004.rs` exercise independent
+`L004-*` fixtures, READ/independent WRITE/LENGTH, every strict prefix for
+representative packets including K=255, trailing data, failures 03/04/09/19/FF,
+K=0/2/255 and constructor 256, short counted records, opposite-direction
+layouts, success-branch trailing rejection, redacted Debug, arbitrary bytes and
+all structured count values. Exact
+native failure09 and padded trailing regression both pass. Fuzz infrastructure
+remains absent; property tests are not fuzz assurance.
+
+Validation: `cargo test --test spec_004` (11 tests),
+`cargo test --test architecture --test target`, and full `make check` passed.
+No commits, reference changes, private dependency APIs or later-spec implementation.
 
 ## Source-layout candidate appendix
 
@@ -84,7 +109,7 @@ behavior. Scalars are little-endian unless framing/field evidence says
 otherwise. `mask predicate` retains the source selector names; review whether
 it tests any/all bits and its branch precedence. Optional tails and self-size
 coverage require field-specific review. Specialized types and nested records
-are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
+are indexed in [WIRE-TYPES.md](../WIRE-TYPES.md). Source constants/ranges are
 observations, not automatically valid input restrictions.
 
 ### `CMD_AUTH_RECONNECT_CHALLENGE_Server` (S→C declaration)

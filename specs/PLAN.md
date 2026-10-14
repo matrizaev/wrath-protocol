@@ -1,8 +1,8 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-003 are implemented and archived;
-SPEC-004 is the active unimplemented spec. Higher-numbered specs remain
+admitted message direction. SPEC-001 through SPEC-004 are implemented and archived;
+SPEC-005 is the active unimplemented spec. Higher-numbered specs remain
 **unimplemented**.
 Specs describe the full work queue;
 creating them does not authorize parallel/out-of-order codecs.
@@ -35,7 +35,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-001](implemented/SPEC-001-login-challenge-requests.md) | Login challenge requests | 0 | 2 | 0 | implemented |
 | [SPEC-002](implemented/SPEC-002-login-logon-challenge-replies.md) | Login logon challenge replies | 0 | 1 | 0 | implemented |
 | [SPEC-003](implemented/SPEC-003-login-logon-proofs.md) | Login logon proofs, results and login survey | 0 | 3 | 0 | implemented |
-| [SPEC-004](SPEC-004-login-reconnect-replies-and-proofs.md) | Login reconnect replies and proofs | 0 | 3 | 0 | unimplemented |
+| [SPEC-004](implemented/SPEC-004-login-reconnect-replies-and-proofs.md) | Login reconnect replies and proofs | 0 | 3 | 0 | implemented |
 | [SPEC-005](SPEC-005-login-realm-lists.md) | Login realm lists | 0 | 2 | 0 | unimplemented |
 | [SPEC-006](SPEC-006-login-patch-transfer.md) | Login patch-transfer messages | 0 | 5 | 0 | unimplemented |
 | [SPEC-007](SPEC-007-login-framing-and-dispatch.md) | Login framing and directional dispatch | 0 | 0 | 0 | unimplemented |

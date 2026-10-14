@@ -11,5 +11,7 @@ pub mod survey;
 pub mod challenge_request;
 /// Server-to-client logon challenge replies and security extensions.
 pub mod logon_challenge_reply;
+/// Server reconnect replies and client reconnect proofs.
+pub mod reconnect;
 /// Lossless login result and failure values shared by login reply codecs.
 pub mod result;
