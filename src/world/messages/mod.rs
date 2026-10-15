@@ -6,3 +6,5 @@ pub mod authentication;
 pub mod character;
 /// World login/logout, ping/pong, keep-alive, movie and time-sync bodies.
 pub mod liveness;
+/// Reviewed query bodies; other query opcodes remain unimplemented.
+pub mod query;

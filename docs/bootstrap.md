@@ -24,7 +24,9 @@ resolves console registration/dispatch, material sender literals and receiver
 registrations, closing that row as reviewed catalog-only/nonblocking. No guessed
 BOOTME body codec or global typed dispatch was added. Public opcode evidence
 `ReviewedCatalogOnly` distinguishes this disposition from mere missing gtker
-layout. SPEC-017 is next; no later codec is implemented here.
+layout. SPEC-017 is active; only its UI-time request/reply (04F6/04F7) codecs and
+public exact-byte tests have landed. Remaining 31 opcode rows remain unfinished;
+SPEC-017 is not complete or archived. No later codec is implemented here.
 The independent KEEP_ALIVE frame fixture's size byte order was corrected and
 covered by a named regression. No dependency or shared codec-engine change.
 Local `make check` passes: nightly formatting, all-target/all-feature Clippy,

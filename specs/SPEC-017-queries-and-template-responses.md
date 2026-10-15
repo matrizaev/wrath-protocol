@@ -1,9 +1,10 @@
 # SPEC-017: Queries and template responses
 
-Status: unimplemented.
+Status: partially implemented (04F6/04F7 only); feature incomplete.
 
 **Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+blocking research obligations; not a claim of completed compatibility. Only
+04F6/04F7 have public codecs and tests; all other rows remain unimplemented.
 
 Prerequisites: [SPEC-009](implemented/SPEC-009-wire-primitives-and-bounds.md), [SPEC-010](implemented/SPEC-010-world-opcode-catalogs.md), [SPEC-011](implemented/SPEC-011-world-framing.md). Numeric implementation order still applies.
 
@@ -501,6 +502,31 @@ fixture matrix; `0x005B` selector closure alone does not approve entire spec.
 **Further native dispatch review — `0x04F6/0x04F7` (partial row closure, no codec yet).** At the manifest-pinned original client image, `extract-message-evidence.py` with `--all-literals` finds exactly two `0x04F6` literals: `CGWorldStateInfo__RequestUITime` `0x00548769` and `CEffect__EffectUpdate` `0x006FA2A9`. The latter passes the number to `0x004D4DB0` with an effect object's two words and a source pointer; that target is the previously reviewed lookup, not a packet writer. `RequestUITime` at `0x00548760..0x005487C5` constructs a CDataStore, writes only the opcode word with the four-byte writer `0x0047B0A0` at `0x0054878B`, then sends it via `ClientServices::Send` (`0x006B0B50`) at `0x00548797`. It writes **no body bytes**. `CGWorldStateInfo__TimerUpdate` `0x005488F0..0x00548962` calls this writer on its timer branch. Pinned wow_messages `wow_message_parser/wowm/world/queries/cmsg_world_state_ui_timer_update.wowm` and `wow_world_messages/src/world/wrath/cmsg_world_state_ui_timer_update.rs::{read_inner,write_into_vec,size_without_header}` declare/encode an empty body; AC `Handlers/MiscHandler.cpp::HandleWorldStateUITimerUpdate` (1614–1622) neither reads the request nor treats its payload as input. AC's lack of body parsing alone is not empty-body proof; the native writer supplies it.
 
 For `0x04F7`, exhaustive literal crossrefs contain precisely registration `0x0052B765` and shutdown unregistration `0x00529526`, not a sender. Registration passes callback `0x00526530` to `ClientServices::SetMessageHandler`. This callback dispatches through the second switch `0x00526C55..0x00526C6C`. The index is **opcode minus `0x0413`**, not minus `0x0412`: for `0x04F7`, `.text` byte at `0x00527030 + 0xE4` is 7; jump table entry at `0x00527004 + 4*7` targets `0x00526E8C`. The same calculation maps `0x04B7` to `0x00526E4A` and `0x04FA` to `0x00526EB0`; treating the extractor's shared callback as an identical message reader would be wrong. At `0x00526E8C..0x00526EAF`, `0x0050F420..0x0050F445` reads exactly one little-endian u32 via `0x0047B3C0` and passes it to `0x005486E0` (local UI-time offset update). Pinned wow_messages `queries/smsg_world_state_ui_timer_update.wowm` and generated `world/wrath/smsg_world_state_ui_timer_update.rs::{read_inner,write_into_vec,size_without_header}` encode one u32 (four bytes), with no attached source fixture. AC `Server/Packets/MiscPackets.cpp::UITime::Write` (137–142), `MiscPackets.h::UITime` (204–211), and `MiscHandler.cpp::HandleWorldStateUITimerUpdate` write one u32 game-time word. All three support **S→C four-byte u32**; neither original receiver nor AC proves native exact EOF. Independent synthetic fixture candidate `S017-04F7-SC-TIME-READ/WRITE/LENGTH`: `78 56 34 12` (time `0x12345678`, four bytes); `S017-04F6-CS-EMPTY-READ/WRITE/LENGTH`: empty body. These are not captures or implemented tests. Disassembly ranges and the table bytes were checked against the identity-pinned executable, not guessed from Binana labels. This closes these two basic field tables, **not** their required error/property/fixture matrix or the other rows. No production/status change follows.
+
+### Partial implementation: UI-time request and response
+
+`src/world/messages/query::{CmsgWorldStateUiTimerUpdate,SmsgWorldStateUiTimerUpdate}`
+implements only `0x04F6/0x04F7` with complete-body decode, independent
+encode and exact size. `tests/spec_017.rs` tests independent literal
+`S017-04F7-SC-TIME-{READ,WRITE,LENGTH,PREFIX,TRAIL,BOUNDARY}` and empty
+`S017-04F6-CS-EMPTY-{READ,WRITE,LENGTH,TRAIL}`, including raw u32 maxima,
+framing/opcode checks and arbitrary input; fixture provenance lives in
+`tests/fixtures/spec_017/README.md`. Pinned wow_messages
+`wow_message_parser/wowm/world/queries/{cmsg,smsg}_world_state_ui_timer_update.wowm`
+and `wow_world_messages/src/world/wrath/{cmsg,smsg}_world_state_ui_timer_update.rs::{read_inner,write_into_vec,size_without_header}`
+encode zero versus four bytes. AC `MiscHandler.cpp::HandleWorldStateUITimerUpdate`
+ignores incoming body, `Server/Packets/MiscPackets.cpp::UITime::Write` writes
+u32. Native writer `0x00548760..0x005487C5` sends opcode only; receiver
+registration `0x0052B765`, dispatch `0x00526530..0x00526EAF`, and reader
+`0x0050F420..0x0050F445` read one u32. The second `0x04F6` native literal
+`0x006FA2A9` is an effect lookup, not an additional sender. Original client
+EOF behavior remains unknown; local complete decoder rejects trailing bytes.
+No native captures claimed. Focused `cargo test --test spec_017 --test architecture`
+passes (4/4 and 13/13), and local `make check` passes nightly format,
+warning-denied Clippy, all-feature tests/doctests, and warning-denied rustdoc.
+Hosted CI and fuzz assurance remain unavailable. No other row was promoted
+by this partial work; feature remains active and MUST NOT be archived or
+declared complete.
 
 Blocking rows (9):
 

@@ -65,8 +65,12 @@ links.
 Implementation agent must end response with exactly
 `SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW`. It receives all configured Pi tools and
 commands, including shell, MCP, extensions, skills, and prompt templates, to
-research and complete the spec. Within one invocation, it must complete and
-record a per-row review of both protocol oracles and the native
+research and complete the spec. The script keeps the same logical
+implementation iteration open until the agent returns `READY_FOR_REVIEW`. If a
+Pi invocation returns only a progress summary, the script feeds it back as
+continuation context without advancing the iteration or starting checks/review.
+The logical iteration completes only after the agent records a per-row review
+of both protocol oracles and the native
 disassembly, tracing relevant registrations, sender candidates, call chains,
 branches, and opcode references. An initial search miss or candidate label is
 not grounds to stop. It must keep researching until every row is resolved; the

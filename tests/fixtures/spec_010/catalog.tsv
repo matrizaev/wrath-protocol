@@ -1268,8 +1268,8 @@
 04F3|CMSG_GMRESPONSE_CREATE_TICKET||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 04F4|CMSG_SERVERINFO||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 04F5|SMSG_SERVERINFO||NotIndicated|Catalogued|CatalogOnly|Unimplemented
-04F6|CMSG_WORLD_STATE_UI_TIMER_UPDATE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-04F7|SMSG_WORLD_STATE_UI_TIMER_UPDATE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+04F6|CMSG_WORLD_STATE_UI_TIMER_UPDATE||Catalogued|NotIndicated|LayoutCandidate|Implemented
+04F7|SMSG_WORLD_STATE_UI_TIMER_UPDATE||NotIndicated|Catalogued|LayoutCandidate|Implemented
 04F8|CMSG_CHAR_RACE_CHANGE||Catalogued|NotIndicated|LayoutCandidate|Implemented
 04F9|MSG_VIEW_PHASE_SHIFT||Unresolved|Unresolved|CatalogOnly|Unimplemented
 04FA|SMSG_TALENTS_INVOLUNTARILY_RESET||NotIndicated|Catalogued|LayoutCandidate|Unimplemented

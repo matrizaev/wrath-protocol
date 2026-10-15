@@ -283,7 +283,7 @@ make_implementation_prompt() {
     local iteration=$5
     local previous_feedback=${6:-}
 
-    if (( iteration == 1 )); then
+    if (( iteration == 1 )) && [[ -z "$previous_feedback" ]]; then
         cat >"$prompt_file" <<EOF
 Implement the currently active repository spec end-to-end.
 
@@ -358,9 +358,10 @@ SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW
 EOF
     else
         cat >"$prompt_file" <<EOF
-Continue research and implementation for SPEC-${spec_id}. Resolve prior evidence
-gaps, address review findings, and fix automated check failures before preparing
-the same implementation for another check and independent review.
+Continue from the previous response for SPEC-${spec_id}. That response is
+progress context, not completion: resolve its evidence gaps and finish the
+remaining implementation instead of merely restating status. Also address any
+review findings or automated check failures included in the feedback.
 
 Active spec: SPEC-${spec_id}
 Spec: ${spec_file}
@@ -430,7 +431,7 @@ SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW
 
 Previous-pass feedback:
 EOF
-        printf '\n--- Findings and check output ---\n' >>"$prompt_file"
+        printf '\n--- Previous response or repair feedback ---\n' >>"$prompt_file"
         cat -- "$previous_feedback" >>"$prompt_file"
     fi
 }
@@ -512,6 +513,7 @@ while true; do
     printf '\n=== Active spec: SPEC-%s ===\nSpec file: %s\nPlan file: %s\n' \
         "$spec_id" "$active_spec" "$plan_file"
     iteration=1
+    implementation_attempt=1
     previous_feedback=''
 
     while true; do
@@ -519,12 +521,16 @@ while true; do
             printf 'Cannot find spec file for SPEC-%s.\n' "$spec_id" >&2
             exit 2
         }
-        implementation_prompt="$temp_dir/implement-${spec_id}-${iteration}.md"
-        implementation_log="$temp_dir/implement-${spec_id}-${iteration}.log"
+        implementation_prompt="$temp_dir/implement-${spec_id}-${iteration}-${implementation_attempt}.md"
+        implementation_log="$temp_dir/implement-${spec_id}-${iteration}-${implementation_attempt}.log"
         make_implementation_prompt "$implementation_prompt" "$spec_id" "$spec_file" "$plan_file" "$iteration" "$previous_feedback"
 
         head_before_implementation=$(git rev-parse HEAD)
-        printf '\n--- Implementation pass %s ---\n' "$iteration"
+        if (( implementation_attempt == 1 )); then
+            printf '\n--- Implementation pass %s ---\n' "$iteration"
+        else
+            printf '\n--- Implementation pass %s continuation %s ---\n' "$iteration" "$implementation_attempt"
+        fi
         run_pi "$implementation_log" "$implementation_prompt"
         head_after_implementation=$(git rev-parse HEAD)
         if [[ "$head_before_implementation" != "$head_after_implementation" ]]; then
@@ -537,9 +543,10 @@ while true; do
             SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW)
                 ;;
             *)
-                printf 'Unexpected implementation result for SPEC-%s: %s\n' "$spec_id" "$implementation_result" >&2
-                printf 'Stopping without commit.\n' >&2
-                exit 2
+                printf 'Implementation pass %s is incomplete; continuing with its response.\n' "$iteration" >&2
+                previous_feedback="${implementation_log}.response"
+                implementation_attempt=$((implementation_attempt + 1))
+                continue
                 ;;
         esac
         if ! is_archived "$spec_id"; then
@@ -567,6 +574,7 @@ while true; do
             } >"$check_feedback"
             previous_feedback=$check_feedback
             iteration=$((iteration + 1))
+            implementation_attempt=1
             continue
         fi
 
@@ -601,6 +609,7 @@ while true; do
             SPEC_LOOP_REVIEW=ISSUES)
                 previous_feedback=$review_log
                 iteration=$((iteration + 1))
+                implementation_attempt=1
                 ;;
             SPEC_LOOP_REVIEW=NO_ISSUES)
                 if ! is_archived "$spec_id"; then
