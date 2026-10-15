@@ -46,8 +46,10 @@ Later specs are planning contracts with explicit evidence obligations;
 source-layout candidates are not proof of compatibility. Distinguish missing
 reference layouts from reviewed `catalog-only / nonblocking` dispositions using
 [CONTRACT.md](CONTRACT.md): only evidence-closed rows leave codec scope; unresolved
-candidates still block. Preserve every disposition in COVERAGE.md. Never invent
-layouts for catalog-only rows or count opaque forwarding as codec support.
+candidates are provisional research states that block affected codec work and
+spec completion, not final coverage dispositions. Preserve every resolved
+disposition in COVERAGE.md. Never invent layouts for catalog-only rows or count
+opaque forwarding as codec support.
 
 ## Lifecycle
 

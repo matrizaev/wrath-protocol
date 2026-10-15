@@ -64,11 +64,23 @@ links.
 
 Implementation agent must end response with exactly
 `SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW` or
-`SPEC_LOOP_IMPLEMENTATION=BLOCKED`. It receives all configured Pi tools and
+`SPEC_LOOP_IMPLEMENTATION=RESEARCH_REQUIRED`. It receives all configured Pi tools and
 commands, including shell, MCP, extensions, skills, and prompt templates, to
-research and complete the spec. Before reporting an evidence blocker, it must
-investigate the available upstream/native sources and record its findings. It
-must not mutate the Git index, history, or remotes, stage, or commit; the script
+research and complete the spec. Before returning `RESEARCH_REQUIRED`, it must
+complete and record a per-row review of both protocol oracles and the native
+disassembly, tracing relevant registrations, sender candidates, call chains,
+branches, and opcode references. An initial search miss or candidate label is
+not grounds to stop. `RESEARCH_REQUIRED` is provisional: the script feeds the
+open question into another research pass and does not test, review, or commit
+until the active spec is resolved. When bounded review satisfies the
+catalog-only criteria in
+`specs/CONTRACT.md`, document the row as `reviewed catalog-only /
+nonblocking`; universal nonexistence need not be proven. Trace and review any
+positive native wire path before dispositioning it away. Unresolved evidence
+blocks the affected codec and spec completion, but is not a final row
+disposition. The agent must resolve each row to an admitted wire contract or
+reviewed catalog-only status. It must not mutate the Git index, history, or
+remotes, stage, or commit; the script
 owns staging and commit after review. Script runs `cargo test --test spec_NNN`
 and `make check`; failed checks feed the next repair pass. Reviewer runs with
 the same configured Pi tool/resource defaults and receives the full staged

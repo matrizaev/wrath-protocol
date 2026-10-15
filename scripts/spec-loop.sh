@@ -294,23 +294,49 @@ Implementation plan: ${plan_file}
 Read and follow AGENTS.md, specs/README.md, the active spec, its .codex plan,
 .codex/IMPLEMENTATION-CONTRACT.md, .codex/EVIDENCE-BLOCKERS.md,
 docs/architecture.md, docs/bootstrap.md, docs/oracles.md, and
-specs/KNOWN-ORACLE-BUGS.md as applicable. Follow every project instruction and
-spec acceptance gate. Before returning BLOCKED, investigate open evidence rows;
-a plan's candidate or catalog-only label is not by itself a blocker. For each
-admitted message, direction, and conditional layout, inspect
-.upstream/wow_messages and .upstream/azerothcore-wotlk. Inspect
-.upstream/native-12340 when native applicability or an oracle gap remains
-unclear. Use all configured Pi tools and commands, including MCP, extensions,
-skills, and prompt templates, when useful for research, implementation, and
-focused checks. For
-catalog-only rows, apply the reviewed disposition allowed by specs/CONTRACT.md
-when supported; do not treat them as automatic permanent blockers or infer
-nonexistence from missing handlers. Follow docs/oracles.md and
-specs/KNOWN-ORACLE-BUGS.md. Record actual revisions, exact paths/functions,
-cross-source findings, dispositions, and independent fixture IDs in the active
-spec and coverage status. Report BLOCKED only after this investigation if a
-specific material evidence gap or conflict remains; state what was searched and
-what remains unresolved rather than guessing. Implement only this active spec;
+specs/KNOWN-ORACLE-BUGS.md as applicable. Your primary job is to complete this
+spec, not to stop at candidate labels or an initial blocker. An unresolved
+candidate is a provisional research state, not a final result: do not implement
+its codec or classify it catalog-only until its evidence is resolved. Continue
+research until every row has a supported wire contract to implement or meets
+the bounded catalog-only criteria. For every opcode row, direction, and
+applicable branch in the active spec:
+- Inspect the matching wow_messages and AzerothCore declarations, codecs,
+    tests, readers/writers, and all relevant shared helpers at the pinned
+    revisions. Compare exact field order, widths, selectors, and branch behavior.
+- Read .upstream/native-12340/README.md and its manifest. Run the native evidence
+    extractor for every opcode/name. Inspect the handler map, function-name and
+    focused immediate indexes, send-call index, and every matching entry in the
+    exhaustive opcode-literal cross-reference.
+- Search the complete .text disassembly for each registration, sender candidate,
+    and opcode reference. Trace every relevant function and call target through
+    nested readers/writers, branches, loops, cursor/boundary changes, and return
+    paths. An index miss or missing handler excerpt is a lead to investigate, not
+    a reason to stop. Review every plausible literal hit and document unrelated
+    hits with the reason they are unrelated.
+- Record actual revisions, exact paths/functions and instruction ranges,
+    cross-source findings, each row's disposition, fixture IDs, and remaining
+    uncertainty in the active spec and coverage status. For catalog-only rows,
+    exhaust the research and apply only a disposition permitted by
+    specs/CONTRACT.md; neither a candidate label nor missing handlers proves
+    presence or absence. When bounded review satisfies the catalog-only
+    disposition criteria in specs/CONTRACT.md, mark the row
+    `reviewed catalog-only / nonblocking`, retain its metadata/evidence, and
+    exclude it from codec implementation; universal nonexistence need not be
+    proved. A positive native sender, receiver, or body reader/writer must be
+    traced and its contract reviewed before choosing a disposition.
+
+Use all configured Pi tools and commands, including MCP, extensions, skills,
+and prompt templates, to do this research and complete implementation. Follow
+docs/oracles.md and specs/KNOWN-ORACLE-BUGS.md. Never return terminal BLOCKED
+for protocol evidence. A missing oracle sender/codec, candidate label, search
+miss, or trace still underway calls for more research, not a final result.
+Finish the checklist and pursue every available source. If the bounded
+catalog-only criteria are met, document the row as nonblocking. If material
+evidence remains unresolved after this pass, do not guess or implement that
+row's codec: record the exact question and next trace/search, then return
+RESEARCH_REQUIRED so the script starts another research pass.
+Implement only this active spec;
 do not implement later specs or weaken checks. Do not use Git commands that
 mutate the repository worktree, index, history, or remotes; read-only Git
 inspection is allowed. Do not modify upstream checkouts. The script owns staging
@@ -323,11 +349,16 @@ completed spec by moving its file into specs/implemented/ and deleting its old
 root-level path. Before deleting it, search repository for every inbound link or
 reference to old root-level path and update targets to archived path, fixing
 relative URLs. Search again afterward; no inbound link may still target deleted
-path. Never leave a redirect, stub, or duplicate at old path. If a material
 evidence/order/dependency gate blocks implementation, do not guess or
-make partial protocol changes: explain blocker and finish with this exact final
-line:
-SPEC_LOOP_IMPLEMENTATION=BLOCKED
+path. Never leave a redirect, stub, or duplicate at old path.
+
+If any evidence row remains unresolved after this pass, do not implement that
+row's codec or claim the spec is complete. Record the exact open question and
+next concrete trace/search needed, then finish with this exact line:
+SPEC_LOOP_IMPLEMENTATION=RESEARCH_REQUIRED
+The script will start another research/implementation pass with this response as
+feedback; this marker is not terminal. Never use BLOCKED as the final status
+for unresolved protocol evidence.
 
 If implementation is complete and ready for automated checks and independent
 review, finish with this exact final line:
@@ -335,8 +366,9 @@ SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW
 EOF
     else
         cat >"$prompt_file" <<EOF
-Fix findings or automated check failures from previous pass for SPEC-${spec_id},
-then prepare same implementation for another check and independent review.
+Continue research and implementation for SPEC-${spec_id}. Resolve prior evidence
+gaps, address review findings, and fix automated check failures before preparing
+the same implementation for another check and independent review.
 
 Active spec: SPEC-${spec_id}
 Spec: ${spec_file}
@@ -345,22 +377,49 @@ Implementation plan: ${plan_file}
 Read and follow AGENTS.md, specs/README.md, the active spec, its .codex plan,
 .codex/IMPLEMENTATION-CONTRACT.md, .codex/EVIDENCE-BLOCKERS.md,
 docs/architecture.md, docs/bootstrap.md, docs/oracles.md, and
-specs/KNOWN-ORACLE-BUGS.md as applicable. Before returning BLOCKED, investigate
-open evidence rows; a plan's candidate or catalog-only label is not by itself a
-blocker. For each admitted message, direction, and conditional layout, inspect
-.upstream/wow_messages and .upstream/azerothcore-wotlk. Inspect
-.upstream/native-12340 when native applicability or an oracle gap remains
-unclear. Use all configured Pi tools and commands, including MCP, extensions,
-skills, and prompt templates, when useful for research, implementation, and
-focused checks. For
-catalog-only rows, apply the reviewed disposition allowed by specs/CONTRACT.md
-when supported; do not treat them as automatic permanent blockers or infer
-nonexistence from missing handlers. Follow docs/oracles.md and
-specs/KNOWN-ORACLE-BUGS.md. Record actual revisions, exact paths/functions,
-cross-source findings, dispositions, and independent fixture IDs in the active
-spec and coverage status. Report BLOCKED only after this investigation if a
-specific material evidence gap or conflict remains; state what was searched and
-what remains unresolved rather than guessing. Address every finding below. Do
+specs/KNOWN-ORACLE-BUGS.md as applicable. Your primary job is to finish the
+active spec, not stop at candidate labels or an initial blocker. An unresolved
+candidate is a provisional research state, not a final result: do not implement
+its codec or classify it catalog-only until its evidence is resolved. Continue
+research until every row has a supported wire contract to implement or meets
+the bounded catalog-only criteria. For every opcode row, direction, and
+applicable branch in the active spec:
+- Inspect the matching wow_messages and AzerothCore declarations, codecs,
+    tests, readers/writers, and all relevant shared helpers at the pinned
+    revisions. Compare exact field order, widths, selectors, and branch behavior.
+- Read .upstream/native-12340/README.md and its manifest. Run the native evidence
+    extractor for every opcode/name. Inspect the handler map, function-name and
+    focused immediate indexes, send-call index, and every matching entry in the
+    exhaustive opcode-literal cross-reference.
+- Search the complete .text disassembly for each registration, sender candidate,
+    and opcode reference. Trace every relevant function and call target through
+    nested readers/writers, branches, loops, cursor/boundary changes, and return
+    paths. An index miss or missing handler excerpt is a lead to investigate, not
+    a reason to stop. Review every plausible literal hit and document unrelated
+    hits with the reason they are unrelated.
+- Record actual revisions, exact paths/functions and instruction ranges,
+    cross-source findings, each row's disposition, fixture IDs, and remaining
+    uncertainty in the active spec and coverage status. For catalog-only rows,
+    exhaust the research and apply only a disposition permitted by
+    specs/CONTRACT.md; neither a candidate label nor missing handlers proves
+    presence or absence. When bounded review satisfies the catalog-only
+    disposition criteria in specs/CONTRACT.md, mark the row
+    `reviewed catalog-only / nonblocking`, retain its metadata/evidence, and
+    exclude it from codec implementation; universal nonexistence need not be
+    proved. A positive native sender, receiver, or body reader/writer must be
+    traced and its contract reviewed before choosing a disposition.
+
+Use all configured Pi tools and commands, including MCP, extensions, skills,
+and prompt templates, to do this research and complete implementation. Follow
+docs/oracles.md and specs/KNOWN-ORACLE-BUGS.md. Never return terminal BLOCKED
+for protocol evidence. A missing oracle sender/codec, candidate label, search
+miss, or trace still underway calls for more research, not a final result.
+Finish the checklist and pursue every available source. If the bounded
+catalog-only criteria are met, document the row as nonblocking. If material
+evidence remains unresolved after this pass, do not guess or implement that
+row's codec: record the exact question and next trace/search, then return
+RESEARCH_REQUIRED so the script starts another research pass.
+Address every finding below. Do
 not expand scope or weaken checks. Do not use Git commands that mutate the
 repository worktree, index, history, or remotes; read-only Git inspection is
 allowed. Do not modify upstream checkouts. The script owns staging and commit
@@ -368,9 +427,13 @@ after independent review. Use appropriate tools for code and documentation
 changes and shell commands for the required spec archive move. The script runs
 the required quality gate after this pass.
 
-If a material gate prevents safe completion, explain it and finish with this
-exact final line:
-SPEC_LOOP_IMPLEMENTATION=BLOCKED
+If any evidence row remains unresolved after this pass, do not implement that
+row's codec or claim the spec is complete. Record the exact open question and
+next concrete trace/search needed, then finish with this exact line:
+SPEC_LOOP_IMPLEMENTATION=RESEARCH_REQUIRED
+The script will start another research/implementation pass with this response as
+feedback; this marker is not terminal. Never use BLOCKED as the final status
+for unresolved protocol evidence.
 
 Otherwise, after fixing findings and completing the active spec, archive it by
 moving its file into specs/implemented/ and deleting its old root-level path.
@@ -486,9 +549,11 @@ while true; do
 
         implementation_result=$(last_nonempty_line "${implementation_log}.response")
         case "$implementation_result" in
-            SPEC_LOOP_IMPLEMENTATION=BLOCKED)
-                printf 'SPEC-%s blocked. Stopping without commit.\n' "$spec_id" >&2
-                exit 2
+            SPEC_LOOP_IMPLEMENTATION=BLOCKED|SPEC_LOOP_IMPLEMENTATION=RESEARCH_REQUIRED)
+                printf 'SPEC-%s still has unresolved research; starting another pass.\n' "$spec_id" >&2
+                previous_feedback="${implementation_log}.response"
+                iteration=$((iteration + 1))
+                continue
                 ;;
             SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW)
                 ;;

@@ -34,7 +34,7 @@ Feature-specific corrections and independent evidence take precedence.
 
 ### Row admission and nonblocking catalog-only dispositions
 
-Every inventory row must be classified as one of:
+Every inventory row must resolve to one of two final dispositions:
 
 - **Admitted wire message/direction:** implement typed encode/decode codecs for
   every evidenced direction and conditional layout.
@@ -42,9 +42,13 @@ Every inventory row must be classified as one of:
   but do not implement a message codec because no build-12340 wire endpoint or
   body contract is admitted after the bounded review below. This closes that
   row for feature completion; it is not codec coverage.
-- **Unresolved candidate / blocking:** material layout, direction, applicability
-  or native-path uncertainty remains. Do not invent a codec; resolve the gap
-  before completing the owning feature.
+
+An **unresolved candidate** is a provisional research status, not a third final
+disposition. It blocks implementing that row's codec and completing the owning
+feature, but it does not end the research task. Continue tracing and comparing
+the required evidence until the row has an admitted wire contract to implement
+or satisfies the bounded catalog-only criteria. Never guess a layout or use an
+unresolved status as a completed coverage classification.
 
 `catalog-only` in COVERAGE.md's *layout evidence* column means only “no matching
 layout in pinned wow_messages.” It is not itself a nonblocking disposition.
@@ -59,7 +63,8 @@ search/disassembly. Supplementary parser/opcode catalogs can corroborate names,
 but cannot establish a body contract. A matching native sender/receiver path,
 body reader/writer, capture, or other concrete build-specific wire evidence
 prevents this exclusion until its contract is reviewed. Unexamined material
-indirect paths or conflicting positive evidence remain blockers.
+indirect paths or conflicting positive evidence remain open research obligations
+that block codec implementation and feature completion, not final dispositions.
 
 Absence from wow_messages, `STATUS_NEVER`, `Handle_NULL`, an obsolete/unused
 name, or absence from a supplementary parser is never sufficient alone. The
@@ -125,8 +130,9 @@ Before implementing a message:
    catalog-only disposition's evidence and limitations. Automated evidence-review
    enforcement does not yet exist; never describe this manual gate as automated.
 
-Missing layout/direction evidence is blocking while a row remains an unresolved
-candidate. A documented catalog-only/nonblocking disposition closes the row
+Missing layout/direction evidence blocks codec implementation while a row is an
+unresolved candidate; that status is provisional and must be resolved before
+feature completion. A documented catalog-only/nonblocking disposition closes the row
 without asserting absolute nonexistence; an admitted message still requires
 independent native compatibility evidence where material ambiguity remains.
 Missing server handlers, `STATUS_NEVER`, `STATUS_UNHANDLED`, names containing

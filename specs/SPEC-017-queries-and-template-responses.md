@@ -95,6 +95,58 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Handlers/QueryHandler.cpp`
 - `src/server/game/Server/Packets/QueryPackets.cpp`
 
+### Implementation-pass evidence triage (unresolved; no codec changes)
+
+Read-only source revisions verified locally: wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`, AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`. Native cache is the
+identity-verified Windows build 12340 executable, SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`
+(static disassembly, **not** packet captures). Checked the query declarations
+and Rust world codec trees for all nine names: no matching body declaration,
+codec, size computation or source test. Checked AzerothCore
+`src/server/game/Server/Protocol/Opcodes.{h,cpp}` and searched
+`src/server/game` for body references outside opcode registration: no body
+reader/writer for these nine; inbound entries use `STATUS_NEVER/Handle_NULL`.
+These absences are not exclusion evidence by themselves.
+
+Native `native-message-handler-map.tsv`, `opcode-immediate-reference-index.tsv`,
+`opcode-function-name-candidates.tsv`, `opcode-literal-crossrefs.tsv`,
+`extract-message-evidence.py`, and original `.text` instruction windows were
+consulted for **each** of `0004/0005/0006/0007/0115/04A0/04A1/04F4/04F5`.
+No direct receiver registration was indexed for eight rows. The `0004..0007`
+small-integer immediate matches include stack adjustment and connection-state
+constants, not established message paths; their exhaustive literal crossref
+corpus is large and not fully disambiguated. `04A0/04A1` have no opcode-literal
+hits in that index; `04A1`'s function-name overlaps are generic server names,
+not dispatch. `04F4` has one literal at `0x0091095B`, passed among other
+arguments to `0x008CFF30` in an unrelated teardown path; `04F5` has one
+literal at `0x0060CC89` passed among arguments to `0x004D4DB0` in
+`Script_UnitIsAFK`. Neither call has been established as a wire sender.
+These eight remain **unresolved candidates**, not approved catalog-only
+nonblocking rows: sender/indirect dispatch and material literal paths have not
+been exhaustively closed under CONTRACT.md.
+
+**Positive native exception — `0x0115`:**
+`CGPlayer_C__PlayerInitializeMessageHandlers` (`0x006E86CC..0x006E86D8`)
+registers `0x0115` with callback `0x006CE070` via
+`ClientServices::SetMessageHandler` (`0x006B0B80`); shutdown unregisters it at
+`0x006CE644`. Callback reads a packed GUID (`0x0076DC20`), compares it with
+local GUID and, on match, calls `0x006CDF30`; on mismatch it advances the
+reader to its end. `0x006CDF30..0x006CE067` then reads a u32 presence mask,
+iterates 19 fixed slots (`0x558 / 0x48`), and for each selected slot reads a
+signed u32, a u16 submask, selected u16 values, another u16, packed GUID, and
+u32. This **prevents catalog-only exclusion**. No matching AzerothCore sender
+or wow_messages codec exists. Full mask/submask domain, number of selected
+values and sender shape have not been frozen against independent evidence;
+unchecked copying of native's loop or treating the mismatched-GUID branch as
+an empty message is forbidden. No independent literal fixture ID can yet be
+promoted. This concrete admitted native receive path and incomplete conditional
+contract block SPEC-017 completion even if the other eight rows later receive
+reviewed nonblocking dispositions. No production or coverage-status change was
+made; complete native helper/branch and independent sender/fixture review is
+required before coding.
+
 Blocking rows (9):
 
 - `0x0004` `CMSG_QUERY_OBJECT_POSITION` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
