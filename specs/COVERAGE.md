@@ -18,7 +18,8 @@ receiver definitions, including methods whose body has no literal opcode token.
   reviewed layout/applicability evidence, not automatic exclusion.
 - 929 version-selected world declarations describe 962 candidate directions
   (410 CMsg, 486 SMsg, 33 Msg). These are oracle counts, not reviewed native
-  direction counts. Teleport/calendar direction conflicts remain explicit.
+  direction counts. `0x00C5` has native S→C evidence plus unresolved C→S
+  candidate; calendar direction uncertainty remains explicit.
 - Four alternate names share existing numeric values; they are aliases, not
   additional packets. Two TC9 extension slots are outside the native target.
 - SPEC-001 challenge requests, SPEC-002 logon challenge replies, SPEC-003
@@ -270,7 +271,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x00C2` | `MSG_MOVE_SET_RUN_MODE` | C↔S | [SPEC-019](SPEC-019-player-movement.md) | unimplemented | gt-layout; MSG review | `Opcodes.h:224; Opcodes.cpp:325; STATUS_LOGGEDIN/HandleMovementOpcodes` | none found in game sources; research required |
 | `0x00C3` | `MSG_MOVE_SET_WALK_MODE` | C↔S | [SPEC-019](SPEC-019-player-movement.md) | unimplemented | gt-layout; MSG review | `Opcodes.h:225; Opcodes.cpp:326; STATUS_LOGGEDIN/HandleMovementOpcodes` | none found in game sources; research required |
 | `0x00C4` | `MSG_MOVE_TOGGLE_LOGGING` | unresolved MSG | [SPEC-020](SPEC-020-movement-control-and-acknowledgements.md) | unimplemented | catalog-only | `Opcodes.h:226; Opcodes.cpp:327; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
-| `0x00C5` | `MSG_MOVE_TELEPORT` | conflict; S candidate | [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | unimplemented | direction-conflict | `Opcodes.h:227; Opcodes.cpp:328; STATUS_NEVER/Handle_NULL` | `src/server/game/Entities/Unit/Unit.cpp:15994` |
+| `0x00C5` | `MSG_MOVE_TELEPORT` | S→C native; C→S candidate | [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | unimplemented | native S→C; C→S direction review | `Opcodes.h:227; Opcodes.cpp:328; STATUS_NEVER/Handle_NULL` | `src/server/game/Entities/Unit/Unit.cpp:15994; native CGUnit_C__Initialize 0x742220→0x741B60→CGUnit_C__OnMoveEvent 0x740D30` |
 | `0x00C6` | `MSG_MOVE_TELEPORT_CHEAT` | S→C | [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | unimplemented | gt-layout; MSG review | `Opcodes.h:228; Opcodes.cpp:329; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x00C7` | `MSG_MOVE_TELEPORT_ACK` | C↔S | [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | unimplemented | gt-layout; MSG review | `Opcodes.h:229; Opcodes.cpp:330; STATUS_LOGGEDIN/HandleMoveTeleportAck` | `src/server/game/Handlers/MovementHandler.cpp:294`; `src/server/game/Handlers/CharacterHandler.cpp:773`; `src/server/game/Entities/Player/Player.cpp:1393` (+2 other occurrences) |
 | `0x00C8` | `MSG_MOVE_TOGGLE_FALL_LOGGING` | unresolved MSG | [SPEC-020](SPEC-020-movement-control-and-acknowledgements.md) | unimplemented | catalog-only | `Opcodes.h:230; Opcodes.cpp:331; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |

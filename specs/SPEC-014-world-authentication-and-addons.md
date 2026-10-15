@@ -2,8 +2,9 @@
 
 Status: unimplemented.
 
-**Planning/evidence status:** two-source and native review recorded; independent
-fixture/error matrix still blocks implementation and compatibility claims.
+**Planning/evidence status:** two-source and native review recorded; 24 synthetic
+literals drafted. Public regression/error matrix still blocks implementation and
+compatibility claims.
 
 Prerequisites: [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md). Numeric implementation order still applies.
 
@@ -18,10 +19,10 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x01EC` | `SMSG_AUTH_CHALLENGE` | S→C | wowm + AC 40-byte form; native client reviewed; fixture pending |
-| `0x01ED` | `CMSG_AUTH_SESSION` | C→S | wowm + AC reader + native writer; fixture pending |
-| `0x01EE` | `SMSG_AUTH_RESPONSE` | S→C | native reader + AC writers; reference mismatch; fixture pending |
-| `0x02EF` | `SMSG_ADDON_INFO` | S→C | wowm mismatch; native reader + AC writer; contextual count; fixture pending |
+| `0x01EC` | `SMSG_AUTH_CHALLENGE` | S→C | wowm + AC 40-byte form; native client reviewed; literal drafted, tests pending |
+| `0x01ED` | `CMSG_AUTH_SESSION` | C→S | wowm + AC reader + native writer; literals drafted, tests pending |
+| `0x01EE` | `SMSG_AUTH_RESPONSE` | S→C | native reader + AC writers; reference mismatch; literals drafted, tests pending |
+| `0x02EF` | `SMSG_ADDON_INFO` | S→C | wowm mismatch; native reader + AC writer; contextual count; literals drafted, tests pending |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -35,7 +36,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - SMSG_AUTH_CHALLENGE includes the Wrath challenge fields and seeds, not the shorter older-build packet. CMSG_AUTH_SESSION includes build, server IDs/type, NUL-terminated account, client seed, region/battlegroup/realm, u64 DoS response, proof[20], and the compressed addon tail.
 - Reject a client-build field different from 12340 at the validated build boundary. Preserve other IDs, unknown fields, and account bytes according to the field contract; account normalization is only an explicit crypto operation.
 - SMSG_AUTH_RESPONSE has result-specific success and queue layouts. Native selects queue fields only for AUTH_WAIT_QUEUE; AC's AUTH_SYSTEM_ERROR writer also emits a 15-byte ignored extension, preserved as observed output fields without assigning native semantics.
-- Decode and encode addon count/records, their flags/CRC fields and optional public-key/ban-list data as required by Wrath. Preserve addon names and optional URL as NUL-terminated byte strings, not application UTF-8. The aggregate addon tail is not counted as implemented when exposed only as uninterpreted compressed bytes.
+- Decode and encode contextual addon records (the response carries no addon count), raw selectors, optional public-key/ban-list data, and NUL-terminated byte strings without application UTF-8 conversion. The aggregate request tail is not counted as implemented when exposed only as uninterpreted compressed bytes.
 - Use SPEC-012 for the world proof/header-crypto boundary and SPEC-013 for bounded compression. No addon trust policy, account database, or session orchestration.
 
 ## Protocol boundary
@@ -68,10 +69,10 @@ Reviewed reference locations; exact findings and native addresses follow in the 
 - `src/server/game/Handlers/AddonHandler.cpp`
 - `src/server/game/Server/WorldSession.cpp: ReadAddonsInfo`
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
+Two-source/native source review and field decisions are recorded below. The
+[fixture dossier](../tests/fixtures/spec_014/README.md) contains 24 synthetic
+literal candidates; public exact-byte/error regressions remain required before
+implementation. Do not declare coverage from round trips or opaque forwarding.
 Run all project quality gates, update coverage/fixture statuses, then move only
 this completed active spec to `implemented/`.
 
@@ -185,10 +186,12 @@ raw; AC's usual 0/1/2 values do not establish exhaustive validity.
 
 Pinned `wow_world_messages` contains no matching runtime-codec test suite or
 packet-byte fixtures for these messages; parser/code-generation tests do not
-validate runtime message bytes. Implementation remains blocked on independent
-literal fixture/error matrix covering every observed branch and documented
-count/string/compression boundaries. Preserve raw selectors/result values;
-strict local complete decoders reject unconsumed bytes without claiming native
+validate runtime message bytes. A first set of 24 synthetic literals is recorded
+in the [SPEC-014 fixture dossier](../tests/fixtures/spec_014/README.md); none is
+a capture or public codec regression yet. Implementation remains blocked until
+public independent read/write/error tests cover every observed branch and
+count/string/compression boundary. Preserve raw selectors/result values; strict
+local complete decoders reject unconsumed bytes without claiming native
 trailing-byte rejection.
 
 ## Source-layout candidate appendix
@@ -236,7 +239,9 @@ battleground_id: u32
 realm_id: u32
 dos_response: u64
 client_proof: u8[20]
-addon_info: compressed-region(u8[*payload remainder])
+addon_info:
+    expanded_size: u32
+    compressed_bytes: zlib-stream(u8[*remaining payload])
 ```
 
 ### `SMSG_AUTH_RESPONSE` (S→C declaration)
@@ -249,15 +254,22 @@ Attached source fixture cases: 0; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
 ```text
-result: WorldResult<u8; numeric catalog>
-if selector(result; AUTH_OK):
+result: raw u8
+AUTH_OK tail: absent OR {
     billing_time: u32
-    billing_flags: BillingPlanFlags<u8; mask>
+    billing_flags: raw u8
     billing_rested: u32
-    expansion: Expansion<u8; numeric catalog>
-else if selector(result; AUTH_WAIT_QUEUE):
+    expansion: raw u8
+}
+AUTH_WAIT_QUEUE tail: {
     queue_position: u32
-    realm_has_free_character_migration: Bool<u8>
+    migration: raw u8
+} OR { AUTH_OK success block; then queue_position:u32, migration:u8 }
+AUTH_SYSTEM_ERROR tail: absent OR observed AC-only output extension {
+    billing_time:u32, billing_flags:u8, billing_rested:u32, expansion:u8,
+    queue_position:u32, migration:u8
+} # native does not parse this extension
+Other result values: preserve raw result; no native admission/tail contract
 ```
 
 ### `SMSG_ADDON_INFO` (S→C declaration)
@@ -270,6 +282,16 @@ Attached source fixture cases: 0; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
 ```text
-addons: AddonArray
-number_of_banned_addons: u32; reference constant 0
+addons: contextual AddonRecord[expected_addon_count]  # no wire count
+AddonRecord:
+    state: raw u8
+    uses_key_or_crc: raw u8
+    if uses_key_or_crc != 0:
+        key_selector: raw u8
+        if key_selector != 0: public_key: u8[256]
+        update_flag: u32
+    url_selector: raw u8
+    if url_selector != 0: url: CString<raw bytes>
+banned_count: u32
+banned_records: BannedAddon[banned_count]  # each 44 bytes
 ```

@@ -15,8 +15,9 @@ handoff.
 | MM-LINEAR-ZERO | [linear-zero-count.hex](linear-zero-count.hex) | 00DD | 43 | packed count 0 followed by destination (4,5,6); native reader and AC writer both include destination |
 | MM-CATMULLROM-CYCLIC-GROUND | [catmull-cyclic-ground.hex](catmull-cyclic-ground.hex) | 00DD | 67 | CATMULLROM|CYCLIC, count 3: two full nodes plus trailing zero fake point |
 | MM-CATMULLROM-CYCLIC-FLYING | [catmull-cyclic-flying.hex](catmull-cyclic-flying.hex) | 00DD | 67 | CATMULLROM|FLYING|CYCLIC, count 3: start fake point then two full nodes |
+| MM-CATMULL-ZERO-NATIVE-READ | [catmull-zero-count-one-vector.hex](catmull-zero-count-one-vector.hex) | 00DD | 43 | CATMULLROM, count 0 followed by one full vector (4,5,6); native reader consumes initial vector before count≤1 path |
 | MM-PITCH-RATE | [pitch-rate.hex](pitch-rate.hex) | 045E | 7 | packed GUID mask 05 → GUID 00330011; f32 rate 1.5; native and AC body readers/writers agree |
-| MM-CATMULL-ZERO-AC-CANDIDATE | [unresolved/catmull-zero-count-no-nodes.hex](unresolved/catmull-zero-count-no-nodes.hex) | 00DD | 31 | AC smooth writer emits count 0 and no nodes; native handler unconditionally reads first full vector. Applicability unresolved; not an accepted fixture |
+| MM-CATMULL-ZERO-AC-HELPER-CANDIDATE | [unresolved/catmull-zero-count-no-nodes.hex](unresolved/catmull-zero-count-no-nodes.hex) | 00DD | 31 | Low-level AC smooth writer formula would emit count 0/no nodes, but validated `MoveSplineInit::Launch` cannot produce this count; not a normal AC packet or accepted fixture |
 
 Common spline ID is `0x11223344`. MM-LINEAR-SIGNED packed offset word is
 `0x800037FF`: signed 11/11/10-bit components (-1, 6, -512), scaled by 0.25.
@@ -41,9 +42,13 @@ Disassembly observations:
 - `flags & 0x42000` selects full-vector mode. Otherwise helper `0x401190`
   reads three f32 values for destination unconditionally after count, including
   count zero. Count 0/1 reaches a dedicated `count <= 1` path branch.
-- The full-vector branch also reads its initial point before the `count <= 1`
-  branch. Thus native count-zero smooth behavior conflicts with AC's writer
-  output and remains unresolved; no count-zero smooth fixture is promoted.
+- The full-vector/smooth branch also reads one initial vector before the
+  `count <= 1` branch. Native reader therefore consumes count zero followed by
+  one full vector; see `MM-CATMULL-ZERO-NATIVE-READ`. AC's normal `Launch` path
+  requires `args.path.size() > 1`; noncyclic CatmullRom uses emitted count
+  `path.size() - 1`, cyclic uses `path.size()`. Thus AC does not emit smooth
+  count zero through this validated writer path. The zero-count/no-node file is
+  an unreachable helper-form candidate, not a native-valid packet.
 - CYCLIC `0x00080000` processing occurs after serialized nodes are read and
   copies internal points without further input reads. AC writes the additional
   fake point inside the count: last zero point for ground, first `getPoint(1)`
@@ -56,15 +61,14 @@ Disassembly observations:
   GUID reader uses one mask octet, then one octet for each set bit in order.
 
 This evidence fixes wire boundaries for the reviewed zero-linear, one-node,
-CatmullRom-cyclic and pitch-rate cases. It does not settle application path
-behavior, strict trailing-byte policy, zero-count smooth applicability or spline
-speed limits.
+CatmullRom-cyclic, CatmullRom count-zero reader shape and pitch-rate cases. It
+does not establish a server-side native writer for smooth count zero, application
+path behavior, strict trailing-byte policy or spline speed limits.
 
 Reviewed rows require independent public read/write/length assertions, exact
-STOP termination, strict-prefix failures and trailing rejection. The unresolved
-smooth-zero candidate records a source conflict, not native acceptance or an
-error expectation. Additional facing, parabolic, flag combinations, malformed
-counts, packed maxima and transport branches remain required.
+STOP termination, strict-prefix failures and trailing rejection. The helper-only smooth-zero/no-node candidate records an unreachable AC writer
+formula, not native packet output. Additional facing, parabolic, flag combinations,
+malformed counts, packed maxima and transport branches remain required.
 
 ## Two-source provenance
 
@@ -74,23 +78,32 @@ counts, packed maxima and transport branches remain required.
   `smsg_monster_move.rs`, `smsg_monster_move_transport.rs`; path helper/tests in
   `wow_world_messages/src/util/functions/wrath.rs` and `wrath/tests.rs`. Its
   generic linear count-zero helper writes/reads count only, which disagrees with
-  this native reader and AzerothCore linear writer. Pinned source has no
-  `SMSG_SPLINE_SET_PITCH_RATE` declaration or matching Rust codec; absence is
-  recorded as an oracle gap, not layout evidence.
+  this native reader and AzerothCore linear writer. No Wrath test fixture covers
+  CatmullRom count zero. Pinned source has no `SMSG_SPLINE_SET_PITCH_RATE`
+  declaration or matching Rust codec; absence is recorded as an oracle gap, not
+  layout evidence.
 - AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`:
   `src/server/game/Movement/Spline/MovementPacketBuilder.cpp`,
   `PacketBuilder::{WriteCommonMonsterMovePart,WriteStopMovement,WriteLinearPath,
   WriteCatmullRomPath,WriteCatmullRomCyclicPath,WriteMonsterMove}`;
-  `MoveSplineInit.cpp:114–170`, `MoveSplineFlag.h`;
-  `src/server/shared/Packets/ByteBuffer.h:494–501` packing. `WriteLinearPath`
-  always writes destination after count, even when count is zero. Smooth writer
-  emits exactly count full vectors; cyclic writer increments count for its fake
-  point and orders it by flying/ground mode. `src/server/game/Entities/Unit/Unit.h:661`
+  `MoveSplineInit.cpp::MoveSplineInit::Launch`,
+  `MoveSpline.cpp::MoveSplineInitArgs::Validate`,
+  `MoveSpline.cpp::MoveSpline::init_spline`, `Spline.cpp::SplineBase::InitCatmullRom`,
+  `MoveSplineFlag.h`; `src/server/shared/Packets/ByteBuffer.h:494–501` packing.
+  `WriteLinearPath` always writes destination after count, even when count is
+  zero. Smooth writer emits exactly count full vectors; cyclic writer increments
+  count for its fake point and orders it by flying/ground mode. Validated AC
+  Launch requires path size > 1; noncyclic CatmullRom storage has
+  `path_size + 2` points and emits `path_size - 1`, while cyclic storage has
+  `path_size + 3` and emits `path_size`. Normal AC output therefore never has
+  smooth count zero. `src/server/game/Entities/Unit/Unit.h:661`
 maps the NPC speed opcode to `SMSG_SPLINE_SET_PITCH_RATE`; `Unit.cpp:11317–11356`
 writes `GetPackGUID()` then `float(GetSpeed(mtype))` and broadcasts to clients.
 This agrees with the native receive handler.
 - Native client evidence above establishes receive-side reads and cyclic
-  post-processing. It outranks the generated count-zero helper; it does not make
-  the conflicting smooth-zero candidate valid.
+  post-processing. It outranks the generated count-zero helper. Count-zero
+  smooth receive shape is count plus one full vector; no native server-side
+  writer is evidenced. The no-node low-level helper candidate is not emitted by
+  normal AC Launch and is not a complete body for this native reader.
 
 [Owning plan](../../../.codex/spec-021-implementation-plan.md).

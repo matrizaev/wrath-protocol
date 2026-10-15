@@ -1,8 +1,8 @@
 //! Static opcode records for numeric range 0x0001..=0x01B8.
 
 use super::{
-    BOTH_DISPUTED, BOTH_UNREVIEWED, C2S, CATALOG_ONLY, CORRECTION, DIRECTION_DISPUTED,
-    DIRECTION_REVIEW, LAYOUT, OpcodeInfo, S2C, S2C_UNREVIEWED, UNRESOLVED,
+    BOTH_UNREVIEWED, C2S, C2S_CANDIDATE_S2C_CATALOGUED, CATALOG_ONLY, CORRECTION, DIRECTION_REVIEW,
+    LAYOUT, OpcodeInfo, S2C, S2C_UNREVIEWED, UNRESOLVED,
 };
 
 pub(super) static ENTRIES: &[OpcodeInfo] = &[
@@ -285,8 +285,8 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(
         0x00C5,
         "MSG_MOVE_TELEPORT",
-        BOTH_DISPUTED,
-        DIRECTION_DISPUTED,
+        C2S_CANDIDATE_S2C_CATALOGUED,
+        DIRECTION_REVIEW,
     ),
     OpcodeInfo::native(
         0x00C6,

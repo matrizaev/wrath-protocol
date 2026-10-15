@@ -134,10 +134,6 @@ impl DirectionEvidence {
         client_to_server: DirectionClaim::Unresolved,
         server_to_client: DirectionClaim::Unresolved,
     };
-    const BOTH_DISPUTED: Self = Self {
-        client_to_server: DirectionClaim::Disputed,
-        server_to_client: DirectionClaim::Disputed,
-    };
     const CLIENT_TO_SERVER_SERVER_DISPUTED: Self = Self {
         client_to_server: DirectionClaim::Catalogued,
         server_to_client: DirectionClaim::Disputed,

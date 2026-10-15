@@ -207,7 +207,7 @@ The pinned Wrath declarations/codecs are incomplete for exercised build-12340 be
 - Wrath `SMSG_ADDON_INFO` wowm uses `AddonArray`; generated Rust writes fixed 8-byte records, hardcodes banned count to zero, and `read_inner` panics. This is contradicted by native `ClientConnection__HandleAddonInfo` (`0x00464410–0x00464457`) delegating to reader `0x005F79A0`, and AC `WorldSession::SendAddonsInfo`. There is no on-wire addon-record count: native iterates contextual local addons. Each record has state u8, raw uses-CRC/key selector u8, optional key selector u8, optional 256-byte key, u32 update flag, URL selector u8, and optional CString. Native helper `0x0047B480` reads URL through a 256-byte destination; a well-formed URL whose NUL fits that capacity has at most 255 URL octets. This does not claim explicit native rejection of longer strings. AC writer sets URL selector to zero for enabled addons and one for disabled addons; its nonzero branch emits empty CString. Nonempty URL output is native-reader evidence, not exercised AC output. A u32 banned count follows; each banned record is 44 bytes: u32 ID, 16-byte name hash, 16-byte version hash, u32 timestamp, u32 banned status. AC writer and native reader agree on key/update/ban widths and conditions. Native's trailing-byte behavior remains unestablished; local decoder follows shared exact-boundary contract.
 - For `CMSG_AUTH_SESSION`, native `RealmConnection__HandleAuthChallenge` (`0x00464830–0x00464A3D`) emits build `0x3034`, a 20-byte proof and invokes native addon serializer `0x005F5440`. AC `WorldSocket::HandleAuthSession` preserves compressed addon bytes; `WorldSession::ReadAddonsInfo` inflates and reads u32 addon count, repeated NUL-terminated name + u8 + u32 + u32, then u32 current time. Native serializer follows the same record-shaped stream. Inflated length is `8 + Σ(name_octets + 10)`; the CMSG body length is `60 + account_octets + 1 + compressed_octets`. AC and native treat account as C-string bytes; pinned generated Rust converts it to UTF-8, so the local codec must retain raw bytes. The 3.3.5 wowm intentionally exposes compressed bytes, not typed addon records; older-build AddonInfo source fixtures are not Wrath evidence.
 
-Native image provenance: build-12340 client SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`; radare2 5.5.0. AzerothCore revision `015976f5298ad374c4e6f8a8d22665946cb4ec32`; wow_messages revision `c649e09477528a36472f8c05baff60c0fc7db4d6`. Disassembly/source observations are not execution or packet captures. Independent literal fixtures, exact count/string/compression boundaries, trailing/error behavior and local public regressions remain mandatory.
+Native image provenance: build-12340 client SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`; radare2 5.5.0. AzerothCore revision `015976f5298ad374c4e6f8a8d22665946cb4ec32`; wow_messages revision `c649e09477528a36472f8c05baff60c0fc7db4d6`. Disassembly/source observations are not execution or packet captures. [Twenty-four synthetic literal candidates](../tests/fixtures/spec_014/README.md) are drafted; public read/write tests, exact count/string/compression boundaries, trailing/error behavior and regressions remain mandatory.
 
 ## ORACLE-018: MovementInfo fall-time type and jump-slot labels
 
@@ -320,9 +320,16 @@ The native handler also reaches count-at-most-one processing for packed and full
 paths. For CatmullRom cyclic paths, AC includes one fake point in count (last
 zero point for ground, first point for flying); native reads counted vectors,
 then cyclic processing copies internal points without additional wire reads.
-Smooth count zero remains unresolved: AC's smooth writer emits no nodes, while
-the native handler reads an initial vector before checking count. This does not
-resolve SPEC-018's fall-time/jump-order dispute or SPEC-021's pitch-rate slot.
+For smooth count zero, native reads one initial full vector before its
+count-at-most-one branch; `MM-CATMULL-ZERO-NATIVE-READ` freezes this 12-byte
+conditional region. AC normal sender applicability is resolved: `MoveSplineInit::Launch`
+validates `args.path.size() > 1`; CatmullRom storage is `path_size + 2` points
+(noncyclic) or `path_size + 3` (cyclic), while `WriteCatmullRomPath` emits
+`point_count - 3`, so normal output counts are at least one and two respectively.
+The unresolved no-node fixture was derived from the low-level writer formula but
+is unreachable through validated Launch and is not a normal AC packet shape.
+No native server-side writer is claimed. This does not resolve SPEC-018's
+fall-time/jump-order dispute or SPEC-021's pitch-rate slot.
 
 ### Independent monster-move body fixtures
 
@@ -420,6 +427,45 @@ and size. Add unrelated bits without changing the selected path layout.
 00 00 a0 3f 00 00 20 c0 00 00 70 40
 00 00 80 c0 00 00 b0 40 00 00 c8 c0
 ```
+
+## ORACLE-022: `MSG_MOVE_TELEPORT` native S→C evidence and unresolved C→S claim
+
+Owner: [SPEC-022](SPEC-022-world-transfer-and-teleports.md); opcode catalog
+correction belongs to implemented SPEC-010. Native target: build-12340 client
+SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
+reviewed with Binana profile `3.3.5a-windows-386` and radare2 5.5.0.
+References: wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6` and
+AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
+
+- Native `CGUnit_C__Initialize` (`0x00742220–0x00742BA3`) registers opcode
+  `0x00C5` at `0x00742354` to callback `0x00741B60`. Callback reads packed GUID
+  using `0x0076DC20`, resolves the unit, and dispatches to
+  `CGUnit_C__OnMoveEvent` (`0x00740D30`); that handler invokes native
+  `MovementInfo` reader `0x004F4D40`. This establishes native S→C direction and
+  outer field order packed GUID then MovementInfo. It does not establish native
+  exact-EOF behavior.
+- AC `Unit::SendTeleportPacket`, `src/server/game/Entities/Unit/Unit.cpp:15985–16001`,
+  constructs `MSG_MOVE_TELEPORT`, writes `GetPackGUID()` and
+  `BuildMovementPacket`, then calls `SendMessageToSet`. The builder's fields
+  match SPEC-018's MovementInfo layout. `WorldPacket` capacity 38 is reserve
+  capacity, not fixed body size. AC's opcode table marks inbound handling
+  STATUS_NEVER/Handle_NULL; that does not negate the server writer.
+- Pinned gtker `msg_move_teleport.wowm` comment says “There does not appear to
+  be a client version of this MSG,” but declares `cmsg`; generated Wrath opcode
+  dispatch routes `0x00C5` through `ClientOpcodeMessage`. Its
+  `msg_move_teleport_server.rs::read_inner` parses packed GUID + MovementInfo
+  and accepts body sizes 31–97. Layout and size range agree with native
+  MovementInfo (30–88 bytes) plus packed GUID (1–9 bytes). Native establishes
+  S→C use, but does not disprove C→S use too. Preserve gtker's C→S claim as
+  unreviewed until native client-send or independent exclusion evidence exists;
+  retain conditional MovementInfo rules under SPEC-018.
+
+The independent `MOVE-TELEPORT-SERVER-TO-CLIENT-BASE` fixture is 33 synthetic
+bytes (packed GUID plus 30-byte base MovementInfo), not a capture. Public local
+codec tests remain required under SPEC-022. SPEC-010 catalog records native
+S→C evidence plus an unreviewed C→S candidate, with codec unimplemented. No
+native execution or trailer-rejection claim is made. Full comparison and fixture derivation:
+[tracked dossier](../tests/fixtures/spec_022/README.md).
 
 ## ORACLE-050: Reputation list namespace and width defect
 

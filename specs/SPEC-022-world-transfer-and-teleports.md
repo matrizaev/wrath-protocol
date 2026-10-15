@@ -23,7 +23,7 @@ Encode and decode every independently admitted direction.
 | `0x003E` | `SMSG_NEW_WORLD` | S→C | gt-layout |
 | `0x003F` | `SMSG_TRANSFER_PENDING` | S→C | gt-layout |
 | `0x0040` | `SMSG_TRANSFER_ABORTED` | S→C | gt-layout |
-| `0x00C5` | `MSG_MOVE_TELEPORT` | conflict; S candidate | direction-conflict |
+| `0x00C5` | `MSG_MOVE_TELEPORT` | S→C confirmed; C→S candidate unresolved | native reader; AC sender; gtker declaration |
 | `0x00C6` | `MSG_MOVE_TELEPORT_CHEAT` | S→C | gt-layout; MSG review |
 | `0x00C7` | `MSG_MOVE_TELEPORT_ACK` | C↔S | gt-layout; MSG review |
 | `0x00DC` | `MSG_MOVE_WORLDPORT_ACK` | C↔S | gt-layout; MSG review |
@@ -50,7 +50,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - Transfer-pending optional transport data is selected by the actual payload contract; transfer-aborted reasons select different tails. New-world map/position/orientation fields use fixed Wrath widths.
 - `CMSG_WORLD_TELEPORT` (`0x0008`) emits u32 milliseconds, u32 map, raw u64 unknown (native writer emits eight zero octets), then four f32 XYZO values: 32 bytes. Native `CCommand_WorldTeleport` writer and wow_messages agree. AzerothCore's reader consumes only 24 bytes and therefore shifts position interpretation; record server divergence, do not adopt that shorter shape.
 - Teleport request/ACK forms have direction-specific packed GUID, sequence, timestamp and movement fields. MSG_MOVE_WORLDPORT_ACK is separately evidenced as opcode-only, not a teleport structure with zeros.
-- Blocking direction issue at MSG_MOVE_TELEPORT 0x00C5: the gtker name/comment describes server data but its declaration/dispatch is client-side. Inspect matching client captures and server send sites before admitting a direction.
+- Native client registration and AzerothCore sender establish S→C use of `MSG_MOVE_TELEPORT` (`0x00C5`), with packed GUID then `MovementInfo`. Pinned gtker also claims C→S; native client send use or absence remains unestablished, so do not collapse this to S→C-only. See [ORACLE-022](KNOWN-ORACLE-BUGS.md).
 - No destination-map availability, transfer state machine, bind eligibility, transport route selection or permission checks. World teleports and unit teleports preserve valid wire metadata regardless of application authorization.
 
 ## Protocol boundary
@@ -67,7 +67,7 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 - Test transport-present/absent transfer-pending packets and every abort-reason tail with exact independent bytes.
 - Freeze distinct client/server teleport ACK fixtures; test counter/timestamp order and no tail for worldport ACK.
-- Test the 32-byte native `CMSG_WORLD_TELEPORT` writer fixture independently; retain the 24-byte AC-reader shape only as a documented source-divergence candidate. Add an explicit direction-resolution regression for 0x00C5. Old-build comments and handler STATUS_NEVER cannot settle it alone.
+- Test the 32-byte native `CMSG_WORLD_TELEPORT` writer fixture independently; retain the 24-byte AC-reader shape only as a documented source-divergence candidate. Use `MOVE-TELEPORT-SERVER-TO-CLIENT-BASE` as a synthetic S→C direction/layout witness; preserve C→S as unresolved candidate until independently resolved. SPEC-018 owns conditional `MovementInfo` branches.
 
 ## Evidence and completion gate
 
@@ -86,7 +86,7 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 
 Blocking rows (5):
 
-- `0x00C5` `MSG_MOVE_TELEPORT` — direction-conflict; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x00C5` `MSG_MOVE_TELEPORT` — native S→C use is proven; resolve whether gtker's C→S candidate is also a valid direction.
 - `0x0154` `CMSG_SETDEATHBINDPOINT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0156` `CMSG_GETDEATHBINDZONE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0157` `SMSG_BINDZONEREPLY` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
@@ -184,9 +184,9 @@ if selector(reason; INSUFFICIENT_EXPANSION_LEVEL, DIFFICULTY_NOT_AVAILABLE, UNIQ
     difficulty: DungeonDifficulty<u8; numeric catalog>
 ```
 
-### `MSG_MOVE_TELEPORT_Server` (C→S declaration)
+### `MSG_MOVE_TELEPORT_Server` (pinned gtker C→S declaration; native S→C)
 
-**Direction disputed; declaration is not admitted direction evidence.**
+**Native S→C use:** original client receiver and AzerothCore sender establish this direction. Pinned gtker's C→S claim remains unresolved; evidence does not establish S→C-only.
 
 Definition: `wow_message_parser/wowm/world/movement/msg/msg_move_teleport.wowm:2–7`.
 
@@ -195,10 +195,21 @@ Rust codec/re-export: `wow_world_messages/src/world/wrath/msg_move_teleport_serv
 Attached source fixture cases: 0; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
+Native client `CGUnit_C__Initialize` (`0x00742220–0x00742BA3`) registers
+`0x00C5` to `0x00741B60`; callback reads packed GUID and calls
+`CGUnit_C__OnMoveEvent` (`0x00740D30`), which uses native `MovementInfo`
+reader `0x004F4D40`. AzerothCore `Unit::SendTeleportPacket`
+(`Unit.cpp:15985–16001`) writes packed GUID followed by `BuildMovementPacket`
+and sends it to nearby clients. See [fixture dossier](../tests/fixtures/spec_022/README.md).
+
 ```text
 player: PackedGuid
 info: MovementInfo
 ```
+
+Native sizes follow SPEC-018: packed GUID 1–9 bytes plus `MovementInfo` 30–88
+bytes, yielding body range 31–97. Do not treat AzerothCore's `WorldPacket`
+capacity value 38 as a fixed wire length; native EOF behavior remains unknown.
 
 ### `MSG_MOVE_TELEPORT_CHEAT_Server` (S→C declaration)
 

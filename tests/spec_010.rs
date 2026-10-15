@@ -70,7 +70,7 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::DirectionReviewRequired)
             .count(),
-        69
+        70
     );
     assert_eq!(
         catalog
@@ -84,7 +84,7 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::DirectionDisputed)
             .count(),
-        2
+        1
     );
 }
 
@@ -191,21 +191,6 @@ fn unresolved_and_disputed_message_directions_remain_distinct() {
     ));
 
     assert!(matches!(
-        resolve_client_opcode(ClientOpcode::new(0x00C5)),
-        Err(OpcodeError::DirectionDisputed {
-            direction: PacketDirection::ClientToServer,
-            ..
-        })
-    ));
-    assert!(matches!(
-        resolve_server_opcode(ServerOpcode::new(0x00C5)),
-        Err(OpcodeError::DirectionDisputed {
-            direction: PacketDirection::ServerToClient,
-            ..
-        })
-    ));
-
-    assert!(matches!(
         resolve_client_opcode(ClientOpcode::new(0x0447)),
         Err(OpcodeError::KnownUnimplemented {
             direction: PacketDirection::ClientToServer,
@@ -218,6 +203,38 @@ fn unresolved_and_disputed_message_directions_remain_distinct() {
             direction: PacketDirection::ServerToClient,
             ..
         })
+    ));
+}
+
+#[test]
+fn native_teleport_server_direction_preserves_client_candidate() {
+    let info = opcode_info(0x00C5).unwrap();
+    assert_eq!(
+        info.direction().client_to_server(),
+        DirectionClaim::CandidateUnreviewed
+    );
+    assert_eq!(
+        info.direction().server_to_client(),
+        DirectionClaim::Catalogued
+    );
+    assert_eq!(
+        info.evidence_status(),
+        EvidenceStatus::DirectionReviewRequired
+    );
+    assert!(matches!(
+        resolve_client_opcode(ClientOpcode::new(0x00C5)),
+        Err(OpcodeError::DirectionUnresolved {
+            direction: PacketDirection::ClientToServer,
+            ..
+        })
+    ));
+    assert!(matches!(
+        resolve_server_opcode(ServerOpcode::new(0x00C5)),
+        Err(OpcodeError::KnownUnimplemented {
+            opcode: OpcodeValue::Server(raw),
+            direction: PacketDirection::ServerToClient,
+            ..
+        }) if raw.value() == 0x00C5
     ));
 }
 

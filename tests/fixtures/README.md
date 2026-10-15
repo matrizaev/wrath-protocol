@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**361 literal files /25 owning specs, plus the SPEC-010 catalog metadata TSV.**
+**387 literal files /27 owning specs, plus the SPEC-010 catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -60,10 +60,11 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-011](spec_011/README.md) | Independent client/small-server/extended-server headers, size boundaries, high opcode bits and malformed sizes; synthetic nonminimal-header regression backed by native disassembly evidence |
 | [SPEC-012](spec_012/README.md) | Independent OpenSSL-derived sequential header vectors and implemented crypto/framing regressions |
 | [SPEC-013](spec_013/README.md) | Independent zlib vectors, compound movement boundaries, malformed streams and envelope regressions |
+| [SPEC-014](spec_014/README.md) | Synthetic auth/addon layouts, compressed addon tails, result variants and contextual addon records; public tests pending |
 | [SPEC-016](spec_016/README.md) | Reviewed fixed-size liveness bodies/frames; KEEP_ALIVE opcode-only natively confirmed; BOOTME unresolved |
-| [SPEC-018](spec_018/README.md) | Unresolved movement semantic-order comparison |
-| [SPEC-021](spec_021/README.md) | Native count-zero linear, count-one, cyclic fake-point and pitch-rate evidence; smooth count-zero applicability remains unresolved |
-| [SPEC-022](spec_022/README.md) | Native 32-byte worldport writer fixture; AC 24-byte reader divergence retained |
+| [SPEC-018](spec_018/README.md) | Native bidirectional MovementInfo layout evidence; jump sine/cosine names unresolved and independent tests pending |
+| [SPEC-021](spec_021/README.md) | Native packed/full count-zero and smooth count-zero reader shapes; AC validated sender excludes smooth zero; native server writer unknown |
+| [SPEC-022](spec_022/README.md) | Native worldport writer and S→C `0x00C5` teleport witness; C→S candidate remains unresolved; AC 24-byte reader divergence retained |
 | [SPEC-024](spec_024/README.md) | Reviewed packed vehicle GUID and signed seat regressions |
 | [SPEC-025](spec_025/README.md) | Values-mask core/boundaries/padding/partial GUID; named catalog review pending |
 | [SPEC-026](spec_026/README.md) | VALUES no-type and partial-GUID regressions; other update forms pending |

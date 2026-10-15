@@ -70,7 +70,9 @@ metadata fixture `tests/fixtures/spec_010/catalog.tsv`.
 - `asymmetric_direction_lookups_preserve_known_unimplemented_and_wrong_direction`
   checks client/server asymmetry and raw-width preservation.
 - `unresolved_and_disputed_message_directions_remain_distinct` freezes
-  `MSG_MOVE_TELEPORT` (`0x00C5`), calendar `0x0447`, and unresolved MSG claims.
+  unresolved `0x00C4`, disputed calendar `0x0447`, and unresolved MSG claims.
+- `native_teleport_server_direction_preserves_client_candidate` records native
+  S→C evidence for `0x00C5` without ruling out gtker's C→S candidate.
 - `one_sided_msg_candidates_keep_opposite_direction_unresolved` checks all 15
   one-sided candidates: neither side resolves as wrong-direction without review.
 - `sentinels_and_custom_extensions_are_not_native_packets` checks NULL,
@@ -107,21 +109,24 @@ extensions after `0x051E`, then defines `NUM_MSG_TYPES`; its `NULL_OPCODE` is a
 separate sentinel. The handler-table bounds are implementation details, not a
 client wire-width cap.
 
-Named direction regressions retain evidence without choosing a payload contract:
+Named direction evidence does not mark payload codecs implemented:
 
-- `MSG_MOVE_TELEPORT` `0x00C5`: gtker `.wowm` and Wrath codec declare a client
-  direction and client dispatch; AzerothCore defines the same slot but
-  `Unit::SendTeleportPacket` constructs, serializes, and sends
-  `MSG_MOVE_TELEPORT`. Conflict remains disputed.
+- `MSG_MOVE_TELEPORT` `0x00C5`: native build-12340 client registers an inbound
+  callback that reads packed GUID then `MovementInfo`; AzerothCore's
+  `Unit::SendTeleportPacket` writes and sends the same order. This establishes
+  S→C, but does not disprove a C→S use too; gtker's `cmsg` claim remains an
+  unreviewed candidate. Full body branches remain subject to SPEC-018 review.
+  See [ORACLE-022](../KNOWN-ORACLE-BUGS.md).
 - `CMSG_CALENDAR_GET_NUM_PENDING` `0x0447`: gtker declares `msg` and generated
   Wrath dispatch exposes both roles; AzerothCore receives the request in
   `HandleCalendarGetNumPending` and sends distinct
   `SMSG_CALENDAR_SEND_NUM_PENDING`. Client-to-server claim is retained;
   server-to-client claim remains disputed.
 
-No native capture resolves either dispute. Source registration or catalog names
-do not prove native admission. Per-message payload reader/writer review remains
-owned by later specs; this catalog does not mark those codecs implemented.
+No native capture is claimed. Native disassembly confirms S→C use of `0x00C5`
+but leaves possible C→S use and calendar `0x0447` server direction unresolved.
+Per-message payload reader/writer review remains owned by later specs; this
+catalog does not mark those codecs implemented.
 
 Local verification: `cargo test --test spec_010`,
 `cargo test --test architecture --test target`,

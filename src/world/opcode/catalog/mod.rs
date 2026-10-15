@@ -1,6 +1,6 @@
 //! Static build-12340 world opcode catalog tables.
 
-use super::{CodecStatus, DirectionEvidence, EvidenceStatus, OpcodeInfo};
+use super::{CodecStatus, DirectionClaim, DirectionEvidence, EvidenceStatus, OpcodeInfo};
 
 mod high;
 mod low;
@@ -12,7 +12,10 @@ const BOTH_UNREVIEWED: DirectionEvidence = DirectionEvidence::BOTH_UNREVIEWED;
 const C2S_UNREVIEWED: DirectionEvidence = DirectionEvidence::CLIENT_TO_SERVER_UNREVIEWED;
 const S2C_UNREVIEWED: DirectionEvidence = DirectionEvidence::SERVER_TO_CLIENT_UNREVIEWED;
 const UNRESOLVED: DirectionEvidence = DirectionEvidence::UNRESOLVED;
-const BOTH_DISPUTED: DirectionEvidence = DirectionEvidence::BOTH_DISPUTED;
+const C2S_CANDIDATE_S2C_CATALOGUED: DirectionEvidence = DirectionEvidence {
+    client_to_server: DirectionClaim::CandidateUnreviewed,
+    server_to_client: DirectionClaim::Catalogued,
+};
 const CALENDAR: DirectionEvidence = DirectionEvidence::CLIENT_TO_SERVER_SERVER_DISPUTED;
 const LAYOUT: EvidenceStatus = EvidenceStatus::LayoutCandidate;
 const CATALOG_ONLY: EvidenceStatus = EvidenceStatus::CatalogOnly;
