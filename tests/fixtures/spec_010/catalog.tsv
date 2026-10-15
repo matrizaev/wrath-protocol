@@ -1,5 +1,5 @@
 # value|canonical name|aliases|C-to-S claim|S-to-C claim|evidence status|codec status
-0001|CMSG_BOOTME||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+0001|CMSG_BOOTME||Catalogued|NotIndicated|ReviewedCatalogOnly|Unimplemented
 0002|CMSG_DBLOOKUP||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0003|SMSG_DBLOOKUP||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0004|CMSG_QUERY_OBJECT_POSITION||Catalogued|NotIndicated|CatalogOnly|Unimplemented
@@ -64,7 +64,7 @@
 003F|SMSG_TRANSFER_PENDING||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0040|SMSG_TRANSFER_ABORTED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0041|SMSG_CHARACTER_LOGIN_FAILED||NotIndicated|Catalogued|LayoutCandidate|Implemented
-0042|SMSG_LOGIN_SETTIMESPEED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+0042|SMSG_LOGIN_SETTIMESPEED||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0043|SMSG_GAMETIME_UPDATE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0044|CMSG_GAMETIME_SET||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0045|SMSG_GAMETIME_SET||NotIndicated|Catalogued|CatalogOnly|Unimplemented
@@ -72,12 +72,12 @@
 0047|SMSG_GAMESPEED_SET||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0048|CMSG_SERVERTIME||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0049|SMSG_SERVERTIME||NotIndicated|Catalogued|CatalogOnly|Unimplemented
-004A|CMSG_PLAYER_LOGOUT||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-004B|CMSG_LOGOUT_REQUEST||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-004C|SMSG_LOGOUT_RESPONSE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-004D|SMSG_LOGOUT_COMPLETE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-004E|CMSG_LOGOUT_CANCEL||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-004F|SMSG_LOGOUT_CANCEL_ACK||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+004A|CMSG_PLAYER_LOGOUT||Catalogued|NotIndicated|LayoutCandidate|Implemented
+004B|CMSG_LOGOUT_REQUEST||Catalogued|NotIndicated|LayoutCandidate|Implemented
+004C|SMSG_LOGOUT_RESPONSE||NotIndicated|Catalogued|LayoutCandidate|Implemented
+004D|SMSG_LOGOUT_COMPLETE||NotIndicated|Catalogued|LayoutCandidate|Implemented
+004E|CMSG_LOGOUT_CANCEL||Catalogued|NotIndicated|LayoutCandidate|Implemented
+004F|SMSG_LOGOUT_CANCEL_ACK||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0050|CMSG_NAME_QUERY||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0051|SMSG_NAME_QUERY_RESPONSE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0052|CMSG_PET_NAME_QUERY||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
@@ -474,8 +474,8 @@
 01D9|SMSG_START_MIRROR_TIMER||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 01DA|SMSG_PAUSE_MIRROR_TIMER||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 01DB|SMSG_STOP_MIRROR_TIMER||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-01DC|CMSG_PING||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-01DD|SMSG_PONG||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+01DC|CMSG_PING||Catalogued|NotIndicated|LayoutCandidate|Implemented
+01DD|SMSG_PONG||NotIndicated|Catalogued|LayoutCandidate|Implemented
 01DE|SMSG_CLEAR_COOLDOWN||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 01DF|SMSG_GAMEOBJECT_PAGETEXT||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 01E0|CMSG_SET_SHEATHED|CMSG_SETSHEATHED|Catalogued|NotIndicated|LayoutCandidate|Unimplemented
@@ -910,8 +910,8 @@
 038D|CMSG_MOVE_CHNG_TRANSPORT||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 038E|MSG_PARTY_ASSIGNMENT||CandidateUnreviewed|Unresolved|DirectionReviewRequired|Unimplemented
 038F|SMSG_OFFER_PETITION_ERROR||NotIndicated|Catalogued|CatalogOnly|Unimplemented
-0390|SMSG_TIME_SYNC_REQ||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-0391|CMSG_TIME_SYNC_RESP||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+0390|SMSG_TIME_SYNC_REQ||NotIndicated|Catalogued|LayoutCandidate|Implemented
+0391|CMSG_TIME_SYNC_RESP||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0392|CMSG_SEND_LOCAL_EVENT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0393|CMSG_SEND_GENERAL_TRIGGER||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0394|CMSG_SEND_COMBAT_TRIGGER||Catalogued|NotIndicated|CatalogOnly|Unimplemented
@@ -1029,7 +1029,7 @@
 0404|SMSG_SPELL_CHANCE_RESIST_PUSHBACK||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0405|CMSG_IGNORE_DIMINISHING_RETURNS_CHEAT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0406|SMSG_IGNORE_DIMINISHING_RETURNS_CHEAT||NotIndicated|Catalogued|CatalogOnly|Unimplemented
-0407|CMSG_KEEP_ALIVE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+0407|CMSG_KEEP_ALIVE||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0408|SMSG_RAID_READY_CHECK_ERROR||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0409|CMSG_OPT_OUT_OF_LOOT||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 040A|MSG_QUERY_GUILD_BANK_TEXT||CandidateUnreviewed|CandidateUnreviewed|DirectionReviewRequired|Unimplemented
@@ -1122,8 +1122,8 @@
 0461|SMSG_CALENDAR_EVENT_INVITE_NOTES_ALERT||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0462|CMSG_UPDATE_MISSILE_TRAJECTORY||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0463|SMSG_UPDATE_ACCOUNT_DATA_COMPLETE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-0464|SMSG_TRIGGER_MOVIE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-0465|CMSG_COMPLETE_MOVIE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+0464|SMSG_TRIGGER_MOVIE||NotIndicated|Catalogued|LayoutCandidate|Implemented
+0465|CMSG_COMPLETE_MOVIE||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0466|CMSG_SET_GLYPH_SLOT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0467|CMSG_SET_GLYPH||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0468|SMSG_ACHIEVEMENT_EARNED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented

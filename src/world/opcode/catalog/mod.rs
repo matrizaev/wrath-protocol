@@ -19,6 +19,7 @@ const C2S_CANDIDATE_S2C_CATALOGUED: DirectionEvidence = DirectionEvidence {
 const CALENDAR: DirectionEvidence = DirectionEvidence::CLIENT_TO_SERVER_SERVER_DISPUTED;
 const LAYOUT: EvidenceStatus = EvidenceStatus::LayoutCandidate;
 const CATALOG_ONLY: EvidenceStatus = EvidenceStatus::CatalogOnly;
+const REVIEWED_CATALOG_ONLY: EvidenceStatus = EvidenceStatus::ReviewedCatalogOnly;
 const DIRECTION_REVIEW: EvidenceStatus = EvidenceStatus::DirectionReviewRequired;
 const CORRECTION: EvidenceStatus = EvidenceStatus::CorrectionRequired;
 const DIRECTION_DISPUTED: EvidenceStatus = EvidenceStatus::DirectionDisputed;

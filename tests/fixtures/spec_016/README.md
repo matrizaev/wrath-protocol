@@ -1,9 +1,11 @@
 # SPEC-016 — World login/logout and liveness
 
 Build **12340**, client **3.3.5a**. Synthetic independent literals, not captures.
-All integer fields are little-endian except world frame sizes. Reviewed means
-source comparison and chosen contract, **not implemented codec tests**.
-The spec remains incomplete: BOOTME native direction/body applicability is open; native client writer evidence resolves KEEP_ALIVE as opcode-only.
+All integer fields are little-endian except world frame sizes. Fourteen reviewed
+messages now have executable public codec tests in `tests/spec_016.rs`.
+BOOTME is reviewed catalog-only / nonblocking after the
+[bounded native review](native-bootme.md); no BOOTME body codec is admitted.
+Native client writer evidence resolves KEEP_ALIVE as opcode-only.
 
 ## Reviewed fields and boundaries
 
@@ -87,7 +89,7 @@ write values; do not calculate expected bytes with either oracle encoder.
 | LIVE-FRAME-KEEPALIVE-EMPTY | [frame-keepalive-empty.hex](frame-keepalive-empty.hex) | 6 | 0407 C→S | synthetic complete frame; four-byte opcode-only client body |
 | LIVE-FRAME-MOVIE | [frame-movie.hex](frame-movie.hex) | 8 | 0464 S→C | complete frame; size 6, LIVE-MOVIE body |
 | LIVE-FRAME-MOVIE-COMPLETE | [frame-movie-complete.hex](frame-movie-complete.hex) | 6 | 0465 C→S | complete frame; size 4, empty body |
-| LIVE-BOOTME-CANDIDATE | [unresolved/frame-bootme.hex](unresolved/frame-bootme.hex) | 6 | 0001 candidate C→S | complete candidate frame; size 4; native console/body applicability unresolved |
+| LIVE-BOOTME-CANDIDATE | [unresolved/frame-bootme.hex](unresolved/frame-bootme.hex) | 6 | 0001 candidate C→S | complete candidate frame; size 4; historical source candidate only; reviewed catalog-only/nonblocking, not native bytes |
 
 For each reviewed fixed-size body, test every strict prefix as truncation;
 empty bodies have no strict prefix. Append one octet to each reviewed body and
@@ -109,7 +111,9 @@ For each gtker codec listed below, inspected `read_inner`, `write_into_vec`,
 Paths are below `wow_world_messages/src/world/`; definitions below
 `wow_message_parser/wowm/world/`. Shared older-version test sections were not
 promoted to build-12340 captures. No Wrath tests exist for time/sync/movie/keepalive;
-empty cancel/ack declarations have no attached byte fixtures.
+empty cancel/ack declarations have no attached byte fixtures. PING/PONG's
+`.wowm` fixture tags are specifically 1.12, even though generated shared modules
+repeat them under `test_wrath`; they are not independent Wrath evidence.
 
 | Messages | gtker definitions; codecs / tests | AzerothCore exercised code and comparison |
 | --- | --- | --- |
@@ -121,7 +125,7 @@ empty cancel/ack declarations have no attached byte fixtures.
 | TIME_SYNC_REQ, TIME_SYNC_RESP | `login_logout/{smsg_time_sync_req,cmsg_time_sync_resp}.wowm`; `shared/{smsg_time_sync_req,cmsg_time_sync_resp}_tbc_wrath.rs` | `Server/WorldSession.cpp:1511–1516`, `SendTimeSync`; `Handlers/MovementHandler.cpp:926–932`, `HandleTimeSyncResp`. Agreement: 4/8, full independent u32 fields; no matching in codec. |
 | TRIGGER_MOVIE | `login_logout/smsg_trigger_movie.wowm`; `wrath/smsg_trigger_movie.rs` | `Player.cpp:5866–5871`, `Player::SendMovieStart`; agreement: u32 movie ID, 4. |
 | COMPLETE_MOVIE | `login_logout/cmsg_complete_movie.wowm`; `wrath/cmsg_complete_movie.rs` | AC `Opcodes.cpp:1256` is NULL, no exercised body. Supplemental TrinityCore reader below corroborates explicit empty body. Do not claim AC agreement. |
-| BOOTME | `login_logout/cmsg_bootme.wowm`; `shared/cmsg_bootme_vanilla_tbc_wrath.rs`, no source fixtures | AC `Opcodes.cpp:132` is NULL; no exercised reader/writer. Console comment alone is not native applicability/body proof. Unresolved. |
+| BOOTME | `login_logout/cmsg_bootme.wowm`; `shared/cmsg_bootme_vanilla_tbc_wrath.rs`, no source fixtures | AC `Opcodes.cpp:132` is NULL; no exercised reader/writer. Console comment alone is not native applicability/body proof. [Native endpoint review](native-bootme.md) closes the row as reviewed catalog-only/nonblocking, with no admitted body codec. |
 | KEEP_ALIVE | `login_logout/cmsg_keep_alive.wowm`, Wrath 0407 branch; `wrath/cmsg_keep_alive.rs` | Original build-12340 client code at `0x408520–0x408562` pushes opcode `0x0407`, writes it via `CDataStore::Put(u32)` at `0x47B0A0`, then sends the store through `ClientServices::Send` at `0x6B0B50`; no body writes precede send. This establishes an empty client body. AC `WorldSocket.cpp:452–461` resets timeout without examining body, so AC does not independently establish empty length. |
 
 Supplemental TrinityCore `92127cd6252edb96fbfa36540db0eba17d0031fa`, **3.3.5**
@@ -131,7 +135,7 @@ branch: `src/server/game/Server/Packets/MiscPackets.h:478–485` explicitly decl
 This is additional operational evidence for COMPLETE_MOVIE despite AC's NULL.
 It is not evidence for BOOTME. No supplemental dependency enters normal tests.
 
-Original client binary `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`, SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`, Binana profile `3.3.5a-windows-386`, supplies direct KEEP_ALIVE writer evidence at `0x408520–0x408562`. This resolves body length only; BOOTME remains unresolved. WowPacketParser `bdb1f22f134a7b324b689aa0462677d7b5125dea` build-12340 `HandleTriggerSequence` reads only u32; the extra 9.1.5 word does not apply.
+Original client binary `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`, SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`, Binana profile `3.3.5a-windows-386`, supplies direct KEEP_ALIVE writer evidence at `0x408520–0x408562`. This resolves KEEP_ALIVE body length only; BOOTME's separate reviewed disposition is in [native-bootme.md](native-bootme.md). WowPacketParser `bdb1f22f134a7b324b689aa0462677d7b5125dea` build-12340 `HandleTriggerSequence` reads only u32; the extra 9.1.5 word does not apply.
 
 All literals were laid out from the field table, without calling a serializer.
 `LIVE-TIME` deliberately uses AC's decimal speed rounded to IEEE-754 binary32
@@ -139,4 +143,57 @@ All literals were laid out from the field table, without calling a serializer.
 structural preservation, not native emission. Frame lengths were derived
 independently as body + 4/2 opcode bytes, then written as big-endian size words.
 Neither raw unknown values nor mutually independent logout fields cause new
-branches or optional tails. See [SPEC-016](../../../specs/SPEC-016-world-login-logout-and-liveness.md).
+branches or optional tails. See [SPEC-016](../../../specs/implemented/SPEC-016-world-login-logout-and-liveness.md).
+
+## Implementation and native-disposition review
+
+Implementation re-inspected the above pinned definitions and generated
+read/write/size/direction paths, available fixture sections, AC typed
+CharacterPackets readers/writers and exercised MiscHandler/Player/WorldSocket/
+WorldSession/MovementHandler paths. Shared AC ByteBuffer integer operators use
+`append<uint32>` / `read<uint32>` and endian conversion; local implementations
+reuse existing checked Reader/Writer and lossless calendar/F32Bits primitives.
+COMPLETE_MOVIE still has no exercised AC reader; inspected applicable
+TrinityCore `MiscPackets.h::CompleteMovie::Read` is explicitly empty. No AC
+agreement is claimed for it or KEEP_ALIVE's exact body size.
+
+KEEP_ALIVE's cached original instructions at `0x408534` push opcode 0407;
+`0x40853C–0x40854F` initialize the store, `0x408556` calls word writer 47B0A0,
+then `0x408562` sends through 6B0B50 with no intervening body writes. This
+reconfirms the already admitted empty contract, not a new guess from AC's TODO.
+The preexisting synthetic frame accidentally began `04 00` (1024-byte size),
+contradicting the documented big-endian size 4. Corrected fixture is
+`00 04 07 04 00 00`; named public regression
+`keep_alive_frame_size_is_big_endian_and_body_is_empty` checks those literal
+bytes, frame metadata, empty body decoding and exact framing. This corrects
+fixture data only; no shared framing behavior changed.
+
+BOOTME's earlier incomplete string/literal search is superseded by
+[native-bootme.md](native-bootme.md). That review resolves all console-register
+calls (40 named registrations, 14 table-driven commands, CVar binding), missing
+command fallback, logout's computed 004A/004B opcodes, literal-1 word-writer
+candidates and native callback registration/dispatch. No concrete native BOOTME
+endpoint is admitted. Its disposition is reviewed catalog-only / nonblocking,
+not a guessed empty body or proof of universal nonexistence. New concrete
+native evidence must reopen the row. `unresolved/frame-bootme.hex` remains a
+historical synthetic source candidate, not an accepted/rejected native fixture.
+
+`tests/spec_016.rs` explicitly exercises every reviewed positive/error body and
+frame above: independent decoded fields and independently constructed writes,
+all strict prefixes/tails, exact body/frame lengths and directional catalog
+resolution. Thirteen tests include arbitrary-byte acceptance/byte-preservation
+properties, structured full-width fields, scalar boundaries and nonfinite float
+words. Global typed payload dispatch remains SPEC-068-owned; no opaque success
+or replacement dispatch layer is introduced here. No untrusted counts or
+wire-driven allocation loops exist; encoders reserve fixed exact capacity and
+expose output only on success. Public failures do not mutate input/messages or
+external output/cipher state.
+
+Local verification: `cargo test --test spec_016 --test architecture --test target`
+passes (13 SPEC-016 tests, 13 architecture checks, fixed-target check).
+`make check` passes nightly formatting, all-target/all-feature warning-denied
+Clippy, all-feature tests/doctests, and warning-denied rustdoc. Catalog fixture
+codec-state columns were updated for exactly the fourteen delivered rows;
+BOOTME retains no codec and explicitly exposes `ReviewedCatalogOnly` evidence.
+Hosted CI and decoder fuzz infrastructure remain
+unavailable; proptest is not fuzz assurance.

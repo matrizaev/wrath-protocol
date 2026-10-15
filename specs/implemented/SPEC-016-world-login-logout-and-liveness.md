@@ -1,11 +1,16 @@
 # SPEC-016: World login/logout and liveness
 
-Status: unimplemented.
+Status: implemented and archived. Local `make check` passes; hosted CI and
+fuzz infrastructure remain unavailable.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+Fourteen admitted messages have typed encode/decode body codecs in each
+reviewed native direction under `world::messages::liveness`, with public
+exact-byte/error/property tests in `tests/spec_016.rs`. BOOTME is closed as
+reviewed catalog-only / nonblocking after the [bounded native endpoint review](../../tests/fixtures/spec_016/native-bootme.md).
+All 15 inventory rows remain owned here; only the 14 admitted bodies count as
+codec coverage. No guessed BOOTME body or opaque typed success is introduced.
 
-Prerequisites: [SPEC-009](implemented/SPEC-009-wire-primitives-and-bounds.md), [SPEC-010](implemented/SPEC-010-world-opcode-catalogs.md), [SPEC-011](implemented/SPEC-011-world-framing.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-009](SPEC-009-wire-primitives-and-bounds.md), [SPEC-010](SPEC-010-world-opcode-catalogs.md), [SPEC-011](SPEC-011-world-framing.md). Numeric implementation order still applies.
 
 ## Goal
 
@@ -18,7 +23,7 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x0001` | `CMSG_BOOTME` | C→S | gt-layout |
+| `0x0001` | `CMSG_BOOTME` | C→S catalog claim, no admitted endpoint | reviewed catalog-only / nonblocking; reference empty candidate retained |
 | `0x0042` | `SMSG_LOGIN_SETTIMESPEED` | S→C | gt-layout |
 | `0x004A` | `CMSG_PLAYER_LOGOUT` | C→S | gt-layout |
 | `0x004B` | `CMSG_LOGOUT_REQUEST` | C→S | gt-layout |
@@ -40,13 +45,13 @@ reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Logout response is always result u32 plus raw instant u8, exactly five body bytes; result does not select any tail. Preserve both fields, including unknown non-layout result values and noncanonical instant octets. Explicitly reviewed opcode-only messages have empty payloads, not default-valued fields. CMSG_PLAYER_LOGIN and its full GUID belong to SPEC-015, not this family.
 - Ping sequence and latency, pong sequence, and time-sync counter/timestamp retain independent integer values and widths. Do not match counters or calculate latency in codecs.
 - Initial time/speed packets assigned to this feature retain packed time and floating wire bits. Connection state, idle policy, transfer authorization, and logout timing remain caller-owned.
-- CMSG_BOOTME has an empty gtker definition and a console-command comment; verify its build/direction evidence rather than copying the server's STATUS_NEVER restriction.
+- CMSG_BOOTME's empty gtker definition and console-command comment remain source candidates, not admitted wire contracts. Native console registration/dispatch, material sender literals and receiver registration review closes the row as catalog-only / nonblocking; STATUS_NEVER alone is not the rationale.
 - CMSG_KEEP_ALIVE is opcode-only in the observed native client writer at `0x408520`; this establishes an empty body for that emitted message, not server policy or behavior for BOOTME.
 
 ## Protocol boundary
@@ -57,7 +62,7 @@ or eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
@@ -71,18 +76,52 @@ Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+[COVERAGE.md](../COVERAGE.md); registration status is not a wire-validity rule.
 
 Reviewed fixed-size contracts, exact offsets, source functions, comparison decisions,
 and 41 independent body/frame/error/source-candidate files are recorded in
-[the fixture dossier](../tests/fixtures/spec_016/README.md). Fourteen messages
-have reviewed field contracts. BOOTME console/body applicability remains open;
-its unresolved frame is not a native expectation. Native writer disassembly
+[the fixture dossier](../../tests/fixtures/spec_016/README.md). Fourteen messages
+have reviewed field contracts. BOOTME's source candidate has a reviewed
+catalog-only/nonblocking disposition; its historical synthetic frame is not a
+native expectation or part of the codec denominator. Native writer disassembly
 resolves KEEP_ALIVE as opcode-only, with exact source limits and synthetic body
 and frame fixtures in the dossier. COMPLETE_MOVIE lacks an exercised AC reader;
 the dossier records the applicable supplemental TrinityCore typed reader rather
 than claiming AC agreement.
-All local codecs and executable compatibility tests remain unimplemented.
+Fourteen reviewed codecs and executable compatibility tests are implemented.
+`tests/spec_016.rs` explicitly selects all reviewed literal bodies/frames, never
+BOOTME's historical source candidate. Tests cover independent read/write values, exact
+sizes, every strict prefix and trailing byte, catalog direction resolution,
+raw logout octets/results, rollover, scalar boundaries, float bits and arbitrary
+and structured input. Static global typed dispatch remains SPEC-068-owned;
+this slice tests directional catalog admission and separate raw framing, not a
+new family dispatch framework.
+
+Implementation review re-inspected the pinned definitions, generated
+read/write/size/direction implementations and available test sections against
+the AC functions in the dossier, plus TrinityCore's explicit COMPLETE_MOVIE
+reader. KEEP_ALIVE native instructions `0x408520–0x408562` were re-inspected.
+No new dependency, local byte engine, compression, crypto or runtime ownership
+was introduced. Fixed sizes require no wire-derived allocation/count loop;
+shared Writer reserves exact capacity, decoding borrows immutable input, and
+returned failures expose neither partial values nor partial output.
+
+[BOOTME's bounded native review](../../tests/fixtures/spec_016/native-bootme.md)
+records image/disassembly hashes, all 42 console-registration callsites
+(including both indirect-name sites), command-table contents, unknown-command
+fallback and CVar paths, logout opcode calculation, all material literal-1
+word-writer candidates, and native receiving routes. All eight initially
+unresolved handler-registration operands and separate lower-level setters were
+resolved; none registers 0001. The reference's asserted console endpoint is
+absent from the reviewed target's resolved command routes, and no concrete
+native 0001 reader/writer/capture admits another endpoint. This is a bounded
+catalog-only disposition, not proof of universal nonexistence. New concrete
+native evidence must reopen the row. Public metadata exposes
+`EvidenceStatus::ReviewedCatalogOnly`, distinct from mere absence of a gtker
+declaration; the codec stays `Unimplemented` and directional resolution does
+not claim payload support. Fuzz infrastructure and hosted CI remain unavailable;
+properties are not fuzz assurance. Local quality-gate results are recorded in
+the dossier.
 
 Source-entry locations:
 
@@ -90,12 +129,12 @@ Source-entry locations:
 - `src/server/game/Handlers/MiscHandler.cpp`
 - `src/server/game/Server/WorldSocket.cpp`
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
-Run all project quality gates, update coverage/fixture statuses, then move only
-this completed active spec to `implemented/`.
+Manual review covers every admitted message and the catalog-only disposition.
+The fixture dossier and native review retain the independent evidence and limits.
+Completion verification uses `cargo test --test spec_016 --test architecture
+--test target` and the shared `make check` gate. No reference checkout is needed
+for normal tests; no new dependencies, tooling-policy changes or runtime
+ownership were introduced.
 
 ## Source-layout candidate appendix
 
@@ -104,7 +143,7 @@ behavior. Scalars are little-endian unless framing/field evidence says
 otherwise. `mask predicate` retains the source selector names; review whether
 it tests any/all bits and its branch precedence. Optional tails and self-size
 coverage require field-specific review. Specialized types and nested records
-are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
+are indexed in [WIRE-TYPES.md](../WIRE-TYPES.md). Source constants/ranges are
 observations, not automatically valid input restrictions.
 
 ### `CMSG_BOOTME` (C→S declaration)
@@ -116,8 +155,13 @@ Rust codec/re-export: locate matching Wrath re-export/manual codec before implem
 Attached source fixture cases: 0; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
+Reference shared codec:
+`wow_world_messages/src/world/shared/cmsg_bootme_vanilla_tbc_wrath.rs`.
+Native review closes this candidate as catalog-only/nonblocking, not an empty
+local message codec. See the bounded native review linked above.
+
 ```text
-(empty payload in this reference declaration; verify native applicability)
+(empty payload in reference declaration only; no native body admitted)
 ```
 
 ### `SMSG_LOGIN_SETTIMESPEED` (S→C declaration)

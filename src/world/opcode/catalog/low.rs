@@ -2,11 +2,11 @@
 
 use super::{
     BOTH_UNREVIEWED, C2S, C2S_CANDIDATE_S2C_CATALOGUED, CATALOG_ONLY, CORRECTION, DIRECTION_REVIEW,
-    LAYOUT, OpcodeInfo, S2C, S2C_UNREVIEWED, UNRESOLVED,
+    LAYOUT, OpcodeInfo, REVIEWED_CATALOG_ONLY, S2C, S2C_UNREVIEWED, UNRESOLVED,
 };
 
 pub(super) static ENTRIES: &[OpcodeInfo] = &[
-    OpcodeInfo::native(0x0001, "CMSG_BOOTME", C2S, LAYOUT),
+    OpcodeInfo::native(0x0001, "CMSG_BOOTME", C2S, REVIEWED_CATALOG_ONLY),
     OpcodeInfo::native(0x0002, "CMSG_DBLOOKUP", C2S, LAYOUT),
     OpcodeInfo::native(0x0003, "SMSG_DBLOOKUP", S2C, CATALOG_ONLY),
     OpcodeInfo::native(0x0004, "CMSG_QUERY_OBJECT_POSITION", C2S, CATALOG_ONLY),
@@ -76,7 +76,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x003F, "SMSG_TRANSFER_PENDING", S2C, LAYOUT),
     OpcodeInfo::native(0x0040, "SMSG_TRANSFER_ABORTED", S2C, LAYOUT),
     OpcodeInfo::implemented(0x0041, "SMSG_CHARACTER_LOGIN_FAILED", S2C, LAYOUT),
-    OpcodeInfo::native(0x0042, "SMSG_LOGIN_SETTIMESPEED", S2C, LAYOUT),
+    OpcodeInfo::implemented(0x0042, "SMSG_LOGIN_SETTIMESPEED", S2C, LAYOUT),
     OpcodeInfo::native(0x0043, "SMSG_GAMETIME_UPDATE", S2C, CATALOG_ONLY),
     OpcodeInfo::native(0x0044, "CMSG_GAMETIME_SET", C2S, CATALOG_ONLY),
     OpcodeInfo::native(0x0045, "SMSG_GAMETIME_SET", S2C, CATALOG_ONLY),
@@ -84,12 +84,12 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x0047, "SMSG_GAMESPEED_SET", S2C, CATALOG_ONLY),
     OpcodeInfo::native(0x0048, "CMSG_SERVERTIME", C2S, CATALOG_ONLY),
     OpcodeInfo::native(0x0049, "SMSG_SERVERTIME", S2C, CATALOG_ONLY),
-    OpcodeInfo::native(0x004A, "CMSG_PLAYER_LOGOUT", C2S, LAYOUT),
-    OpcodeInfo::native(0x004B, "CMSG_LOGOUT_REQUEST", C2S, LAYOUT),
-    OpcodeInfo::native(0x004C, "SMSG_LOGOUT_RESPONSE", S2C, LAYOUT),
-    OpcodeInfo::native(0x004D, "SMSG_LOGOUT_COMPLETE", S2C, LAYOUT),
-    OpcodeInfo::native(0x004E, "CMSG_LOGOUT_CANCEL", C2S, LAYOUT),
-    OpcodeInfo::native(0x004F, "SMSG_LOGOUT_CANCEL_ACK", S2C, LAYOUT),
+    OpcodeInfo::implemented(0x004A, "CMSG_PLAYER_LOGOUT", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x004B, "CMSG_LOGOUT_REQUEST", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x004C, "SMSG_LOGOUT_RESPONSE", S2C, LAYOUT),
+    OpcodeInfo::implemented(0x004D, "SMSG_LOGOUT_COMPLETE", S2C, LAYOUT),
+    OpcodeInfo::implemented(0x004E, "CMSG_LOGOUT_CANCEL", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x004F, "SMSG_LOGOUT_CANCEL_ACK", S2C, LAYOUT),
     OpcodeInfo::native(0x0050, "CMSG_NAME_QUERY", C2S, LAYOUT),
     OpcodeInfo::native(0x0051, "SMSG_NAME_QUERY_RESPONSE", S2C, LAYOUT),
     OpcodeInfo::native(0x0052, "CMSG_PET_NAME_QUERY", C2S, LAYOUT),

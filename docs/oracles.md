@@ -140,6 +140,15 @@ Useful binana original-client VA locators (Windows x86 profile):
 - `OnResurrectRequest`: `006DBD00..006DBDED`.
 - `CGUnit_C__OnMonsterMove`: `0073C8E0..0073D2A0`.
 
+[SPEC-016 native endpoint review](../tests/fixtures/spec_016/native-bootme.md)
+resolves BOOTME as reviewed catalog-only/nonblocking, without a body codec:
+original console registration/dispatch, its indirect-name/fallback paths,
+material literal-1 word writers, and native receiver registrations were traced.
+It records exact image/disassembly hashes, addresses, source comparisons,
+limitations and the obligation to reopen on new concrete native evidence.
+KEEP_ALIVE's opcode-only writer is independently recorded in the same feature's
+[fixture dossier](../tests/fixtures/spec_016/README.md).
+
 Original build-12340 Windows x86 executable was extracted from Internet Archive
 item WoW_3.3.5-12340 via ZIP member/range reads, **not executed**. Local SHA-256
 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`

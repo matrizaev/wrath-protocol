@@ -12,8 +12,12 @@ compared against `opcode_to_name` and Wrath directional dispatch at
 `c649e09477528a36472f8c05baff60c0fc7db4d6`; four alternate gtker names remain
 aliases on their single AzerothCore numeric record. Direction/evidence columns
 retain the reviewed snapshot in `specs/COVERAGE.md`, including unresolved MSG
-candidates and the teleport/calendar disputes. All payload codec states remain
-unimplemented.
+candidates and the teleport/calendar disputes. Codec-state columns track actual
+later delivery: SPEC-014/015 and fourteen reviewed SPEC-016 payloads are marked
+implemented. BOOTME remains codec-free with `ReviewedCatalogOnly` evidence
+from SPEC-016's bounded native endpoint review. This differs from `CatalogOnly`,
+which merely records absence of a matching gtker declaration. Neither is codec
+coverage.
 
 `tests/spec_010.rs` compares every row against the public production catalog,
 checks each numeric slot once, checks aliases do not create duplicate names, and

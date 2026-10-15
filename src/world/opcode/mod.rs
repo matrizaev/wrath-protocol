@@ -184,6 +184,11 @@ pub enum EvidenceStatus {
     LayoutCandidate,
     /// `AzerothCore` catalog entry has no matching gtker declaration.
     CatalogOnly,
+    /// Bounded native endpoint review admits no body codec for this target.
+    ///
+    /// A reference candidate may still exist. This disposition is not payload
+    /// coverage or proof of universal nonexistence; new native evidence reopens it.
+    ReviewedCatalogOnly,
     /// Candidate payload exists, but each message direction needs review.
     DirectionReviewRequired,
     /// Known reference correction must be applied by the owning message codec.

@@ -51,8 +51,8 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x01D9, "SMSG_START_MIRROR_TIMER", S2C, LAYOUT),
     OpcodeInfo::native(0x01DA, "SMSG_PAUSE_MIRROR_TIMER", S2C, LAYOUT),
     OpcodeInfo::native(0x01DB, "SMSG_STOP_MIRROR_TIMER", S2C, LAYOUT),
-    OpcodeInfo::native(0x01DC, "CMSG_PING", C2S, LAYOUT),
-    OpcodeInfo::native(0x01DD, "SMSG_PONG", S2C, LAYOUT),
+    OpcodeInfo::implemented(0x01DC, "CMSG_PING", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x01DD, "SMSG_PONG", S2C, LAYOUT),
     OpcodeInfo::native(0x01DE, "SMSG_CLEAR_COOLDOWN", S2C, LAYOUT),
     OpcodeInfo::native(0x01DF, "SMSG_GAMEOBJECT_PAGETEXT", S2C, LAYOUT),
     OpcodeInfo::native_with_aliases(

@@ -86,8 +86,10 @@ first. It must also decide how Rustshire preserves generic decoding and
 `Unsupported` behavior for messages outside this explicit set. No spec order or
 implementation status was changed by this audit.
 
-Planning records need reconciliation before schedule decisions: the SPEC-014
-plan says its source review is complete and implementation may start, while
-`.codex/README.md` still labels it evidence-blocked. SPEC-016's summary table and
-newer narrative also disagree on remaining native gaps. This audit uses current
-coverage ownership, not those readiness summaries.
+This audit's SPEC-016 row lists nine Rustshire-referenced message types only;
+it is not the full feature inventory. Subsequent SPEC-016 implementation added
+five more admitted message codecs and closed BOOTME as reviewed
+catalog-only/nonblocking. Current implementation status and evidence live in
+[the archived spec](../../specs/implemented/SPEC-016-world-login-logout-and-liveness.md),
+[its fixture dossier](../../tests/fixtures/spec_016/README.md), and
+[bootstrap](../bootstrap.md).

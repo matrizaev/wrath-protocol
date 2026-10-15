@@ -4,3 +4,5 @@
 pub mod authentication;
 /// Character-screen and character-service message bodies.
 pub mod character;
+/// World login/logout, ping/pong, keep-alive, movie and time-sync bodies.
+pub mod liveness;

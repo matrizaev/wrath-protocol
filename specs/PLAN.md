@@ -1,10 +1,11 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-015 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-016 are implemented and archived.
 SPEC-069 is also implemented under its explicit approved out-of-order exception.
-SPEC-016 and later remain **unimplemented**. Specs describe the full work queue;
-creating them does not authorize parallel/out-of-order codecs.
+SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
+nonblocking disposition. SPEC-017–068 remain **unimplemented**. Specs describe the full work
+queue; creating them does not authorize parallel/out-of-order codecs.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
 guards and completion/CI configuration.
@@ -51,7 +52,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md) | Compression and compound packet envelopes | 3 | 0 | 0 | implemented |
 | [SPEC-014](implemented/SPEC-014-world-authentication-and-addons.md) | World authentication and addon negotiation | 4 | 0 | 0 | implemented |
 | [SPEC-015](implemented/SPEC-015-character-screen.md) | Character enumeration and character services | 25 | 0 | 0 | implemented |
-| [SPEC-016](SPEC-016-world-login-logout-and-liveness.md) | World login/logout and liveness | 15 | 0 | 0 | unimplemented |
+| [SPEC-016](implemented/SPEC-016-world-login-logout-and-liveness.md) | World login/logout and liveness | 15 | 0 | 0 | implemented: 14 codecs; BOOTME reviewed catalog-only/nonblocking |
 | [SPEC-017](SPEC-017-queries-and-template-responses.md) | Queries and template responses | 33 | 0 | 9 | unimplemented |
 | [SPEC-018](SPEC-018-movement-info.md) | Shared Wrath movement information | 0 | 0 | 0 | unimplemented |
 | [SPEC-019](SPEC-019-player-movement.md) | Player movement messages | 24 | 0 | 1 | unimplemented |

@@ -62,7 +62,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-013](spec_013/README.md) | Independent zlib vectors, compound movement boundaries, malformed streams and envelope regressions |
 | [SPEC-014](spec_014/README.md) | All 25 synthetic auth/addon literals exercised by public read/write/length/error tests; no capture claim |
 | [SPEC-015](spec_015/README.md) | Synthetic character-screen read/write literals, two-record 23-slot enumeration, result-tail branches, strict prefixes, and arbitrary-input tests; no capture claim |
-| [SPEC-016](spec_016/README.md) | Reviewed fixed-size liveness bodies/frames; KEEP_ALIVE opcode-only natively confirmed; BOOTME unresolved |
+| [SPEC-016](spec_016/README.md) | Public tests cover 14 reviewed fixed-size liveness bodies/frames; KEEP_ALIVE opcode-only natively confirmed; BOOTME reviewed catalog-only/nonblocking, no codec |
 | [SPEC-018](spec_018/README.md) | Native bidirectional MovementInfo layout evidence; jump sine/cosine names unresolved and independent tests pending |
 | [SPEC-021](spec_021/README.md) | Native packed/full count-zero and smooth count-zero reader shapes; AC validated sender excludes smooth zero; native server writer unknown |
 | [SPEC-022](spec_022/README.md) | Native worldport writer and S→C `0x00C5` teleport witness; C→S candidate remains unresolved; AC 24-byte reader divergence retained |
