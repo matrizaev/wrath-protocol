@@ -64,12 +64,19 @@ links.
 
 Implementation agent must end response with exactly
 `SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW` or
-`SPEC_LOOP_IMPLEMENTATION=BLOCKED`. It gets file/search tools, not shell,
-MCP, or extensions, so it cannot run Git commands or commit. Script runs
-`cargo test --test spec_NNN` and `make check`; failed checks feed next repair
-pass. Reviewer gets read-only tools and full staged patch in prompt. Script
-stages changes before review, snapshots Git state, and refuses commit if reviewer
-or other process changes that state.
+`SPEC_LOOP_IMPLEMENTATION=BLOCKED`. It receives all configured Pi tools and
+commands, including shell, MCP, extensions, skills, and prompt templates, to
+research and complete the spec. Before reporting an evidence blocker, it must
+investigate the available upstream/native sources and record its findings. It
+must not mutate the Git index, history, or remotes, stage, or commit; the script
+owns staging and commit after review. Script runs `cargo test --test spec_NNN`
+and `make check`; failed checks feed the next repair pass. Reviewer runs with
+the same configured Pi tool/resource defaults and receives the full staged
+patch. Its prompt directs it to use commands and resources for read-only review
+without editing files or mutating Git/upstream state. Script snapshots Git state
+before review and refuses to commit if the reviewer or another process changes
+it. No explicit tool allowlist or tool-disable flags are passed to either Pi
+process; effective defaults still follow Pi configuration.
 
 Reviewer must end with exactly `SPEC_LOOP_REVIEW=ISSUES` or
 `SPEC_LOOP_REVIEW=NO_ISSUES`. Missing or malformed markers fail closed. Findings

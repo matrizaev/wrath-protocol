@@ -295,13 +295,28 @@ Read and follow AGENTS.md, specs/README.md, the active spec, its .codex plan,
 .codex/IMPLEMENTATION-CONTRACT.md, .codex/EVIDENCE-BLOCKERS.md,
 docs/architecture.md, docs/bootstrap.md, docs/oracles.md, and
 specs/KNOWN-ORACLE-BUGS.md as applicable. Follow every project instruction and
-spec acceptance gate. If needed and available, research the read-only reference
-checkouts under .upstream/ to resolve spec blockers. Follow docs/oracles.md:
-record exact revisions, source locations, findings, and required evidence in
-the active spec. If a material gate remains unresolved, report BLOCKED rather
-than guessing. Implement only this active spec; do not implement later
-specs or weaken checks. Do not commit or run shell commands. This Pi process has
-file and search tools only; the script runs the required tests and quality gate.
+spec acceptance gate. Before returning BLOCKED, investigate open evidence rows;
+a plan's candidate or catalog-only label is not by itself a blocker. For each
+admitted message, direction, and conditional layout, inspect
+.upstream/wow_messages and .upstream/azerothcore-wotlk. Inspect
+.upstream/native-12340 when native applicability or an oracle gap remains
+unclear. Use all configured Pi tools and commands, including MCP, extensions,
+skills, and prompt templates, when useful for research, implementation, and
+focused checks. For
+catalog-only rows, apply the reviewed disposition allowed by specs/CONTRACT.md
+when supported; do not treat them as automatic permanent blockers or infer
+nonexistence from missing handlers. Follow docs/oracles.md and
+specs/KNOWN-ORACLE-BUGS.md. Record actual revisions, exact paths/functions,
+cross-source findings, dispositions, and independent fixture IDs in the active
+spec and coverage status. Report BLOCKED only after this investigation if a
+specific material evidence gap or conflict remains; state what was searched and
+what remains unresolved rather than guessing. Implement only this active spec;
+do not implement later specs or weaken checks. Do not use Git commands that
+mutate the repository worktree, index, history, or remotes; read-only Git
+inspection is allowed. Do not modify upstream checkouts. The script owns staging
+and commit after independent review. Use appropriate tools for code and
+documentation changes and shell commands for the required spec archive move.
+The script runs the required quality gate after this pass.
 
 Complete implementation and required documentation/status updates. Archive a
 completed spec by moving its file into specs/implemented/ and deleting its old
@@ -330,13 +345,28 @@ Implementation plan: ${plan_file}
 Read and follow AGENTS.md, specs/README.md, the active spec, its .codex plan,
 .codex/IMPLEMENTATION-CONTRACT.md, .codex/EVIDENCE-BLOCKERS.md,
 docs/architecture.md, docs/bootstrap.md, docs/oracles.md, and
-specs/KNOWN-ORACLE-BUGS.md as applicable. If needed and available, research the
-read-only reference checkouts under .upstream/ to resolve spec blockers. Follow
-docs/oracles.md: record exact revisions, source locations, findings, and
-required evidence in the active spec. If a material gate remains unresolved,
-report BLOCKED rather than guessing. Address every finding below. Do not
-expand scope, weaken checks, commit, or run shell commands. The script runs the
-required tests and quality gate after this pass.
+specs/KNOWN-ORACLE-BUGS.md as applicable. Before returning BLOCKED, investigate
+open evidence rows; a plan's candidate or catalog-only label is not by itself a
+blocker. For each admitted message, direction, and conditional layout, inspect
+.upstream/wow_messages and .upstream/azerothcore-wotlk. Inspect
+.upstream/native-12340 when native applicability or an oracle gap remains
+unclear. Use all configured Pi tools and commands, including MCP, extensions,
+skills, and prompt templates, when useful for research, implementation, and
+focused checks. For
+catalog-only rows, apply the reviewed disposition allowed by specs/CONTRACT.md
+when supported; do not treat them as automatic permanent blockers or infer
+nonexistence from missing handlers. Follow docs/oracles.md and
+specs/KNOWN-ORACLE-BUGS.md. Record actual revisions, exact paths/functions,
+cross-source findings, dispositions, and independent fixture IDs in the active
+spec and coverage status. Report BLOCKED only after this investigation if a
+specific material evidence gap or conflict remains; state what was searched and
+what remains unresolved rather than guessing. Address every finding below. Do
+not expand scope or weaken checks. Do not use Git commands that mutate the
+repository worktree, index, history, or remotes; read-only Git inspection is
+allowed. Do not modify upstream checkouts. The script owns staging and commit
+after independent review. Use appropriate tools for code and documentation
+changes and shell commands for the required spec archive move. The script runs
+the required quality gate after this pass.
 
 If a material gate prevents safe completion, explain it and finish with this
 exact final line:
@@ -383,8 +413,11 @@ Automated checks: ${check_result}
 Review complete patch below, plus changed files and relevant surrounding
 code/spec/plan. Apply AGENTS.md, specs/README.md,
 .codex/IMPLEMENTATION-CONTRACT.md, docs/architecture.md, docs/bootstrap.md,
-docs/oracles.md, and specs/KNOWN-ORACLE-BUGS.md as applicable. Do not edit
-files, run commands, commit, or treat implementer claims as proof. For an archive
+docs/oracles.md, and specs/KNOWN-ORACLE-BUGS.md as applicable. Use configured
+Pi tools and commands, including MCP, extensions, skills, and prompt templates,
+for independent inspection, source research, and read-only validation. Do not
+edit files, alter the Git index/history/remotes, stage, commit, or modify
+upstream checkouts. Do not treat implementer claims as proof. For an archive
 transition, search the repository for inbound links/references to the former
 root-level spec path; verify all targets now use the archived path and relative
 URLs resolve. Report stale references as actionable issues. Report concrete
@@ -444,7 +477,7 @@ while true; do
 
         head_before_implementation=$(git rev-parse HEAD)
         printf '\n--- Implementation pass %s ---\n' "$iteration"
-        run_pi "$implementation_log" "$implementation_prompt" --no-mcp --no-extensions --no-skills --no-prompt-templates --tools read,grep,find,ls,edit,write
+        run_pi "$implementation_log" "$implementation_prompt"
         head_after_implementation=$(git rev-parse HEAD)
         if [[ "$head_before_implementation" != "$head_after_implementation" ]]; then
             printf 'Implementation process changed Git HEAD; stopping before review.\n' >&2
@@ -510,7 +543,7 @@ while true; do
 
         head_before_review=$(git rev-parse HEAD)
         printf '\n--- Independent review pass %s (read-only) ---\n' "$iteration"
-        run_pi "$review_log" "$review_prompt" --no-mcp --no-extensions --no-skills --no-prompt-templates --tools read,grep,find,ls
+        run_pi "$review_log" "$review_prompt"
         head_after_review=$(git rev-parse HEAD)
         status_after_review=$(git status --porcelain=v1 --untracked-files=all)
         git diff --no-ext-diff --no-color --binary HEAD -- >"$temp_dir/post-review.patch"
