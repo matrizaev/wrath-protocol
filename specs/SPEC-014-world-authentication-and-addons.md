@@ -3,8 +3,8 @@
 Status: unimplemented.
 
 **Planning/evidence status:** two-source and native review recorded; 24 synthetic
-literals drafted. Public regression/error matrix still blocks implementation and
-compatibility claims.
+literals drafted. Public regression/error matrix is required implementation
+work and completion criteria, not a prerequisite to starting implementation.
 
 Prerequisites: [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md). Numeric implementation order still applies.
 
@@ -71,8 +71,9 @@ Reviewed reference locations; exact findings and native addresses follow in the 
 
 Two-source/native source review and field decisions are recorded below. The
 [fixture dossier](../tests/fixtures/spec_014/README.md) contains 24 synthetic
-literal candidates; public exact-byte/error regressions remain required before
-implementation. Do not declare coverage from round trips or opaque forwarding.
+literal candidates. Build and run public exact-byte/error regressions alongside
+the codecs; all acceptance cases must pass before marking this spec complete.
+Do not declare coverage from round trips or opaque forwarding.
 Run all project quality gates, update coverage/fixture statuses, then move only
 this completed active spec to `implemented/`.
 
