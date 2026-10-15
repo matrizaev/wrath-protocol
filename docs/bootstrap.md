@@ -4,10 +4,10 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-014 are implemented and archived. SPEC-069 is
-also complete under its explicit order exception; SPEC-015 is next in numeric
-order after SPEC-014 authentication/addon completion. This page is implementation status,
-not a new protocol feature or order.
+reuse them. SPEC-001 through SPEC-015 are implemented and archived. SPEC-069 is
+also complete under its explicit order exception. Hosted CI and fuzz assurance
+remain unavailable. This page is implementation status, not a new protocol
+feature or order.
 
 [Current SPEC-001–009 handoff](evidence/spec-001-009-readiness.md) records
 reviewed research contracts/fixtures; this page records subsequent
@@ -39,18 +39,25 @@ first actual decoder-test use, not speculative dependencies in this bootstrap.
 | SPEC-012 Wrath header cryptography | `crypto::header`, `world::framing::encrypted` | Public wow_srp proof transitions; redacted role-specific halves; prepare-before-encrypt sealing; fixed-storage incremental decrypt progress; header-only crypto and terminal malformed-header errors |
 | SPEC-013 compression/envelopes | `compression`, `world::envelope` | Implemented bounded pure-Rust zlib and typed outer boundaries for compressed update/movement bodies; nested child bodies remain owned by their message specs |
 | SPEC-014 world authentication/addons | `world::messages::authentication` | Typed challenge, validated auth session with typed compressed addons, result-specific auth response, and contextual addon/banned records; catalog status implemented |
+| SPEC-015 character enumeration and services | `world::messages::character` | 22 admitted per-message codecs, 28 independent synthetic fixtures, passing focused public tests and local quality gates; archived |
 | SPEC-069 login account credentials (approved out-of-order slice) | `crypto::login` | Canonical usernames; randomized verifier provisioning; borrowed verifier/salt and fixed challenge parameter observations |
 
 SPEC-013 compression/envelope implementation is complete at envelope layer.
 Typed object-update and movement child payloads remain owned by later specs.
 SPEC-014 implements all four owned authentication/addon payload codecs and
 public exact-byte/error/property tests in `tests/spec_014.rs`. Its authentication
-compression routes through `world::envelope`; local `make check` passes. SPEC-015
-is next and its per-message two-source/native review plus catalog dispositions
-are complete, including three reviewed catalog-only/nonblocking dispositions;
-those rows remain visible in coverage but require no codecs. Codec implementation,
-independent fixtures, and acceptance tests remain. Hosted CI has not run; decoder
-fuzz infrastructure remains unavailable.
+compression routes through `world::envelope`; local `make check` passed before
+SPEC-015 changes. SPEC-015 now has per-message semantic modules for all 22
+admitted bodies, 28 independent synthetic fixtures, and passing focused public
+tests (`cargo test --test spec_015`). ORACLE-015 preserves creation's raw outfit
+byte instead of imposing the oracle's zero constant. Added structured nested
+properties, exhaustive result/outfit selectors, malformed names/equipment, and
+opcode/direction/frame checks. The three catalog-only/nonblocking rows
+remain codec-free; `0x01E7` has an exact empty-body codec with native
+trailing-byte behavior unknown. Format, all-target/all-feature Clippy, all-feature
+tests/doctests, architecture tests, warning-denied rustdoc, and `make check` all
+pass locally. Hosted CI has not run; decoder fuzz infrastructure remains
+unavailable.
 SPEC-011 framing and
 SPEC-012 header crypto are complete and archived; build-12340 client disassembly
 confirms nonminimal extended server-header acceptance. The world opcode catalog
@@ -195,15 +202,15 @@ Local tests include 13 architecture checks, one fixed-target test, 19 SPEC-001,
 12 SPEC-008 adapter unit tests, 2 SPEC-008 public integration tests, 16
 SPEC-009 public primitive tests, 8 SPEC-010 public catalog tests, 12 SPEC-011
 public framing tests, 11 SPEC-012 public header-crypto/framing tests, 10 SPEC-013
-public zlib/envelope tests, 17 SPEC-014 public auth/addon tests, and 10 SPEC-069
-public credential API tests. SPEC-001–014 and SPEC-069 are archived. SPEC-013
-local gate results are recorded below; SPEC-014 `make check` now passes locally.
-SPEC-069 tests cover canonicalization, credential validation, storage byte
-transfer, challenge parameters, repeated role exchanges, failure mapping,
-redacted diagnostics, and arbitrary/structured canonical-name properties.
-`make check` passes nightly formatting, all-target/all-feature Clippy,
-tests/doctests (including architecture checks), and warning-denied rustdoc for
-the current tree. The previous external SPEC-014 run failed at the architecture
-check; the corrected envelope-layer integration has since passed the local full
-gate. Hosted CI has not run. SPEC-013 and SPEC-014 arbitrary-input properties
-are not fuzz assurance; fuzz infrastructure is absent.
+public zlib/envelope tests, 17 SPEC-014 public auth/addon tests, 10 SPEC-069
+public credential API tests, and 15 SPEC-015 public character-screen fixture/property
+tests. SPEC-001–015 and SPEC-069 are archived. SPEC-013 local gate results are
+recorded below; SPEC-014 and SPEC-015 `make check` pass locally. SPEC-069 tests
+cover canonicalization, credential validation, storage byte transfer, challenge
+parameters, repeated role exchanges, failure mapping, redacted diagnostics, and
+arbitrary/structured canonical-name properties. SPEC-015 also passed nightly
+formatting, all-target/all-feature Clippy, all-feature tests/doctests (including
+13 architecture checks), and warning-denied rustdoc. The previous external
+SPEC-014 run failed at the architecture check; the corrected envelope-layer
+integration has since passed the local full gate. Hosted CI has not run.
+Arbitrary-input properties are not fuzz assurance; fuzz infrastructure is absent.

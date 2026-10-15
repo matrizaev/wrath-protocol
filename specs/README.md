@@ -11,10 +11,15 @@ Every protocol behavior change starts with a numbered spec in this directory.
 - [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md): exact protocol-8/Wrath codec re-exports and 429 non-null receiver method locators.
 - [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md): confirmed corrections, independent regression bodies and unresolved discrepancies. Review before implementing; corrected field tables override faulty source candidates.
 
-**SPEC-001 through SPEC-014 are implemented and archived. SPEC-069 is also
+**SPEC-001 through SPEC-015 are implemented and archived. SPEC-069 is also
 implemented and archived under its explicitly approved out-of-order exception.
-SPEC-015 is next in numeric order; `SMSG_MULTIPLE_PACKETS` (`0x04CD`) belongs
-to SPEC-068 because its unlength-delimited children require full typed dispatch.
+SPEC-016 is next in numeric order; its BOOTME applicability questions remain an
+evidence blocker. SPEC-015's per-message codecs, independent fixtures, focused
+tests, and local quality gates are recorded in
+[its archived spec](implemented/SPEC-015-character-screen.md) and
+[fixture dossier](../tests/fixtures/spec_015/README.md). `SMSG_MULTIPLE_PACKETS`
+(`0x04CD`) belongs to SPEC-068 because its unlength-delimited children require
+full typed dispatch.
 ORACLE-013 records native correction to the gtker compressed-movement reader.
 SPEC-011's
 native nonminimal-header acceptance evidence and quality gates are recorded in

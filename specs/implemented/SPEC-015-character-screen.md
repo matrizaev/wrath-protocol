@@ -1,14 +1,15 @@
 # SPEC-015: Character enumeration and character services
 
-Status: unimplemented; ready for implementation in numeric order.
+Status: implemented and archived.
 
 **Planning/evidence status:** per-message two-source/native review is complete.
 Three reviewed catalog-only/nonblocking rows stay in catalog metadata but are
-excluded from codec implementation; remaining 22 admitted rows are unlocked for
-implementation. Independent public fixtures, codecs, acceptance tests, and quality
-gates remain. This is not a claim of completed codec compatibility.
+excluded from codec implementation; remaining 22 admitted rows have per-message
+codecs and independent fixtures. Focused acceptance tests and all local quality
+gates pass. Hosted CI and fuzz assurance remain unavailable; static/native
+source evidence is not a packet capture or interoperability claim.
 
-Prerequisites: [SPEC-009](implemented/SPEC-009-wire-primitives-and-bounds.md), [SPEC-010](implemented/SPEC-010-world-opcode-catalogs.md), [SPEC-011](implemented/SPEC-011-world-framing.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-009](SPEC-009-wire-primitives-and-bounds.md), [SPEC-010](SPEC-010-world-opcode-catalogs.md), [SPEC-011](SPEC-011-world-framing.md). Numeric implementation order still applies.
 
 ## Goal
 
@@ -18,7 +19,7 @@ Cover character-screen requests, results, enumeration records, and appearance/na
 
 Track the following 25 world opcode slots. Implement codecs for admitted wire
 messages in every independently evidenced direction. Three rows have reviewed
-catalog-only/nonblocking dispositions under [CONTRACT.md](CONTRACT.md): retain
+catalog-only/nonblocking dispositions under [CONTRACT.md](../CONTRACT.md): retain
 catalog metadata, but do not implement payload types/codecs or add packet fixtures.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
@@ -51,16 +52,16 @@ catalog metadata, but do not implement payload types/codecs or add packet fixtur
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. The declined-name
-request/result pair (`0x0419`/`0x041A`) belongs to [SPEC-043](SPEC-043-social-contacts-and-who.md), not this 25-slot scope. No production reference-code dependency or ongoing source generator.
+request/result pair (`0x0419`/`0x041A`) belongs to [SPEC-043](../SPEC-043-social-contacts-and-who.md), not this 25-slot scope. No production reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Character enumeration uses a `u8` record count, full GUIDs, name/appearance/class/race fields, positions/maps, character flags, pet fields, and exactly 23 Wrath equipment records. Check count feasibility against remaining bytes before allocation/iteration; do not adopt the client UI's 10-character display limit as wire validity. Character flags remain masks.
 - Creation/delete/rename/customize/race/faction replies have result-dependent payloads. Distinguish absent character data on failure from a valid empty string or zero GUID.
-- Equipment records are exactly `display_id:u32, inventory_type:u8, enchantment:u32`; native reader shows no reserved bytes. Preserve record order. Preserve raw race/class/style identifiers where they do not select an unknown layout.
+- Equipment records are exactly `display_id:u32, inventory_type:u8, enchantment:u32`; native reader shows no reserved bytes. Preserve record order. Preserve raw race/class/style identifiers where they do not select an unknown layout. Creation's outfit ID is also a raw `u8`, not a required zero constant (ORACLE-015).
 - Do not enforce name availability, race/class eligibility, paid-service entitlement, or character-count policy. Retain catalog labels without inventing codecs. A reviewed catalog-only/nonblocking disposition follows the bounded evidence policy in `CONTRACT.md`; it closes implementation scope without asserting that custom servers cannot reuse an opcode.
 
 ## Protocol boundary
@@ -71,7 +72,7 @@ or eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md) to admitted
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md) to admitted
 wire messages only: literal independent read/write fixtures, exact sizes, all
 conditional shapes, truncation, malformed input, unknown-value behavior and
 direction checks. The three catalog-only/nonblocking rows remain covered by the
@@ -87,7 +88,7 @@ Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+[COVERAGE.md](../COVERAGE.md); registration status is not a wire-validity rule.
 
 Additional AzerothCore sources reviewed alongside per-message locators below:
 
@@ -121,10 +122,10 @@ Disassembly target: unmodified build-12340 Windows 386 client, SHA-256
 with `llvm-objdump` 18.1.3 against the `3.3.5a-windows-386` Binana profile.
 These are static-client findings, not packet captures. Full searchable `.text`
 and message extraction indexes are in the local, gitignored
-`.upstream/native-12340/` cache ([README](../.upstream/native-12340/README.md),
-[manifest](../.upstream/native-12340/manifest.json)); these links work only in
+`.upstream/native-12340/` cache ([README](../../.upstream/native-12340/README.md),
+[manifest](../../.upstream/native-12340/manifest.json)); these links work only in
 checkouts with the local cache. See the [tracked native evidence
-dossier](../docs/evidence/login-native-12340.md) for identity and limitations.
+dossier](../../docs/evidence/login-native-12340.md) for identity and limitations.
 Literal/index matches remain candidates, not wire proof.
 
 - `0x01E7 SMSG_INVALID_PROMOTION_CODE`: native dispatch registration at
@@ -159,12 +160,31 @@ Literal/index matches remain candidates, not wire proof.
 The profile/model decisions are reviewed catalog-only/nonblocking dispositions
 under `CONTRACT.md`, not claims that third-party servers cannot reuse these
 opcodes. All three no-codec dispositions and per-message two-source/native reviews
-are complete; no evidence blocker remains for SPEC-015 implementation. The
-`0x01E7` empty-body candidate is a separate admitted codec row with unknown native
-trailing-byte behavior. Independent fixtures and codec acceptance remain
-implementation gates.
+are complete; no evidence blocker remains for SPEC-015. The `0x01E7` empty-body
+contract is a separate admitted codec row with unknown native trailing-byte
+behavior. Independent fixtures, focused codec acceptance tests, and all local
+quality gates pass.
 
 Additional native layout findings relevant to field-table evidence:
+
+- **ORACLE-015 / creation outfit correction:** pinned wow_messages
+  `cmsg_char_create.wowm:46–59` specifies `outfit_id = 0`;
+  `world/wrath/cmsg_char_create.rs::{read_inner,write_into_vec,size}` reads and
+  discards that byte, always writes zero, and includes its byte in size. No
+  Wrath source fixture exists (the file's earlier fixture is Vanilla).
+  AzerothCore `WorldSession::HandleCharCreateOpcode`
+  (`CharacterHandler.cpp:275–288`) reads `CharacterCreateInfo::OutfitId` as raw
+  `uint8` (`WorldSession.h:362`), without a constant check. Native
+  `ClientServices__RequestCharacterCreate` (`0x006B1620–0x006B1785`) serializes
+  nine bytes from input offsets `+0x30..+0x38`. Specifically,
+  `0x006B173F–0x006B1747` loads outfit from `+0x38` and passes it to byte writer
+  `0x0047AFE0`; it does not substitute zero. Decision: preserve the full outfit
+  byte; zero defaults/UI choices do not establish wire validity. Independent
+  `S015-0036-CS-CMSG_CHAR_CREATE-RAW-OUTFIT` (11 bytes, outfit `A5`) and named
+  `char_create_preserves_nonzero_outfit_instead_of_treating_it_as_reserved`
+  regression cover literal reads/writes, all 256 outfit bytes, prefixes and
+  tails. This corrects the initial local constant rejection and oracle's lossy
+  model; it does not claim normal UI use of every synthetic outfit value.
 
 - `ClientConnection__HandleCharEnum` (`0x00464C10–0x00464F4D`) reads a `u8`
   character count, full `u64` GUID, NUL-terminated name, nine `u8` identity /
@@ -202,10 +222,10 @@ Additional native layout findings relevant to field-table evidence:
 
 Per-message two-source review of matching source declarations/codecs/helpers/tests,
 AzerothCore readers/writers, and applicable native evidence is complete and
-recorded above. Create independent expected-byte fixtures through implementation;
-do not declare coverage from round trips or opaque forwarding. Run all project
-quality gates, update coverage/fixture statuses, then move only this completed
-active spec to `implemented/`.
+recorded above. Independent expected-byte fixtures and public codec tests are
+complete; coverage and fixture statuses are updated. The focused SPEC-015 suite,
+architecture tests, and full `make check` pass locally. Hosted CI has not run and
+fuzz infrastructure is unavailable; neither is claimed as passing.
 
 ### Systematic cached-client route trace
 
@@ -213,7 +233,7 @@ Manually followed all 25 SPEC-015 opcode rows through native client send
 construction or receive registration/dispatch/body access, where a route exists.
 This supplements, but does not replace, two-source wire review. Addresses refer
 to the full `.text` disassembly and the cached
-[`ClientConnection` vtable excerpt](../.upstream/native-12340/clientconnection-vtable.txt).
+[`ClientConnection` vtable excerpt](../../.upstream/native-12340/clientconnection-vtable.txt).
 Static paths establish client behavior only; they are not captures and do not
 prove server interoperability, trailing-byte rejection, or wire validity for
 catalog-only names.
@@ -261,12 +281,60 @@ catalog-only/nonblocking under the bounded policy; they remain visible in catalo
 coverage and are excluded from codec implementation. Custom-server reuse remains
 outside this disposition.
 
+### Implementation progress
+
+Added public typed codecs in `src/world/messages/character/`, using the shared
+checked reader/writer and `WireCString`, `Guid`, and lossless float-bit values.
+The enumeration list derives its `u8` count from its vector, checks minimum
+record feasibility before reserving, and retains exactly 23 ordered equipment
+records. Service response constructors require a success tail exactly when the
+raw result byte is zero. Three reviewed catalog-only rows remain codec-free;
+`0x01E7` uses the admitted exact-empty-body contract without asserting native
+tail behavior.
+
+Added 28 independent synthetic literal bodies under
+`tests/fixtures/spec_015/`, including all directions, empty/two-record
+enumeration, success/failure tails, a zero-GUID/empty-name selected tail, high
+GUIDs, combined flag bits, raw float words, and all 46 distinct equipment
+records. Public acceptance/property tests are in `tests/spec_015.rs`; fixture
+manifest/status and the 22 catalog codec states were updated. No capture or
+oracle-encoder output is claimed. The fixture IDs and lengths are listed in
+`tests/fixtures/spec_015/README.md`.
+
+Each admitted message codec lives in its concise semantic module under
+`src/world/messages/character/`; the facade re-exports public message and data
+types. Request and success-tail value bundles remain distinct where their wire
+field orders differ. Public tests cover independent constructed writes, literal
+reads, exact lengths, strict-prefix/trailing-byte rejection, boundaries, and
+arbitrary input. `cargo +nightly fmt --all --check`,
+`cargo clippy --all-targets --all-features -- -D warnings`,
+`cargo test --all-features`, warning-denied rustdoc, architecture tests, and
+`make check` all pass locally. Hosted CI has not run; fuzz infrastructure is
+unavailable.
+
+### Implementation review against the plan
+
+Review corrected creation's lossy outfit constant (ORACLE-015), removed its
+unused constant-error variant, and documented exact per-message size/boundary
+and failure-effect contracts on the public facade. No new dependencies or byte
+engine were added; reviewed catalog-only rows remain codec-free.
+
+`tests/spec_015.rs` now has 15 public tests and 28 independent fixtures. Added
+structured properties reach nested enumeration records, all equipment entries,
+raw non-UTF-8 names, service success tails and distinct request/reply orders.
+Deterministic coverage includes every result byte with both constructor tail
+presences, every outfit byte, missing terminators, missing/extra equipment,
+all decoded enumeration fields, positive empty-message reads, exact opcode
+values/widths, wrong directions, and frame lengths (including extended framing
+at the 255-character boundary). These supplement, not replace, literal fixtures
+and arbitrary-byte tests. Fuzz/hosted-CI gaps remain unchanged.
+
 ## Reviewed source-layout contracts
 
 Field order below records the completed per-message source review. Scalars are
 little-endian unless framing/field evidence says otherwise. `mask predicate`
 retains the reviewed source selector names and branch precedence. Specialized
-types and nested records are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source
+types and nested records are indexed in [WIRE-TYPES.md](../WIRE-TYPES.md). Source
 constants/ranges remain observations, not automatically valid input restrictions.
 
 ### `CMSG_CHAR_CREATE` (C→S declaration)
@@ -288,7 +356,7 @@ face: u8
 hair_style: u8
 hair_color: u8
 facial_hair: u8
-outfit_id: u8; reference constant 0
+outfit_id: u8; raw byte (reference constant 0 overridden by ORACLE-015)
 ```
 
 ### `CMSG_CHAR_ENUM` (C→S declaration)

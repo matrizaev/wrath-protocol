@@ -209,6 +209,40 @@ The pinned Wrath declarations/codecs are incomplete for exercised build-12340 be
 
 Native image provenance: build-12340 client SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`; radare2 5.5.0. AzerothCore revision `015976f5298ad374c4e6f8a8d22665946cb4ec32`; wow_messages revision `c649e09477528a36472f8c05baff60c0fc7db4d6`. Disassembly/source observations are not execution or packet captures. [Twenty-five synthetic literals](../tests/fixtures/spec_014/README.md) are exercised by public tests in [`tests/spec_014.rs`](../tests/spec_014.rs), covering independent reads/writes, exact lengths, result and selector branches, raw bytes, prefix/trailing errors, count feasibility, string/compression boundaries, caller output limits and arbitrary input. These are not captures. Local `make check` passes formatting, Clippy, all tests/doctests (including architecture checks), and warning-denied rustdoc. Hosted CI has not run; no fuzz assurance is claimed.
 
+## ORACLE-015: Character creation outfit byte is not constant
+
+Owner: [SPEC-015](implemented/SPEC-015-character-screen.md). Local codec and
+named public regression are implemented. Mandatory pins: wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`, AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`.
+
+- `world/character_screen/cmsg_char_create.wowm:46–59` specifies `outfit_id = 0`.
+  Generated `world/wrath/cmsg_char_create.rs::{read_inner,write_into_vec,size}`
+  reads/discards the byte, writes constant zero and accounts for one byte. No
+  Wrath fixture is attached; the earlier declaration's fixture is Vanilla.
+- AC `WorldSession::HandleCharCreateOpcode`, `CharacterHandler.cpp:275–288`,
+  reads raw `CharacterCreateInfo::OutfitId`, declared `uint8` in
+  `Server/WorldSession.h:362`. No wire constant validation occurs.
+- Original build-12340 `ClientServices__RequestCharacterCreate`
+  (`0x006B1620–0x006B1785`) serializes input bytes `+0x30..+0x38`; instructions
+  `0x006B173F–0x006B1747` load outfit from `+0x38` and call byte writer
+  `0x0047AFE0`, without substituting zero. Client SHA-256
+  `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`;
+  static instruction review, not capture/execution evidence.
+
+Preserve raw outfit `u8`; UI/default choices are not wire constraints. Independent
+`S015-0036-CS-CMSG_CHAR_CREATE-RAW-OUTFIT`, 11 body bytes:
+
+```text
+58 00 fe fd fc fb fa f9 f8 f7 a5
+```
+
+Named `char_create_preserves_nonzero_outfit_instead_of_treating_it_as_reserved`
+in `tests/spec_015.rs` asserts independent reads/writes, exact length, every
+prefix/tail failure, and all 256 outfit bytes. This also fixes the initial local
+codec's unsupported constant rejection. Values are synthetic, not a claim that
+normal native UI emits every outfit byte. [Fixture dossier](../tests/fixtures/spec_015/README.md).
+
 ## ORACLE-018: MovementInfo fall-time type and jump-slot labels
 
 Owner: [SPEC-018](SPEC-018-movement-info.md). Local codec and regressions are
