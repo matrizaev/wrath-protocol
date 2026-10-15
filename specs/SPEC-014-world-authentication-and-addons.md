@@ -2,8 +2,8 @@
 
 Status: unimplemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** two-source and native review recorded; independent
+fixture/error matrix still blocks implementation and compatibility claims.
 
 Prerequisites: [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md). Numeric implementation order still applies.
 
@@ -18,10 +18,10 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x01EC` | `SMSG_AUTH_CHALLENGE` | S→C | gt-layout |
-| `0x01ED` | `CMSG_AUTH_SESSION` | C→S | gt-layout |
-| `0x01EE` | `SMSG_AUTH_RESPONSE` | S→C | gt-layout |
-| `0x02EF` | `SMSG_ADDON_INFO` | S→C | gt-layout |
+| `0x01EC` | `SMSG_AUTH_CHALLENGE` | S→C | wowm + AC 40-byte form; native client reviewed; fixture pending |
+| `0x01ED` | `CMSG_AUTH_SESSION` | C→S | wowm + AC reader + native writer; fixture pending |
+| `0x01EE` | `SMSG_AUTH_RESPONSE` | S→C | native reader + AC writers; reference mismatch; fixture pending |
+| `0x02EF` | `SMSG_ADDON_INFO` | S→C | wowm mismatch; native reader + AC writer; contextual count; fixture pending |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -34,8 +34,8 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 
 - SMSG_AUTH_CHALLENGE includes the Wrath challenge fields and seeds, not the shorter older-build packet. CMSG_AUTH_SESSION includes build, server IDs/type, NUL-terminated account, client seed, region/battlegroup/realm, u64 DoS response, proof[20], and the compressed addon tail.
 - Reject a client-build field different from 12340 at the validated build boundary. Preserve other IDs, unknown fields, and account bytes according to the field contract; account normalization is only an explicit crypto operation.
-- SMSG_AUTH_RESPONSE has result-specific success, queue, and failure layouts. Queue-related fields are selected by the actual result, not appended to every response.
-- Decode and encode addon count/records, their flags/CRC fields and optional public-key/ban-list data as required by Wrath. The aggregate addon tail is not counted as implemented when exposed only as uninterpreted compressed bytes.
+- SMSG_AUTH_RESPONSE has result-specific success and queue layouts. Native selects queue fields only for AUTH_WAIT_QUEUE; AC's AUTH_SYSTEM_ERROR writer also emits a 15-byte ignored extension, preserved as observed output fields without assigning native semantics.
+- Decode and encode addon count/records, their flags/CRC fields and optional public-key/ban-list data as required by Wrath. Preserve addon names and optional URL as NUL-terminated byte strings, not application UTF-8. The aggregate addon tail is not counted as implemented when exposed only as uninterpreted compressed bytes.
 - Use SPEC-012 for the world proof/header-crypto boundary and SPEC-013 for bounded compression. No addon trust policy, account database, or session orchestration.
 
 ## Protocol boundary
@@ -50,8 +50,8 @@ Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
-- Independent fixtures cover all auth-result layout shapes, queued response with a nonzero position, wrong build, and auth errors after crypto activation.
-- Use zero and multiple addons with distinct names/CRC values; test conditional addon-key blocks, a truncated compressed tail, count mismatches, and output limits.
+- Independent fixtures cover all auth-result layouts, raw unknown results, queued response with a nonzero position, AUTH_SYSTEM_ERROR extension, wrong build, and compressed addon-size boundaries. Header encryption cases belong to SPEC-012.
+- Use zero and multiple addons with distinct names/CRC values; test key and URL selector branches, 255-byte URL boundary, banned records, truncated compressed tails, contextual/count mismatches, and caller-selected output limits.
 - Check plaintext challenge/auth-session framing independently of encrypted response fixtures.
 
 ## Evidence and completion gate
@@ -62,7 +62,7 @@ Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
 [COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+Reviewed reference locations; exact findings and native addresses follow in the source-review section:
 
 - `src/server/game/Server/WorldSocket.cpp: Start, HandleAuthSession`
 - `src/server/game/Handlers/AddonHandler.cpp`
@@ -74,6 +74,122 @@ tables and independent expected bytes. Resolve every blocker and native-build
 discrepancy. Do not declare coverage from round trips or opaque forwarding.
 Run all project quality gates, update coverage/fixture statuses, then move only
 this completed active spec to `implemented/`.
+
+## Reviewed source findings (override candidate layouts below)
+
+This section records research closure, not codec implementation or packet-capture
+claims. Pinned sources: wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`;
+AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`. Native client image is
+build 12340, SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`, reviewed
+with radare2 5.5.0. These observations are source/disassembly evidence, not
+native execution or captures.
+
+### Challenge and auth-session
+
+- AC `WorldSocket::HandleSendAuthSession` writes a 40-byte body: u32(1), u32
+auth seed, then 32 bytes of random seed material. Wrath wowm declares the same
+40-byte order. Native `RealmConnection__HandleAuthChallenge`
+(`0x00464830–0x00464A3D`) responds with `CMSG_AUTH_SESSION` and uses a 40-byte
+challenge region for proof preparation. Native evidence establishes applicability
+and 40-byte consumption, not a general accepted range for `unknown1`.
+- CMSG prefix order agrees across Wrath wowm and AC
+`WorldSocket::HandleAuthSession`: build, login-server ID, NUL account, login
+server type, client seed, region, battleground, realm, u64 DoS response, and
+20-byte proof. Native handler writes opcode `0x01ED`, build `0x3034` (12340),
+and 20-byte proof; it calls addon serializer `0x005F5440` after proof creation.
+The compressed tail has u32 decompressed size followed by zlib bytes; AC preserves
+the remaining compressed region before application parsing. Expanded stream size
+is `8 + Σ(name_octets + 10)`; count feasibility reserves the final timestamp u32
+and at least 10 bytes per addon. CMSG body size is
+`60 + account_octets + 1 + zlib_octets`, with addon-size u32 included in fixed
+60. AC reads account as
+`std::string` and native writes its C-string bytes; the pinned generated Rust
+codec converts account bytes to UTF-8, narrower than this wire path. In AC's
+non-cluster path, `_authCrypt` initializes after account lookup and before post-account auth
+errors; unknown-account error occurs before initialization. `WorldSocket` queues
+responses based on `_authCrypt.IsInitialized()`, so error-frame plaintext versus
+encrypted status is path-dependent and belongs to SPEC-012 framing, not this body
+codec.
+- Native addon serializer plus AC `WorldSession::ReadAddonsInfo` establish the
+expanded request stream: u32 addon count; each record is NUL-terminated name,
+u8 value, u32, u32; final u32 timestamp. This is the parsed form of the
+compressed bytes, not the CMSG outer wire layout. AC's `0xFFFFF` decompression
+cap is implementation policy, not a native validity bound. The 3.3.5 wowm
+models this tail as compressed bytes, so older-version AddonInfo declarations
+are not independent Wrath typed-schema evidence.
+
+### Auth response
+
+Native `RealmConnection__HandleAuthResponse` (`0x00464640–0x00464725`) reads a
+u8 result. It recognizes AUTH_OK (`0x0C`) and AUTH_WAIT_QUEUE (`0x1B`) for
+optional fields. It reads the 10-byte success sequence in 4/1/4/1 widths when
+enough bytes remain; for WAIT_QUEUE it then reads queue-position u32 and
+migration u8. Complete AC writer forms are AUTH_OK with no tail or 10 success bytes, and
+WAIT_QUEUE with the 5-byte queue tail or 10-byte success sequence followed by
+that 5-byte tail. Native reader's size threshold can skip incomplete success
+bytes and it has no exact-EOF check; this permissiveness does not establish
+partial or trailing bytes as valid wire forms. Local decoding uses the complete
+reviewed forms and shared exact-boundary rules.
+
+AzerothCore writers exercise those forms:
+
+| Writer | Result/body bytes after result | Evidence |
+| --- | --- | --- |
+| `WorldSession::SendAuthWaitQueue(0)` | none (AUTH_OK result-only) | `WorldSession.cpp:946–963` |
+| `WorldSession::SendAuthResponse(AUTH_OK,true)` | 10 success bytes | `AuthHandler.cpp:23–56`; called by `WorldSession.cpp:1580` |
+| `WorldSession::SendAuthWaitQueue(position != 0)` | 5 queue bytes | `WorldSession.cpp:946–963` |
+| `WorldSession::SendAuthResponse(AUTH_WAIT_QUEUE,false,position)` | 10 success + 5 queue bytes | `AuthHandler.cpp:23–56`; `WorldSessionMgr.cpp:253` |
+| `WorldSession::SendAuthResponse(AUTH_SYSTEM_ERROR,false)` | 10 success + 5 queue-shaped bytes | `WorldSession.cpp:1561`; native result branch does not parse this tail |
+| `WorldSocket::SendAuthResponseError(code)` | none | `WorldSocket.cpp:732–738` |
+
+Preserve AUTH_SYSTEM_ERROR's known 15-byte AC writer extension as
+`billing_time:u32, billing_flags:u8, billing_rested:u32, expansion:u8,
+queue_position:u32, migration:u8`, so bytes are not lost. Native result handling
+does not parse these fields; do not generalize extension to other results. Preserve
+result as raw u8; native callback behavior does not prove unknown-result
+eligibility. The wow_messages generated reader's mandatory AUTH_OK tail and
+maximum 11-byte body reject observed result-only AUTH_OK and 16-byte
+WAIT_QUEUE/AuthSystemError bodies; details in
+[ORACLE-014](KNOWN-ORACLE-BUGS.md#oracle-014-auth-response-shapes-and-addon-records).
+
+### Addon response
+
+Native `ClientConnection__HandleAddonInfo` (`0x00464410–0x00464457`) delegates
+to reader `0x005F79A0`. That reader iterates local addon records: addon count is
+contextual and absent before response records. Record size is `3 + (uses_key_or_crc
+!= 0 ? 5 + (key_selector != 0 ? 256 : 0) : 0) + (url_selector != 0 ?
+url_octets + 1 : 0)`. Fields are state u8, raw public-key/CRC selector u8; when
+nonzero, key selector u8, optional 256-byte public key, and u32 update flag;
+then raw URL selector u8 and optional NUL-terminated URL. Native helper
+`0x0047B480` is called with a 256-byte destination; a well-formed URL that
+leaves its NUL in that capacity has at most 255 URL octets. This does not claim
+native explicitly rejects longer strings. AC sets URL selector to zero for
+enabled addons and one for disabled addons; the nonzero branch writes an empty
+CString. Nonempty URL values are evidenced by native reader, not AC output. A
+u32 banned count follows. Each banned item consumes u32 ID, 16-byte name hash,
+16-byte version hash, u32 timestamp and u32 status (44 bytes). Before looping
+the caller-supplied addon count, require at least three bytes per record plus
+the banned-count u32 to fit. Validate banned count against remaining bytes
+divided by 44 before allocating or iterating; do not add an unrelated local
+cap.
+
+AC `WorldSession::SendAddonsInfo` writes matching records and banned-item widths;
+its addon list has no names on the response and follows the previously parsed
+addon request. Native parser does not establish strict trailing-byte rejection.
+The local complete decoder must still use the shared exact-boundary contract.
+The pinned wow_messages Wrath writer emits fixed 8-byte addon elements and
+constant-zero banned count; its reader panics for `AddonArray`. Those are known
+oracle defects, not wire constraints. Keep all selector octets and u32 ban status
+raw; AC's usual 0/1/2 values do not establish exhaustive validity.
+
+Pinned `wow_world_messages` contains no matching runtime-codec test suite or
+packet-byte fixtures for these messages; parser/code-generation tests do not
+validate runtime message bytes. Implementation remains blocked on independent
+literal fixture/error matrix covering every observed branch and documented
+count/string/compression boundaries. Preserve raw selectors/result values;
+strict local complete decoders reject unconsumed bytes without claiming native
+trailing-byte rejection.
 
 ## Source-layout candidate appendix
 

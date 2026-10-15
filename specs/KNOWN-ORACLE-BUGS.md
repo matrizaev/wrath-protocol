@@ -196,6 +196,55 @@ Temporary public-API probing reproduced the short OPEN_WINDOW write, loss of
 high inventory-result bits and the FE Bool panic. Catching that panic in an
 external research probe is not a production wrapper design or lint exception.
 
+## ORACLE-014: Auth response shapes and addon records
+
+Owner: [SPEC-014](SPEC-014-world-authentication-and-addons.md). Local codecs and regressions are not implemented.
+
+The pinned Wrath declarations/codecs are incomplete for exercised build-12340 behavior:
+
+- `smsg_auth_response.wowm` and `wow_world_messages/src/world/wrath/smsg_auth_response.rs::read_inner` require 10 bytes after AUTH_OK and only support queue's 5-byte tail. Native `RealmConnection__HandleAuthResponse` (`0x00464640–0x00464725`) reads result u8; complete AC writer forms include AUTH_OK with no tail or 10 bytes in 4/1/4/1 order, and AUTH_WAIT_QUEUE with queue-position u32 + migration u8, or the same 10-byte success block followed by that 5-byte queue block. AC `WorldSession::SendAuthWaitQueue` writes result-only AUTH_OK and 5-byte WAIT_QUEUE; `WorldSessionMgr::AddQueuedPlayer` uses `WorldSession::SendAuthResponse(AUTH_WAIT_QUEUE,false,position)`, which writes the full 15-byte tail. Thus native/AC-emitted AUTH_OK length 1 and queue body length 16 contradict the pinned generated reader's mandatory/maximum sizes. Native checks only minimum bytes before consuming fields and does not enforce exact EOF; its permissive handling of partial/trailing bytes does not prove those are valid forms. Local codec follows complete writer shapes and strict exact boundaries.
+- AC `WorldSession::SendAuthResponse(AUTH_SYSTEM_ERROR,false)` writes result plus 10 success fields and 5 queue fields (16-byte body). Native auth-response handler selects optional tail parsing only for AUTH_OK and AUTH_WAIT_QUEUE; it does not parse this error tail. SPEC-014 preserves this observed AC writer extension as named fields solely for byte fidelity; it does not claim native semantic consumption or generalize tail to other results. `WorldSocket::SendAuthResponseError` separately writes one-byte result errors. In AC's non-cluster path `_authCrypt` initializes after account lookup and before post-account auth errors; unknown-account response precedes initialization. `WorldSocket` queues output according to `_authCrypt.IsInitialized()`, so auth-error frame encryption is path-dependent and separate from body layout.
+- Wrath `SMSG_ADDON_INFO` wowm uses `AddonArray`; generated Rust writes fixed 8-byte records, hardcodes banned count to zero, and `read_inner` panics. This is contradicted by native `ClientConnection__HandleAddonInfo` (`0x00464410–0x00464457`) delegating to reader `0x005F79A0`, and AC `WorldSession::SendAddonsInfo`. There is no on-wire addon-record count: native iterates contextual local addons. Each record has state u8, raw uses-CRC/key selector u8, optional key selector u8, optional 256-byte key, u32 update flag, URL selector u8, and optional CString. Native helper `0x0047B480` reads URL through a 256-byte destination; a well-formed URL whose NUL fits that capacity has at most 255 URL octets. This does not claim explicit native rejection of longer strings. AC writer sets URL selector to zero for enabled addons and one for disabled addons; its nonzero branch emits empty CString. Nonempty URL output is native-reader evidence, not exercised AC output. A u32 banned count follows; each banned record is 44 bytes: u32 ID, 16-byte name hash, 16-byte version hash, u32 timestamp, u32 banned status. AC writer and native reader agree on key/update/ban widths and conditions. Native's trailing-byte behavior remains unestablished; local decoder follows shared exact-boundary contract.
+- For `CMSG_AUTH_SESSION`, native `RealmConnection__HandleAuthChallenge` (`0x00464830–0x00464A3D`) emits build `0x3034`, a 20-byte proof and invokes native addon serializer `0x005F5440`. AC `WorldSocket::HandleAuthSession` preserves compressed addon bytes; `WorldSession::ReadAddonsInfo` inflates and reads u32 addon count, repeated NUL-terminated name + u8 + u32 + u32, then u32 current time. Native serializer follows the same record-shaped stream. Inflated length is `8 + Σ(name_octets + 10)`; the CMSG body length is `60 + account_octets + 1 + compressed_octets`. AC and native treat account as C-string bytes; pinned generated Rust converts it to UTF-8, so the local codec must retain raw bytes. The 3.3.5 wowm intentionally exposes compressed bytes, not typed addon records; older-build AddonInfo source fixtures are not Wrath evidence.
+
+Native image provenance: build-12340 client SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`; radare2 5.5.0. AzerothCore revision `015976f5298ad374c4e6f8a8d22665946cb4ec32`; wow_messages revision `c649e09477528a36472f8c05baff60c0fc7db4d6`. Disassembly/source observations are not execution or packet captures. Independent literal fixtures, exact count/string/compression boundaries, trailing/error behavior and local public regressions remain mandatory.
+
+## ORACLE-018: MovementInfo fall-time type and jump-slot labels
+
+Owner: [SPEC-018](SPEC-018-movement-info.md). Local codec and regressions are
+not implemented. References: wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`,
+AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, build-12340 client
+SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+
+- Pinned `common_movement_3_3_5.wowm` and generated Wrath codec type fall time
+  as f32. AC `MovementInfo::fallTime` is u32 and `ReadMovementInfo` reads it as
+  u32. Native client reader `0x004F4D40` uses `CDataStore::Get(uint32_t*)`
+  (`0x0047B3C0`) for the always-present word; `CMovementShared__UpdateFallState`
+  (`0x00988990`) stores it as integer `FallTime`. Model lossless raw u32, not a
+  numeric f32. The generated `MovementInfo_MovementFlags::size` reports 10 bytes
+  for the pitch branch although reader/writer process one f32 (4 bytes), so
+  `MovementInfo::size` overstates that branch by 6 bytes. Generated flag
+  `clear_*` helpers use `reverse_bits()` rather than complement masks; do not
+  copy them or their value-transform APIs.
+- Middle jump fields disagree by name/order: AC `ReadMovementInfo` and
+  wow_messages' declaration name sine then cosine; generated wow_messages I/O
+  names cosine then sine. Native reader `0x004F4D40` reads four f32 words
+  z/A/B/XY, and outgoing writer `0x004F4ED0` writes same physical order. Native
+  `GetMoveStatus` helper `0x00987140` obtains A/B from movement-state offsets
+  `+0x70/+0x74`; no inspected native routine names them sine/cosine. Do not
+  declare either oracle's labels native fact or call either field order a
+  proved wire defect. Expose ordered raw slots A/B.
+- Native writer is reached through outgoing builder `0x007164B0` from
+  `0x0071EF80`; `ClientServices__Send` (`0x006B0B50`) forwards resulting
+  CDataStore. This and `CGUnit_C__OnMoveEvent` establish C→S and S→C use of the
+  shared record. AC anti-cheat flag removals occur after parsing and are not
+  wire validation. Native reader does not establish exact EOF; local enclosing
+  codecs apply the shared exact-boundary rule.
+
+[Native/source dossier and synthetic candidates](../tests/fixtures/spec_018/README.md)
+retain both slot-value fixtures without calling either a capture or malformed
+input. No native execution is claimed.
+
 ## ORACLE-025: Values type requirement and partial GUID panic
 
 Owners: [SPEC-025](SPEC-025-update-field-catalog-and-masks.md),
