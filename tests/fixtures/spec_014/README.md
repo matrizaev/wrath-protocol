@@ -25,13 +25,14 @@ compressed streams.
 | `A14-AUTH-OK-TAIL` | `auth-response-ok-full-tail.hex` | 11 | AUTH_OK plus 4/1/4/1 success fields with asymmetric values |
 | `A14-AUTH-QUEUE-SHORT` | `auth-response-wait-queue-short.hex` | 6 | WAIT_QUEUE plus queue-position `0x55667788` and raw migration `D3` |
 | `A14-AUTH-QUEUE-FULL` | `auth-response-wait-queue-full-tail.hex` | 16 | WAIT_QUEUE plus 10-byte success block and 5-byte queue block |
-| `A14-AUTH-SYSTEM-RESULT` | `auth-response-system-error-result-only.hex` | 1 | Result-only system error output form |
+| `A14-AUTH-FAILED-RESULT` | `auth-response-auth-failed-result-only.hex` | 1 | AUTH_FAILED (`0x0D`) result-only response; guards against confusing it with AUTH_SYSTEM_ERROR |
+| `A14-AUTH-SYSTEM-RESULT` | `auth-response-system-error-result-only.hex` | 1 | AUTH_SYSTEM_ERROR (`0x11`) result-only writer form |
 | `A14-AUTH-SYSTEM-EXTENSION` | `auth-response-system-error-extension.hex` | 16 | AC AUTH_SYSTEM_ERROR 15-byte output extension; native reader does not parse it |
 | `A14-AUTH-UNKNOWN` | `auth-response-unknown-result-only.hex` | 1 | Synthetic raw-result preservation case (`FE`); not evidence of native admission or an unknown-result tail contract |
 | `A14-ADDON-EMPTY` | `addon-info-no-addons.hex` | 4 | Context addon count 0; banned count 0 |
 | `A14-ADDON-CONTEXT-2` | `addon-info-contextual-two.hex` | 10 | Context addon count 2; two three-byte no-key/no-URL records; no wire addon count |
 | `A14-ADDON-SELECTORS` | `addon-info-selector-branches.hex` | 284 | Context addon count 3; key branch absent/present, raw nonzero selectors `80/F1/FE`, fixed 256-byte key, raw URL `FF 77 6F 77 00` |
-| `A14-ADDON-EMPTY-URL` | `addon-info-empty-url.hex` | 8 | Context addon count 1; nonzero URL selector followed by empty CString |
+| `A14-ADDON-EMPTY-URL` | `addon-info-empty-url.hex` | 8 | Context addon count 1; raw state `0x42`, nonzero URL selector followed by empty CString |
 | `A14-ADDON-URL-255` | `addon-info-url-255.hex` | 263 | Context addon count 1; 255 URL octets plus NUL fit 256-byte destination; no larger-string rejection claim |
 | `A14-ADDON-BANNED-ONE` | `addon-info-banned-one.hex` | 48 | Context addon count 0; one exact 44-byte banned record with distinct fields |
 | `A14-ADDON-CONTEXT-INFEASIBLE` | `addon-info-context-count-infeasible.hex` | 4 | Decode with context count 1; cannot fit minimum record plus final banned count; reject before record loop |
@@ -52,14 +53,15 @@ Source locators: challenge wowm `smsg_auth_challenge.wowm:21–30`, AC
 wowm `cmsg_auth_session.wowm:144–162`, AC `WorldSocket::HandleAuthSession` /
 `WorldSession::ReadAddonsInfo`, native `RealmConnection__HandleAuthChallenge`
 and addon serializer `0x005F5440`; auth response wowm
-`smsg_auth_response.wowm:110–124`, AC `WorldSession::SendAuthWaitQueue`,
+`smsg_auth_response.wowm:110–124`, AC `SharedDefines.h:3585–3589`, pinned
+`wow_world_messages/src/world/wrath/smsg_auth_response.rs::SMSG_AUTH_RESPONSE::as_int`, AC `WorldSession::SendAuthWaitQueue`,
 `WorldSession::SendAuthResponse`, `WorldSocket::SendAuthResponseError`,
 `WorldSessionMgr::AddQueuedPlayer`, native
 `RealmConnection__HandleAuthResponse (0x00464640–0x00464725)`; addon info
 wowm `smsg_addon_info.wowm:81–87`, AC `WorldSession::SendAddonsInfo`, native
 `ClientConnection__HandleAddonInfo (0x00464410–0x00464457)` and reader
 `0x005F79A0`. These are disassembly/source observations, not packet captures or
-native execution. Full comparisons and uncertainty are in [SPEC-014](../../../specs/SPEC-014-world-authentication-and-addons.md).
+native execution. Full comparisons and uncertainty are in [SPEC-014](../../../specs/implemented/SPEC-014-world-authentication-and-addons.md).
 
 ## Independent field derivation
 
@@ -77,12 +79,15 @@ native execution. Full comparisons and uncertainty are in [SPEC-014](../../../sp
   `41` octets, then timestamp `FFFFFFFF` (18 bytes).
 - Success response values are billing time `01020304`, flags `A5`, rested
   `11223344`, expansion `E7`; queue values are position `55667788`, migration
-  `D3`. System-error extension fields are `A1A2A3A4/B5/C1C2C3C4/D6/E1E2E3E4/F7`.
+  `D3`. AzerothCore `SharedDefines.h` assigns AUTH_FAILED `0x0D` and
+  AUTH_SYSTEM_ERROR `0x11`; separate result-only literals guard this distinction.
+  System-error extension fields are `A1A2A3A4/B5/C1C2C3C4/D6/E1E2E3E4/F7`.
 - Addon response addon count is test context, never a body prefix. Selector fixture
   record 1 is `(state 10, uses 00, URL 00)`, record 2 is `(20, uses 80,
   key-selector 00, update 11223344, URL 00)`, record 3 is `(30, uses 01,
   key-selector F1, key bytes 00..FF, update 55667788, URL selector FE,
-  URL FF 77 6F 77 00)`. Banned record fields are ID `01020304`, name-hash
+  URL FF 77 6F 77 00)`. The empty-URL fixture has raw state `42`, URL selector
+  `01`, and an empty CString. Banned record fields are ID `01020304`, name-hash
   bytes `00..0F`, version-hash bytes `10..1F`, timestamp `55667788`, status
   `AABBCCDD`.
 
@@ -94,8 +99,9 @@ native execution. Full comparisons and uncertainty are in [SPEC-014](../../../sp
   addon stream; zlib output bytes need not be canonical. Fixture bytes are never
   generated at test time.
 - Exercise every strict prefix of representative fixed and conditional layouts.
-  Classify rather than blindly reject: AUTH_OK and AUTH_SYSTEM_ERROR one-byte
-  prefixes are complete result-only forms. For the 16-byte WAIT_QUEUE fixture,
+  Classify rather than blindly reject: the local decoder treats AUTH_OK,
+  AUTH_FAILED, AUTH_SYSTEM_ERROR, and unknown one-byte results as complete
+  result-only forms; this does not claim native admission for every result. For the 16-byte WAIT_QUEUE fixture,
   body lengths 2–5 are incomplete, length 6 is a complete short-queue form,
   lengths 7–10 are trailing bytes after that short form, and lengths 11–15 are
   incomplete full-tail forms. Other incomplete branches return typed
@@ -111,6 +117,11 @@ native execution. Full comparisons and uncertainty are in [SPEC-014](../../../sp
   EOF rejection, unknown auth-result admission/tails, and behavior for URLs whose
   terminator cannot fit the native 256-byte destination remain unestablished.
 
-Owners: [SPEC-014](../../../specs/SPEC-014-world-authentication-and-addons.md) ·
+Owners: [SPEC-014](../../../specs/implemented/SPEC-014-world-authentication-and-addons.md) ·
 [implementation plan](../../../.codex/spec-014-implementation-plan.md) ·
 [ORACLE-014](../../../specs/KNOWN-ORACLE-BUGS.md#oracle-014-auth-response-shapes-and-addon-records).
+
+Implementation status: all 25 files are explicitly used by public regression
+coverage in [`tests/spec_014.rs`](../../spec_014.rs). These remain synthetic
+literals, not native captures. The implementation environment did not execute
+tests or the quality gate; external automation must record the result.

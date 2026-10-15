@@ -42,7 +42,7 @@ stateDiagram-v2
     Review --> Repair: actionable issues
     Repair --> Implement: next pass fixes same spec
     Review --> VerifyArchive: no issues
-    VerifyArchive --> Stop: spec not archived
+    VerifyArchive --> Stop: archive missing or root-level copy remains
     VerifyArchive --> Commit: reviewed patch unchanged
     Commit --> Stop: commit failure / worktree remains dirty
     Commit --> Done: selected spec committed
@@ -50,6 +50,10 @@ stateDiagram-v2
     Done --> [*]
     Stop --> [*]
 ```
+
+Completed specs must be moved into `specs/implemented/`; remove original root
+files. Script rejects archived specs that leave root-level redirects, stubs, or
+duplicates.
 
 Implementation agent must end response with exactly
 `SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW` or
@@ -63,8 +67,8 @@ or other process changes that state.
 Reviewer must end with exactly `SPEC_LOOP_REVIEW=ISSUES` or
 `SPEC_LOOP_REVIEW=NO_ISSUES`. Missing or malformed markers fail closed. Findings
 feed next implementation pass for same spec. `NO_ISSUES` only advances when
-matching spec exists as a regular file in `specs/implemented/` and reviewed
-patch remains unchanged.
+matching spec exists as a regular file in `specs/implemented/`, no root-level
+copy remains, and reviewed patch remains unchanged.
 
 Script commits staged changes as `Implement SPEC-NNN`, then discovers next
 spec. It refuses to start on a dirty worktree, so commit these script files

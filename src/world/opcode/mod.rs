@@ -226,6 +226,22 @@ impl OpcodeInfo {
         Self::native_with_aliases(opcode, canonical_name, &[], direction, evidence_status)
     }
 
+    const fn implemented(
+        opcode: u16,
+        canonical_name: &'static str,
+        direction: DirectionEvidence,
+        evidence_status: EvidenceStatus,
+    ) -> Self {
+        Self {
+            opcode,
+            canonical_name,
+            aliases: &[],
+            direction,
+            codec_status: CodecStatus::Implemented,
+            evidence_status,
+        }
+    }
+
     const fn native_with_aliases(
         opcode: u16,
         canonical_name: &'static str,

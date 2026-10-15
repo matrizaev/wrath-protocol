@@ -4,5 +4,7 @@
 pub mod envelope;
 /// World frame readers and plaintext preparation.
 pub mod framing;
+/// Typed world message payload codecs.
+pub mod messages;
 /// World opcode catalog and direction metadata.
 pub mod opcode;

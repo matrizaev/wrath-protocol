@@ -9,9 +9,10 @@
 //! messages and framing are available in [`login`], with SRP adapters in
 //! [`crypto::login`] and Wrath header crypto in [`crypto::header`]. The world
 //! opcode catalog and framing are available in [`world::opcode`] and
-//! [`world::framing`]. Bounded zlib primitives live in [`compression`], and
-//! SPEC-013 envelopes live in [`world::envelope`]. Other world payload codecs
-//! remain unimplemented. Login-integrity and 2FA evidence verification remains
+//! [`world::framing`]. Authentication and addon payloads live in
+//! [`world::messages::authentication`]. Bounded zlib primitives live in
+//! [`compression`], and SPEC-013 envelopes live in [`world::envelope`]. Other
+//! world payload codecs remain unimplemented. Login-integrity and 2FA evidence verification remains
 //! caller-owned where published APIs are absent.
 
 #![forbid(unsafe_code)]

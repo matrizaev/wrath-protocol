@@ -4,9 +4,9 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-013 are complete and archived. SPEC-069 is
-also complete under its explicit order exception; SPEC-014 is next in numeric
-order after SPEC-013 envelope completion. This page is implementation status,
+reuse them. SPEC-001 through SPEC-014 are implemented and archived. SPEC-069 is
+also complete under its explicit order exception; SPEC-015 is next in numeric
+order after SPEC-014 authentication/addon completion. This page is implementation status,
 not a new protocol feature or order.
 
 [Current SPEC-001–009 handoff](evidence/spec-001-009-readiness.md) records
@@ -38,10 +38,17 @@ first actual decoder-test use, not speculative dependencies in this bootstrap.
 | SPEC-011 world framing | `world::framing` | Pure client/server prefix and exact decoders; canonical plaintext preparation; checked u16/23-bit bounds; raw opcodes; native client accepts marked extended headers for nonminimal sizes |
 | SPEC-012 Wrath header cryptography | `crypto::header`, `world::framing::encrypted` | Public wow_srp proof transitions; redacted role-specific halves; prepare-before-encrypt sealing; fixed-storage incremental decrypt progress; header-only crypto and terminal malformed-header errors |
 | SPEC-013 compression/envelopes | `compression`, `world::envelope` | Implemented bounded pure-Rust zlib and typed outer boundaries for compressed update/movement bodies; nested child bodies remain owned by their message specs |
+| SPEC-014 world authentication/addons | `world::messages::authentication` | Typed challenge, validated auth session with typed compressed addons, result-specific auth response, and contextual addon/banned records; catalog status implemented |
 | SPEC-069 login account credentials (approved out-of-order slice) | `crypto::login` | Canonical usernames; randomized verifier provisioning; borrowed verifier/salt and fixed challenge parameter observations |
 
 SPEC-013 compression/envelope implementation is complete at envelope layer.
 Typed object-update and movement child payloads remain owned by later specs.
+SPEC-014 implements all four owned authentication/addon payload codecs and
+public exact-byte/error/property tests in `tests/spec_014.rs`. A previous external
+pass reported focused tests, formatting and Clippy passing, but the full test gate
+failed the architecture check on direct compression references from authentication
+payloads. Those calls now route through `world::envelope`; the correction awaits
+an automated rerun.
 SPEC-011 framing and
 SPEC-012 header crypto are complete and archived; build-12340 client disassembly
 confirms nonminimal extended server-header acceptance. The world opcode catalog
@@ -186,12 +193,15 @@ Local tests include 13 architecture checks, one fixed-target test, 19 SPEC-001,
 12 SPEC-008 adapter unit tests, 2 SPEC-008 public integration tests, 16
 SPEC-009 public primitive tests, 8 SPEC-010 public catalog tests, 12 SPEC-011
 public framing tests, 11 SPEC-012 public header-crypto/framing tests, 10 SPEC-013
-public zlib/envelope tests, and 10 SPEC-069 public credential API tests.
-SPEC-001–013 and SPEC-069 are archived. SPEC-013 local gate results are recorded
-below.
+public zlib/envelope tests, 17 SPEC-014 public auth/addon tests, and 10 SPEC-069
+public credential API tests. SPEC-001–014 and SPEC-069 are archived. SPEC-013
+local gate results are recorded below; SPEC-014 `make check` now passes locally.
 SPEC-069 tests cover canonicalization, credential validation, storage byte
 transfer, challenge parameters, repeated role exchanges, failure mapping,
 redacted diagnostics, and arbitrary/structured canonical-name properties.
-`make check` passes locally: nightly formatting, all-target/all-feature Clippy,
-all tests/doctests, and warning-denied rustdoc. Hosted CI has not run. SPEC-013
-arbitrary-input properties are not fuzz assurance; fuzz infrastructure is absent.
+`make check` passes nightly formatting, all-target/all-feature Clippy,
+tests/doctests (including architecture checks), and warning-denied rustdoc for
+the current tree. The previous external SPEC-014 run failed at the architecture
+check; the corrected envelope-layer integration has since passed the local full
+gate. Hosted CI has not run. SPEC-013 and SPEC-014 arbitrary-input properties
+are not fuzz assurance; fuzz infrastructure is absent.

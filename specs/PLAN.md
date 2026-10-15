@@ -1,9 +1,9 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-013 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-014 are implemented and archived.
 SPEC-069 is also implemented under its explicit approved out-of-order exception;
-SPEC-014 and later specs remain **unimplemented**. Specs describe the full work queue;
+SPEC-015 and later specs remain **unimplemented**. Specs describe the full work queue;
 creating them does not authorize parallel/out-of-order codecs.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
@@ -44,7 +44,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-011](implemented/SPEC-011-world-framing.md) | World framing and extended server headers | 0 | 0 | 0 | implemented |
 | [SPEC-012](implemented/SPEC-012-wrath-header-cryptography.md) | Wrath header cryptography | 0 | 0 | 0 | implemented |
 | [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md) | Compression and compound packet envelopes | 3 | 0 | 0 | implemented |
-| [SPEC-014](SPEC-014-world-authentication-and-addons.md) | World authentication and addon negotiation | 4 | 0 | 0 | unimplemented |
+| [SPEC-014](implemented/SPEC-014-world-authentication-and-addons.md) | World authentication and addon negotiation | 4 | 0 | 0 | implemented |
 | [SPEC-015](SPEC-015-character-screen.md) | Character enumeration and character services | 25 | 0 | 4 | unimplemented |
 | [SPEC-016](SPEC-016-world-login-logout-and-liveness.md) | World login/logout and liveness | 15 | 0 | 0 | unimplemented |
 | [SPEC-017](SPEC-017-queries-and-template-responses.md) | Queries and template responses | 33 | 0 | 9 | unimplemented |

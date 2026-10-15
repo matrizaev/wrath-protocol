@@ -11,9 +11,9 @@ Every protocol behavior change starts with a numbered spec in this directory.
 - [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md): exact protocol-8/Wrath codec re-exports and 429 non-null receiver method locators.
 - [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md): confirmed corrections, independent regression bodies and unresolved discrepancies. Review before implementing; corrected field tables override faulty source candidates.
 
-**SPEC-001 through SPEC-013 are implemented and archived. SPEC-069 is also
+**SPEC-001 through SPEC-014 are implemented and archived. SPEC-069 is also
 implemented and archived under its explicitly approved out-of-order exception.
-SPEC-014 is next in numeric order; `SMSG_MULTIPLE_PACKETS` (`0x04CD`) belongs
+SPEC-015 is next in numeric order; `SMSG_MULTIPLE_PACKETS` (`0x04CD`) belongs
 to SPEC-068 because its unlength-delimited children require full typed dispatch.
 ORACLE-013 records native correction to the gtker compressed-movement reader.
 SPEC-011's
@@ -22,7 +22,10 @@ native nonminimal-header acceptance evidence and quality gates are recorded in
 [native dossier](../docs/evidence/login-native-12340.md). SPEC-012's independent
 header vectors, source review, wrapper/progress tests, and quality gates are in
 [its archived spec](implemented/SPEC-012-wrath-header-cryptography.md) and
-[fixture dossier](../tests/fixtures/spec_012/README.md). Other later feature
+[fixture dossier](../tests/fixtures/spec_012/README.md). SPEC-014's authentication
+and addon codecs, public byte tests, wire evidence and verification status are
+recorded in [its archived spec](implemented/SPEC-014-world-authentication-and-addons.md)
+and [fixture dossier](../tests/fixtures/spec_014/README.md). Other later feature
 specs remain unimplemented. Catalog and credential results and quality gates
 appear in [bootstrap](../docs/bootstrap.md).
 Read [docs/architecture.md](../docs/architecture.md) for binding decisions and
@@ -41,7 +44,7 @@ count opaque forwarding as complete codec support.
 
 - The active spec is the lowest-numbered unimplemented spec.
 - Implement only the active spec. Higher-numbered specs wait.
-- Move completed specs to `implemented/` as history; do not use them as current requirements. Update roadmap and coverage links/statuses, retaining reviewed wire evidence and fixture IDs.
+- Move completed specs to `implemented/` as history; delete original root-level files. Do not leave redirects, stubs, or duplicate copies. Update roadmap and coverage links/statuses, retaining reviewed wire evidence and fixture IDs.
 - Specs state observable wire behavior: direction, opcode, layout, conditional rules, errors, compatibility evidence, and acceptance tests.
 - Feature specs follow the binding architecture, canonical modules and shared `codec` kernel. Record reuse and additions in the template's architecture section. Do not choose alternate general architecture, duplicate generic byte helpers, add runtime ownership, or weaken guards without an approved architecture change.
 - Run `cargo test --test architecture` while changing structure and `make check` before completion. Hosted CI configuration does not prove hosted execution or branch protection.

@@ -124,6 +124,21 @@ find_spec_path() {
     return 1
 }
 
+find_root_spec_path() {
+    local spec_id=$1
+    local spec
+    local -a specs
+    shopt -s nullglob
+    specs=("specs/SPEC-${spec_id}-"*.md)
+    for spec in "${specs[@]}"; do
+        if [[ -f "$spec" ]]; then
+            printf '%s\n' "$spec"
+            return 0
+        fi
+    done
+    return 1
+}
+
 next_active_spec() {
     local spec spec_id
     local -a specs
@@ -180,8 +195,9 @@ spec acceptance gate. Implement only this active spec; do not implement later
 specs or weaken checks. Do not commit or run shell commands. This Pi process has
 file and search tools only; the script runs the required tests and quality gate.
 
-Complete implementation and required documentation/status updates. Move the
-completed spec into specs/implemented/ when its lifecycle requires it. If a
+Complete implementation and required documentation/status updates. Archive a
+completed spec by moving its file into specs/implemented/ and deleting its old
+root-level path. Never leave a redirect, stub, or duplicate at old path. If a
 material evidence/order/dependency gate blocks implementation, do not guess or
 make partial protocol changes: explain blocker and finish with this exact final
 line:
@@ -211,8 +227,9 @@ If a material gate prevents safe completion, explain it and finish with this
 exact final line:
 SPEC_LOOP_IMPLEMENTATION=BLOCKED
 
-Otherwise, after fixing findings and completing the active spec, finish with
-this exact final line:
+Otherwise, after fixing findings and completing the active spec, archive it by
+moving its file into specs/implemented/ and deleting its old root-level path.
+Never leave a redirect, stub, or duplicate there. Finish with this exact final line:
 SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW
 
 Previous-pass feedback:
@@ -258,8 +275,8 @@ remains, report findings and finish with this exact final line:
 SPEC_LOOP_REVIEW=ISSUES
 
 Only if implementation has no actionable issues, required acceptance work is
-complete, and SPEC-${spec_id} has been properly archived, finish with this exact
-final line:
+complete, SPEC-${spec_id} is archived, and no root-level copy or redirect remains,
+finish with this exact final line:
 SPEC_LOOP_REVIEW=NO_ISSUES
 
 --- Full staged patch (git diff HEAD) ---
@@ -325,8 +342,16 @@ while true; do
                 exit 2
                 ;;
         esac
+        if ! is_archived "$spec_id"; then
+            printf 'SPEC-%s is ready for review but is not archived; move its file into specs/implemented/.\n' "$spec_id" >&2
+            exit 2
+        fi
+        if root_spec=$(find_root_spec_path "$spec_id"); then
+            printf 'SPEC-%s archive left root-level file %s; remove it instead of leaving a redirect or stub.\n' "$spec_id" "$root_spec" >&2
+            exit 2
+        fi
         spec_file=$(find_spec_path "$spec_id") || {
-            printf 'Cannot find spec file for SPEC-%s after implementation.\n' "$spec_id" >&2
+            printf 'Cannot find archived spec file for SPEC-%s after implementation.\n' "$spec_id" >&2
             exit 2
         }
 

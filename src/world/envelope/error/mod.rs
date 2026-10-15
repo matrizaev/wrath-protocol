@@ -5,7 +5,7 @@ use thiserror::Error;
 use crate::codec::{ReadError, WriteError};
 use crate::compression::CompressionError;
 
-/// Failure while reading or preparing a build-12340 compression/movement envelope.
+/// Failure while composing build-12340 world compression or compound envelopes.
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum EnvelopeError {

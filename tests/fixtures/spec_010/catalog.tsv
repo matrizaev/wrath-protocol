@@ -490,9 +490,9 @@
 01E9|MSG_GM_SUMMON||Unresolved|Unresolved|CatalogOnly|Unimplemented
 01EA|SMSG_ITEM_TIME_UPDATE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 01EB|SMSG_ITEM_ENCHANT_TIME_UPDATE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-01EC|SMSG_AUTH_CHALLENGE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-01ED|CMSG_AUTH_SESSION||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-01EE|SMSG_AUTH_RESPONSE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+01EC|SMSG_AUTH_CHALLENGE||NotIndicated|Catalogued|LayoutCandidate|Implemented
+01ED|CMSG_AUTH_SESSION||Catalogued|NotIndicated|LayoutCandidate|Implemented
+01EE|SMSG_AUTH_RESPONSE||NotIndicated|Catalogued|LayoutCandidate|Implemented
 01EF|MSG_GM_SHOWLABEL||Unresolved|Unresolved|CatalogOnly|Unimplemented
 01F0|CMSG_PET_CAST_SPELL||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 01F1|MSG_SAVE_GUILD_EMBLEM||CandidateUnreviewed|CandidateUnreviewed|DirectionReviewRequired|Unimplemented
@@ -749,7 +749,7 @@
 02EC|SMSG_BATTLEGROUND_PLAYER_JOINED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 02ED|SMSG_BATTLEGROUND_PLAYER_LEFT||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 02EE|CMSG_BATTLEMASTER_JOIN||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-02EF|SMSG_ADDON_INFO||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+02EF|SMSG_ADDON_INFO||NotIndicated|Catalogued|LayoutCandidate|Implemented
 02F0|CMSG_PET_UNLEARN||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 02F1|SMSG_PET_UNLEARN_CONFIRM||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 02F2|SMSG_PARTY_MEMBER_STATS_FULL||NotIndicated|Catalogued|LayoutCandidate|Unimplemented

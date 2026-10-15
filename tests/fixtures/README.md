@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**387 literal files /27 owning specs, plus the SPEC-010 catalog metadata TSV.**
+**388 literal files /27 owning specs, plus the SPEC-010 catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -60,7 +60,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-011](spec_011/README.md) | Independent client/small-server/extended-server headers, size boundaries, high opcode bits and malformed sizes; synthetic nonminimal-header regression backed by native disassembly evidence |
 | [SPEC-012](spec_012/README.md) | Independent OpenSSL-derived sequential header vectors and implemented crypto/framing regressions |
 | [SPEC-013](spec_013/README.md) | Independent zlib vectors, compound movement boundaries, malformed streams and envelope regressions |
-| [SPEC-014](spec_014/README.md) | Synthetic auth/addon layouts, compressed addon tails, result variants and contextual addon records; public tests pending |
+| [SPEC-014](spec_014/README.md) | All 25 synthetic auth/addon literals exercised by public read/write/length/error tests; no capture claim |
 | [SPEC-016](spec_016/README.md) | Reviewed fixed-size liveness bodies/frames; KEEP_ALIVE opcode-only natively confirmed; BOOTME unresolved |
 | [SPEC-018](spec_018/README.md) | Native bidirectional MovementInfo layout evidence; jump sine/cosine names unresolved and independent tests pending |
 | [SPEC-021](spec_021/README.md) | Native packed/full count-zero and smooth count-zero reader shapes; AC validated sender excludes smooth zero; native server writer unknown |

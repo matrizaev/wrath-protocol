@@ -1,17 +1,19 @@
-//! Build-12340 server-to-client compressed and compound world envelopes.
+//! Build-12340 world compression composition and compound envelopes.
 //!
 //! `SMSG_COMPRESSED_UPDATE_OBJECT` (`0x01F6`) exposes its inflated update-body
 //! bytes for the separately owned object-update codec. `SMSG_MULTIPLE_MOVES`
 //! (`0x051E`) and `SMSG_COMPRESSED_MOVES` (`0x02FB`) validate mini-message
 //! boundaries and preserve each raw server opcode/body; ordinary child payload
-//! interpretation remains with the owning message codecs.
+//! interpretation remains with the owning message codecs. This module also
+//! mediates single zlib streams used by compressed fields in world messages.
 
 use std::collections::TryReserveError;
 
 pub use self::error::EnvelopeError;
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
-use crate::compression::{CompressionError, ZlibCompressionLevel, compress_zlib, decompress_zlib};
+pub use crate::compression::ZlibCompressionLevel;
+use crate::compression::{CompressionError, compress_zlib, decompress_zlib};
 use crate::world::opcode::ServerOpcode;
 
 mod error;
@@ -333,6 +335,54 @@ impl CompressedUpdateObject {
     pub fn into_update_body(self) -> Vec<u8> {
         self.update_body
     }
+}
+
+/// Validates a declared inflated size against a caller-selected output limit.
+///
+/// This boundary keeps application-selected resource limits separate from
+/// native wire validity while preserving the compression layer's typed error.
+///
+/// # Errors
+///
+/// Returns [`EnvelopeError::Compression`] when the declared size exceeds the
+/// requested output limit.
+pub(crate) fn validate_inflated_output_limit(
+    declared_length: usize,
+    output_limit: usize,
+) -> Result<(), EnvelopeError> {
+    if declared_length > output_limit {
+        return Err(CompressionError::OutputLimitExceeded {
+            limit: output_limit,
+        }
+        .into());
+    }
+    Ok(())
+}
+
+/// Decompresses one complete zlib stream for a world message composition.
+///
+/// # Errors
+///
+/// Returns malformed, incomplete, trailing-input, output-limit, or allocation
+/// failures as a typed envelope error.
+pub(crate) fn decompress_zlib_stream(
+    compressed: &[u8],
+    output_limit: usize,
+) -> Result<Vec<u8>, EnvelopeError> {
+    Ok(decompress_zlib(compressed, output_limit)?)
+}
+
+/// Compresses one zlib stream for a world message composition.
+///
+/// # Errors
+///
+/// Returns zlib, checked-length, or allocation failures as a typed envelope
+/// error.
+pub(crate) fn compress_zlib_stream(
+    input: &[u8],
+    level: ZlibCompressionLevel,
+) -> Result<Vec<u8>, EnvelopeError> {
+    Ok(compress_zlib(input, level)?)
 }
 
 fn inflate_declared(
