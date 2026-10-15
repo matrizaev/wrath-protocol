@@ -321,7 +321,7 @@ applicable branch in the active spec:
     specs/CONTRACT.md; neither a candidate label nor missing handlers proves
     presence or absence. When bounded review satisfies the catalog-only
     disposition criteria in specs/CONTRACT.md, mark the row
-    `reviewed catalog-only / nonblocking`, retain its metadata/evidence, and
+    \`reviewed catalog-only / nonblocking\`, retain its metadata/evidence, and
     exclude it from codec implementation; universal nonexistence need not be
     proved. A positive native sender, receiver, or body reader/writer must be
     traced and its contract reviewed before choosing a disposition.
@@ -349,7 +349,6 @@ completed spec by moving its file into specs/implemented/ and deleting its old
 root-level path. Before deleting it, search repository for every inbound link or
 reference to old root-level path and update targets to archived path, fixing
 relative URLs. Search again afterward; no inbound link may still target deleted
-evidence/order/dependency gate blocks implementation, do not guess or
 path. Never leave a redirect, stub, or duplicate at old path.
 
 If any evidence row remains unresolved after this pass, do not implement that
@@ -404,7 +403,7 @@ applicable branch in the active spec:
     specs/CONTRACT.md; neither a candidate label nor missing handlers proves
     presence or absence. When bounded review satisfies the catalog-only
     disposition criteria in specs/CONTRACT.md, mark the row
-    `reviewed catalog-only / nonblocking`, retain its metadata/evidence, and
+    \`reviewed catalog-only / nonblocking\`, retain its metadata/evidence, and
     exclude it from codec implementation; universal nonexistence need not be
     proved. A positive native sender, receiver, or body reader/writer must be
     traced and its contract reviewed before choosing a disposition.
