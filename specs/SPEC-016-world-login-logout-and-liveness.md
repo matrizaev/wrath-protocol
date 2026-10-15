@@ -30,7 +30,7 @@ Encode and decode every independently admitted direction.
 | `0x01DD` | `SMSG_PONG` | S→C | gt-layout |
 | `0x0390` | `SMSG_TIME_SYNC_REQ` | S→C | gt-layout |
 | `0x0391` | `CMSG_TIME_SYNC_RESP` | C→S | gt-layout |
-| `0x0407` | `CMSG_KEEP_ALIVE` | C→S | gt-layout |
+| `0x0407` | `CMSG_KEEP_ALIVE` | C→S | gt-layout; native writer sends opcode only |
 | `0x0464` | `SMSG_TRIGGER_MOVIE` | S→C | gt-layout |
 | `0x0465` | `CMSG_COMPLETE_MOVIE` | C→S | gt-layout |
 
@@ -47,6 +47,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - Ping sequence and latency, pong sequence, and time-sync counter/timestamp retain independent integer values and widths. Do not match counters or calculate latency in codecs.
 - Initial time/speed packets assigned to this feature retain packed time and floating wire bits. Connection state, idle policy, transfer authorization, and logout timing remain caller-owned.
 - CMSG_BOOTME has an empty gtker definition and a console-command comment; verify its build/direction evidence rather than copying the server's STATUS_NEVER restriction.
+- CMSG_KEEP_ALIVE is opcode-only in the observed native client writer at `0x408520`; this establishes an empty body for that emitted message, not server policy or behavior for BOOTME.
 
 ## Protocol boundary
 
@@ -73,12 +74,14 @@ Opcode registration/body-use locators for every owned row appear in
 [COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
 
 Reviewed fixed-size contracts, exact offsets, source functions, comparison decisions,
-and 40 independent body/frame/error/source-candidate files are recorded in
-[the fixture dossier](../tests/fixtures/spec_016/README.md). Thirteen messages
-have reviewed field contracts. BOOTME console/body applicability and KEEP_ALIVE
-exact body evidence remain open; unresolved frames are not native expectations.
-COMPLETE_MOVIE lacks an exercised AC reader; the dossier records the applicable
-supplemental TrinityCore typed reader rather than claiming AC agreement.
+and 41 independent body/frame/error/source-candidate files are recorded in
+[the fixture dossier](../tests/fixtures/spec_016/README.md). Fourteen messages
+have reviewed field contracts. BOOTME console/body applicability remains open;
+its unresolved frame is not a native expectation. Native writer disassembly
+resolves KEEP_ALIVE as opcode-only, with exact source limits and synthetic body
+and frame fixtures in the dossier. COMPLETE_MOVIE lacks an exercised AC reader;
+the dossier records the applicable supplemental TrinityCore typed reader rather
+than claiming AC agreement.
 All local codecs and executable compatibility tests remain unimplemented.
 
 Source-entry locations:
@@ -276,7 +279,7 @@ Attached source fixture cases: 0; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
 ```text
-(empty payload in this reference declaration; verify native applicability)
+(empty payload in reference declaration; native client writer confirms emitted body is empty)
 ```
 
 ### `SMSG_TRIGGER_MOVIE` (S→C declaration)

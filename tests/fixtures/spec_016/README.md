@@ -3,7 +3,7 @@
 Build **12340**, client **3.3.5a**. Synthetic independent literals, not captures.
 All integer fields are little-endian except world frame sizes. Reviewed means
 source comparison and chosen contract, **not implemented codec tests**.
-The spec remains incomplete: BOOTME and KEEP_ALIVE native body evidence is open.
+The spec remains incomplete: BOOTME native direction/body applicability is open; native client writer evidence resolves KEEP_ALIVE as opcode-only.
 
 ## Reviewed fields and boundaries
 
@@ -24,6 +24,7 @@ size itself is excluded. No body field contains an opcode or frame length.
 | 01DD S→C PONG | sequence u32 @0 | 4 |
 | 0390 S→C TIME_SYNC_REQ | counter u32 @0 | 4 |
 | 0391 C→S TIME_SYNC_RESP | counter u32 @0; client timestamp u32 @4 | 8 |
+| 0407 C→S KEEP_ALIVE | no fields | 0 |
 | 0464 S→C TRIGGER_MOVIE | movie ID u32 @0 | 4 |
 | 0465 C→S COMPLETE_MOVIE | no fields | 0 |
 
@@ -68,6 +69,7 @@ write values; do not calculate expected bytes with either oracle encoder.
 | LIVE-SYNC-REQ-ZERO | [sync-request-zero.hex](sync-request-zero.hex) | 4 | 0390 S→C | body; counter 0 |
 | LIVE-SYNC-RESP | [sync-response.hex](sync-response.hex) | 8 | 0391 C→S | body; counter FFFFFFFF, timestamp 01020304 |
 | LIVE-SYNC-RESP-ZERO | [sync-response-zero.hex](sync-response-zero.hex) | 8 | 0391 C→S | body; counter 0, timestamp 0 |
+| LIVE-KEEPALIVE-EMPTY | [keepalive-empty.hex](keepalive-empty.hex) | 0 | 0407 C→S | body; native writer emits opcode without body |
 | LIVE-MOVIE | [movie.hex](movie.hex) | 4 | 0464 S→C | body; ID 11223344; no DBC membership claim |
 | LIVE-MOVIE-COMPLETE | [movie-complete.hex](movie-complete.hex) | 0 | 0465 C→S | body; empty |
 | LIVE-EMPTY-TRAIL | [empty-trailing.hex](empty-trailing.hex) | 1 | 004B C→S | body; trailing byte @0, remaining 1; reuse for reviewed empty messages |
@@ -82,10 +84,10 @@ write values; do not calculate expected bytes with either oracle encoder.
 | LIVE-FRAME-PONG | [frame-pong.hex](frame-pong.hex) | 8 | 01DD S→C | complete frame; size 6, LIVE-PONG body |
 | LIVE-FRAME-SYNC-REQ | [frame-sync-request.hex](frame-sync-request.hex) | 8 | 0390 S→C | complete frame; size 6, LIVE-SYNC-REQ-MAX body |
 | LIVE-FRAME-SYNC-RESP | [frame-sync-response.hex](frame-sync-response.hex) | 14 | 0391 C→S | complete frame; size 12, LIVE-SYNC-RESP body |
+| LIVE-FRAME-KEEPALIVE-EMPTY | [frame-keepalive-empty.hex](frame-keepalive-empty.hex) | 6 | 0407 C→S | synthetic complete frame; four-byte opcode-only client body |
 | LIVE-FRAME-MOVIE | [frame-movie.hex](frame-movie.hex) | 8 | 0464 S→C | complete frame; size 6, LIVE-MOVIE body |
 | LIVE-FRAME-MOVIE-COMPLETE | [frame-movie-complete.hex](frame-movie-complete.hex) | 6 | 0465 C→S | complete frame; size 4, empty body |
 | LIVE-BOOTME-CANDIDATE | [unresolved/frame-bootme.hex](unresolved/frame-bootme.hex) | 6 | 0001 candidate C→S | complete candidate frame; size 4; native console/body applicability unresolved |
-| LIVE-KEEPALIVE-CANDIDATE | [unresolved/frame-keepalive.hex](unresolved/frame-keepalive.hex) | 6 | 0407 candidate C→S | complete candidate frame; size 4; AC ignores body, does not prove empty |
 
 For each reviewed fixed-size body, test every strict prefix as truncation;
 empty bodies have no strict prefix. Append one octet to each reviewed body and
@@ -120,7 +122,7 @@ empty cancel/ack declarations have no attached byte fixtures.
 | TRIGGER_MOVIE | `login_logout/smsg_trigger_movie.wowm`; `wrath/smsg_trigger_movie.rs` | `Player.cpp:5866–5871`, `Player::SendMovieStart`; agreement: u32 movie ID, 4. |
 | COMPLETE_MOVIE | `login_logout/cmsg_complete_movie.wowm`; `wrath/cmsg_complete_movie.rs` | AC `Opcodes.cpp:1256` is NULL, no exercised body. Supplemental TrinityCore reader below corroborates explicit empty body. Do not claim AC agreement. |
 | BOOTME | `login_logout/cmsg_bootme.wowm`; `shared/cmsg_bootme_vanilla_tbc_wrath.rs`, no source fixtures | AC `Opcodes.cpp:132` is NULL; no exercised reader/writer. Console comment alone is not native applicability/body proof. Unresolved. |
-| KEEP_ALIVE | `login_logout/cmsg_keep_alive.wowm`, Wrath 0407 branch; `wrath/cmsg_keep_alive.rs` | `WorldSocket.cpp:452–461` resets timeout and returns without examining body. Does not establish exact native body length. Unresolved. |
+| KEEP_ALIVE | `login_logout/cmsg_keep_alive.wowm`, Wrath 0407 branch; `wrath/cmsg_keep_alive.rs` | Original build-12340 client code at `0x408520–0x408562` pushes opcode `0x0407`, writes it via `CDataStore::Put(u32)` at `0x47B0A0`, then sends the store through `ClientServices::Send` at `0x6B0B50`; no body writes precede send. This establishes an empty client body. AC `WorldSocket.cpp:452–461` resets timeout without examining body, so AC does not independently establish empty length. |
 
 Supplemental TrinityCore `92127cd6252edb96fbfa36540db0eba17d0031fa`, **3.3.5**
 branch: `src/server/game/Server/Packets/MiscPackets.h:478–485` explicitly declares
@@ -129,12 +131,7 @@ branch: `src/server/game/Server/Packets/MiscPackets.h:478–485` explicitly decl
 This is additional operational evidence for COMPLETE_MOVIE despite AC's NULL.
 It is not evidence for BOOTME. No supplemental dependency enters normal tests.
 
-WowPacketParser `bdb1f22f134a7b324b689aa0462677d7b5125dea`, build-12340 opcode
-mapping, `AccountDataHandler.cs::HandleAccountNull` and
-`MiscellaneousHandler.cs::HandleZeroLengthPackets` corroborate declared empty
-logout/keepalive/movie forms but empty generic parser bodies alone do not settle
-the KEEP_ALIVE gap. Its `HandleTriggerSequence` reads only u32 in build 12340;
-the extra 9.1.5 word does not apply.
+Original client binary `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`, SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`, Binana profile `3.3.5a-windows-386`, supplies direct KEEP_ALIVE writer evidence at `0x408520–0x408562`. This resolves body length only; BOOTME remains unresolved. WowPacketParser `bdb1f22f134a7b324b689aa0462677d7b5125dea` build-12340 `HandleTriggerSequence` reads only u32; the extra 9.1.5 word does not apply.
 
 All literals were laid out from the field table, without calling a serializer.
 `LIVE-TIME` deliberately uses AC's decimal speed rounded to IEEE-754 binary32

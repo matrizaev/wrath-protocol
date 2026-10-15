@@ -9,6 +9,7 @@ name = "wrath_protocol"
 path = "src/lib.rs"
 
 [dependencies]
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 thiserror = "2"
 wow_srp = { version = "0.7", default-features = false, features = [
     "srp-default-math",

@@ -26,10 +26,11 @@ receiver definitions, including methods whose body has no literal opcode token.
   realm lists, and SPEC-006 transfer messages have public codecs and byte tests.
   SPEC-007 adds static directional framing/dispatch across all16 admitted pairs;
   SPEC-008 adds SRP adapters without packet ownership; SPEC-009 adds shared wire
-  primitives without packet ownership. SPEC-001–012 are implemented and archived;
-  SPEC-010 owns static catalog/direction metadata only, while SPEC-011/012 add
-  plaintext framing and header crypto without payload ownership. Later features
-  remain **unimplemented** at the payload-codec layer. `gt-layout` means research
+  primitives without packet ownership. SPEC-001–013 are implemented and archived;
+  SPEC-010 owns static catalog/direction metadata only, SPEC-011/012 add plaintext
+  framing and header crypto, and SPEC-013 adds outer envelopes without claiming
+  nested typed payload coverage. Later features remain **unimplemented** at the
+  complete typed payload-codec layer. `gt-layout` means research
   material exists, not that bytes, direction or tests have been verified.
 - `world::opcode` contains the checked 1,310-slot catalog, aliases, sentinels,
   excluded TC9 extensions, and unresolved/disputed direction metadata. The table's
@@ -80,7 +81,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x0005` | `SMSG_QUERY_OBJECT_POSITION` | S→C | [SPEC-017](SPEC-017-queries-and-template-responses.md) | unimplemented | catalog-only | `Opcodes.h:35; Opcodes.cpp:136; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x0006` | `CMSG_QUERY_OBJECT_ROTATION` | C→S | [SPEC-017](SPEC-017-queries-and-template-responses.md) | unimplemented | catalog-only | `Opcodes.h:36; Opcodes.cpp:137; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x0007` | `SMSG_QUERY_OBJECT_ROTATION` | S→C | [SPEC-017](SPEC-017-queries-and-template-responses.md) | unimplemented | catalog-only | `Opcodes.h:37; Opcodes.cpp:138; STATUS_NEVER/server` | none found in game sources; research required |
-| `0x0008` | `CMSG_WORLD_TELEPORT` | C→S | [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | unimplemented | gt-layout | `Opcodes.h:38; Opcodes.cpp:139; STATUS_LOGGEDIN/HandleWorldTeleportOpcode` | `src/server/game/Handlers/MiscHandler.cpp:1073` |
+| `0x0008` | `CMSG_WORLD_TELEPORT` | C→S | [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | unimplemented | gt-layout; native writer | `Opcodes.h:38; Opcodes.cpp:139; STATUS_LOGGEDIN/HandleWorldTeleportOpcode` | `MiscHandler.cpp:1051–1078` (24-byte reader); native `CCommand_WorldTeleport 0x407210–0x407511` (32-byte writer) |
 | `0x0009` | `CMSG_TELEPORT_TO_UNIT` | C→S | [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | unimplemented | gt-layout | `Opcodes.h:39; Opcodes.cpp:140; STATUS_LOGGEDIN/Handle_NULL` | none found in game sources; research required |
 | `0x000A` | `CMSG_ZONE_MAP` | C→S | [SPEC-062](SPEC-062-console-and-developer-catalog.md) | unimplemented | catalog-only | `Opcodes.h:40; Opcodes.cpp:141; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x000B` | `SMSG_ZONE_MAP` | S→C | [SPEC-062](SPEC-062-console-and-developer-catalog.md) | unimplemented | catalog-only | `Opcodes.h:41; Opcodes.cpp:142; STATUS_NEVER/server` | none found in game sources; research required |
@@ -419,7 +420,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x0158` | `SMSG_PLAYERBOUND` | S→C | [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | unimplemented | gt-layout | `Opcodes.h:374; Opcodes.cpp:475; STATUS_NEVER/server` | `src/server/game/Spells/SpellEffects.cpp:6345` |
 | `0x0159` | `SMSG_CLIENT_CONTROL_UPDATE` | S→C | [SPEC-020](SPEC-020-movement-control-and-acknowledgements.md) | unimplemented | gt-layout | `Opcodes.h:375; Opcodes.cpp:476; STATUS_NEVER/server` | `src/server/game/Entities/Player/Player.cpp:13155` |
 | `0x015A` | `CMSG_REPOP_REQUEST` | C→S | [SPEC-056](SPEC-056-account-cache-and-client-settings.md) | unimplemented | gt-layout | `Opcodes.h:376; Opcodes.cpp:477; STATUS_LOGGEDIN/HandleRepopRequestOpcode` | `src/server/game/Handlers/MiscHandler.cpp:61` |
-| `0x015B` | `SMSG_RESURRECT_REQUEST` | S→C | [SPEC-029](SPEC-029-death-and-resurrection.md) | unimplemented | gt-layout | `Opcodes.h:377; Opcodes.cpp:478; STATUS_NEVER/server` | `src/server/game/Spells/Spell.cpp:5240` |
+| `0x015B` | `SMSG_RESURRECT_REQUEST` | S→C | [SPEC-029](SPEC-029-death-and-resurrection.md) | unimplemented | gt-layout; native minimum reader shape confirms name-sized bytes plus two trailing octets; extra u32 unresolved | `Opcodes.h:377; Opcodes.cpp:478; STATUS_NEVER/server` | `src/server/game/Spells/Spell.cpp:5232–5253`; native client `0x006DBD00` |
 | `0x015C` | `CMSG_RESURRECT_RESPONSE` | C→S | [SPEC-029](SPEC-029-death-and-resurrection.md) | unimplemented | gt-layout | `Opcodes.h:378; Opcodes.cpp:479; STATUS_LOGGEDIN/HandleResurrectResponseOpcode` | none found in game sources; research required |
 | `0x015D` | `CMSG_LOOT` | C→S | [SPEC-036](SPEC-036-loot-and-rolls.md) | unimplemented | gt-layout | `Opcodes.h:379; Opcodes.cpp:480; STATUS_LOGGEDIN/HandleLootOpcode` | `src/server/game/Handlers/LootHandler.cpp:289` |
 | `0x015E` | `CMSG_LOOT_MONEY` | C→S | [SPEC-036](SPEC-036-loot-and-rolls.md) | unimplemented | gt-layout | `Opcodes.h:380; Opcodes.cpp:481; STATUS_LOGGEDIN/HandleLootMoneyOpcode` | `src/server/game/Handlers/LootHandler.cpp:124` |
@@ -574,7 +575,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x01F3` | `SMSG_PLAY_SPELL_VISUAL` | S→C | [SPEC-031](SPEC-031-aura-cooldown-and-spell-state.md) | unimplemented | gt-layout | `Opcodes.h:529; Opcodes.cpp:630; STATUS_NEVER/server` | `src/server/game/Entities/Unit/Unit.cpp:15183` |
 | `0x01F4` | `CMSG_ZONEUPDATE` | C→S | [SPEC-056](SPEC-056-account-cache-and-client-settings.md) | unimplemented | gt-layout | `Opcodes.h:530; Opcodes.cpp:631; STATUS_LOGGEDIN/HandleZoneUpdateOpcode` | none found in game sources; research required |
 | `0x01F5` | `SMSG_PARTYKILLLOG` | S→C | [SPEC-032](SPEC-032-combat-spell-and-threat-logs.md) | unimplemented | gt-layout | `Opcodes.h:531; Opcodes.cpp:632; STATUS_NEVER/server` | `src/server/game/Entities/Unit/Unit.cpp:14020` |
-| `0x01F6` | `SMSG_COMPRESSED_UPDATE_OBJECT` | S→C | [SPEC-013](SPEC-013-compression-and-compound-envelopes.md) | unimplemented | gt-layout | `Opcodes.h:532; Opcodes.cpp:633; STATUS_NEVER/server` | `src/server/game/Server/WorldSocket.cpp:118` |
+| `0x01F6` | `SMSG_COMPRESSED_UPDATE_OBJECT` | S→C | [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md) | envelope implemented; SPEC-026 body pending | gt-layout; native handler | `Opcodes.h:532; Opcodes.cpp:633; STATUS_NEVER/server` | `src/server/game/Server/WorldSocket.cpp:118` |
 | `0x01F7` | `SMSG_PLAY_SPELL_IMPACT` | S→C | [SPEC-031](SPEC-031-aura-cooldown-and-spell-state.md) | unimplemented | gt-layout | `Opcodes.h:533; Opcodes.cpp:634; STATUS_NEVER/server` | `src/server/game/Entities/Unit/Unit.cpp:15191` |
 | `0x01F8` | `SMSG_EXPLORATION_EXPERIENCE` | S→C | [SPEC-050](SPEC-050-progression-and-reputation.md) | unimplemented | gt-layout | `Opcodes.h:534; Opcodes.cpp:635; STATUS_NEVER/server` | `src/server/game/Entities/Player/PlayerMisc.cpp:163` |
 | `0x01F9` | `CMSG_GM_SET_SECURITY_GROUP` | C→S | [SPEC-063](SPEC-063-gm-administration-catalog.md) | unimplemented | catalog-only | `Opcodes.h:535; Opcodes.cpp:636; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
@@ -814,7 +815,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x02E3` | `CMSG_AREA_SPIRIT_HEALER_QUEUE` | C→S | [SPEC-051](SPEC-051-battlegrounds-and-pvp.md) | unimplemented | gt-layout | `Opcodes.h:769; Opcodes.cpp:870; STATUS_LOGGEDIN/HandleAreaSpiritHealerQueueOpcode` | `src/server/game/Handlers/MiscHandler.cpp:1665` |
 | `0x02E4` | `SMSG_AREA_SPIRIT_HEALER_TIME` | S→C | [SPEC-051](SPEC-051-battlegrounds-and-pvp.md) | unimplemented | gt-layout | `Opcodes.h:770; Opcodes.cpp:871; STATUS_NEVER/server` | `src/server/game/Battlegrounds/BattlegroundMgr.cpp:667`; `src/server/game/Battlefield/Battlefield.cpp:732` |
 | `0x02E5` | `CMSG_GM_UNTEACH` | C→S | [SPEC-063](SPEC-063-gm-administration-catalog.md) | unimplemented | catalog-only | `Opcodes.h:771; Opcodes.cpp:872; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
-| `0x02E6` | `SMSG_WARDEN_DATA` | S→C | [SPEC-058](SPEC-058-warden-wire-contract.md) | unimplemented | gt-layout | `Opcodes.h:772; Opcodes.cpp:873; STATUS_NEVER/server` | `src/server/game/Warden/WardenWin.cpp:208`; `src/server/game/Warden/WardenWin.cpp:225`; `src/server/game/Warden/WardenWin.cpp:547` (+4 other occurrences) |
+| `0x02E6` | `SMSG_WARDEN_DATA` | S→C | [SPEC-058](SPEC-058-warden-wire-contract.md) | unimplemented | gt-layout; native outer remainder | `Opcodes.h:772; Opcodes.cpp:873; STATUS_NEVER/server` | `WardenWin.cpp:208,225,547`; native `WardenClient_Initialize 0x7DA8C0–0x7DA92C` registers outer handler `0x7DA850–0x7DA8BF` |
 | `0x02E7` | `CMSG_WARDEN_DATA` | C→S | [SPEC-058](SPEC-058-warden-wire-contract.md) | unimplemented | gt-layout | `Opcodes.h:773; Opcodes.cpp:874; STATUS_AUTHED/HandleWardenDataOpcode` | `src/server/game/Server/WorldSocket.cpp:490` |
 | `0x02E8` | `SMSG_GROUP_JOINED_BATTLEGROUND` | S→C | [SPEC-042](SPEC-042-groups-and-raids.md) | unimplemented | gt-layout | `Opcodes.h:774; Opcodes.cpp:875; STATUS_NEVER/server` | `src/server/game/Battlegrounds/BattlegroundMgr.cpp:250` |
 | `0x02E9` | `MSG_BATTLEGROUND_PLAYER_POSITIONS` | C↔S | [SPEC-051](SPEC-051-battlegrounds-and-pvp.md) | unimplemented | gt-layout; MSG review | `Opcodes.h:775; Opcodes.cpp:876; STATUS_LOGGEDIN/HandleBattlegroundPlayerPositionsOpcode` | `src/server/game/Handlers/BattleGroundHandler.cpp:300`; `src/server/game/Handlers/BattleGroundHandler.cpp:324` |
@@ -835,7 +836,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x02F8` | `CMSG_MINIGAME_MOVE` | C→S | [SPEC-061](SPEC-061-dance-and-minigame-catalog.md) | unimplemented | catalog-only | `Opcodes.h:790; Opcodes.cpp:891; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x02F9` | `SMSG_MINIGAME_MOVE_FAILED` | S→C | [SPEC-061](SPEC-061-dance-and-minigame-catalog.md) | unimplemented | catalog-only | `Opcodes.h:791; Opcodes.cpp:892; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x02FA` | `SMSG_RAID_INSTANCE_MESSAGE` | S→C | [SPEC-042](SPEC-042-groups-and-raids.md) | unimplemented | gt-layout | `Opcodes.h:792; Opcodes.cpp:893; STATUS_NEVER/server` | `src/server/game/Entities/Player/Player.cpp:11987` |
-| `0x02FB` | `SMSG_COMPRESSED_MOVES` | S→C | [SPEC-013](SPEC-013-compression-and-compound-envelopes.md) | unimplemented | gt-layout | `Opcodes.h:793; Opcodes.cpp:894; STATUS_NEVER/server` | none found in game sources; research required |
+| `0x02FB` | `SMSG_COMPRESSED_MOVES` | S→C | [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md) | envelope implemented; movement child bodies pending | gt-layout; native handler; generated reader corrected by ORACLE-013 | `Opcodes.h:793; Opcodes.cpp:894; STATUS_NEVER/server` | no AzerothCore writer; native registration at `CGUnit_C__Initialize` |
 | `0x02FC` | `CMSG_GUILD_INFO_TEXT` | C→S | [SPEC-046](SPEC-046-guilds.md) | unimplemented | gt-layout | `Opcodes.h:794; Opcodes.cpp:895; STATUS_LOGGEDIN/HandleGuildChangeInfoTextOpcode` | `src/server/game/Handlers/GuildHandler.cpp:227`; `src/server/game/Server/Packets/GuildPackets.h:305` |
 | `0x02FD` | `SMSG_CHAT_RESTRICTED` | S→C | [SPEC-044](SPEC-044-chat-and-emotes.md) | unimplemented | gt-layout | `Opcodes.h:795; Opcodes.cpp:896; STATUS_NEVER/server` | `src/server/game/Handlers/ChatHandler.cpp:836` |
 | `0x02FE` | `SMSG_SPLINE_SET_RUN_SPEED` | S→C | [SPEC-021](SPEC-021-monster-and-spline-movement.md) | unimplemented | gt-layout | `Opcodes.h:796; Opcodes.cpp:897; STATUS_NEVER/server` | `src/server/game/Entities/Unit/Unit.h:654` |
@@ -1103,7 +1104,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x0404` | `SMSG_SPELL_CHANCE_RESIST_PUSHBACK` | S→C | [SPEC-032](SPEC-032-combat-spell-and-threat-logs.md) | unimplemented | catalog-only | `Opcodes.h:1058; Opcodes.cpp:1159; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x0405` | `CMSG_IGNORE_DIMINISHING_RETURNS_CHEAT` | C→S | [SPEC-064](SPEC-064-cheat-debug-and-profiling-catalog.md) | unimplemented | catalog-only | `Opcodes.h:1059; Opcodes.cpp:1160; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x0406` | `SMSG_IGNORE_DIMINISHING_RETURNS_CHEAT` | S→C | [SPEC-064](SPEC-064-cheat-debug-and-profiling-catalog.md) | unimplemented | catalog-only | `Opcodes.h:1060; Opcodes.cpp:1161; STATUS_NEVER/server` | none found in game sources; research required |
-| `0x0407` | `CMSG_KEEP_ALIVE` | C→S | [SPEC-016](SPEC-016-world-login-logout-and-liveness.md) | unimplemented | gt-layout | `Opcodes.h:1061; Opcodes.cpp:1162; STATUS_NEVER/Handle_EarlyProccess` | `src/server/game/Server/WorldSocket.cpp:452`; `src/server/game/Server/WorldSocket.cpp:460` |
+| `0x0407` | `CMSG_KEEP_ALIVE` | C→S | [SPEC-016](SPEC-016-world-login-logout-and-liveness.md) | unimplemented | gt-layout; native client writer proves opcode-only body | `Opcodes.h:1061; Opcodes.cpp:1162; STATUS_NEVER/Handle_EarlyProccess` | `src/server/game/Server/WorldSocket.cpp:452`; `src/server/game/Server/WorldSocket.cpp:460`; native `0x408520` |
 | `0x0408` | `SMSG_RAID_READY_CHECK_ERROR` | S→C | [SPEC-042](SPEC-042-groups-and-raids.md) | unimplemented | catalog-only | `Opcodes.h:1062; Opcodes.cpp:1163; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x0409` | `CMSG_OPT_OUT_OF_LOOT` | C→S | [SPEC-036](SPEC-036-loot-and-rolls.md) | unimplemented | gt-layout | `Opcodes.h:1063; Opcodes.cpp:1164; STATUS_AUTHED/HandleOptOutOfLootOpcode` | none found in game sources; research required |
 | `0x040A` | `MSG_QUERY_GUILD_BANK_TEXT` | C↔S | [SPEC-047](SPEC-047-guild-banks.md) | unimplemented | gt-layout; MSG review | `Opcodes.h:1064; Opcodes.cpp:1165; STATUS_LOGGEDIN/HandleQueryGuildBankTabText` | `src/server/game/Guilds/Guild.cpp:511`; `src/server/game/Guilds/Guild.cpp:517`; `src/server/game/Handlers/GuildHandler.cpp:399` (+2 other occurrences) |
@@ -1162,12 +1163,12 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x043F` | `SMSG_CALENDAR_RAID_LOCKOUT_REMOVED` | S→C | [SPEC-055](SPEC-055-calendar.md) | unimplemented | gt-layout | `Opcodes.h:1117; Opcodes.cpp:1218; STATUS_NEVER/server` | `src/server/game/Handlers/CalendarHandler.cpp:816`; `src/server/game/Handlers/CalendarHandler.cpp:819` |
 | `0x0440` | `SMSG_CALENDAR_EVENT_INVITE_ALERT` | S→C | [SPEC-055](SPEC-055-calendar.md) | unimplemented | gt-layout | `Opcodes.h:1118; Opcodes.cpp:1219; STATUS_NEVER/server` | `src/server/game/Calendar/CalendarMgr.cpp:605` |
 | `0x0441` | `SMSG_CALENDAR_EVENT_INVITE_REMOVED_ALERT` | S→C | [SPEC-055](SPEC-055-calendar.md) | unimplemented | gt-layout | `Opcodes.h:1119; Opcodes.cpp:1220; STATUS_NEVER/server` | `src/server/game/Calendar/CalendarMgr.cpp:677` |
-| `0x0442` | `SMSG_CALENDAR_EVENT_INVITE_STATUS_ALERT` | S→C | [SPEC-055](SPEC-055-calendar.md) | unimplemented | catalog-only | `Opcodes.h:1120; Opcodes.cpp:1221; STATUS_NEVER/server` | `src/server/game/Handlers/CalendarHandler.cpp:24` |
+| `0x0442` | `SMSG_CALENDAR_EVENT_INVITE_STATUS_ALERT` | S→C | [SPEC-055](SPEC-055-calendar.md) | unimplemented | native reader; no gt-layout | `Opcodes.h:1120; Opcodes.cpp:1221; STATUS_NEVER/server` | native client registration `0x005C4240`, parser `CGCalendar__ProcessInviteStatusAlert 0x005BF590`; AC comment `CalendarHandler.cpp:22–24`; wow_messages absent |
 | `0x0443` | `SMSG_CALENDAR_EVENT_REMOVED_ALERT` | S→C | [SPEC-055](SPEC-055-calendar.md) | unimplemented | gt-layout | `Opcodes.h:1121; Opcodes.cpp:1222; STATUS_NEVER/server` | `src/server/game/Calendar/CalendarMgr.cpp:573` |
 | `0x0444` | `SMSG_CALENDAR_EVENT_UPDATED_ALERT` | S→C | [SPEC-055](SPEC-055-calendar.md) | unimplemented | gt-layout | `Opcodes.h:1122; Opcodes.cpp:1223; STATUS_NEVER/server` | `src/server/game/Calendar/CalendarMgr.cpp:539` |
 | `0x0445` | `SMSG_CALENDAR_EVENT_MODERATOR_STATUS_ALERT` | S→C | [SPEC-055](SPEC-055-calendar.md) | unimplemented | gt-layout | `Opcodes.h:1123; Opcodes.cpp:1224; STATUS_NEVER/server` | `src/server/game/Calendar/CalendarMgr.cpp:594` |
 | `0x0446` | `CMSG_CALENDAR_COMPLAIN` | C→S | [SPEC-059](SPEC-059-support-tickets-and-surveys.md) | unimplemented | gt-layout | `Opcodes.h:1124; Opcodes.cpp:1225; STATUS_LOGGEDIN/HandleCalendarComplain` | `src/server/game/Server/Packets/CalendarPackets.h:63` |
-| `0x0447` | `CMSG_CALENDAR_GET_NUM_PENDING` | C→S; disputed S | [SPEC-055](SPEC-055-calendar.md) | unimplemented | direction-conflict | `Opcodes.h:1125; Opcodes.cpp:1226; STATUS_LOGGEDIN/HandleCalendarGetNumPending` | `src/server/game/Handlers/CalendarHandler.cpp:779` |
+| `0x0447` | `CMSG_CALENDAR_GET_NUM_PENDING` | C→S | [SPEC-055](SPEC-055-calendar.md) | unimplemented | gt-layout; native sender | `Opcodes.h:1125; Opcodes.cpp:1226; STATUS_LOGGEDIN/HandleCalendarGetNumPending` | `CalendarHandler.cpp:774–785`; native `CGCalendar__QueryPendingInvites 0x5BBBB0–0x5BBC16` sends empty request |
 | `0x0448` | `SMSG_CALENDAR_SEND_NUM_PENDING` | S→C | [SPEC-055](SPEC-055-calendar.md) | unimplemented | gt-layout | `Opcodes.h:1126; Opcodes.cpp:1227; STATUS_NEVER/server` | `src/server/game/Handlers/CalendarHandler.cpp:781` |
 | `0x0449` | `CMSG_SAVE_DANCE` | C→S | [SPEC-061](SPEC-061-dance-and-minigame-catalog.md) | unimplemented | catalog-only | `Opcodes.h:1127; Opcodes.cpp:1228; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x044A` | `SMSG_NOTIFY_DANCE` | S→C | [SPEC-061](SPEC-061-dance-and-minigame-catalog.md) | unimplemented | catalog-only | `Opcodes.h:1128; Opcodes.cpp:1229; STATUS_NEVER/server` | none found in game sources; research required |
@@ -1190,7 +1191,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x045B` | `MSG_MOVE_SET_PITCH_RATE` | S→C | [SPEC-020](SPEC-020-movement-control-and-acknowledgements.md) | unimplemented | gt-layout; MSG review | `Opcodes.h:1145; Opcodes.cpp:1246; STATUS_NEVER/Handle_NULL` | `src/server/game/Entities/Unit/Unit.h:661` |
 | `0x045C` | `SMSG_FORCE_PITCH_RATE_CHANGE` | S→C | [SPEC-020](SPEC-020-movement-control-and-acknowledgements.md) | unimplemented | gt-layout | `Opcodes.h:1146; Opcodes.cpp:1247; STATUS_NEVER/server` | `src/server/game/Entities/Unit/Unit.h:661` |
 | `0x045D` | `CMSG_FORCE_PITCH_RATE_CHANGE_ACK` | C→S | [SPEC-020](SPEC-020-movement-control-and-acknowledgements.md) | unimplemented | catalog-only | `Opcodes.h:1147; Opcodes.cpp:1248; STATUS_LOGGEDIN/HandleForceSpeedChangeAck` | `src/server/game/Handlers/MovementHandler.cpp:740` |
-| `0x045E` | `SMSG_SPLINE_SET_PITCH_RATE` | S→C | [SPEC-021](SPEC-021-monster-and-spline-movement.md) | unimplemented | catalog-only | `Opcodes.h:1148; Opcodes.cpp:1249; STATUS_NEVER/server` | `src/server/game/Entities/Unit/Unit.h:661` |
+| `0x045E` | `SMSG_SPLINE_SET_PITCH_RATE` | S→C | [SPEC-021](SPEC-021-monster-and-spline-movement.md) | unimplemented | native handler; AC writer | `Opcodes.h:1148; Opcodes.cpp:1249; STATUS_NEVER/server` | `Unit.h:661; Unit.cpp:11317–11356; native CGUnit_C__Initialize 0x742220 → handler 0x741BC0` |
 | `0x045F` | `CMSG_CALENDAR_EVENT_INVITE_NOTES` | C→S | [SPEC-055](SPEC-055-calendar.md) | unimplemented | catalog-only | `Opcodes.h:1149; Opcodes.cpp:1250; STATUS_NEVER/Handle_NULL` | `src/server/game/Handlers/CalendarHandler.cpp:22` |
 | `0x0460` | `SMSG_CALENDAR_EVENT_INVITE_NOTES` | S→C | [SPEC-055](SPEC-055-calendar.md) | unimplemented | gt-layout | `Opcodes.h:1150; Opcodes.cpp:1251; STATUS_NEVER/server` | `src/server/game/Handlers/CalendarHandler.cpp:21` |
 | `0x0461` | `SMSG_CALENDAR_EVENT_INVITE_NOTES_ALERT` | S→C | [SPEC-055](SPEC-055-calendar.md) | unimplemented | gt-layout | `Opcodes.h:1151; Opcodes.cpp:1252; STATUS_NEVER/server` | `src/server/game/Handlers/CalendarHandler.cpp:23` |
@@ -1301,7 +1302,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x04CA` | `SMSG_PROFILEDATA_RESPONSE` | S→C | [SPEC-064](SPEC-064-cheat-debug-and-profiling-catalog.md) | unimplemented | catalog-only | `Opcodes.h:1256; Opcodes.cpp:1357; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x04CB` | `CMSG_START_BATTLEFIELD_CHEAT` | C→S | [SPEC-064](SPEC-064-cheat-debug-and-profiling-catalog.md) | unimplemented | catalog-only | `Opcodes.h:1257; Opcodes.cpp:1358; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x04CC` | `CMSG_END_BATTLEFIELD_CHEAT` | C→S | [SPEC-064](SPEC-064-cheat-debug-and-profiling-catalog.md) | unimplemented | catalog-only | `Opcodes.h:1258; Opcodes.cpp:1359; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
-| `0x04CD` | `SMSG_MULTIPLE_PACKETS` | S→C | [SPEC-013](SPEC-013-compression-and-compound-envelopes.md) | unimplemented | catalog-only | `Opcodes.h:1259; Opcodes.cpp:1360; STATUS_NEVER/server` | none found in game sources; research required |
+| `0x04CD` | `SMSG_MULTIPLE_PACKETS` | S→C | [SPEC-068](SPEC-068-full-dispatch-and-compatibility-gate.md) | unimplemented | no gt-layout; native handler establishes generic typed subpacket stream | `Opcodes.h:1259; Opcodes.cpp:1360; STATUS_NEVER/server` | no AzerothCore writer; native registration at `CGUnit_C__Initialize` |
 | `0x04CE` | `SMSG_MOVE_GRAVITY_DISABLE` | S→C | [SPEC-020](SPEC-020-movement-control-and-acknowledgements.md) | unimplemented | gt-layout | `Opcodes.h:1260; Opcodes.cpp:1361; STATUS_NEVER/server` | `src/server/game/Entities/Unit/Unit.cpp:16526` |
 | `0x04CF` | `CMSG_MOVE_GRAVITY_DISABLE_ACK` | C→S | [SPEC-020](SPEC-020-movement-control-and-acknowledgements.md) | unimplemented | gt-layout | `Opcodes.h:1261; Opcodes.cpp:1362; STATUS_LOGGEDIN/HandleMoveFlagChangeOpcode` | `src/server/game/Handlers/MiscHandler.cpp:1519`; `src/server/game/Handlers/MiscHandler.cpp:1550` |
 | `0x04D0` | `SMSG_MOVE_GRAVITY_ENABLE` | S→C | [SPEC-020](SPEC-020-movement-control-and-acknowledgements.md) | unimplemented | gt-layout | `Opcodes.h:1262; Opcodes.cpp:1363; STATUS_NEVER/server` | `src/server/game/Entities/Unit/Unit.cpp:16526` |
@@ -1382,7 +1383,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x051B` | `CMSG_COMMENTATOR_SKIRMISH_QUEUE_COMMAND` | C→S | [SPEC-052](SPEC-052-arena-teams-and-commentator.md) | unimplemented | catalog-only | `Opcodes.h:1337; Opcodes.cpp:1438; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x051C` | `SMSG_COMMENTATOR_SKIRMISH_QUEUE_RESULT1` | S→C | [SPEC-052](SPEC-052-arena-teams-and-commentator.md) | unimplemented | catalog-only | `Opcodes.h:1338; Opcodes.cpp:1439; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x051D` | `SMSG_COMMENTATOR_SKIRMISH_QUEUE_RESULT2` | S→C | [SPEC-052](SPEC-052-arena-teams-and-commentator.md) | unimplemented | catalog-only | `Opcodes.h:1339; Opcodes.cpp:1440; STATUS_NEVER/server` | none found in game sources; research required |
-| `0x051E` | `SMSG_MULTIPLE_MOVES` | S→C | [SPEC-013](SPEC-013-compression-and-compound-envelopes.md) | unimplemented | gt-layout | `Opcodes.h:1340; Opcodes.cpp:1441; STATUS_NEVER/server` | `src/server/game/Entities/Player/Player.cpp:11856` |
+| `0x051E` | `SMSG_MULTIPLE_MOVES` | S→C | [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md) | envelope implemented; movement child bodies pending | gt-layout; native handler | `Opcodes.h:1340; Opcodes.cpp:1441; STATUS_NEVER/server` | `src/server/game/Entities/Player/Player.cpp:11856` |
 
 ## Special opcode classifications requiring visible audit
 
@@ -1403,10 +1404,12 @@ resolve that reference discrepancy, rather than importing an older layout blindl
 
 ## Nested message coverage obligations
 
-SPEC-013 owns the compressed-object and compound/mini-movement envelopes and
-must enumerate every native inner subopcode/length contract. The four-entry
-gtker `MiniMoveOpcode` enum is not proof of a complete inner catalog.
-`SMSG_MULTIPLE_PACKETS` has a separate unresolved nested format.
+SPEC-013 implements compressed-object and compound/mini-movement envelope
+boundaries and records mini-record length contracts. Its raw inner-body accessors
+do not claim typed nested codec coverage. The four-entry gtker `MiniMoveOpcode`
+enum is not proof of a complete inner catalog. SPEC-068 owns `SMSG_MULTIPLE_PACKETS`
+(`0x04CD`): native client establishes an unlength-delimited stream of ordinary
+typed server messages, so its codec is integrated with full static dispatch.
 
 SPEC-058 owns both Warden envelopes and all native plaintext subcommands.
 AzerothCore `src/server/game/Warden/Warden.h:28–62` supplies the following

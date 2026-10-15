@@ -18,7 +18,7 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x02E6` | `SMSG_WARDEN_DATA` | S→C | gt-layout |
+| `0x02E6` | `SMSG_WARDEN_DATA` | S→C | gt-layout; native outer remainder |
 | `0x02E7` | `CMSG_WARDEN_DATA` | C→S | gt-layout |
 
 Excluded: socket/runtime/session orchestration, application conversions,
@@ -30,10 +30,10 @@ reference-code dependency or ongoing source generator.
 The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- CMSG_WARDEN_DATA and SMSG_WARDEN_DATA bodies are bounded encrypted byte sequences at the outer world layer. That known envelope alone does not establish any decrypted subcommand structure.
+- CMSG_WARDEN_DATA and SMSG_WARDEN_DATA bodies are bounded encrypted byte sequences at the outer world layer. Native `WardenClient_Initialize` registers incoming `0x02E6` to handler `0x007DA850`; that handler computes `size - read_position`, obtains a pointer to the full remaining body, and delegates pointer plus length through runtime Warden state. It reads no plaintext command fields. This confirms the inbound outer-body boundary, not any decrypted subcommand structure or the reverse writer.
 - Inventory native Windows and Mac module-use/cache/init/check/hash/result/failure subcommands, command byte values, conditional lengths/checksums and variable check record shapes from Warden readers/writers and native evidence. Do not import module execution or memory-check policy into codecs.
 - Separate plaintext subcommand codecs from encryption transforms. The approved wow_srp header crypto is not automatically an approved Warden cipher API; missing required primitives need a concrete dependency/security review. Never implement RC4/hash/encryption by hand.
-- Block full completion until inner layouts, cryptographic vectors and both directions are evidenced. Do not execute downloaded modules, inspect processes, choose check targets or run an anticheat service.
+- Block full completion until inner layouts, cryptographic vectors and both directions are evidenced. The inspected native client handler proves only the `0x02E6` outer remainder; it delegates pointer plus length to runtime Warden state and does not expose plaintext parsing. AzerothCore Windows code is an operational server reference, not native client evidence. Its Mac path is a placeholder, not a usable oracle: `WardenMac::InitializeModule` is empty, `RequestChecks` sends `"Test string!"`, and `HandleData` compares demonstration hashes then kicks. No matching native module/decrypted capture currently closes the plaintext gap. Do not execute downloaded modules, inspect processes, choose check targets or run an anticheat service.
 
 ## Protocol boundary
 
@@ -59,12 +59,13 @@ Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
 [COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+Additional source references (review status noted per entry; not exhaustive):
 
 - `src/server/game/Warden/Warden.h`
 - `src/server/game/Warden/Warden.cpp`
 - `src/server/game/Warden/WardenWin.cpp`
 - `src/server/game/Warden/WardenMac.cpp`
+- Original build-12340 client: `WardenClient_Initialize` at `0x007DA8C0–0x007DA92C` registers `0x02E6` to handler `0x007DA850–0x007DA8BF`; native reader calculates remaining body bytes and passes pointer plus length to runtime Warden state without plaintext field reads. Binary SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
 
 Before implementation, inspect matching source declarations, Rust codecs/manual
 helpers and tests plus AzerothCore readers/writers; freeze reviewed field

@@ -43,11 +43,11 @@ Encode and decode every independently admitted direction.
 | `0x043F` | `SMSG_CALENDAR_RAID_LOCKOUT_REMOVED` | S→C | gt-layout |
 | `0x0440` | `SMSG_CALENDAR_EVENT_INVITE_ALERT` | S→C | gt-layout |
 | `0x0441` | `SMSG_CALENDAR_EVENT_INVITE_REMOVED_ALERT` | S→C | gt-layout |
-| `0x0442` | `SMSG_CALENDAR_EVENT_INVITE_STATUS_ALERT` | S→C | catalog-only |
+| `0x0442` | `SMSG_CALENDAR_EVENT_INVITE_STATUS_ALERT` | S→C native receive registration | native reader; wow_messages absent |
 | `0x0443` | `SMSG_CALENDAR_EVENT_REMOVED_ALERT` | S→C | gt-layout |
 | `0x0444` | `SMSG_CALENDAR_EVENT_UPDATED_ALERT` | S→C | gt-layout |
 | `0x0445` | `SMSG_CALENDAR_EVENT_MODERATOR_STATUS_ALERT` | S→C | gt-layout |
-| `0x0447` | `CMSG_CALENDAR_GET_NUM_PENDING` | C→S; disputed S | direction-conflict |
+| `0x0447` | `CMSG_CALENDAR_GET_NUM_PENDING` | C→S | gt-layout; native sender |
 | `0x0448` | `SMSG_CALENDAR_SEND_NUM_PENDING` | S→C | gt-layout |
 | `0x045F` | `CMSG_CALENDAR_EVENT_INVITE_NOTES` | C→S | catalog-only |
 | `0x0460` | `SMSG_CALENDAR_EVENT_INVITE_NOTES` | S→C | gt-layout |
@@ -67,7 +67,8 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Calendar event/invitation records preserve 64-bit IDs, full/packed invitee GUIDs, packed event time, signed dungeon IDs, repeat/max-invite fields, masks and multiple nested count widths.
 - Request/response and unsolicited alert variants have distinct tails; rank/status/notes/lockout selectors cannot be conflated.
-- Direction discrepancy: gtker declares CMSG_CALENDAR_GET_NUM_PENDING as msg. AzerothCore receives that opcode and sends SMSG_CALENDAR_SEND_NUM_PENDING. Resolve the purported server direction explicitly; do not admit it merely because gtker dispatch does.
+- `CMSG_CALENDAR_GET_NUM_PENDING` (`0x0447`) is an empty C→S request. Native client `CGCalendar__QueryPendingInvites` sends opcode with no body; AzerothCore receives it and replies with distinct `SMSG_CALENDAR_SEND_NUM_PENDING` (`0x0448`). wow_messages declares `msg` and generates both direction traits, but this generic API surface is not evidence for S→C use. No evidence supports admitting a server→client direction.
+- `SMSG_CALENDAR_EVENT_INVITE_STATUS_ALERT` (`0x0442`) native client reader reads these fields in order: u64 event ID, u32 event time, raw u32 flags, raw u8 pending marker. Native code masks flags with `0x440` for one behavior and tests pending marker as zero/nonzero; preserve all raw bits/byte. Its parser does not establish trailing-byte policy. Fixture `CAL-INVITE-STATUS-ALERT-RAW` is synthetic expected bytes, not capture. wow_messages has no declaration/codec/test; AzerothCore has matching comment but no exercised server writer. See [native dossier](../tests/fixtures/spec_055/README.md); do not claim two-source agreement.
 - No time-zone conversion, scheduling, invitation permission, calendar visibility or lockout policy. Unknown ID values remain representable.
 
 ## Protocol boundary
@@ -84,7 +85,8 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 - Freeze full calendars with several events/invites/lockouts, every event result/alert tail and distinct ID/GUID values.
 - Test negative dungeon sentinel, packed-time boundaries, nested invite counts and empty strings without applying UI invite limits as wire limits.
-- Named regression checks the pending request and response have different opcodes; record independent evidence for rejecting/admitting the disputed direction.
+- Assert `0x0447` is an empty C→S request and its `0x0448` response carries one u32; test exact opcode/direction independently. Do not infer S→C support from wow_messages' generic `msg` traits.
+- Test `0x0442` exact 17-byte reader/writer fixture, each truncation point, raw unknown flag preservation, non-boolean nonzero pending marker, and strict trailing rejection under shared contract.
 
 ## Evidence and completion gate
 
@@ -99,11 +101,11 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Handlers/CalendarHandler.cpp`
 - `src/server/game/Server/Packets/CalendarPackets.cpp`
 
-Blocking rows (3):
+Blocking rows (1):
 
-- `0x0442` `SMSG_CALENDAR_EVENT_INVITE_STATUS_ALERT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0447` `CMSG_CALENDAR_GET_NUM_PENDING` — direction-conflict; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x045F` `CMSG_CALENDAR_EVENT_INVITE_NOTES` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+
+`0x0442` native reader evidence closes its field-layout/direction question; wow_messages declaration absence remains documented, not an unresolved wire-layout claim. Codec and tests remain unimplemented with the rest of this spec.
 
 Before implementation, inspect matching source declarations, Rust codecs/manual
 helpers and tests plus AzerothCore readers/writers; freeze reviewed field
@@ -610,9 +612,10 @@ rank: u8
 show_alert: Bool<u8>
 ```
 
-### `CMSG_CALENDAR_GET_NUM_PENDING` (C↔S candidate declaration)
+### `CMSG_CALENDAR_GET_NUM_PENDING` (C→S declaration)
 
-**Direction disputed; declaration is not admitted direction evidence.**
+Native sender evidence establishes empty client request. The wow_messages `msg`
+annotation and reverse Rust trait implementation do not establish S→C wire use.
 
 Definition: `wow_message_parser/wowm/world/calendar/cmsg_calendar_get_num_pending.wowm:4–5`.
 
@@ -622,8 +625,16 @@ Attached source fixture cases: 0; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
 ```text
-(empty payload in this reference declaration; verify native applicability)
+empty payload; native client sends opcode only
 ```
+
+Native evidence: original build-12340 client `CGCalendar__QueryPendingInvites`
+at `0x005BBBB0–0x005BBC16` writes opcode `0x0447` with no body fields and calls
+`ClientServices__Send` at `0x006B0B50`. AzerothCore
+`CalendarHandler.cpp:774–785` receives that request and sends distinct `0x0448`
+with u32 count. wow_messages `msg` classification and bidirectional Rust traits
+do not prove server→client use. See
+[empty-request fixture dossier](../tests/fixtures/spec_055/README.md).
 
 ### `SMSG_CALENDAR_SEND_NUM_PENDING` (S→C declaration)
 

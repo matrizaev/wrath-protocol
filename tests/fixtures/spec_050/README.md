@@ -13,14 +13,19 @@ Large IDs exercise widths; they do not assert native content membership.
 | REP-INACTIVE-RAW | [inactive-raw.hex](inactive-raw.hex) | 0317 C→S | 5 | list index 257, raw toggle FF (true) |
 | REP-STANDING-32 | [standing-32.hex](standing-32.hex) | 0124 S→C | 17 | bonus bits 0, rank-change byte 1, count 1, list index 257, standing bits FFFFF448 (-3000) |
 | REP-FORCED-32 | [forced-32.hex](forced-32.hex) | 02A5 S→C | 12 | count 1, base Faction.dbc ID 00012345, rank word 4 |
+| REP-INIT-ZERO | [initialize-count-zero.hex](initialize-count-zero.hex) | 0122 S→C | 4 | count 0, no records; native reader skips record loop |
+| REP-INIT-ONE | [initialize-count-one.hex](initialize-count-one.hex) | 0122 S→C | 9 | count 1, flag 40, standing bits 12345678 |
+| REP-INIT-128-ZEROS | [initialize-count-128-zero-records.hex](initialize-count-128-zero-records.hex) | 0122 S→C | 644 | count 128, 128 zero-valued five-byte records; synthetic standard-count size fixture, not AC capture |
 
 Required: assert public namespaces and all raw words/scalars, independently
 construct values for exact write/length comparison, every strict prefix and
 trailing rejection. At-war/inactive must retain noncanonical true octets, not
 round-trip them as 01. Forced reaction IDs are **not** reputation-list indices.
-Additional index/scalar boundaries, unequal records, masks and initialization
-counts still need their own fixtures. Initialization native count restriction
-remains unresolved; these six cases do not close SPEC-050.
+Additional index/scalar boundaries, unequal records and masks still need their
+own fixtures. Native initialization reader evidence below establishes the
+count-driven five-byte record loop and no fixed 128-record wire cap; count 128
+is AzerothCore's standard emitted table size, not a native validity rule. These
+fixtures are structural expectations, not captures.
 
 ## Two-source provenance
 
@@ -37,5 +42,20 @@ remains unresolved; these six cases do not close SPEC-050.
   at-war/watched/inactive readers use u32 indices and u8 scalar toggles.
 - Adopt exercised writer/reader widths and keep distinct namespaces. Scalar
   truth is an observation; retain underlying byte. No faction gameplay policy.
+
+## Native count evidence
+
+Original client binary `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`,
+SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
+Binana profile `3.3.5a-windows-386`: `CGReputationInfo__OnInitializeFactions`
+at `0x005D2E30–0x005D2EA3` is registered for opcode `0x0122` by
+`CGReputationInfo__InitializeGame` at `0x005D2EB0–0x005D2F86`. Handler reads a
+u32 count, then loops count times reading one u8 and one u32 per record. No
+fixed 128-count parser check appears; 128 is AzerothCore's standard output
+count. Higher faction indexes may lack client-side DBC application, which is
+not a wire count rule. Native parser evidence does not establish strict
+trailing-byte rejection or validate arbitrary incomplete/huge declared counts;
+codec must prove count feasibility against remaining bytes before looping.
+
 
 [Owning plan](../../../.codex/spec-050-implementation-plan.md).

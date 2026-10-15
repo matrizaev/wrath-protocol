@@ -234,6 +234,18 @@ fn dependencies(package: &Package) {
             DependencyKind::Normal => {
                 normal.insert(dependency.name.as_str());
                 match dependency.name.as_str() {
+                    "flate2" => {
+                        assert_eq!(dependency.req.to_string(), "^1");
+                        assert!(!dependency.uses_default_features);
+                        assert_eq!(
+                            dependency
+                                .features
+                                .iter()
+                                .map(String::as_str)
+                                .collect::<BTreeSet<_>>(),
+                            BTreeSet::from(["rust_backend"])
+                        );
+                    }
                     "thiserror" => {
                         assert_eq!(dependency.req.to_string(), "^2");
                     }
@@ -261,7 +273,7 @@ fn dependencies(package: &Package) {
             _ => panic!("build/unknown dependencies need explicit approval"),
         }
     }
-    assert_eq!(normal, BTreeSet::from(["thiserror", "wow_srp"]));
+    assert_eq!(normal, BTreeSet::from(["flate2", "thiserror", "wow_srp"]));
     assert_eq!(
         development,
         BTreeSet::from(["cargo_metadata", "proptest", "syn", "toml"])

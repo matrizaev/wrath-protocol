@@ -66,7 +66,7 @@ All scalar words below are little-endian.
 - Watched value `0xFFFFFFFF` means no watched faction. Preserve other `u32` values at the structural boundary; caller/content interpretation decides whether a slot exists. Do not impose a 128-slot application validity rule on these scalar codecs.
 - At-war/inactive bytes use zero versus nonzero semantics. Preserve raw bytes, including `0x02` and `0xFF`; do not interpret at-war as testing the `FactionFlag::AT_WAR` bit or normalize input silently. Define any convenience boolean constructors separately from lossless decoding.
 - Standing is a 32-bit two's-complement earned-offset word, not an unsigned nonnegative reputation total or a rank. Preserve all bits; a signed observation/construction must use bit-preserving byte conversions, not a lossy numeric cast.
-- Initialization has `u32 count`, then count × (`u8 flags`, `u32 standing_bits`). AzerothCore emits count 128, hence 644 payload bytes; include that standard-table fixture. Exact native count restrictions still require review rather than adopting caller/account policy or trusting an unbounded count.
+- Initialization has `u32 count`, then count × (`u8 flags`, `u32 standing_bits`). Native `CGReputationInfo__OnInitializeFactions` reads the count and consumes count five-byte records; no fixed 128-record wire cap appears. AzerothCore emits count 128, hence 644 payload bytes; fixture is structural and synthetic, not a capture. Enforce count feasibility against remaining bytes before looping or allocating; do not import the native DBC-application range or AzerothCore's standard count as wire validity.
 - Check count multiplication, payload feasibility and encoded sizes before looping or allocating. Truncated six-byte standing/forced-reaction records and two-byte visible/watched payloads are invalid, not compatibility variants.
 
 Independent literal bodies and required regression IDs are recorded in the bug
@@ -85,11 +85,11 @@ Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
-- Freeze each XP reason tail, level-up stat array and full faction table with different visible/inactive/at-war bits.
+- Freeze each XP reason tail, level-up stat array and full faction table with different visible/inactive/at-war bits. Initialization fixtures cover count 0, 1 and standard emitted count 128; native reader evidence shows five-byte records and no fixed 128 cap.
 - Test negative signed reputation and high raw flag bits, exact fixed array lengths, and title/played-time word order where assigned.
 - Assert application-disallowed but representable values remain encodable and decodable.
 - Named regressions use the bug ledger's literal four-/five-byte scalar bodies and 17-byte single-standing body. Cover list indices 0, 127, 128, 257, `u32::MAX - 1`, watched-none `0xFFFFFFFF`, negative standing bits, and scalar bytes 0/1/2/255. Assert sizes independently; same-bug round trips are insufficient.
-- Verify each message in its admitted direction, every strict prefix, trailing bytes, impossible counts and count/size overflow. Forced-reaction base IDs must not be confused with list indices or narrowed to `u16`.
+- Verify each message in its admitted direction, every strict prefix, trailing bytes, impossible counts and count/size overflow. Initialization count feasibility must be checked before allocation/iteration. Forced-reaction base IDs must not be confused with list indices or narrowed to `u16`.
 
 ## Evidence and completion gate
 
@@ -104,6 +104,7 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Entities/Player/Player.cpp`: watched-field initialization and updates.
 - `src/server/game/Reputation/ReputationMgr.cpp:165–262`: forced reactions, standing, 128-entry initialization and visible-list writers.
 - `src/server/game/Reputation/ReputationMgr.h:39–49`: `RepListID` is `uint32`, distinct from base faction ID.
+- Original client binary `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`, SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`, Binana `3.3.5a-windows-386`: `CGReputationInfo__OnInitializeFactions` at `0x005D2E30–0x005D2EA3`, registered for `0x0122` by `CGReputationInfo__InitializeGame` at `0x005D2EB0–0x005D2F86`. Handler reads u32 count and loops count times, each iteration reading u8 then u32; no fixed 128 parser cap appears. It then calls `CGReputationInfo__EnterWorld`. Records beyond the DBC lookup range may not be applied, but remain parsed wire entries.
 - `src/server/game/Handlers/CharacterHandler.cpp:1292–1301`, `1338–1353`: at-war, watched and inactive readers.
 - `wow_message_parser/wowm/world/faction/` plus the corresponding Wrath codecs: still faulty `Faction<u16>` fields, with no attached fixtures for the five corrected messages.
 

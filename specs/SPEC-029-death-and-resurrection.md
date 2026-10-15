@@ -18,7 +18,7 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x015B` | `SMSG_RESURRECT_REQUEST` | S→C | gt-layout |
+| `0x015B` | `SMSG_RESURRECT_REQUEST` | S→C | gt-layout; native reader confirms name-sized region plus two trailing octets; optional u32 tail unresolved |
 | `0x015C` | `CMSG_RESURRECT_RESPONSE` | C→S | gt-layout |
 | `0x01D2` | `CMSG_RECLAIM_CORPSE` | C→S | gt-layout |
 | `0x01E5` | `CMSG_GHOST` | C→S | catalog-only |
@@ -69,7 +69,9 @@ Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
 [COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+Native evidence recorded; additional reference locations to inspect:
+
+- Native client binary `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`, SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`; Binana `3.3.5a-windows-386`, `player/func.sym::OnResurrectRequest` at `0x006DBD00`. Disassembly calls the GUID reader, u32 reader, sized in-situ byte reader, and two u8 readers in sequence. This resolves minimum consumed shape only; semantics, trailing-byte policy and the extra AC tail remain open.
 
 - `src/server/game/Handlers/MiscHandler.cpp`
 - `src/server/game/Entities/Player/Player.cpp`
@@ -109,6 +111,16 @@ guid: Guid<u64>
 name: SizedCString<review prefix/terminator>
 player: Bool<u8>
 ```
+
+Native build-12340 client `OnResurrectRequest` at `0x006DBD00` reads a GUID,
+`u32` name-region size, that many bytes, then two `u8` values. This supports a
+15-byte minimum normal body for the independent empty-name fixture: GUID 8,
+size 4, one name byte, and two trailing octets. It conflicts with the gtker
+one-boolean tail as a complete fixed layout and supports AzerothCore's normal
+15-byte output shape. Native code observed here does not establish trailing
+field semantics, rejection of extra bytes, or AzerothCore's conditional 4-byte
+`NO_RES_TIMER` tail; that branch remains unresolved and must not be inferred as
+an arbitrary optional extension.
 
 ### `CMSG_RESURRECT_RESPONSE` (C→S declaration)
 

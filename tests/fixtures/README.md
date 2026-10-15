@@ -1,7 +1,7 @@
 # Protocol research fixtures
 
 Durable byte evidence for implementation plans. **Fixture files are data, not
-codec tests.** SPEC-007 and SPEC-011 are implemented and archived. Native
+codec tests.** SPEC-007, SPEC-011, and SPEC-013 are implemented and archived. Native
 SPEC-011 disassembly evidence confirms nonminimal extended-header acceptance;
 fixture bytes remain synthetic, not captures. Researching or saving later
 fixtures does not authorize later implementation.
@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**329 literal files /23 owning specs, plus the SPEC-010 catalog metadata TSV.**
+**361 literal files /25 owning specs, plus the SPEC-010 catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -59,17 +59,19 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-010](spec_010/README.md) | Full candidate opcode-name/value/direction/evidence catalog fixture; metadata tests implemented, no packet bytes |
 | [SPEC-011](spec_011/README.md) | Independent client/small-server/extended-server headers, size boundaries, high opcode bits and malformed sizes; synthetic nonminimal-header regression backed by native disassembly evidence |
 | [SPEC-012](spec_012/README.md) | Independent OpenSSL-derived sequential header vectors and implemented crypto/framing regressions |
-| [SPEC-016](spec_016/README.md) | Reviewed fixed-size liveness bodies/frames; BOOTME and KEEP_ALIVE unresolved |
+| [SPEC-013](spec_013/README.md) | Independent zlib vectors, compound movement boundaries, malformed streams and envelope regressions |
+| [SPEC-016](spec_016/README.md) | Reviewed fixed-size liveness bodies/frames; KEEP_ALIVE opcode-only natively confirmed; BOOTME unresolved |
 | [SPEC-018](spec_018/README.md) | Unresolved movement semantic-order comparison |
-| [SPEC-021](spec_021/README.md) | Monster-movement regressions; degenerate-path comparisons remain unresolved |
-| [SPEC-022](spec_022/README.md) | Unresolved 24-/32-byte world-teleport candidates |
+| [SPEC-021](spec_021/README.md) | Native count-zero linear, count-one, cyclic fake-point and pitch-rate evidence; smooth count-zero applicability remains unresolved |
+| [SPEC-022](spec_022/README.md) | Native 32-byte worldport writer fixture; AC 24-byte reader divergence retained |
 | [SPEC-024](spec_024/README.md) | Reviewed packed vehicle GUID and signed seat regressions |
 | [SPEC-025](spec_025/README.md) | Values-mask core/boundaries/padding/partial GUID; named catalog review pending |
 | [SPEC-026](spec_026/README.md) | VALUES no-type and partial-GUID regressions; other update forms pending |
-| [SPEC-029](spec_029/README.md) | Unresolved resurrection request tails |
+| [SPEC-029](spec_029/README.md) | Native minimum reader shape fixture; resurrection trailing semantics/tail unresolved |
 | [SPEC-034](spec_034/README.md) | Reviewed item-use prefix and trajectory-order regressions |
 | [SPEC-037](spec_037/README.md) | Complete known trade-status selector matrix and tail/width regressions |
-| [SPEC-050](spec_050/README.md) | Six reviewed reputation namespace/width regressions |
+| [SPEC-050](spec_050/README.md) | Reputation namespace/width regressions plus native count-driven initialization fixtures |
+| [SPEC-055](spec_055/README.md) | Native empty C→S pending-count request and 17-byte S→C invite-status reader; calendar codecs unimplemented |
 | [SPEC-060](spec_060/README.md) | Reviewed referral result width and narrowing regressions |
 
 No empty directories or placeholder fixtures for unresearched specs. Extend this

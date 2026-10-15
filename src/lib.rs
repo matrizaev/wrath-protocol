@@ -9,9 +9,10 @@
 //! messages and framing are available in [`login`], with SRP adapters in
 //! [`crypto::login`] and Wrath header crypto in [`crypto::header`]. The world
 //! opcode catalog and framing are available in [`world::opcode`] and
-//! [`world::framing`]; world payload codecs remain unimplemented. Login-integrity
-//! and 2FA evidence verification remains caller-owned where published APIs are
-//! absent.
+//! [`world::framing`]. Bounded zlib primitives live in [`compression`], and
+//! SPEC-013 envelopes live in [`world::envelope`]. Other world payload codecs
+//! remain unimplemented. Login-integrity and 2FA evidence verification remains
+//! caller-owned where published APIs are absent.
 
 #![forbid(unsafe_code)]
 // Cargo.toml allows `disallowed_macros` so tests can assert; enforce it for production here.
@@ -19,6 +20,8 @@
 
 /// Shared checked byte-reader and writer errors.
 pub mod codec;
+/// Bounded zlib compression primitives.
+pub mod compression;
 /// Cryptographic boundaries backed by approved public APIs.
 pub mod crypto;
 /// Login protocol messages and codecs.

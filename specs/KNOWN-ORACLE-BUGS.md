@@ -125,6 +125,38 @@ public primitive codecs; `tests/spec_009.rs` covers all49 literals, independent
 writes, canonical output, boundaries and arbitrary/structured inputs. Fuzz
 infrastructure remains absent; property tests are not fuzz assurance.
 
+## ORACLE-013: Compressed-movement inflated prefix
+
+Owner: [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md).
+Reference status: gtker generated reader conflicts with build-12340 client;
+AzerothCore has no `SMSG_COMPRESSED_MOVES` writer. SPEC-013 implements native
+inflated-prefix handling and records the correction in `P013-CM-GUID-BOUNDARIES`.
+
+- `wow_message_parser/wowm/world/movement/smsg/smsg_multiple_moves.wowm:27–33`
+  declares a `u32 size` before mini records for both move packets.
+  `wow_world_messages/src/world/wrath/smsg_compressed_moves.rs::read_inner`
+  reads outer inflated size, inflates, then reads a second u32 before mini
+  records. Its compressed tests are tagged 1.12 and do not establish Wrath bytes.
+- Original build-12340 client registration in
+  `CGUnit_C__Initialize` (`0x7428F9–0x742913`) maps `0x02FB` to compressed
+  wrapper `0x716AD0` and `0x051E` to uncompressed wrapper `0x716AF0`; both call
+  `0x7169A0` with mode 1/0. The shared handler reads one leading u32. Mode 1
+  uses that value as inflated-output size, inflates remaining zlib input, and
+  begins its record loop at inflated offset 0. Mode 0 instead replaces the loop
+  extent with actual bytes remaining after the word. The loop at
+  `0x716A32–0x716A78` reads each u8 mini length then dispatches those bounded
+  bytes through `NetClient__ProcessMessage`; it does not consume an inner u32.
+  Therefore `SMSG_COMPRESSED_MOVES` is
+  `u32 inflated_length + zlib(MiniMoveMessage[*])`, not
+  `u32 inflated_length + zlib(u32 mini_region_length + MiniMoveMessage[*])`.
+- Local contract: compare actual inflated output with the leading declared
+  length; parse mini records from byte 0; reject malformed/trailing zlib input
+  and child-boundary failures. Preserve caller output-limit exhaustion as a
+  distinct error. Independent `P013-CM-GUID-BOUNDARIES` proves the first
+  inflated byte is the first mini length and agrees semantically with
+  `P013-MM-GUID-BOUNDARIES`. No AzerothCore writer or Wrath capture is available
+  for this opcode; native receiver disassembly is the direct layout evidence.
+
 ## ORACLE-037: Open-window tail and close-result width
 
 Owner: [SPEC-037](SPEC-037-trade.md).
@@ -205,6 +237,7 @@ Reference status: corrected in `c649e09477`; local codec status: unimplemented.
 | Smooth paths passed through packed-path helper | Either FLYING or CATMULLROM selects count full vectors; test each bit, both and unrelated bits; `MM-FULL` |
 | Packed offsets decoded without correct sign/fraction semantics | Full destination first, then signed 11/11/10-bit quarter-unit midpoint offsets; `MM-LINEAR-SIGNED` |
 | Count/allocation or tail handling relied on permissive helpers | Check count arithmetic and remaining bytes before allocation; every strict prefix, oversized count, trailing bytes and failed-write effects |
+| Linear count-zero helper omitted destination | AC `WriteLinearPath` writes destination unconditionally after count; native `CGUnit_C__OnMonsterMove` reads three floats unconditionally in packed mode. The path region is 16 bytes at count zero, not 4; `MM-LINEAR-ZERO`. Do not reuse the pinned helper's empty-vector branch unchanged. |
 
 Reference evidence:
 
@@ -232,12 +265,15 @@ parabolic tails. It must not treat raw flags as mutually exclusive selectors.
 Create-object spline data (`PacketBuilder::WriteCreate`, SPEC-026) is a different
 wire structure, not reusable MonsterMoveData.
 
-Zero-count packed paths remain unresolved: the fork helper emits only a zero
-count, while AzerothCore's linear writer unconditionally appends a destination.
-Its ordinary path-construction invariants may prevent this case. Neither helper
-round trips nor unreachable sender states prove native receive behavior.
-Resolve zero/one-node and cyclic fake-point contracts before SPEC-021 completion.
-The fix does not resolve SPEC-018's fall-time/jump-order dispute.
+Native `CGUnit_C__OnMonsterMove` resolves packed linear count zero: it reads a
+full destination after count, matching AC `WriteLinearPath`; see `MM-LINEAR-ZERO`.
+The native handler also reaches count-at-most-one processing for packed and full
+paths. For CatmullRom cyclic paths, AC includes one fake point in count (last
+zero point for ground, first point for flying); native reads counted vectors,
+then cyclic processing copies internal points without additional wire reads.
+Smooth count zero remains unresolved: AC's smooth writer emits no nodes, while
+the native handler reads an initial vector before checking count. This does not
+resolve SPEC-018's fall-time/jump-order dispute or SPEC-021's pitch-rate slot.
 
 ### Independent monster-move body fixtures
 
@@ -355,6 +391,15 @@ Evidence:
 - `src/server/game/Reputation/ReputationMgr.cpp:178–262`: `uint32` list indices,
   standing words, initialization count 128 and visible writer.
 - `src/server/game/Reputation/ReputationMgr.h:39–49`: `RepListID = uint32`.
+- `ReputationMgr::SendInitialReputations` emits u32 count 128 followed by 128
+  five-byte records; this is standard AzerothCore output, not a wire cap.
+- Native `CGReputationInfo__OnInitializeFactions` at `0x005D2E30–0x005D2EA3`
+  reads u32 count then count × (`u8`, `u32`); no fixed 128-record parser cap
+  appears. Registered for `0x0122` by `CGReputationInfo__InitializeGame` at
+  `0x005D2EB0–0x005D2F86` in the archived build-12340 client (SHA-256
+  `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`).
+  Native evidence does not establish trailing-byte policy or permit unchecked
+  count allocation.
 - `src/server/game/Handlers/CharacterHandler.cpp:1292–1301`, `1338–1353`:
   `uint32` indices and `uint8` scalar readers. ReputationMgr accepts scalar
   toggles as C++ bool, so every nonzero byte means true.
@@ -377,6 +422,9 @@ encoder output. Standing -3000 has raw bits `0xFFFFF448`.
 | REP-ATWAR-RAW | `0x0125` C→S | list index 257, scalar true byte `0x02` | 5 | `01 01 00 00 02` |
 | REP-INACTIVE-RAW | `0x0317` C→S | list index 257, scalar true byte `0xFF` | 5 | `01 01 00 00 ff` |
 | REP-STANDING-32 | `0x0124` S→C | bonus 0, rank-increased 1, count 1, list index 257, standing -3000 | 17 | `00 00 00 00 01 01 00 00 00 01 01 00 00 48 f4 ff ff` |
+| REP-INIT-ZERO | `0x0122` S→C | count 0 | 4 | `00 00 00 00` |
+| REP-INIT-ONE | `0x0122` S→C | count 1, flag 40, standing bits 12345678 | 9 | `01 00 00 00 40 78 56 34 12` |
+| REP-INIT-128-ZEROS | `0x0122` S→C | count 128, 128 zero records; synthetic standard-count size fixture | 644 | `80 00 00 00` followed by 640 zero bytes |
 
 Required named regressions assert each public decoded value, literal encoding,
 exact size, direction, all strict prefixes and trailing-byte rejection. Add

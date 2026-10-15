@@ -2,8 +2,9 @@
 
 Status: unimplemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** final typed dispatch owns `SMSG_MULTIPLE_PACKETS`
+(`0x04CD`), whose recursive native envelope is established by build-12340 client
+disassembly. Other completion gates remain; no compatibility claim.
 
 Prerequisites: [SPEC-067](SPEC-067-umsg-and-catalog-boundaries.md). Numeric implementation order still applies.
 
@@ -13,8 +14,16 @@ Close the complete native login/world protocol coverage claim after every payloa
 
 ## Scope
 
-This is a shared wire/crypto/catalog/integration feature; packet ownership
-remains with the message features in [COVERAGE.md](COVERAGE.md).
+This is a shared wire/crypto/catalog/integration feature. Packet ownership
+remains with message features in [COVERAGE.md](COVERAGE.md), except this spec
+explicitly owns `SMSG_MULTIPLE_PACKETS` (`0x04CD`) because its unlength-delimited
+children require full static typed server-message dispatch.
+
+### Explicit packet-slot ownership
+
+| Opcode | Message | Direction | Evidence |
+| --- | --- | --- | --- |
+| `0x04CD` | `SMSG_MULTIPLE_PACKETS` (`SMSG_MULTIPLE_PACKETS_2` in client profile) | S→C | build-12340 native client handler; no gtker codec or AzerothCore writer |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -26,6 +35,8 @@ The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Expose complete client/server world message dispatch, with codecs for every admitted opcode/direction and layouts shared only where independently demonstrated identical. Known enum/catalog entries cannot fall through to an opaque supported packet.
+- Decode and encode `SMSG_MULTIPLE_PACKETS` as a concatenation of ordinary server messages: each child starts with little-endian `u16` opcode, has no generic child length/count, and ends where that typed opcode codec ends. Unknown or known-but-unimplemented children cannot be skipped because no generic length exists; return a typed error at child opcode.
+- A nested `SMSG_MULTIPLE_PACKETS` consumes all remaining child-stream bytes, so it is terminal within its containing packet sequence; its descendants form nested child sequences. Support this native recursion without an arbitrary depth cap. Use explicit heap-backed traversal/state rather than call-stack recursion; ensure representation teardown is also stack-safe. Do not use opaque child forwarding.
 - Reconcile every COVERAGE.md row and every nested/specialized structure, update field, flag/discriminant, compressed inner form and Warden subcommand with its owning implemented spec and fixture IDs.
 - Resolve all catalog-only and direction-conflict states to evidenced typed support or reviewed non-native/internal classification. Confirm the 403-slot gtker gap was investigated, not excluded as a batch.
 - Confirm login framing, plaintext/encrypted world framing, SRP/header crypto and reviewed compression operate in both roles with exact byte/length/direction compatibility. No sockets or application dependency is needed.
@@ -45,6 +56,7 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 - Check one-to-one feature ownership and complete per-direction fixture matrix for every admitted login/world message; no unresolved or opaque-only support row may remain.
 - Run independent native-client sequence/capture comparisons for login, reconnect, realm list, world auth, character operations, updates/movement and each available feature; exercise client and server codecs, not only server output.
+- Add independent exact-byte fixtures for empty, single-child, multi-child and nested `SMSG_MULTIPLE_PACKETS` bodies; verify terminal-child nesting, exact consumed boundaries, unknown-opcode and known-but-unimplemented errors, truncation, and stack-safe deep nesting within native frame bounds.
 - Malformed-input/property regression suite covers all selectors, masks, counts, decompression output limits, encrypted extended headers and concatenated frames. Normal tests need no ignored checkouts.
 - Run all project quality gates and retain reproducible audit counts, exclusions and fixture provenance before declaring complete build-12340 support.
 
@@ -55,6 +67,12 @@ Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
 [COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+
+Native evidence for the explicitly owned `0x04CD` row:
+
+- Client: `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`, SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`, identified as build 12340; Binana profile `3.3.5a-windows-386`.
+- Binana `include/net/message.h` names opcode `0x04CD` `SMSG_MULTIPLE_PACKETS_2`. `CGUnit_C__Initialize` at `0x742220` registers it with handler `0x714AD0` (`0x742A32–0x742A3C`). Handler repeatedly processes a child datastore until input end (`0x714AE8–0x714AEE`) and calls `NetClient__ProcessMessage` per child (`0x714AF4–0x714AFB`). `NetClient__ProcessMessage` reads a `u16` opcode at `0x631FFD` and selects registered handler at `0x632001–0x632009`. This establishes S→C direction and no child length/count. Dispatch can re-enter `0x04CD`; no explicit depth guard found. Because nested handler receives and consumes remaining child-stream bytes, nested `0x04CD` owns that suffix.
+- Mandatory source-gap decision: pinned gtker revision `c649e09477528a36472f8c05baff60c0fc7db4d6` has no `SMSG_MULTIPLE_PACKETS` declaration or codec. Pinned AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32` marks `0x04CD` `STATUS_NEVER` and has no body writer. Neither establishes layout; direct native-client disassembly overrides this gap. Supplementary WowPacketParser `MiscellaneousHandler.cs:126–141` independently describes the pre-Cataclysm repeated-opcode path, but is not the primary contract source.
 
 Additional reference locations to inspect, not claimed exhaustive evidence:
 

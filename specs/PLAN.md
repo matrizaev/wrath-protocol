@@ -1,9 +1,9 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-012 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-013 are implemented and archived.
 SPEC-069 is also implemented under its explicit approved out-of-order exception;
-SPEC-013 and later specs remain **unimplemented**. Specs describe the full work queue;
+SPEC-014 and later specs remain **unimplemented**. Specs describe the full work queue;
 creating them does not authorize parallel/out-of-order codecs.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
@@ -43,7 +43,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-010](implemented/SPEC-010-world-opcode-catalogs.md) | World opcode catalogs and direction metadata | 0 | 0 | 0 | implemented |
 | [SPEC-011](implemented/SPEC-011-world-framing.md) | World framing and extended server headers | 0 | 0 | 0 | implemented |
 | [SPEC-012](implemented/SPEC-012-wrath-header-cryptography.md) | Wrath header cryptography | 0 | 0 | 0 | implemented |
-| [SPEC-013](SPEC-013-compression-and-compound-envelopes.md) | Compression and compound packet envelopes | 4 | 0 | 1 | unimplemented |
+| [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md) | Compression and compound packet envelopes | 3 | 0 | 0 | implemented |
 | [SPEC-014](SPEC-014-world-authentication-and-addons.md) | World authentication and addon negotiation | 4 | 0 | 0 | unimplemented |
 | [SPEC-015](SPEC-015-character-screen.md) | Character enumeration and character services | 25 | 0 | 4 | unimplemented |
 | [SPEC-016](SPEC-016-world-login-logout-and-liveness.md) | World login/logout and liveness | 15 | 0 | 0 | unimplemented |
@@ -85,7 +85,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-052](SPEC-052-arena-teams-and-commentator.md) | Arena teams and commentator messages | 40 | 0 | 21 | unimplemented |
 | [SPEC-053](SPEC-053-lfg-and-meetingstone.md) | Looking-for-group and meetingstone messages | 28 | 0 | 2 | unimplemented |
 | [SPEC-054](SPEC-054-achievements.md) | Achievement messages | 9 | 0 | 1 | unimplemented |
-| [SPEC-055](SPEC-055-calendar.md) | Calendar messages | 37 | 0 | 3 | unimplemented |
+| [SPEC-055](SPEC-055-calendar.md) | Calendar messages | 37 | 0 | 1 | unimplemented |
 | [SPEC-056](SPEC-056-account-cache-and-client-settings.md) | Account cache and client settings | 19 | 0 | 0 | unimplemented |
 | [SPEC-057](SPEC-057-world-state-and-client-presentation.md) | World state, instances and client presentation | 29 | 0 | 18 | unimplemented |
 | [SPEC-058](SPEC-058-warden-wire-contract.md) | Warden envelopes, subcommands and crypto boundary | 2 | 0 | 0 | unimplemented |
@@ -98,17 +98,18 @@ Exact codec and receiver paths are indexed in
 | [SPEC-065](SPEC-065-legacy-services-and-reserved-slots.md) | Legacy services and reserved-looking slots | 17 | 0 | 17 | unimplemented |
 | [SPEC-066](SPEC-066-legacy-world-auth-and-redirection.md) | Legacy world authentication and redirection | 11 | 0 | 10 | unimplemented |
 | [SPEC-067](SPEC-067-umsg-and-catalog-boundaries.md) | UMSG and catalog boundary audit | 4 | 0 | 4 | unimplemented |
-| [SPEC-068](SPEC-068-full-dispatch-and-compatibility-gate.md) | Full directional dispatch and compatibility gate | 0 | 0 | 0 | unimplemented |
+| [SPEC-068](SPEC-068-full-dispatch-and-compatibility-gate.md) | Full directional dispatch and compatibility gate | 1 | 0 | 0 | unimplemented |
 | [SPEC-069](implemented/SPEC-069-login-account-credentials.md) | Login account credentials and dependency-free facade | 0 | 0 | 0 | implemented (approved out-of-order slice) |
 
 ## Coverage acceptance
 
 - Exactly one payload owner for each of 1,310 observed native-candidate world
   slots and each of16 protocol8 login message/direction pairs, including native survey04. Shared framing,
-  crypto, compression, catalog, type and final-dispatch specs have no duplicate
-  ownership of those rows.
-- 907 world slots have gtker candidate layouts; 403 do not. Two source-backed
-  slots have explicitly disputed directions. These counts describe evidence,
+  crypto, compression, catalog, type and final-dispatch specs do not duplicate
+  ownership. SPEC-068 uniquely owns `0x04CD` because its child boundaries require
+  full typed dispatch; no other final-dispatch spec owns packet slots.
+- 907 world slots have gtker candidate layouts; 403 do not. One source-backed
+  slot has explicitly disputed direction. These counts describe evidence,
   not local support. Candidate MSG direction counts are never treated as proof.
 - Infrastructure specs also cover complete framing, crypto boundaries, nested
   messages, all update fields and specialized shared types; not just top-level

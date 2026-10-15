@@ -18,7 +18,7 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x0008` | `CMSG_WORLD_TELEPORT` | C→S | gt-layout |
+| `0x0008` | `CMSG_WORLD_TELEPORT` | C→S | gt-layout; native writer |
 | `0x0009` | `CMSG_TELEPORT_TO_UNIT` | C→S | gt-layout |
 | `0x003E` | `SMSG_NEW_WORLD` | S→C | gt-layout |
 | `0x003F` | `SMSG_TRANSFER_PENDING` | S→C | gt-layout |
@@ -48,6 +48,7 @@ The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Transfer-pending optional transport data is selected by the actual payload contract; transfer-aborted reasons select different tails. New-world map/position/orientation fields use fixed Wrath widths.
+- `CMSG_WORLD_TELEPORT` (`0x0008`) emits u32 milliseconds, u32 map, raw u64 unknown (native writer emits eight zero octets), then four f32 XYZO values: 32 bytes. Native `CCommand_WorldTeleport` writer and wow_messages agree. AzerothCore's reader consumes only 24 bytes and therefore shifts position interpretation; record server divergence, do not adopt that shorter shape.
 - Teleport request/ACK forms have direction-specific packed GUID, sequence, timestamp and movement fields. MSG_MOVE_WORLDPORT_ACK is separately evidenced as opcode-only, not a teleport structure with zeros.
 - Blocking direction issue at MSG_MOVE_TELEPORT 0x00C5: the gtker name/comment describes server data but its declaration/dispatch is client-side. Inspect matching client captures and server send sites before admitting a direction.
 - No destination-map availability, transfer state machine, bind eligibility, transport route selection or permission checks. World teleports and unit teleports preserve valid wire metadata regardless of application authorization.
@@ -66,7 +67,7 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 - Test transport-present/absent transfer-pending packets and every abort-reason tail with exact independent bytes.
 - Freeze distinct client/server teleport ACK fixtures; test counter/timestamp order and no tail for worldport ACK.
-- Add an explicit direction-resolution regression for 0x00C5. Old-build comments and handler STATUS_NEVER cannot settle it alone.
+- Test the 32-byte native `CMSG_WORLD_TELEPORT` writer fixture independently; retain the 24-byte AC-reader shape only as a documented source-divergence candidate. Add an explicit direction-resolution regression for 0x00C5. Old-build comments and handler STATUS_NEVER cannot settle it alone.
 
 ## Evidence and completion gate
 
@@ -79,6 +80,7 @@ Opcode registration/body-use locators for every owned row appear in
 Additional reference locations to inspect, not claimed exhaustive evidence:
 
 - `src/server/game/Handlers/MovementHandler.cpp`
+- Original client `CCommand_WorldTeleport` at `0x00407210–0x00407511` serializes milliseconds, map, two zero u32 words and four f32s, then sends through `NetClient::Send`; native client SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
 - `src/server/game/Entities/Player/Player.cpp`
 - `wow_message_parser/wowm/world/movement/msg/msg_move_teleport.wowm`
 
