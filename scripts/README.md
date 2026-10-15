@@ -16,14 +16,14 @@ preserve repository order, selected spec must be the lowest-numbered
 unimplemented spec. Without `--spec`, script continues to next spec after each
 commit.
 
-Requires Bash, Git, GNU Make, Cargo, `cmp`, `pi` on `PATH`, and configured Pi
-model/provider credentials. Set `PI_BIN` to use another `pi` executable path.
-When `PI_PROVIDER` and `PI_MODEL` are inherited from Pi's shell tool, script
-prints selected provider/model and pins every child Pi run to that model. If
-metadata is unavailable (for example, when launched from a user-entered shell
-command), script reports that and lets child Pi use its configured default.
-Script requires a clean Git worktree at startup and creates logs/prompts outside
-the checkout, even when `TMPDIR` points inside it.
+Requires Bash, Git, GNU Make, Cargo, `cmp`, Node.js, `pi` on `PATH`, and
+configured Pi model/provider credentials. Set `PI_BIN` to use another `pi`
+executable path. Script runs child Pi processes in JSON mode, prints the actual
+provider/model reported by assistant messages (including a differing provider
+response model), and preserves final response text for loop markers. No
+`PI_MODEL` or `PI_PROVIDER` environment variables are required. Script requires
+a clean Git worktree at startup and creates logs/prompts outside the checkout,
+even when `TMPDIR` points inside it.
 
 ## State transitions
 

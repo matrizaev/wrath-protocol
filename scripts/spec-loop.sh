@@ -7,7 +7,6 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 REPO_ROOT=$(cd -- "$SCRIPT_DIR/.." && pwd -P)
 PI_BIN=${PI_BIN:-pi}
 requested_spec=''
-pi_model_args=()
 
 usage() {
     printf 'Usage: %s [--spec NNN]\n' "${0##*/}"
@@ -43,17 +42,9 @@ if [[ -n "$requested_spec" && ! "$requested_spec" =~ ^[0-9]{3}$ ]]; then
     exit 2
 fi
 
-if [[ -n "${PI_PROVIDER:-}" && -n "${PI_MODEL:-}" ]]; then
-    pi_model="${PI_PROVIDER}/${PI_MODEL}"
-    pi_model_args=(--model "$pi_model")
-    printf 'Pi model: %s\n' "$pi_model"
-else
-    printf 'Pi model: unavailable from PI_PROVIDER/PI_MODEL; child Pi uses configured default.\n'
-fi
-
 cd -- "$REPO_ROOT"
 
-for command_name in "$PI_BIN" git make cargo cmp; do
+for command_name in "$PI_BIN" git make cargo cmp node; do
     if ! command -v "$command_name" >/dev/null 2>&1; then
         printf 'Required command not found: %s\n' "$command_name" >&2
         exit 127
@@ -173,8 +164,112 @@ last_nonempty_line() {
 run_pi() {
     local output_file=$1
     local prompt_file=$2
+    local response_file="${output_file}.response"
     shift 2
-    if ! "$PI_BIN" "${pi_model_args[@]}" "$@" -p "@$prompt_file" 2>&1 | tee "$output_file"; then
+    : >"$output_file"
+    : >"$response_file"
+    if ! "$PI_BIN" "$@" --mode json -p "@$prompt_file" 2>&1 \
+        | tee "${output_file}.jsonl" \
+        | node -e '
+const fs = require("node:fs");
+const logPath = process.argv[1];
+const responsePath = process.argv[2];
+const LF = String.fromCharCode(10);
+const CR = String.fromCharCode(13);
+let pending = "";
+let lastAssistantText = "";
+let lastSelectedModel = "";
+let lastResponseModel = "";
+let settled = false;
+
+function logLine(text) {
+  fs.appendFileSync(logPath, `${text}${LF}`);
+  process.stdout.write(`${text}${LF}`);
+}
+
+function reportModel(message) {
+  if (typeof message.provider !== "string" || typeof message.model !== "string") return;
+  const selected = `${message.provider}/${message.model}`;
+  if (selected !== lastSelectedModel) {
+    logLine(`Pi model: ${selected}`);
+    lastSelectedModel = selected;
+  }
+  if (typeof message.responseModel === "string" && message.responseModel !== message.model) {
+    const actual = `${message.provider}/${message.responseModel}`;
+    if (actual !== lastResponseModel) {
+      logLine(`Pi provider response model: ${actual}`);
+      lastResponseModel = actual;
+    }
+  }
+}
+
+function handleLine(line) {
+  if (!line) return;
+  let event;
+  try {
+    event = JSON.parse(line);
+  } catch {
+    logLine(line);
+    return;
+  }
+  if ((event.type === "message_start" || event.type === "message_end") && event.message?.role === "assistant") {
+    reportModel(event.message);
+  }
+  if (event.type === "message_end" && event.message?.role === "assistant") {
+    const blocks = Array.isArray(event.message.content) ? event.message.content : [];
+    lastAssistantText = blocks
+      .filter((block) => block.type === "text" && typeof block.text === "string")
+      .map((block) => block.text)
+      .join("");
+  }
+  if (event.type === "agent_settled") {
+    fs.writeFileSync(responsePath, lastAssistantText);
+    if (lastAssistantText) {
+      process.stdout.write(lastAssistantText);
+      fs.appendFileSync(logPath, lastAssistantText);
+      if (!lastAssistantText.endsWith(LF)) {
+        process.stdout.write(LF);
+        fs.appendFileSync(logPath, LF);
+      }
+    }
+    settled = true;
+  }
+}
+
+process.stdin.setEncoding("utf8");
+process.stdin.on("data", (chunk) => {
+  pending += chunk;
+  let newline;
+  while ((newline = pending.indexOf(LF)) !== -1) {
+    let line = pending.slice(0, newline);
+    if (line.endsWith(CR)) line = line.slice(0, -1);
+    handleLine(line);
+    pending = pending.slice(newline + 1);
+  }
+});
+process.stdin.on("end", () => {
+  if (pending) {
+    let line = pending;
+    if (line.endsWith(CR)) line = line.slice(0, -1);
+    handleLine(line);
+  }
+  if (!settled) {
+    fs.writeFileSync(responsePath, lastAssistantText);
+    if (lastAssistantText) {
+      process.stdout.write(lastAssistantText);
+      fs.appendFileSync(logPath, lastAssistantText);
+      if (!lastAssistantText.endsWith(LF)) {
+        process.stdout.write(LF);
+        fs.appendFileSync(logPath, LF);
+      }
+    }
+  }
+  if (!lastSelectedModel) {
+    logLine("Pi JSON stream did not report an assistant model.");
+    process.exitCode = 1;
+  }
+});
+' "$output_file" "$response_file"; then
         printf 'pi failed; stopping without committing.\n' >&2
         return 1
     fi
@@ -200,7 +295,11 @@ Read and follow AGENTS.md, specs/README.md, the active spec, its .codex plan,
 .codex/IMPLEMENTATION-CONTRACT.md, .codex/EVIDENCE-BLOCKERS.md,
 docs/architecture.md, docs/bootstrap.md, docs/oracles.md, and
 specs/KNOWN-ORACLE-BUGS.md as applicable. Follow every project instruction and
-spec acceptance gate. Implement only this active spec; do not implement later
+spec acceptance gate. If needed and available, research the read-only reference
+checkouts under .upstream/ to resolve spec blockers. Follow docs/oracles.md:
+record exact revisions, source locations, findings, and required evidence in
+the active spec. If a material gate remains unresolved, report BLOCKED rather
+than guessing. Implement only this active spec; do not implement later
 specs or weaken checks. Do not commit or run shell commands. This Pi process has
 file and search tools only; the script runs the required tests and quality gate.
 
@@ -231,7 +330,11 @@ Implementation plan: ${plan_file}
 Read and follow AGENTS.md, specs/README.md, the active spec, its .codex plan,
 .codex/IMPLEMENTATION-CONTRACT.md, .codex/EVIDENCE-BLOCKERS.md,
 docs/architecture.md, docs/bootstrap.md, docs/oracles.md, and
-specs/KNOWN-ORACLE-BUGS.md as applicable. Address every finding below. Do not
+specs/KNOWN-ORACLE-BUGS.md as applicable. If needed and available, research the
+read-only reference checkouts under .upstream/ to resolve spec blockers. Follow
+docs/oracles.md: record exact revisions, source locations, findings, and
+required evidence in the active spec. If a material gate remains unresolved,
+report BLOCKED rather than guessing. Address every finding below. Do not
 expand scope, weaken checks, commit, or run shell commands. The script runs the
 required tests and quality gate after this pass.
 
@@ -325,7 +428,8 @@ while true; do
         exit 2
     fi
 
-    printf '\n=== Active spec: SPEC-%s ===\n' "$spec_id"
+    printf '\n=== Active spec: SPEC-%s ===\nSpec file: %s\nPlan file: %s\n' \
+        "$spec_id" "$active_spec" "$plan_file"
     iteration=1
     previous_feedback=''
 
@@ -347,7 +451,7 @@ while true; do
             exit 2
         fi
 
-        implementation_result=$(last_nonempty_line "$implementation_log")
+        implementation_result=$(last_nonempty_line "${implementation_log}.response")
         case "$implementation_result" in
             SPEC_LOOP_IMPLEMENTATION=BLOCKED)
                 printf 'SPEC-%s blocked. Stopping without commit.\n' "$spec_id" >&2
@@ -415,7 +519,7 @@ while true; do
             exit 2
         fi
 
-        review_result=$(last_nonempty_line "$review_log")
+        review_result=$(last_nonempty_line "${review_log}.response")
         case "$review_result" in
             SPEC_LOOP_REVIEW=ISSUES)
                 previous_feedback=$review_log
