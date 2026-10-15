@@ -441,6 +441,51 @@ SPEC-017 production codec or public fixture test was added; these gates do
 not establish query compatibility. Existing unrelated dirty
 `scripts/spec-loop.sh` and active-spec edits were not reset.
 
+**Additional inspect-sender disambiguation (research pass, not closure).**
+Rechecked pins with read-only `git rev-parse HEAD`: AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`, supplemental
+TrinityCore 3.3.5 `92127cd6252edb96fbfa36540db0eba17d0031fa`.
+Original-client cache manifest confirms `.text` VMA `0x00401000`,
+size `0x005DD3B3`, SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+Reran `extract-message-evidence.py SMSG_INSPECT_RESULTS_UPDATE
+--all-literals --max-refs 30`: one direct registration, eleven immediate
+hits, two correlated sends in `OnGuildEvent`; prior instruction-level
+classification above still applies. Rechecked original `.text`
+`0x006CDF30..0x006CE0BB`: null global `0x00C9EAE0` returns before mask
+read (`0x006CDF33..0x006CDF40`); matching packed GUID enters 19-slot
+reader, nonmatching GUID sets cursor to reader end
+(`0x006CE08A..0x006CE0BB`). Neither early exit certifies a distinct
+valid short server body. Mask shift at `0x006CE050` discards remaining high
+bits after slot 18; no call reads their associated records in this path.
+
+Crucial similar-name writer is **not** a `0x0115` sender. Pinned AC
+`src/server/game/Handlers/MiscHandler.cpp::HandleInspectOpcode:977–1018`
+constructs `WorldPacket data(SMSG_INSPECT_TALENT, ...)`, appends packed
+GUID, talents and enchantments and sends that packet. Both projects' opcode
+headers map `SMSG_INSPECT_TALENT` to **`0x03F4`** (AC `Opcodes.h:1042`,
+TrinityCore `Opcodes.h:1041`), versus `0x0115` for results update. Supplemental TrinityCore
+`src/server/game/Handlers/InspectHandler.cpp::HandleInspectOpcode:25–57`
+uses `InspectResult::Write`, which
+`src/server/game/Server/Packets/InspectPackets.h:53–65` explicitly constructs
+`ServerPacket(SMSG_INSPECT_TALENT, ...)`; its
+`InspectPackets.cpp::InspectResult::Write:61–71` writes packed GUID,
+`TalentInfo`, 19-bit `ItemSlots`, then selected item records. Shared low-slot
+record fields in this other opcode do **not** license its leading talent
+region, mask width, or EOF policy for `SMSG_INSPECT_RESULTS_UPDATE`.
+Both AC/Trinity opcode tables list `0x0115` but neither inspect request
+path sends it. Pinned wow_messages Wrath still lacks matching body; Vanilla
+`SMSG_INSPECT` numeric alias is inapplicable. This rules out a tempting
+false-positive writer, not a version-identifiable `0x0115` sender/capture.
+No new accepted `0x0115` fixture or codec, and this row remains admitted
+native receiver with an unresolved sender/extension boundary. Other 32 rows
+remain subject to their own full review; search of related inspect writers is
+not evidence for their contracts. This pass's `git diff --check`,
+`git diff --cached --check`, `cargo test --test architecture` (13/13) and
+`make check` passed locally. Gates do not establish SPEC-017 compatibility;
+no archive move is warranted.
+
 Next concrete unresolved question: does any build-12340 server emit the
 `0x0115` packed-GUID + 19-slot body with high outer-mask bits or a
 mismatched GUID, and what exact sender-side end-of-body convention applies?
