@@ -63,16 +63,16 @@ stubs, or duplicates; it does not automatically repair or validate inbound
 links.
 
 Implementation agent must end response with exactly
-`SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW` or
-`SPEC_LOOP_IMPLEMENTATION=RESEARCH_REQUIRED`. It receives all configured Pi tools and
+`SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW`. It receives all configured Pi tools and
 commands, including shell, MCP, extensions, skills, and prompt templates, to
-research and complete the spec. Before returning `RESEARCH_REQUIRED`, it must
-complete and record a per-row review of both protocol oracles and the native
+research and complete the spec. Within one invocation, it must complete and
+record a per-row review of both protocol oracles and the native
 disassembly, tracing relevant registrations, sender candidates, call chains,
 branches, and opcode references. An initial search miss or candidate label is
-not grounds to stop. `RESEARCH_REQUIRED` is provisional: the script feeds the
-open question into another research pass and does not test, review, or commit
-until the active spec is resolved. When bounded review satisfies the
+not grounds to stop. It must keep researching until every row is resolved; the
+script does not start another implementation iteration for an unresolved
+evidence marker. Iterations after implementation are reserved for automated
+check failures and reviewer findings. When bounded review satisfies the
 catalog-only criteria in
 `specs/CONTRACT.md`, document the row as `reviewed catalog-only /
 nonblocking`; universal nonexistence need not be proven. Trace and review any

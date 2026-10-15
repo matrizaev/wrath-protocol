@@ -103,8 +103,14 @@ Read-only source revisions verified locally: wow_messages
 identity-verified Windows build 12340 executable, SHA-256
 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`
 (static disassembly, **not** packet captures). Checked the query declarations
-and Rust world codec trees for all nine names: no matching body declaration,
-codec, size computation or source test. Checked AzerothCore
+and Rust world codec trees for all nine **Wrath names**: no matching Wrath body declaration,
+codec, size computation or source test. There is a numeric-alias trap:
+`wow_message_parser/wowm/world/item/smsg_inspect.wowm:1–5` declares
+`SMSG_INSPECT = 0x0115` with a full GUID for version `1` only;
+`wow_world_messages/src/world/vanilla/smsg_inspect.rs` is the corresponding
+Vanilla codec. It is not the Wrath `SMSG_INSPECT_RESULTS_UPDATE` contract:
+the original client reader first consumes a **packed** GUID and then the
+conditional 19-slot region. Do not borrow the Vanilla one-field body. Checked AzerothCore
 `src/server/game/Server/Protocol/Opcodes.{h,cpp}` and searched
 `src/server/game` for body references outside opcode registration: no body
 reader/writer for these nine; inbound entries use `STATUS_NEVER/Handle_NULL`.
@@ -119,11 +125,29 @@ small-integer immediate matches include stack adjustment and connection-state
 constants, not established message paths; their exhaustive literal crossref
 corpus is large and not fully disambiguated. `04A0/04A1` have no opcode-literal
 hits in that index; `04A1`'s function-name overlaps are generic server names,
-not dispatch. `04F4` has one literal at `0x0091095B`, passed among other
+not dispatch. Specifically extractor's one `04A1` correlated send at
+`0x00716F66` is `CGUnit_C__RequestMirrorImageDataFromServer`:
+`0x00716F26..0x00716F66` initializes a CDataStore with immediate **0x0401**,
+appends two object words, then calls `ClientServices::Send`; it cannot establish
+an `0x04A1` writer. Correlation came from function-name token `Server`, not
+opcode dataflow. This excludes that send site, not an indirect sender. `04F4` has one literal at `0x0091095B`, passed among other
 arguments to `0x008CFF30` in an unrelated teardown path; `04F5` has one
 literal at `0x0060CC89` passed among arguments to `0x004D4DB0` in
-`Script_UnitIsAFK`. Neither call has been established as a wire sender.
-These eight remain **unresolved candidates**, not approved catalog-only
+`Script_UnitIsAFK`. Follow-up `.text` windows confirm `0x00910941..0x0091096B` tests a
+non-null teardown object at offset `+0xA8`, passes that object, pointer
+`0x00A97A44`, `0x04F4`, and zero to `0x008CFF30`, then clears `+0xA8`;
+no `ClientServices::Send` is present in this window. At
+`0x0060CC61..0x0060CCAA` (`Script_UnitIsAFK`), `0x04F5` is passed with
+`0x00A22CD4`, a `0x10` argument and script data to `0x004D4DB0`,
+followed by a conditional branch; no message send is shown there. Do not
+interpret either integer as an opcode without following its call target.
+The exhaustive literal index reports 33,919/4,839/2,583/1,902 immediate
+hits for `0004/0005/0006/0007` respectively (most small-integer arithmetic
+or stack adjustment); `04A0/04A1` have zero, `04F4/04F5` one each. Next
+research pass: filter small-integer hits for transport writer argument dataflow
+rather than dropping the full index, trace `0x008CFF30`/`0x004D4DB0` and
+indirect name-driven send/dispatch, then document each material hit as wire
+or unrelated with a reason. These eight remain **unresolved candidates**, not approved catalog-only
 nonblocking rows: sender/indirect dispatch and material literal paths have not
 been exhaustively closed under CONTRACT.md.
 
@@ -137,15 +161,297 @@ reader to its end. `0x006CDF30..0x006CE067` then reads a u32 presence mask,
 iterates 19 fixed slots (`0x558 / 0x48`), and for each selected slot reads a
 signed u32, a u16 submask, selected u16 values, another u16, packed GUID, and
 u32. This **prevents catalog-only exclusion**. No matching AzerothCore sender
-or wow_messages codec exists. Full mask/submask domain, number of selected
-values and sender shape have not been frozen against independent evidence;
-unchecked copying of native's loop or treating the mismatched-GUID branch as
-an empty message is forbidden. No independent literal fixture ID can yet be
-promoted. This concrete admitted native receive path and incomplete conditional
-contract block SPEC-017 completion even if the other eight rows later receive
-reviewed nonblocking dispositions. No production or coverage-status change was
+or wow_messages codec exists. Further original `.text` instruction review (`llvm-objdump` 18.1.3 cache,
+manifest SHA-256 as above) resolves **reader behavior**, not a complete sender
+contract: `0x006CDF59..0x006CDF67` calls `0x0047B3C0` for the little-endian
+u32 outer mask; `0x006CDF70..0x006CE05C` shifts that mask once for each of
+19 slots (`0x558 / 0x48`). A set bit reads a signed u32 at
+`0x006CDF7A..0x006CDF9D`; negative values set an internal flag and are
+negated before storage (do not impose that transformation on wire validity).
+`0x006CDFA1..0x006CDFB3` reads a little-endian u16 submask via
+`0x0047B380`; `0x006CDFC4..0x006CDFEC` reads one u16 per set bit, from low
+bit through bit 15 (loop ends when shifted mask reaches zero, so there are no
+terminator or extra padding words). `0x006CDFEE..0x006CE04A` then reads an
+unconditional u16, packed GUID via `0x0076DC20`, and u32. The shared u16
+reader `0x0047B380..0x0047B3B0` advances the cursor by two only when its
+capacity check succeeds; packed GUID helper `0x0076DC20..0x0076DC7F`
+reads presence octet followed by one octet per set GUID bit. Hence the
+matched-GUID branch has a conditional per-slot wire region of
+`4 + 2 + 2*popcount(submask) + 2 + packed_guid_len + 4` bytes; 19-slot
+outer mask only uses low 19 bits for this handler. The loop's `shrl -0x8(%ebp)` at `0x006CE050` executes exactly 19 times,
+so this receiver ignores high 13 mask bits, without establishing whether a
+server can emit them or whether they denote another supported extension.
+Wire validity of those outer high bits, end-of-body, and an independently
+constructed sending path remains unsettled; unchecked copying of native's permissive read or treating the
+mismatched-GUID branch as an empty message is forbidden. No independent literal fixture ID can yet be
+promoted. Follow the server-side sender in additional build-12340-compatible evidence;
+this is a client binary and cannot itself prove what an independent server emits.
+Trace the remaining indirect dispatch/send paths and determine high-mask-bit,
+truncation and end-of-body policy before promoting synthetic fixtures.
+
+**Second native `.text` pass (`0x0115` literal classification):** extractor
+`SMSG_INSPECT_RESULTS_UPDATE --all-literals` reports eleven hits. The only
+message-registration hits are `0x006E86D3` (register) and `0x006CE644`
+(unregister). At `0x0046D41D..0x0046D42D` the literal is a source line number
+passed with a file pointer to `0x008D02B0`, not a message constructor.
+`StaticDBLoadAll` `0x00633A89..0x00633AB0` passes sequential 0x114/0x115/0x116
+with the same source-file pointer to an indirect callback; the consecutive
+numbers and no packet builder make these source lines, not established opcodes.
+`FriendList__HandleStatus` `0x006B761A..0x006B763A` stores 0x115 in EBX,
+then passes it with a source pointer and zero to a cleanup/assertion path;
+`0x006B3D10..0x006B3D60` called just before it searches 100 entries of a
+friend-list record by two words and sets a byte. Neither path builds this
+packet. `CGPlayer_C__ReadItemResult` `0x006D5E48..0x006D5E6D` passes 0x115
+alongside a floating value and source pointer to `0x0081B530`; this call
+pattern also occurs in `OnGuildEvent` with 0x21a/0x21c/0x21d at
+`0x006D96D6..0x006D97B2`. `OnGuildEvent`'s 0x115
+`0x006D96AF..0x006D96C0` instead passes a local string buffer and the integer
+to `0x005216F0`, which bounds the integer below 0x2da and indexes a formatting
+table (`0x00521719..0x00521748`); its subsequent `ClientServices::Send` at
+`0x006D979B..0x006D97A2` constructs opcode 0x3fe, not 0x115. Thus the
+send-calls-in-same-function index is a false opcode association.
+`0x008609A7..0x008609B4` passes 0x115 to `0x0085ED90`; its
+`0x0085ED93..0x0085EDFD` compares local record offsets and passes the value
+through `0x0085D8E0` to formatter/error call `0x0085D9E0`, not a visible
+`ClientServices::Send` or CDataStore writer (nested formatter targets still
+need review); `0x008C5160..0x008C5179`
+passes it as source line to `0x0076E5A0`; `0x0092714D..0x00927165`
+passes it as source line with pointer to `0x008CFF30`, whose
+`0x008CFF30..0x008CFF8E` adjusts allocator bookkeeping; and
+`CSimpleMessageScrollFrame__AddMessage` `0x0096AA9F..0x0096AAC2` passes it
+as source line with file pointer to `0x0076E5A0`. No second `0x0115`
+packet endpoint follows from these hits. `.text` references to global
+`0x00C9EAE0` occur at `0x006CDF33..0x006CE044` (slot reader),
+`0x006CE0FF..0x006CE120`, `0x006DE363`, `0x006E4816..0x006E4851`, and
+`0x006E611E`; the last three involve local player state initialization,
+comparison or reset, not a server writer. Direct call search for packed-GUID
+writer `0x0076DC80` finds only wrapper `0x0076DD0B`; the reader uses
+`0x0076DC20`. Neither negative search proves sender absence; indirect callers
+and external sender evidence remain open. Further nested formatter trace: `0x008609AA..0x008609B4` pushes 0x115 as the `edi` argument to `0x0085ED90` (with 0x106 in `edi` before the call); `0x0085ED93..0x0085EDFD` forwards that value through `0x0085D8E0`, not into a CDataStore. `0x0085D8E0..0x0085D934` compares its numeric argument to 0x101, and below that threshold selects one of two formatting strings via `0x00414452` and passes the value to `0x0084D840`; above it indexes `0x00A48184` as a string/diagnostic lookup table. `0x0085D9E0..0x0085D9F8` forwards its arguments to `0x0085D940`; `0x0085D940..0x0085D9D2` calls `0x0084D860` and `0x0084D840` to format an error and `0x008562E0` to report it. This rules out the literal at 0x008609AA as a visible sender, including the previously unreviewed nested target, but not opcode-independent indirect sends or an external server writer. Also `0x006CE070..0x006CE0BB` confirms that the matched local GUID takes the nested slot-reader branch and mismatched GUID jumps directly to the reader's end; it does not prove that mismatched GUIDs originate in a valid sender. Native evidence here remains static instruction review, not a capture. `0x004D4DB0..0x004D4E01`, target
+of `Script_UnitIsAFK`'s unrelated `0x04F5` literal, looks up a thread-local
+object keyed by two words and tests a flag; it does not write a packet.
+`0x008CFF30..0x008CFF8E`, target of the other `0x04F4` call at
+`0x0091095B`, manipulates allocator accounting and locks, not message bytes.
+These target traces rule out those two *literal occurrences*, not indirect
+senders or all paths using either opcode.
+Native artifact/tool/revision and source pins are stated above. This pass
+produced no independent native capture or fixture. This concrete
+admitted native receive path and incomplete conditional contract block SPEC-017
+completion even if the other eight rows later receive reviewed nonblocking
+dispositions. No production or coverage-status change was
 made; complete native helper/branch and independent sender/fixture review is
 required before coding.
+
+Supplemental build-12340 parser review for `0x0115` (not a server sender or
+capture): TrinityCore WowPacketParser revision
+`bdb1f22f134a7b324b689aa0462677d7b5125dea`,
+`WowPacketParser/Enums/Version/V3_3_5a_12340/Opcodes.cs:730` maps
+`SMSG_INSPECT_RESULTS_UPDATE` to `0x115`.
+`WowPacketParser/Parsing/Parsers/TalentHandler.cs:31–63,91–102`
+`HandleInspectResultsUpdate` reads packed GUID for pre-4.0.6 builds and calls
+`ReadInspectPart`: u32 slot mask, for each selected bit u32 item ID, u16
+enchantment mask, one u16 per selected enchantment bit, u16 unknown, packed
+creator GUID, u32 unknown. Its `while (slotMask > 0)` visits **all 32** bits;
+original client `0x006CDF70..0x006CE05C` visits only 19. Thus this parser
+corroborates the low-19-bit field order and widths but is **not** evidence that
+high 13 bits have native slot bodies; its unsigned item-ID display also cannot
+settle native signed-ID semantics. It does not check the local-player GUID and
+cannot establish what a native server emits for a mismatched GUID. No packet
+capture is supplied by this parser. Do not adopt its 32-slot loop or infer a
+valid high-mask-bit extension. Search for a server-side 12340 writer or actual
+12340 capture that selects high bits; if found, compare remaining bytes with
+native callback's end-of-reader path, and determine whether extra bytes are a
+separate region or invalid.
+
+Supplemental server search for `0x0115`: TrinityCore 3.3.5 checkout
+`92127cd6252edb96fbfa36540db0eba17d0031fa` has only
+`src/server/game/Server/Protocol/Opcodes.{h,cpp}` catalog entries for
+`SMSG_INSPECT_RESULTS_UPDATE` in `src/server/game`; pinned AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32` likewise has no
+`src/server/game` sender beyond its opcode catalog. CMaNGOS WotLK revision
+`a8321d4f948ac2431e1f920b09102995167f6be4`,
+`src/game/Server/Opcodes.cpp:306` registers `0x115` as `STATUS_NEVER` /
+`WorldSession::Handle_ServerSide`; repository-wide search finds no separate
+`SMSG_INSPECT_RESULTS_UPDATE` body writer. Whoa revision
+`6923b07f6c6d3d923a20c9d866c7fcb3da443b17` has its name only in
+`src/net/Types.hpp:249`. Neither absence proves
+that the native server never sends the registered client message; continue
+looking for an independent sender/packet trace rather than inferring body from
+older `SMSG_INSPECT`.
+
+**Research continuation, native index sweep (not field-table closure).** Ran
+`extract-message-evidence.py NAME --all-literals --max-refs 12` for each of the
+33 assigned opcode names against the manifest-pinned native cache. Among
+source-layout rows, direct receive registrations were indexed for `005B`,
+`005F` (`0x00635B57 → 0x006351B0`), `0061`, `0147`
+(`0x006E8BFF → 0x006E2E90`), `01CF`, `0216`
+(`0x0052B56E → 0x00526530`, dynamic `%ebx` operand), `0244`, `02C5`
+(`0x00635B68 → 0x006351D0`), `04B7`
+(`0x0052B74A → 0x00526530`, dynamic `%ebx` operand), and `04F7`.
+Names `CMSG_ITEM_QUERY_SINGLE`, `CMSG_PAGE_TEXT_QUERY`,
+`CMSG_CREATURE_QUERY`, `CMSG_NPC_TEXT_QUERY` and
+`CMSG_ITEM_TEXT_QUERY` have `DBCache::*::SendSingleQuery` symbol leads;
+these have not yet been traced through their writers. Name overlaps are
+not evidence of an opcode or body contract. The remaining rows have not
+received complete registration/send/reader traces; no rows beyond `0115`
+were promoted to admitted based on this index sweep. In particular the
+`04A1` "Server" function-name overlaps include streaming-manifest and login
+functions; they do not establish packet writers. Repeat searches on complete
+`.text` for each mapped registration, `ClientServices::Send` caller and
+literal hit with dataflow into byte writer, rather than treating a capped
+extractor output as exhaustive. Compare AC packet classes and pinned gtker
+read/write/size and nested helpers per row; construct fixtures only after
+full conditional contracts resolve. For `0115` specifically, next inspect
+supplemental build-12340 server senders (including TrinityCore/CMaNGOS and
+packet-parser traces if present), compare high outer-mask bits and not-found
+forms against `0x006CDF30..0x006CE067`, and establish exact enclosing body
+boundary and sender-side submask semantics. No fixture/capture or local codec
+was added by this sweep.
+
+**Follow-up native body trace — `0x005B` (high-bit branch resolved; row still awaits full matrix).**
+Extractor `SMSG_PAGE_TEXT_QUERY_RESPONSE --all-literals --max-refs 10`
+locates the registration at `0x00635BC7..0x00635BD4`: opcode `0x5B`
+with `ReceivePageText` `0x006352A0`, not a zero-opcode handler (the
+extractor's `0x0` is the third registration argument). The callback at
+`0x006352A0..0x006352B9` pushes `1` to shared
+`DBCache__PageTextCache_C__AddItems` (`0x0067E570..0x0067E73C`), so that
+helper **does not read** its optional leading u8 item count (`0x0067E576..0x0067E59E`).
+It reads a u32 key (`0x0067E5A3..0x0067E5BF`), strips its sign bit and
+marks the resulting cached entry missing if set; this is a response key,
+not an independent one-byte found flag. Normal cached entries reach an
+indirect record-unpack call after lookup/allocation at
+`0x0067E682..0x0067E68D`. `PageTextCache_C__Unpack`
+(`0x0098E4D0..0x0098E51B`) reads a NUL-terminated text via
+`0x0047B480` into a 4000-byte local buffer, duplicates it via `SStrDupA`
+(`0x0076F9E0`), then reads a u32 next-page key with `0x0047B3C0`.
+The fixed record shape is therefore u32 page key + CString + u32 next-page
+key for the ordinary branch. Native cache has a distinct high-bit key branch
+that does not invoke the unpacker: do **not** assume a universal string/next
+word on that branch merely because the reference defines one shape. The high-bit branch is reconciled with a separately inspected build-12340
+server writer below: its body ends immediately after the key. Native's
+`0x0067E5CE..0x0067E634` branch updates the cache and notifies listeners but
+never calls the record unpacker. The ordinary branch at
+`0x0067E634..0x0067E692` calls `0x0098E4D0` to consume the CString and u32.
+An indirect listener callback at `0x0067E611` is cache notification, not
+proof of an extra wire field.
+Native 4000-byte destination is an implementation bound, not an established
+protocol-validity cap. This is static instruction evidence, not a capture.
+
+Pinned wow_messages definition
+`wow_message_parser/wowm/world/queries/smsg_page_text_query_response.wowm:3–9`
+and generated shared Rust codec
+`wow_world_messages/src/world/shared/smsg_page_text_query_response_vanilla_tbc_wrath.rs::{read_inner,write_into_vec,size}`
+use u32 key, UTF-8 CString, u32 next key; `read_inner` imposes body size
+9..=264, not an established native maximum. Pinned AzerothCore
+`src/server/game/Handlers/QueryHandler.cpp::HandlePageTextQueryOpcode`
+(lines 361–396) writes u32 page ID, CString text and u32 next page ID in
+both its present and missing-page branches; missing-page text is the server
+policy string `Item page missing.`. That output does not cover high-bit missing replies; its ordinary branch
+agrees on field order but conflicts if its tail is applied to a high-bit key.
+Supplemental TrinityCore 3.3.5 revision
+`92127cd6252edb96fbfa36540db0eba17d0031fa`,
+`src/server/game/Server/Packets/QueryPackets.cpp:90–106`,
+`QueryPageTextResponse::Write`, emits u32 `(PageTextID | 0x80000000)`
+when `Allow == false` and **only** that word; with `Allow == true` it writes
+u32 ID, CString text, u32 next page. `QueryPackets.h:108–132` defines
+`Allow` and `PageTextInfo`, and `Handlers/QueryHandler.cpp:242–265`
+sends `Allow=false` when page lookup misses; no missing text is appended.
+This independent 12340 server sender matches native's skip-unpack branch.
+Contract decision for this selector: high-bit key => four-byte missing body;
+low-bit key => u32 + CString + u32 (minimum nine bytes). Reject tails in
+complete-message decoder; native's exact-EOF behavior is not established.
+The high bit is wire presence, not a separate found byte. Candidate
+independently hand-built body fixtures (not captures):
+`S017-005B-SC-MISSING-READ/WRITE/LENGTH`: `34 12 00 80` (4 bytes),
+`S017-005B-SC-EMPTY-PRESENT-READ/WRITE/LENGTH`:
+`34 12 00 00 00 78 56 34 12` (9 bytes). Their value `0x1234`
+is a synthetic page ID, not a DBC lookup. Do not import the generated
+264-byte cap or AC's policy string as validity rules. Additional source
+and native direction/size/fixture matrix review for other rows remains open;
+these IDs are not implemented tests. The associated request's AC handler reads u32
+page ID and skips full u64 GUID; its native request writer remains to trace.
+
+**Native request-writer closure for `0x005A` (one row, not feature closure).**
+At the manifest-pinned original-client revision, ran
+`extract-message-evidence.py CMSG_PAGE_TEXT_QUERY --all-literals --max-refs 25`;
+its function-name match is `DBCache__PageTextCache_C__SendSingleQuery`
+`0x00668F00..0x00668FA6`, with actual send at `0x00668F6F`.
+The cache constructor call at `0x009CB800..0x009CB81E` passes opcode
+`0x005A` and sets the constructor's `+0x18` argument to one; constructor
+`0x00676628..0x00676637` stores opcode at cache offset `+0x3C` and the
+one-byte GUID-selection flag at `+0x44`. The writer loads that opcode and
+writes it into the CDataStore at `0x00668F0A..0x00668F2E`, writes page key
+from request offset `+0x24` with the same u32 writer `0x0047B0A0` at
+`0x00668F33..0x00668F3D`, and, because flag `+0x44` is set, writes two
+further u32 words from request offset `+0x34` using `0x0047B100` at
+`0x00668F42..0x00668F63`. The zero/tagged-pointer branch writes two zero
+words. At `0x00668F68..0x00668F6F` the completed store reaches
+`ClientServices::Send`. `0x0047B0A0..0x0047B0F0` writes four bytes; the
+`0x0047B100` call is the eight-byte GUID writer (two pushed words), not a
+packed-GUID path. Constructor flag and both branches therefore prove native
+C→S body **u32 page ID + full u64 GUID**, 12 bytes, including zero GUID.
+The other 58 numeric literal hits returned by the extractor are not needed to
+identify this positive send path; their individual unrelatedness remains
+unreviewed, so this is not an exhaustive literal disposition. Other
+transport sends sharing the cache writer must still be checked for opcode
+selection before generalizing its shape.
+
+Pinned wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`,
+`wow_message_parser/wowm/world/queries/cmsg_page_text_query.wowm:7–12`,
+`wow_world_messages/src/world/shared/cmsg_page_text_query_tbc_wrath.rs::{read_inner,write_into_vec,size_without_header}`
+require 12 bytes, read u32 then full GUID, write those words, and size 12;
+no attached source fixture. Pinned AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`,
+`src/server/game/Handlers/QueryHandler.cpp::HandlePageTextQueryOpcode`
+(lines 361–365) reads u32 then skips a full u64; its response loop is
+application policy, not request validity. Both sources agree on this request;
+independent native writer confirms direction and field widths. Supplemental
+TrinityCore `92127cd6252edb96fbfa36540db0eba17d0031fa`,
+`Server/Packets/QueryPackets.cpp::QueryPageText::Read` also reads PageTextID
+then ItemGUID. Synthetic request fixture candidate
+`S017-005A-CS-PAGE-GUID-READ/WRITE/LENGTH`: body
+`34 12 00 00 08 07 06 05 04 03 02 01` (12 bytes), page ID `0x1234`,
+GUID `0x0102030405060708`; independently constructed, **not** a capture or
+implemented test. Complete-body decoder must reject shorter bodies/trailing
+bytes; native writer does not establish native receiver EOF behavior.
+
+This continuation does not resolve `0x0115`: still no original server sender,
+12340 capture, or high-mask-bit/EOF proof; its low-19-bit client loop and
+supplemental parser's 32-bit loop disagree. Next concrete search: acquire a
+version-identifiable 12340 world packet log with opcode `0x0115` (including
+body size) or a server writer with an actual `0x0115` send, then trace the
+high bits and GUID mismatch against `0x006CE070..0x006CE067`; do not
+promote the Vanilla inspect codec. Also continue each outstanding row's
+native send/registration/literal-to-writer dataflow and two-oracle branch
+review before implementing it or assigning reviewed catalog-only status.
+Local `git diff --check`, `git diff --cached --check`, 13 architecture tests
+and `make check` passed for this documentation-only continuation. No SPEC-017
+codec or public fixture test was added; no archive move is warranted.
+
+Research continuation verification: reran native evidence extractor with
+`--all-literals` for all 33 owned names; counts remain navigation leads, not
+an exhaustive control-flow review. Independently checked the `04A1` correlated
+send site and supplemental `0115` parser branch as above. `git diff --check`,
+`cargo test --test architecture` (13/13) and `make check` pass locally again.
+No new codec, fixture or closure disposition follows. Previous-pass verification:
+`git diff --check`, `cargo test --test architecture`
+(13/13), and `make check` (nightly format, warning-denied Clippy,
+all-feature tests/doctests, warning-denied rustdoc) pass locally. No
+SPEC-017 production codec or public fixture test was added; these gates do
+not establish query compatibility. Existing unrelated dirty
+`scripts/spec-loop.sh` and active-spec edits were not reset.
+
+Next concrete unresolved question: does any build-12340 server emit the
+`0x0115` packed-GUID + 19-slot body with high outer-mask bits or a
+mismatched GUID, and what exact sender-side end-of-body convention applies?
+Search additional version-pinned server repositories or archived packet
+captures for numeric 0x0115, then match each branch to native
+`0x006CE070..0x006CE067`; do not substitute Vanilla `SMSG_INSPECT`.
+For eight catalog-only candidates, trace remaining indirect dispatch/send
+callers and transport-writer argument dataflow (especially `0004..0007`
+numeric hits) before bounded disposition. For remaining source-layout rows,
+review each native call graph, both pinned codecs/helpers and independent
+fixture matrix; `0x005B` selector closure alone does not approve entire spec.
 
 Blocking rows (9):
 
@@ -331,10 +637,15 @@ Attached source fixture cases: 0; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
 ```text
-page_id: u32
-text: CString<NUL>
-next_page_id: u32
+page_id: u32 (high bit signals missing page)
+if page_id high bit clear:
+    text: CString<NUL>
+    next_page_id: u32
 ```
+
+High-bit no-tail branch follows original native receiver and supplemental
+TrinityCore 3.3.5 sender, not the unconditional wow_messages candidate;
+see evidence above. Native exact-EOF behavior remains unknown.
 
 ### `CMSG_GAMEOBJECT_QUERY` (C→S declaration)
 

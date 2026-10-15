@@ -209,7 +209,7 @@ function handleLine(line) {
   try {
     event = JSON.parse(line);
   } catch {
-    logLine(line);
+        fs.appendFileSync(logPath, `Ignored unparseable Pi output (${Buffer.byteLength(line)} bytes).${LF}`);
     return;
   }
   if ((event.type === "message_start" || event.type === "message_end") && event.message?.role === "assistant") {
@@ -333,9 +333,10 @@ for protocol evidence. A missing oracle sender/codec, candidate label, search
 miss, or trace still underway calls for more research, not a final result.
 Finish the checklist and pursue every available source. If the bounded
 catalog-only criteria are met, document the row as nonblocking. If material
-evidence remains unresolved after this pass, do not guess or implement that
-row's codec: record the exact question and next trace/search, then return
-RESEARCH_REQUIRED so the script starts another research pass.
+evidence remains unresolved, do not stop this invocation or return an interim
+status. Continue researching, tracing, and comparing sources until every row is
+resolved to a supported wire contract or a reviewed catalog-only disposition.
+Do not guess or implement a codec without resolving its wire contract.
 Implement only this active spec;
 do not implement later specs or weaken checks. Do not use Git commands that
 mutate the repository worktree, index, history, or remotes; read-only Git
@@ -350,14 +351,6 @@ root-level path. Before deleting it, search repository for every inbound link or
 reference to old root-level path and update targets to archived path, fixing
 relative URLs. Search again afterward; no inbound link may still target deleted
 path. Never leave a redirect, stub, or duplicate at old path.
-
-If any evidence row remains unresolved after this pass, do not implement that
-row's codec or claim the spec is complete. Record the exact open question and
-next concrete trace/search needed, then finish with this exact line:
-SPEC_LOOP_IMPLEMENTATION=RESEARCH_REQUIRED
-The script will start another research/implementation pass with this response as
-feedback; this marker is not terminal. Never use BLOCKED as the final status
-for unresolved protocol evidence.
 
 If implementation is complete and ready for automated checks and independent
 review, finish with this exact final line:
@@ -415,9 +408,10 @@ for protocol evidence. A missing oracle sender/codec, candidate label, search
 miss, or trace still underway calls for more research, not a final result.
 Finish the checklist and pursue every available source. If the bounded
 catalog-only criteria are met, document the row as nonblocking. If material
-evidence remains unresolved after this pass, do not guess or implement that
-row's codec: record the exact question and next trace/search, then return
-RESEARCH_REQUIRED so the script starts another research pass.
+evidence remains unresolved, do not stop this invocation or return an interim
+status. Continue researching, tracing, and comparing sources until every row is
+resolved to a supported wire contract or a reviewed catalog-only disposition.
+Do not guess or implement a codec without resolving its wire contract.
 Address every finding below. Do
 not expand scope or weaken checks. Do not use Git commands that mutate the
 repository worktree, index, history, or remotes; read-only Git inspection is
@@ -425,14 +419,6 @@ allowed. Do not modify upstream checkouts. The script owns staging and commit
 after independent review. Use appropriate tools for code and documentation
 changes and shell commands for the required spec archive move. The script runs
 the required quality gate after this pass.
-
-If any evidence row remains unresolved after this pass, do not implement that
-row's codec or claim the spec is complete. Record the exact open question and
-next concrete trace/search needed, then finish with this exact line:
-SPEC_LOOP_IMPLEMENTATION=RESEARCH_REQUIRED
-The script will start another research/implementation pass with this response as
-feedback; this marker is not terminal. Never use BLOCKED as the final status
-for unresolved protocol evidence.
 
 Otherwise, after fixing findings and completing the active spec, archive it by
 moving its file into specs/implemented/ and deleting its old root-level path.
@@ -549,10 +535,8 @@ while true; do
         implementation_result=$(last_nonempty_line "${implementation_log}.response")
         case "$implementation_result" in
             SPEC_LOOP_IMPLEMENTATION=BLOCKED|SPEC_LOOP_IMPLEMENTATION=RESEARCH_REQUIRED)
-                printf 'SPEC-%s still has unresolved research; starting another pass.\n' "$spec_id" >&2
-                previous_feedback="${implementation_log}.response"
-                iteration=$((iteration + 1))
-                continue
+                printf 'Implementation agent returned an interim research status for SPEC-%s; resolve evidence within one invocation.\n' "$spec_id" >&2
+                exit 2
                 ;;
             SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW)
                 ;;
