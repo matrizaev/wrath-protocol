@@ -7,6 +7,7 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 REPO_ROOT=$(cd -- "$SCRIPT_DIR/.." && pwd -P)
 PI_BIN=${PI_BIN:-pi}
 requested_spec=''
+pi_model_args=()
 
 usage() {
     printf 'Usage: %s [--spec NNN]\n' "${0##*/}"
@@ -40,6 +41,14 @@ if [[ -n "$requested_spec" && ! "$requested_spec" =~ ^[0-9]{3}$ ]]; then
     printf 'Invalid spec number: %s (expected three digits, e.g. 013).\n' "$requested_spec" >&2
     usage >&2
     exit 2
+fi
+
+if [[ -n "${PI_PROVIDER:-}" && -n "${PI_MODEL:-}" ]]; then
+    pi_model="${PI_PROVIDER}/${PI_MODEL}"
+    pi_model_args=(--model "$pi_model")
+    printf 'Pi model: %s\n' "$pi_model"
+else
+    printf 'Pi model: unavailable from PI_PROVIDER/PI_MODEL; child Pi uses configured default.\n'
 fi
 
 cd -- "$REPO_ROOT"
@@ -165,7 +174,7 @@ run_pi() {
     local output_file=$1
     local prompt_file=$2
     shift 2
-    if ! "$PI_BIN" "$@" -p "@$prompt_file" 2>&1 | tee "$output_file"; then
+    if ! "$PI_BIN" "${pi_model_args[@]}" "$@" -p "@$prompt_file" 2>&1 | tee "$output_file"; then
         printf 'pi failed; stopping without committing.\n' >&2
         return 1
     fi

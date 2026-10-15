@@ -18,6 +18,10 @@ commit.
 
 Requires Bash, Git, GNU Make, Cargo, `cmp`, `pi` on `PATH`, and configured Pi
 model/provider credentials. Set `PI_BIN` to use another `pi` executable path.
+When `PI_PROVIDER` and `PI_MODEL` are inherited from Pi's shell tool, script
+prints selected provider/model and pins every child Pi run to that model. If
+metadata is unavailable (for example, when launched from a user-entered shell
+command), script reports that and lets child Pi use its configured default.
 Script requires a clean Git worktree at startup and creates logs/prompts outside
 the checkout, even when `TMPDIR` points inside it.
 
