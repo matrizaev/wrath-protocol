@@ -190,7 +190,10 @@ contradictory count/content or flag/tail pairs.
   identical layouts or actual admission in both directions.
 - Catalogs may know opcodes whose codecs have not landed. Do not turn those into
   guessed empty messages, opaque typed successes, or application-specific
-  unsupported lists. Raw framing/tooling access is not completed native coverage.
+  unsupported lists. A reviewed catalog-only/nonblocking disposition remains
+  opcode metadata, not a typed message or codec coverage; it may leave feature
+  codec scope only under the bounded evidence policy in `specs/CONTRACT.md`.
+  Raw framing/tooling access is not completed native coverage.
 - Do not use dynamic message registries, boxed trait-object pipelines, plugins,
   role-specific coverage features, or a packet schema framework. A small sealed
   direction-specific encoding capability may be added only for a concrete

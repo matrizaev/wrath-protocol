@@ -39,8 +39,9 @@ catalog and preserves unresolved direction evidence; SPEC-011 adds world framing
 SPEC-012 adds header crypto, SPEC-013 adds bounded zlib/envelope codecs, and
 SPEC-014 adds typed world authentication/addon payloads; SPEC-001–014 are archived.
 Typed nested update/movement payloads remain owned by later specs. SPEC-015 is
-next in numeric order. Local gate results and pending SPEC-014 verification
-appear in `docs/bootstrap.md`.
+next in numeric order; its per-message evidence review is complete, while codec
+implementation and public fixtures remain. Local gate results appear in
+`docs/bootstrap.md`.
 See [`docs/bootstrap.md`](docs/bootstrap.md) for reuse/status and
 [`docs/migration.md`](docs/migration.md) for Rustshire-owned migration adapters.
 [SPEC-001–009 research handoff](docs/evidence/spec-001-009-readiness.md) records

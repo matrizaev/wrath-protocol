@@ -35,16 +35,22 @@ protocol/API contracts and literal fixtures. SPEC-010's catalog snapshot is
 tracked separately in `tests/fixtures/spec_010/catalog.tsv`. SPEC-008 follows the approved policy:
 trust wow_srp, document/accept dependency panics, and test our adaptation rather
 than upstream crypto/RNG.
-Later specs are
-planning contracts with explicit evidence obligations; source-layout candidates
-are not proof of compatibility. Do not invent layouts for catalog-only rows or
-count opaque forwarding as complete codec support.
+Later specs are planning contracts with explicit evidence obligations;
+source-layout candidates are not proof of compatibility. Distinguish missing
+reference layouts from reviewed `catalog-only / nonblocking` dispositions using
+[CONTRACT.md](CONTRACT.md): only evidence-closed rows leave codec scope; unresolved
+candidates still block. Preserve every disposition in COVERAGE.md. Never invent
+layouts for catalog-only rows or count opaque forwarding as codec support.
 
 ## Lifecycle
 
 - The active spec is the lowest-numbered unimplemented spec.
 - Implement only the active spec. Higher-numbered specs wait.
-- Move completed specs to `implemented/` as history; delete original root-level files. Do not leave redirects, stubs, or duplicate copies. Update roadmap and coverage links/statuses, retaining reviewed wire evidence and fixture IDs.
+- Move completed specs to `implemented/` as history; delete original root-level
+  files. Do not leave redirects, stubs, or duplicate copies. Search all repository
+  references to old root path, repair inbound links and relative URLs to archived
+  path, then verify none remain. Update roadmap and coverage statuses, retaining
+  reviewed wire evidence and fixture IDs.
 - Specs state observable wire behavior: direction, opcode, layout, conditional rules, errors, compatibility evidence, and acceptance tests.
 - Feature specs follow the binding architecture, canonical modules and shared `codec` kernel. Record reuse and additions in the template's architecture section. Do not choose alternate general architecture, duplicate generic byte helpers, add runtime ownership, or weaken guards without an approved architecture change.
 - Run `cargo test --test architecture` while changing structure and `make check` before completion. Hosted CI configuration does not prove hosted execution or branch protection.

@@ -44,11 +44,13 @@ first actual decoder-test use, not speculative dependencies in this bootstrap.
 SPEC-013 compression/envelope implementation is complete at envelope layer.
 Typed object-update and movement child payloads remain owned by later specs.
 SPEC-014 implements all four owned authentication/addon payload codecs and
-public exact-byte/error/property tests in `tests/spec_014.rs`. A previous external
-pass reported focused tests, formatting and Clippy passing, but the full test gate
-failed the architecture check on direct compression references from authentication
-payloads. Those calls now route through `world::envelope`; the correction awaits
-an automated rerun.
+public exact-byte/error/property tests in `tests/spec_014.rs`. Its authentication
+compression routes through `world::envelope`; local `make check` passes. SPEC-015
+is next and its per-message two-source/native review plus catalog dispositions
+are complete, including three reviewed catalog-only/nonblocking dispositions;
+those rows remain visible in coverage but require no codecs. Codec implementation,
+independent fixtures, and acceptance tests remain. Hosted CI has not run; decoder
+fuzz infrastructure remains unavailable.
 SPEC-011 framing and
 SPEC-012 header crypto are complete and archived; build-12340 client disassembly
 confirms nonminimal extended server-header acceptance. The world opcode catalog

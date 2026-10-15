@@ -47,7 +47,10 @@ packets or known defects.
   evidence and the contract decision; do not claim two-source agreement. If this
   leaves layout, direction or native applicability ambiguous, obtain independent
   native evidence rather than guessing from the available oracle. Missing
-  handlers and unexercised paths do not prove a packet is non-native.
+  handlers and unexercised paths do not prove a packet is non-native. They also
+  do not make every catalog entry a permanent implementation blocker: use the
+  bounded reviewed catalog-only/nonblocking disposition in
+  [CONTRACT.md](../specs/CONTRACT.md), without claiming universal nonexistence.
 - Separate wire behavior from server gameplay policy, account restrictions,
   implementation resource caps and custom extensions. Never copy those as native
   validity rules. Material unresolved conflicts or missing evidence block the
@@ -140,10 +143,13 @@ Useful binana original-client VA locators (Windows x86 profile):
 Original build-12340 Windows x86 executable was extracted from Internet Archive
 item WoW_3.3.5-12340 via ZIP member/range reads, **not executed**. Local SHA-256
 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`
-exactly matches sample catalog; size7,704,216 bytes. [Reproducible native login
-evidence](evidence/login-native-12340.md) records acquisition, identity and
-inspected instructions resolving proof lengths/nonzero reconnect keys/security/
-realm/transfer/survey boundaries. [Primitive evidence](evidence/wire-primitives-12340.md)
+exactly matches sample catalog; size7,704,216 bytes. Full searchable `.text`
+disassembly and opcode/callsite extraction indexes are kept locally in the
+gitignored `.upstream/native-12340/` cache ([local README](../.upstream/native-12340/README.md));
+the tracked [reproducible native login evidence](evidence/login-native-12340.md)
+documents its contents, identity, and limits. That dossier records inspected instructions
+resolving proof lengths/nonzero reconnect keys/security/realm/transfer/survey
+boundaries. [Primitive evidence](evidence/wire-primitives-12340.md)
 adds calendar/NamedGuid/string findings. Other listed symbols remain locators
 until their instructions are inspected; executable acquisition is not exhaustive
 native review or capture proof. Earlier IPFS failures are no longer a blocker.

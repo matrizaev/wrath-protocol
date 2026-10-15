@@ -197,8 +197,11 @@ file and search tools only; the script runs the required tests and quality gate.
 
 Complete implementation and required documentation/status updates. Archive a
 completed spec by moving its file into specs/implemented/ and deleting its old
-root-level path. Never leave a redirect, stub, or duplicate at old path. If a
-material evidence/order/dependency gate blocks implementation, do not guess or
+root-level path. Before deleting it, search repository for every inbound link or
+reference to old root-level path and update targets to archived path, fixing
+relative URLs. Search again afterward; no inbound link may still target deleted
+path. Never leave a redirect, stub, or duplicate at old path. If a material
+evidence/order/dependency gate blocks implementation, do not guess or
 make partial protocol changes: explain blocker and finish with this exact final
 line:
 SPEC_LOOP_IMPLEMENTATION=BLOCKED
@@ -229,7 +232,10 @@ SPEC_LOOP_IMPLEMENTATION=BLOCKED
 
 Otherwise, after fixing findings and completing the active spec, archive it by
 moving its file into specs/implemented/ and deleting its old root-level path.
-Never leave a redirect, stub, or duplicate there. Finish with this exact final line:
+Search repository for every inbound link or reference to old root-level path;
+update targets to archived path and fix relative URLs, then verify no stale
+references remain. Never leave a redirect, stub, or duplicate there. Finish with
+this exact final line:
 SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW
 
 Previous-pass feedback:
@@ -266,16 +272,20 @@ Review complete patch below, plus changed files and relevant surrounding
 code/spec/plan. Apply AGENTS.md, specs/README.md,
 .codex/IMPLEMENTATION-CONTRACT.md, docs/architecture.md, docs/bootstrap.md,
 docs/oracles.md, and specs/KNOWN-ORACLE-BUGS.md as applicable. Do not edit
-files, run commands, commit, or treat implementer claims as proof. Report
-concrete issues with file paths and reasons. Ignore style preferences unless
-they violate project rules.
+files, run commands, commit, or treat implementer claims as proof. For an archive
+transition, search the repository for inbound links/references to the former
+root-level spec path; verify all targets now use the archived path and relative
+URLs resolve. Report stale references as actionable issues. Report concrete
+issues with file paths and reasons. Ignore style preferences unless they violate
+project rules.
 
 If any actionable issue, incomplete acceptance gate, or material uncertainty
 remains, report findings and finish with this exact final line:
 SPEC_LOOP_REVIEW=ISSUES
 
 Only if implementation has no actionable issues, required acceptance work is
-complete, SPEC-${spec_id} is archived, and no root-level copy or redirect remains,
+complete, SPEC-${spec_id} is archived, no root-level copy or redirect remains,
+and all inbound links/references target archived path with valid relative URLs,
 finish with this exact final line:
 SPEC_LOOP_REVIEW=NO_ISSUES
 

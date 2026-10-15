@@ -34,8 +34,10 @@ receiver definitions, including methods whose body has no literal opcode token.
   **unimplemented** at the complete typed payload-codec layer. `gt-layout` means research
   material exists, not that bytes, direction or tests have been verified.
 - `world::opcode` contains the checked 1,310-slot catalog, aliases, sentinels,
-  excluded TC9 extensions, and unresolved/disputed direction metadata. The table's
-  `unimplemented` status continues to mean payload codec, not catalog availability.
+  excluded TC9 extensions, and unresolved/disputed direction metadata. `unimplemented`
+  means an admitted payload codec has not landed. `reviewed catalog-only / nonblocking`
+  means row has a reviewed no-codec disposition under CONTRACT.md; retain it in
+  catalog/reconciliation, but exclude it from codec and fixture counts.
 - Snapshot comparison left opcode/direction counts unchanged. Corrected monster
   bodies and nine attached movement fixtures are indexed in SPEC-021 and
   ORACLE-LOCATORS.md. Six reputation rows retain defective reference fields;
@@ -46,9 +48,11 @@ receiver definitions, including methods whose body has no literal opcode token.
 catalog class, subject to admission review. MSG directions follow selected
 reference declarations and need per-direction verification. UMSG direction is
 unresolved. Both encode and decode are required for each admitted direction.
-`catalog-only` means no gtker build-matching layout, not necessarily no evidence
-elsewhere. `AC body locators` are source occurrences to inspect, not complete
-field tables; `registration` is emulator metadata, not a codec policy.
+In the `Layout evidence` column, `catalog-only` means no gtker build-matching
+layout; it is not a disposition and does not close a blocker. The distinct codec
+status `reviewed catalog-only / nonblocking` follows the bounded policy in
+[CONTRACT.md](CONTRACT.md). `AC body locators` are source occurrences to inspect,
+not complete field tables; `registration` is emulator metadata, not a codec policy.
 
 ## Login message/direction inventory
 
@@ -128,14 +132,14 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x0033` | `CMSG_AUTH_SRP6_BEGIN` | C→S | [SPEC-066](SPEC-066-legacy-world-auth-and-redirection.md) | unimplemented | catalog-only | `Opcodes.h:81; Opcodes.cpp:182; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x0034` | `CMSG_AUTH_SRP6_PROOF` | C→S | [SPEC-066](SPEC-066-legacy-world-auth-and-redirection.md) | unimplemented | catalog-only | `Opcodes.h:82; Opcodes.cpp:183; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x0035` | `CMSG_AUTH_SRP6_RECODE` | C→S | [SPEC-066](SPEC-066-legacy-world-auth-and-redirection.md) | unimplemented | catalog-only | `Opcodes.h:83; Opcodes.cpp:184; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
-| `0x0036` | `CMSG_CHAR_CREATE` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:84; Opcodes.cpp:185; STATUS_AUTHED/HandleCharCreateOpcode` | none found in game sources; research required |
+| `0x0036` | `CMSG_CHAR_CREATE` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:84; Opcodes.cpp:185; STATUS_AUTHED/HandleCharCreateOpcode` | no body-use found in reviewed AzerothCore sources |
 | `0x0037` | `CMSG_CHAR_ENUM` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:85; Opcodes.cpp:186; STATUS_AUTHED/HandleCharEnumOpcode` | `src/server/game/Server/WorldSession.cpp:494`; `src/server/game/Server/WorldSession.cpp:495` |
-| `0x0038` | `CMSG_CHAR_DELETE` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:86; Opcodes.cpp:187; STATUS_AUTHED/HandleCharDeleteOpcode` | none found in game sources; research required |
+| `0x0038` | `CMSG_CHAR_DELETE` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:86; Opcodes.cpp:187; STATUS_AUTHED/HandleCharDeleteOpcode` | no body-use found in reviewed AzerothCore sources |
 | `0x0039` | `SMSG_AUTH_SRP6_RESPONSE` | S→C | [SPEC-066](SPEC-066-legacy-world-auth-and-redirection.md) | unimplemented | catalog-only | `Opcodes.h:87; Opcodes.cpp:188; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x003A` | `SMSG_CHAR_CREATE` | S→C | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:88; Opcodes.cpp:189; STATUS_NEVER/server` | `src/server/game/Handlers/CharacterHandler.cpp:2615` |
 | `0x003B` | `SMSG_CHAR_ENUM` | S→C | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:89; Opcodes.cpp:190; STATUS_NEVER/server` | `src/server/game/Handlers/CharacterHandler.cpp:232` |
 | `0x003C` | `SMSG_CHAR_DELETE` | S→C | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:90; Opcodes.cpp:191; STATUS_NEVER/server` | `src/server/game/Handlers/CharacterHandler.cpp:2622` |
-| `0x003D` | `CMSG_PLAYER_LOGIN` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:91; Opcodes.cpp:192; STATUS_AUTHED/HandlePlayerLoginOpcode` | none found in game sources; research required |
+| `0x003D` | `CMSG_PLAYER_LOGIN` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:91; Opcodes.cpp:192; STATUS_AUTHED/HandlePlayerLoginOpcode` | no body-use found in reviewed AzerothCore sources |
 | `0x003E` | `SMSG_NEW_WORLD` | S→C | [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | unimplemented | gt-layout | `Opcodes.h:92; Opcodes.cpp:193; STATUS_NEVER/server` | `src/server/game/Entities/Player/Player.cpp:1629` |
 | `0x003F` | `SMSG_TRANSFER_PENDING` | S→C | [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | unimplemented | gt-layout | `Opcodes.h:93; Opcodes.cpp:194; STATUS_NEVER/server` | `src/server/game/Entities/Player/Player.cpp:1609` |
 | `0x0040` | `SMSG_TRANSFER_ABORTED` | S→C | [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | unimplemented | gt-layout | `Opcodes.h:94; Opcodes.cpp:195; STATUS_NEVER/server` | `src/server/game/Entities/Player/Player.cpp:11948` |
@@ -561,7 +565,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x01E4` | `SMSG_QUEST_POI_QUERY_RESPONSE` | S→C | [SPEC-040](SPEC-040-quests.md) | unimplemented | gt-layout | `Opcodes.h:514; Opcodes.cpp:615; STATUS_NEVER/server` | `src/server/game/Handlers/QueryHandler.cpp:427` |
 | `0x01E5` | `CMSG_GHOST` | C→S | [SPEC-029](SPEC-029-death-and-resurrection.md) | unimplemented | catalog-only | `Opcodes.h:515; Opcodes.cpp:616; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x01E6` | `CMSG_GM_INVIS` | C→S | [SPEC-063](SPEC-063-gm-administration-catalog.md) | unimplemented | catalog-only | `Opcodes.h:516; Opcodes.cpp:617; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
-| `0x01E7` | `SMSG_INVALID_PROMOTION_CODE` | S→C | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | catalog-only; empty-body candidate | `Opcodes.h:517; Opcodes.cpp:618; STATUS_NEVER/server; no writer` | native handler `0x00526530` registered at `0x0052B63F`; branch `0x0052653C–0x0052666E` consumes no body; trailing behavior unknown |
+| `0x01E7` | `SMSG_INVALID_PROMOTION_CODE` | S→C | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | catalog-only; reviewed empty-body contract | `Opcodes.h:517; Opcodes.cpp:618; STATUS_NEVER/server; no writer` | native handler `0x00526530` registered at `0x0052B63F`; branch `0x0052653C–0x0052666E` consumes no body; trailing behavior unknown |
 | `0x01E8` | `MSG_GM_BIND_OTHER` | unresolved MSG | [SPEC-063](SPEC-063-gm-administration-catalog.md) | unimplemented | catalog-only | `Opcodes.h:518; Opcodes.cpp:619; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x01E9` | `MSG_GM_SUMMON` | unresolved MSG | [SPEC-063](SPEC-063-gm-administration-catalog.md) | unimplemented | catalog-only | `Opcodes.h:519; Opcodes.cpp:620; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x01EA` | `SMSG_ITEM_TIME_UPDATE` | S→C | [SPEC-034](SPEC-034-inventory-and-equipment.md) | unimplemented | gt-layout | `Opcodes.h:520; Opcodes.cpp:621; STATUS_NEVER/server` | `src/server/game/Entities/Item/Item.cpp:1080`; `src/server/game/Entities/Item/Item.cpp:1088` |
@@ -785,7 +789,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x02C4` | `CMSG_ITEM_NAME_QUERY` | C→S | [SPEC-017](SPEC-017-queries-and-template-responses.md) | unimplemented | gt-layout | `Opcodes.h:738; Opcodes.cpp:839; STATUS_LOGGEDIN/HandleItemNameQueryOpcode` | `src/server/game/Handlers/ItemHandler.cpp:1067` |
 | `0x02C5` | `SMSG_ITEM_NAME_QUERY_RESPONSE` | S→C | [SPEC-017](SPEC-017-queries-and-template-responses.md) | unimplemented | gt-layout | `Opcodes.h:739; Opcodes.cpp:840; STATUS_NEVER/server` | `src/server/game/Handlers/ItemHandler.cpp:1077` |
 | `0x02C6` | `SMSG_PET_ACTION_FEEDBACK` | S→C | [SPEC-049](SPEC-049-pets-and-stables.md) | unimplemented | gt-layout | `Opcodes.h:740; Opcodes.cpp:841; STATUS_NEVER/server` | `src/server/game/Entities/Unit/Unit.cpp:12999` |
-| `0x02C7` | `CMSG_CHAR_RENAME` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:741; Opcodes.cpp:842; STATUS_AUTHED/HandleCharRenameOpcode` | none found in game sources; research required |
+| `0x02C7` | `CMSG_CHAR_RENAME` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:741; Opcodes.cpp:842; STATUS_AUTHED/HandleCharRenameOpcode` | no body-use found in reviewed AzerothCore sources |
 | `0x02C8` | `SMSG_CHAR_RENAME` | S→C | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:742; Opcodes.cpp:843; STATUS_NEVER/server` | `src/server/game/Handlers/CharacterHandler.cpp:2636` |
 | `0x02C9` | `CMSG_MOVE_SPLINE_DONE` | C→S | [SPEC-021](SPEC-021-monster-and-spline-movement.md) | unimplemented | gt-layout | `Opcodes.h:743; Opcodes.cpp:844; STATUS_LOGGEDIN/HandleMoveSplineDoneOpcode` | none found in game sources; research required |
 | `0x02CA` | `CMSG_MOVE_FALL_RESET` | C→S | [SPEC-020](SPEC-020-movement-control-and-acknowledgements.md) | unimplemented | gt-layout | `Opcodes.h:744; Opcodes.cpp:845; STATUS_LOGGEDIN/HandleMovementOpcodes` | `src/server/game/Handlers/MovementHandler.cpp:407` |
@@ -898,8 +902,8 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x0335` | `SMSG_LOTTERY_QUERY_RESULT_OBSOLETE` | S→C | [SPEC-061](SPEC-061-dance-and-minigame-catalog.md) | unimplemented | catalog-only | `Opcodes.h:851; Opcodes.cpp:952; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x0336` | `CMSG_BUY_LOTTERY_TICKET_OBSOLETE` | C→S | [SPEC-061](SPEC-061-dance-and-minigame-catalog.md) | unimplemented | catalog-only | `Opcodes.h:852; Opcodes.cpp:953; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x0337` | `SMSG_LOTTERY_RESULT_OBSOLETE` | S→C | [SPEC-061](SPEC-061-dance-and-minigame-catalog.md) | unimplemented | catalog-only | `Opcodes.h:853; Opcodes.cpp:954; STATUS_NEVER/server` | none found in game sources; research required |
-| `0x0338` | `SMSG_CHARACTER_PROFILE` | S→C | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | catalog-only; no body contract admitted | `Opcodes.h:854; Opcodes.cpp:955; STATUS_NEVER/server; no writer` | no native client handler registration/body reader found |
-| `0x0339` | `SMSG_CHARACTER_PROFILE_REALM_CONNECTED` | S→C | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | catalog-only; no body contract admitted | `Opcodes.h:855; Opcodes.cpp:956; STATUS_NEVER/server; no writer` | no native client handler registration/body reader found; immediate uses are object-manager arguments |
+| `0x0338` | `SMSG_CHARACTER_PROFILE` | S→C catalog label | [SPEC-015](SPEC-015-character-screen.md) | reviewed catalog-only / nonblocking | no body contract admitted | `Opcodes.h:854; Opcodes.cpp:955; STATUS_NEVER/server; no writer` | no native client handler registration/body reader found; reviewed disposition in SPEC-015 |
+| `0x0339` | `SMSG_CHARACTER_PROFILE_REALM_CONNECTED` | S→C catalog label | [SPEC-015](SPEC-015-character-screen.md) | reviewed catalog-only / nonblocking | no body contract admitted | `Opcodes.h:855; Opcodes.cpp:956; STATUS_NEVER/server; no writer` | no native client handler registration/body reader found; immediate uses are object-manager arguments; reviewed disposition in SPEC-015 |
 | `0x033A` | `SMSG_DEFENSE_MESSAGE` | S→C | [SPEC-044](SPEC-044-chat-and-emotes.md) | unimplemented | gt-layout | `Opcodes.h:856; Opcodes.cpp:957; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x033B` | `SMSG_INSTANCE_DIFFICULTY` | S→C | [SPEC-042](SPEC-042-groups-and-raids.md) | unimplemented | gt-layout | `Opcodes.h:857; Opcodes.cpp:958; STATUS_NEVER/server` | `src/server/game/Entities/Player/Player.cpp:11778`; `src/server/game/Entities/Player/Player.cpp:11779` |
 | `0x033C` | `MSG_GM_RESETINSTANCELIMIT` | unresolved MSG | [SPEC-063](SPEC-063-gm-administration-catalog.md) | unimplemented | catalog-only | `Opcodes.h:858; Opcodes.cpp:959; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
@@ -1213,7 +1217,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x0470` | `CMSG_SET_CRITERIA_CHEAT` | C→S | [SPEC-064](SPEC-064-cheat-debug-and-profiling-catalog.md) | unimplemented | catalog-only | `Opcodes.h:1166; Opcodes.cpp:1267; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x0471` | `SMSG_CALENDAR_RAID_LOCKOUT_UPDATED` | S→C | [SPEC-055](SPEC-055-calendar.md) | unimplemented | gt-layout | `Opcodes.h:1167; Opcodes.cpp:1268; STATUS_NEVER/server` | `src/server/game/Handlers/CalendarHandler.cpp:838` |
 | `0x0472` | `CMSG_UNITANIMTIER_CHEAT` | C→S | [SPEC-064](SPEC-064-cheat-debug-and-profiling-catalog.md) | unimplemented | catalog-only | `Opcodes.h:1168; Opcodes.cpp:1269; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
-| `0x0473` | `CMSG_CHAR_CUSTOMIZE` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:1169; Opcodes.cpp:1270; STATUS_AUTHED/HandleCharCustomize` | none found in game sources; research required |
+| `0x0473` | `CMSG_CHAR_CUSTOMIZE` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:1169; Opcodes.cpp:1270; STATUS_AUTHED/HandleCharCustomize` | no body-use found in reviewed AzerothCore sources |
 | `0x0474` | `SMSG_CHAR_CUSTOMIZE` | S→C | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:1170; Opcodes.cpp:1271; STATUS_NEVER/server` | `src/server/game/Handlers/CharacterHandler.cpp:1668`; `src/server/game/Handlers/CharacterHandler.cpp:2667` |
 | `0x0475` | `SMSG_PET_RENAMEABLE` | S→C | [SPEC-049](SPEC-049-pets-and-stables.md) | unimplemented | catalog-only | `Opcodes.h:1171; Opcodes.cpp:1272; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x0476` | `CMSG_REQUEST_VEHICLE_EXIT` | C→S | [SPEC-024](SPEC-024-vehicle-messages.md) | unimplemented | gt-layout | `Opcodes.h:1172; Opcodes.cpp:1273; STATUS_LOGGEDIN/HandleRequestVehicleExit` | `src/server/game/Handlers/VehicleHandler.cpp:231` |
@@ -1346,7 +1350,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x04F5` | `SMSG_SERVERINFO` | S→C | [SPEC-017](SPEC-017-queries-and-template-responses.md) | unimplemented | catalog-only | `Opcodes.h:1299; Opcodes.cpp:1400; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x04F6` | `CMSG_WORLD_STATE_UI_TIMER_UPDATE` | C→S | [SPEC-017](SPEC-017-queries-and-template-responses.md) | unimplemented | gt-layout | `Opcodes.h:1300; Opcodes.cpp:1401; STATUS_LOGGEDIN/HandleWorldStateUITimerUpdate` | `src/server/game/Handlers/MiscHandler.cpp:1617` |
 | `0x04F7` | `SMSG_WORLD_STATE_UI_TIMER_UPDATE` | S→C | [SPEC-017](SPEC-017-queries-and-template-responses.md) | unimplemented | gt-layout | `Opcodes.h:1301; Opcodes.cpp:1402; STATUS_NEVER/server` | `src/server/game/Server/Packets/MiscPackets.h:207` |
-| `0x04F8` | `CMSG_CHAR_RACE_CHANGE` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:1302; Opcodes.cpp:1403; STATUS_AUTHED/HandleCharFactionOrRaceChange` | none found in game sources; research required |
+| `0x04F8` | `CMSG_CHAR_RACE_CHANGE` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | gt-layout | `Opcodes.h:1302; Opcodes.cpp:1403; STATUS_AUTHED/HandleCharFactionOrRaceChange` | no body-use found in reviewed AzerothCore sources |
 | `0x04F9` | `MSG_VIEW_PHASE_SHIFT` | unresolved MSG | [SPEC-057](SPEC-057-world-state-and-client-presentation.md) | unimplemented | catalog-only | `Opcodes.h:1303; Opcodes.cpp:1404; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x04FA` | `SMSG_TALENTS_INVOLUNTARILY_RESET` | S→C | [SPEC-033](SPEC-033-spellbooks-talents-and-skills.md) | unimplemented | gt-layout | `Opcodes.h:1304; Opcodes.cpp:1405; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x04FB` | `CMSG_DEBUG_SERVER_GEO` | C→S | [SPEC-064](SPEC-064-cheat-debug-and-profiling-catalog.md) | unimplemented | catalog-only | `Opcodes.h:1305; Opcodes.cpp:1406; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
@@ -1366,7 +1370,7 @@ field tables; `registration` is emulator metadata, not a codec policy.
 | `0x0509` | `CMSG_SET_ALLOW_LOW_LEVEL_RAID2` | C→S | [SPEC-065](SPEC-065-legacy-services-and-reserved-slots.md) | unimplemented | catalog-only | `Opcodes.h:1319; Opcodes.cpp:1420; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x050A` | `SMSG_CAMERA_SHAKE` | S→C | [SPEC-057](SPEC-057-world-state-and-client-presentation.md) | unimplemented | gt-layout | `Opcodes.h:1320; Opcodes.cpp:1421; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x050B` | `SMSG_SOCKET_GEMS_RESULT` | S→C | [SPEC-034](SPEC-034-inventory-and-equipment.md) | unimplemented | gt-layout | `Opcodes.h:1321; Opcodes.cpp:1422; STATUS_NEVER/server` | `src/server/game/Entities/Item/Item.cpp:1071` |
-| `0x050C` | `CMSG_SET_CHARACTER_MODEL` | C→S | [SPEC-015](SPEC-015-character-screen.md) | unimplemented | catalog-only; no body contract admitted | `Opcodes.h:1322; Opcodes.cpp:1423; STATUS_NEVER/Handle_NULL` | no native client sender; only `0x006FA321` immediate is `ClntObjMgrObjectPtr` argument, not network send |
+| `0x050C` | `CMSG_SET_CHARACTER_MODEL` | C→S catalog label | [SPEC-015](SPEC-015-character-screen.md) | reviewed catalog-only / nonblocking | no body contract admitted | `Opcodes.h:1322; Opcodes.cpp:1423; STATUS_NEVER/Handle_NULL` | no native client sender; only `0x006FA321` immediate is `ClntObjMgrObjectPtr` argument, not network send; reviewed disposition in SPEC-015 |
 | `0x050D` | `SMSG_REDIRECT_CLIENT` | S→C | [SPEC-066](SPEC-066-legacy-world-auth-and-redirection.md) | unimplemented | gt-layout | `Opcodes.h:1323; Opcodes.cpp:1424; STATUS_NEVER/server` | none found in game sources; research required |
 | `0x050E` | `CMSG_REDIRECTION_FAILED` | C→S | [SPEC-066](SPEC-066-legacy-world-auth-and-redirection.md) | unimplemented | catalog-only | `Opcodes.h:1324; Opcodes.cpp:1425; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x050F` | `SMSG_SUSPEND_COMMS` | S→C | [SPEC-066](SPEC-066-legacy-world-auth-and-redirection.md) | unimplemented | catalog-only | `Opcodes.h:1325; Opcodes.cpp:1426; STATUS_NEVER/server` | none found in game sources; research required |
@@ -1445,4 +1449,6 @@ to `implemented/`. Do not drop an opcode because an application or oracle does
 not use it. Reviewed non-native/internal exclusions retain evidence in this
 inventory. New native discoveries extend the inventory and require new specs.
 Final closure is SPEC-068; no unresolved, wrongly directed or opaque-only support
-row can satisfy a claim of complete native protocol coverage.
+row can satisfy a claim of complete native protocol coverage. Reviewed
+catalog-only/nonblocking rows remain visible with evidence but are excluded from
+typed codec coverage; report them as dispositions, never as implemented codecs.

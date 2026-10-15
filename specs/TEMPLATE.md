@@ -65,6 +65,7 @@ candidates do not automatically establish a compatible wire contract.
 
 ## Evidence and completion gate
 
+- Row admission status: admitted wire message/direction, reviewed catalog-only/nonblocking, or unresolved/blocking:
 - Catalog-only layouts, disputed directions and native-build applicability:
 - Mandatory per-message/direction comparison of both wow_messages and AzerothCore, including conditional branches and helpers:
 - Exact revisions/functions, agreement/disagreement, chosen contract and rationale:
@@ -77,12 +78,15 @@ candidates do not automatically establish a compatible wire contract.
 - Decoder arbitrary-input tests, fuzz target/smoke run, and explicitly reported unavailable infrastructure:
 - Coverage statuses, reviewed field tables and local fixture IDs to update:
 
-No invented empty layout or opaque-only support may discharge a known message's
-codec requirements. Prove any non-native/internal exclusion with reviewed
-evidence; absence from an oracle is insufficient. Apply the mandatory review in
-`docs/oracles.md`: material unresolved conflicts or evidence gaps block affected
-codec implementation and spec completion. Do not adopt server policy as wire
-validity or count hand-constructed fixtures as proof of disputed assumptions.
+No invented empty layout or opaque-only support may discharge an admitted
+message's codec requirements. A reviewed catalog-only/nonblocking disposition
+may leave codec scope only under the bounded evidence policy in `CONTRACT.md`;
+it records no admitted build-12340 wire contract, not universal nonexistence.
+Absence from one oracle, `STATUS_NEVER`, or an `UNUSED` name is insufficient.
+Apply the mandatory review in `docs/oracles.md`: unresolved material conflicts
+or evidence gaps block affected codec implementation and spec completion. Do not
+adopt server policy as wire validity or count hand-constructed fixtures as proof
+of disputed assumptions.
 
 ## References
 

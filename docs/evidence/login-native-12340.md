@@ -34,6 +34,20 @@ merely symbol locators. Symbol names come from pinned binana; instruction bytes
 come from identity-verified original executable. No capture/native execution
 claim is made. Independent protocol fixtures remain synthetic.
 
+## Full local disassembly cache
+
+Searchable build-12340 `.text` disassembly and protocol-message extraction
+indexes are cached locally under `.upstream/native-12340/` (gitignored; not
+shipped or tracked). Start at its [README](../../.upstream/native-12340/README.md)
+and [manifest](../../.upstream/native-12340/manifest.json). Cache includes
+plain and compressed full `.text`, handler/send callsite indexes, a focused
+transport-symbol opcode index (2,246 rows/142 opcodes), exact-token function-name
+candidates, and exhaustive literal fallback (299,996 rows). Default query helper
+uses focused indexes; raw fallback is opt-in. Verify local artifacts with
+`sha256sum -c .upstream/native-12340/SHA256SUMS`. The
+original executable is not copied into this cache; its SHA-256 remains recorded
+above. Index matches are candidate references, not wire-contract proof.
+
 Mandatory comparison pins remain wow_messages
 `c649e09477528a36472f8c05baff60c0fc7db4d6` and AzerothCore
 `015976f5298ad374c4e6f8a8d22665946cb4ec32`.

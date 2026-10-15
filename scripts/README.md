@@ -52,8 +52,11 @@ stateDiagram-v2
 ```
 
 Completed specs must be moved into `specs/implemented/`; remove original root
-files. Script rejects archived specs that leave root-level redirects, stubs, or
-duplicates.
+files. Implementation and review prompts require searching for every inbound
+link/reference to old root path, repairing targets and relative URLs, then
+verifying no stale references remain. Script rejects root-level redirects,
+stubs, or duplicates; it does not automatically repair or validate inbound
+links.
 
 Implementation agent must end response with exactly
 `SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW` or

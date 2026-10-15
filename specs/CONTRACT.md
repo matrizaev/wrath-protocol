@@ -32,6 +32,51 @@ candidate extracted from the version-matching reference declarations, not a
 claim that all referenced bytes, directions, comments, or test cases are correct.
 Feature-specific corrections and independent evidence take precedence.
 
+### Row admission and nonblocking catalog-only dispositions
+
+Every inventory row must be classified as one of:
+
+- **Admitted wire message/direction:** implement typed encode/decode codecs for
+  every evidenced direction and conditional layout.
+- **Reviewed catalog-only / nonblocking:** retain opcode metadata and evidence,
+  but do not implement a message codec because no build-12340 wire endpoint or
+  body contract is admitted after the bounded review below. This closes that
+  row for feature completion; it is not codec coverage.
+- **Unresolved candidate / blocking:** material layout, direction, applicability
+  or native-path uncertainty remains. Do not invent a codec; resolve the gap
+  before completing the owning feature.
+
+`catalog-only` in COVERAGE.md's *layout evidence* column means only “no matching
+layout in pinned wow_messages.” It is not itself a nonblocking disposition.
+
+A reviewed catalog-only disposition must document: exact opcode/name and source
+revisions; whether each reference occurrence is only catalog metadata or an
+actual body declaration, codec, reader or writer; AzerothCore registration and
+packet-path findings; matching build-12340 client identity and reviewed native
+registration, dispatch, reader and sender paths for relevant directions; every
+material numeric-literal hit and its disambiguation; and limitations of the
+search/disassembly. Supplementary parser/opcode catalogs can corroborate names,
+but cannot establish a body contract. A matching native sender/receiver path,
+body reader/writer, capture, or other concrete build-specific wire evidence
+prevents this exclusion until its contract is reviewed. Unexamined material
+indirect paths or conflicting positive evidence remain blockers.
+
+Absence from wow_messages, `STATUS_NEVER`, `Handle_NULL`, an obsolete/unused
+name, or absence from a supplementary parser is never sufficient alone. The
+review must distinguish catalog entries from operational wire evidence across
+the required sources and the matching native client. No proof of universal
+nonexistence is required: the disposition is bounded to unmodified build-12340
+behavior and makes no claim about other builds or custom servers.
+
+Keep dispositioned rows in the opcode and coverage inventories, marked
+`reviewed catalog-only / nonblocking`; do not add typed message variants,
+guessed empty codecs, opaque success paths, or packet fixtures for nonexistent
+layouts. Exclude them from the feature's codec/fixture denominator. They do not
+block that feature or the final build-12340 coverage reconciliation once the
+required disposition is recorded. Final reports must keep them visible and must
+not describe them as codec-supported. Reopen a row if new concrete wire evidence
+appears.
+
 The [mandatory two-source review](../docs/oracles.md#mandatory-two-source-implementation-review)
 applies to every codec/framing implementation or change, including SPEC-001.
 AzerothCore's matching, exercised build-12340 packet code is the primary
@@ -71,19 +116,23 @@ Before implementing a message:
    before handoff. Keep unresolved source comparisons under `unresolved/`,
    separate from accepted expectations; byte storage does not resolve evidence
    or imply implemented tests. Link fixture IDs from the owning plan.
-5. Resolve the feature's catalog-only or disputed rows. No guessed empty payload,
-   reuse of an older-build layout without evidence, or opaque-payload shortcut.
-6. Before spec completion, manually verify the per-message/direction two-source
-   comparison and each conflict/gap resolution, linking the reviewed contract
-   to independent local fixture/regression IDs. Automated evidence-review
+5. Classify every row under the admission policy above. Resolve admitted message
+   contracts; close catalog-only rows only with the bounded evidence record.
+   No guessed empty payload, older-build layout reuse without evidence, or
+   opaque-payload shortcut.
+6. Before spec completion, manually verify each admitted message/direction's
+   two-source comparison and independent fixture/regression IDs, plus every
+   catalog-only disposition's evidence and limitations. Automated evidence-review
    enforcement does not yet exist; never describe this manual gate as automated.
 
-Where the supplied references do not establish a layout or direction, the spec
-contains a **blocking evidence obligation**, not permission to invent behavior.
-A feature cannot be declared implemented until each owned row has an evidenced
-native codec, or a reviewed explanation proving it is not a native wire message.
+Missing layout/direction evidence is blocking while a row remains an unresolved
+candidate. A documented catalog-only/nonblocking disposition closes the row
+without asserting absolute nonexistence; an admitted message still requires
+independent native compatibility evidence where material ambiguity remains.
 Missing server handlers, `STATUS_NEVER`, `STATUS_UNHANDLED`, names containing
-`OBSOLETE`/`UNUSED`, and absence from gtker are not sufficient exclusion evidence.
+`OBSOLETE`/`UNUSED`, and absence from gtker are not sufficient exclusion evidence
+on their own. Apply the bounded disposition criteria above before removing any
+row from codec implementation scope.
 
 Raw preservation APIs are useful for research and forward-facing tooling, but
 raw byte forwarding does not count as typed codec coverage for a defined layout.

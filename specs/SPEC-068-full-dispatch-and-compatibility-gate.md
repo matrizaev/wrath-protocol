@@ -37,8 +37,8 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - Expose complete client/server world message dispatch, with codecs for every admitted opcode/direction and layouts shared only where independently demonstrated identical. Known enum/catalog entries cannot fall through to an opaque supported packet.
 - Decode and encode `SMSG_MULTIPLE_PACKETS` as a concatenation of ordinary server messages: each child starts with little-endian `u16` opcode, has no generic child length/count, and ends where that typed opcode codec ends. Unknown or known-but-unimplemented children cannot be skipped because no generic length exists; return a typed error at child opcode.
 - A nested `SMSG_MULTIPLE_PACKETS` consumes all remaining child-stream bytes, so it is terminal within its containing packet sequence; its descendants form nested child sequences. Support this native recursion without an arbitrary depth cap. Use explicit heap-backed traversal/state rather than call-stack recursion; ensure representation teardown is also stack-safe. Do not use opaque child forwarding.
-- Reconcile every COVERAGE.md row and every nested/specialized structure, update field, flag/discriminant, compressed inner form and Warden subcommand with its owning implemented spec and fixture IDs.
-- Resolve all catalog-only and direction-conflict states to evidenced typed support or reviewed non-native/internal classification. Confirm the 403-slot gtker gap was investigated, not excluded as a batch.
+- Reconcile every COVERAGE.md row and every nested/specialized structure, update field, flag/discriminant, compressed inner form and Warden subcommand with its owning implemented spec and fixture IDs, or a reviewed catalog-only/nonblocking disposition. Dispositioned rows stay visible but require no codec/fixture.
+- Resolve all catalog-only and direction-conflict states to evidenced typed support or a bounded, reviewed catalog-only/nonblocking disposition under CONTRACT.md. Confirm the 403-slot gtker gap was investigated row-by-row, not excluded as a batch.
 - Confirm login framing, plaintext/encrypted world framing, SRP/header crypto and reviewed compression operate in both roles with exact byte/length/direction compatibility. No sockets or application dependency is needed.
 - If captures reveal an additional native opcode/message missing from both references, extend the hand-maintained inventory and write its numbered spec before claiming completion. The present catalog is an audit baseline, not proof of universal completeness.
 
@@ -54,7 +54,7 @@ Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
-- Check one-to-one feature ownership and complete per-direction fixture matrix for every admitted login/world message; no unresolved or opaque-only support row may remain.
+- Check one-to-one feature ownership and complete per-direction fixture matrix for every admitted login/world message; no unresolved or opaque-only support row may remain. Reviewed catalog-only/nonblocking rows remain listed and are excluded from codec coverage counts.
 - Run independent native-client sequence/capture comparisons for login, reconnect, realm list, world auth, character operations, updates/movement and each available feature; exercise client and server codecs, not only server output.
 - Add independent exact-byte fixtures for empty, single-child, multi-child and nested `SMSG_MULTIPLE_PACKETS` bodies; verify terminal-child nesting, exact consumed boundaries, unknown-opcode and known-but-unimplemented errors, truncation, and stack-safe deep nesting within native frame bounds.
 - Malformed-input/property regression suite covers all selectors, masks, counts, decompression output limits, encrypted extended headers and concatenated frames. Normal tests need no ignored checkouts.

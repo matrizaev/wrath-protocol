@@ -16,15 +16,20 @@ Read [CONTRACT.md](CONTRACT.md), the exhaustive [COVERAGE.md](COVERAGE.md), and
 [WIRE-TYPES.md](WIRE-TYPES.md) and [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md).
 The reference now includes monster-move fixes; reputation corrections remain
 explicit local contract overrides. Every applicable named regression is required.
-Source-backed candidate appendices are research
-baselines; catalog-only/direction-conflict rows are blocking evidence work.
-This plan covers the entire observed catalog without claiming that every
-historical/internal slot is a native packet or that missing layouts are known.
+Unreviewed source-backed candidate appendices are research baselines; SPEC-015's
+per-message layouts are reviewed wire contracts. Unresolved candidates block
+handoff until resolved under [CONTRACT.md](CONTRACT.md); reviewed catalog-only /
+nonblocking dispositions close individual rows without guessed codecs. SPEC-015's
+three no-codec rows are closed under this policy; `0x01E7` is a separate reviewed
+empty-body codec candidate. This plan covers the entire observed catalog without
+claiming every historical/internal slot is a native packet or that missing
+layouts are known.
 
 ## Feature sequence
 
-The blocker column counts missing gtker layouts and explicitly disputed world
-opcode directions only. Movement, Warden, compression and other source-backed
+The blocker column counts unresolved missing gtker layouts and explicitly
+disputed world opcode directions only. Evidence-backed no-codec dispositions
+are closed, not blockers. Movement, Warden, compression and other source-backed
 features still have their separately stated layout/evidence/crypto gates.
 Exact codec and receiver paths are indexed in
 [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md).
@@ -45,7 +50,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-012](implemented/SPEC-012-wrath-header-cryptography.md) | Wrath header cryptography | 0 | 0 | 0 | implemented |
 | [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md) | Compression and compound packet envelopes | 3 | 0 | 0 | implemented |
 | [SPEC-014](implemented/SPEC-014-world-authentication-and-addons.md) | World authentication and addon negotiation | 4 | 0 | 0 | implemented |
-| [SPEC-015](SPEC-015-character-screen.md) | Character enumeration and character services | 25 | 0 | 4 | unimplemented |
+| [SPEC-015](SPEC-015-character-screen.md) | Character enumeration and character services | 25 | 0 | 0 | unimplemented |
 | [SPEC-016](SPEC-016-world-login-logout-and-liveness.md) | World login/logout and liveness | 15 | 0 | 0 | unimplemented |
 | [SPEC-017](SPEC-017-queries-and-template-responses.md) | Queries and template responses | 33 | 0 | 9 | unimplemented |
 | [SPEC-018](SPEC-018-movement-info.md) | Shared Wrath movement information | 0 | 0 | 0 | unimplemented |

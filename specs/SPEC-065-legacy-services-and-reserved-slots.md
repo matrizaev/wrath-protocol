@@ -47,7 +47,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 
 - The explicit message table defines this feature's finite scope; it is not a wildcard for unnamed future messages. Recover exact native field order/width/selector/length evidence for each row.
 - CMSG_UNUSED5/CMSG_UNUSED6 and similarly named historical forms retain numeric metadata while their wire applicability is researched. An UNUSED name is not sufficient evidence for either an empty body or exclusion.
-- For genuinely defined native packets, implement both encode/decode directions and full layouts. For proven non-wire slots, document reviewed evidence and retain classification in the catalog.
+- For admitted build-12340 wire messages, implement both evidenced encode/decode directions and full layouts. For reviewed catalog-only/nonblocking rows, apply `CONTRACT.md`, retain catalog metadata, and omit payload codecs without claiming universal nonexistence.
 - No exploration unlocks, licensing, trigger execution, player saving, breathing simulation or low-level raid permission rules in codecs.
 
 ## Protocol boundary
