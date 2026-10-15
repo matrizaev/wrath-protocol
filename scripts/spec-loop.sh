@@ -534,10 +534,6 @@ while true; do
 
         implementation_result=$(last_nonempty_line "${implementation_log}.response")
         case "$implementation_result" in
-            SPEC_LOOP_IMPLEMENTATION=BLOCKED|SPEC_LOOP_IMPLEMENTATION=RESEARCH_REQUIRED)
-                printf 'Implementation agent returned an interim research status for SPEC-%s; resolve evidence within one invocation.\n' "$spec_id" >&2
-                exit 2
-                ;;
             SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW)
                 ;;
             *)
