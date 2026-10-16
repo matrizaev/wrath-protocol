@@ -4,7 +4,7 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-018 are implemented and archived. SPEC-069 is
+reuse them. SPEC-001 through SPEC-019 are implemented and archived. SPEC-069 is
 also complete under its explicit order exception. Hosted CI and fuzz assurance
 remain unavailable. This page is implementation status, not a new protocol
 feature or order.
@@ -41,7 +41,19 @@ Eight public tests exercise130 literal shapes, raw bits, every prefix/trailing
 boundary, constructor failures, arbitrary bytes and structured nested values.
 [Archived spec](../specs/implemented/SPEC-018-movement-info.md) records exact
 source/native review and remaining unknown trig labels/native EOF policy.
-No opcode ownership/status changes; SPEC-019 is next.
+SPEC-018 has no opcode ownership. SPEC-019 now implements24 distinct
+`world::messages::player_movement` body types over47 admitted directions:
+23 bidirectional events plus native S→C034A. Both directions independently trace
+packed mover GUID + corrected MovementInfo; no counter/speed/boolean tail.
+[Archived SPEC-019](../specs/implemented/SPEC-019-player-movement.md) and
+[evidence/fixtures](../tests/fixtures/spec_019/README.md) retain per-row source/
+native locators, shared-helper branches, literal findings and independent IDs.
+28 public tests plus doctest cover130 nested literal shapes for each body,
+maximum97/trailing98, all prefixes, raw bits, distinct mover/transport GUIDs,
+direction/framing, typed error context and arbitrary/structured properties.
+No new dependencies, byte helpers, production macros or lint exceptions.
+Local `make check` passes; native EOF/trig labels, hosted CI and fuzz limitations
+remain explicit. SPEC-020 is next; no later codec or global dispatch added.
 Local `make check` passes nightly formatting, all-target/all-feature Clippy,
 all-feature tests/doctests, architecture checks and warning-denied rustdoc.
 SPEC-017 has63 public fixture/property tests (56 query,7 inspect/catalog), plus13
@@ -77,6 +89,7 @@ reviewed exclusions. Hosted CI and fuzz assurance remain unavailable.
 | SPEC-016 world login/logout and liveness | `world::messages::liveness` | 14 reviewed fixed/empty body codecs; BOOTME reviewed catalog-only/nonblocking, with no guessed codec; archived |
 | SPEC-017 query/template bodies | `world::messages::query` |25 admitted opcode rows /26 bodies, full item/gameobject/creature templates,19-slot inspect updates,63 public tests;8 reviewed catalog-only nonblocking rows have no codec |
 | SPEC-018 shared movement information | `world::movement::info` | Both-direction shared record, all conditional layouts, lossless masks/float words and integer fall time, canonical packed GUID; no packet opcode ownership |
+| SPEC-019 player movement bodies | `world::messages::player_movement` |24 typed packed-GUID + MovementInfo bodies /47 admitted directions, native034A S→C,28 public tests and doctest; catalog and independent snapshot updated |
 | SPEC-069 login account credentials (approved out-of-order slice) | `crypto::login` | Canonical usernames; randomized verifier provisioning; borrowed verifier/salt and fixed challenge parameter observations |
 
 SPEC-013 compression/envelope implementation is complete at envelope layer.
@@ -241,8 +254,9 @@ SPEC-009 public primitive tests, 8 SPEC-010 public catalog tests, 12 SPEC-011
 public framing tests, 11 SPEC-012 public header-crypto/framing tests, 10 SPEC-013
 public zlib/envelope tests, 17 SPEC-014 public auth/addon tests, 10 SPEC-069
 public credential API tests, and 15 SPEC-015 public character-screen fixture/property
-tests, plus 13 SPEC-016 liveness/native-disposition tests. SPEC-001–018 and
-SPEC-069 are archived. SPEC-018 adds eight public movement tests and one doctest;
+tests, plus 13 SPEC-016 liveness/native-disposition tests. SPEC-001–019 and
+SPEC-069 are archived. SPEC-019 adds28 public movement-body tests and one
+doctest, with local `make check` passing; SPEC-020 is next. SPEC-018 adds eight public movement tests and one doctest;
 local `make check` passes. No hosted CI or fuzz assurance claimed. SPEC-017 adds63 public query/inspect/catalog tests; its
 full source/native and fixture record is in archived spec. SPEC-013 local gate results are
 recorded below; SPEC-014 and SPEC-015 `make check` pass locally. SPEC-069 tests

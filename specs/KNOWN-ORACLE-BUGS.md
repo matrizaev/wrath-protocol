@@ -280,6 +280,35 @@ SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
 retain both slot-value fixtures without calling either a capture or malformed
 input. No native execution is claimed.
 
+## ORACLE-019: Missing swim/fly transition update body and MSG direction review
+
+Owner: [SPEC-019](implemented/SPEC-019-player-movement.md). Local24 codecs and
+28 public tests implemented. Same pinned wow_messages/AC revisions and native
+image identity as ORACLE-018. [Per-row dossier](../tests/fixtures/spec_019/README.md)
+records sources, instruction ranges, all conditional fixtures and limitations.
+
+-034A has no pinned gtker Wrath body; AC names it but registers Handle_NULL.
+  Original client007424E5 registers00741B60. Callback reads packed mover GUID
+  and calls00740D30, which reads MovementInfo before dispatch. Byte map00741209
+  selects case00740FE8, calling006EF1C0–006EF220: state comes from parsed extra
+  flag4000, with no extra boolean/counter/speed read. Implement S→C packed GUID
+  +MovementInfo, not a catalog-only exclusion or guessed client echo. No AC
+  sender or gtker body agreement is claimed. Named regression
+  `transition_native_server_receiver_admission_and_no_guessed_client_direction`,
+  fixture base `S019-034A-SC`, checks all130 nested shapes,4000 on/off and
+  unknown adjacent bits, exact lengths/truncation/trailing and wrong C→S lookup.
+- Other23 ordinary MSG body declarations agree on packed GUID +MovementInfo
+  in both directions. Independent native send operands and receiver cases,
+  shared AC receiver/broadcast, counter/speed selector exclusions and native
+  packed/record helpers close direction review. SPEC-018 corrections remain
+  required: integer fall time, raw jump slots A/B and four-byte pitch sizing.
+  Independent `S019-OPCODE-{CS,SC}-S018-MI-SHAPE-*` read/write/length/prefix/
+  trailing fixtures and each `*_both_directions` test exercise corrected body
+  codecs. Do not reuse older-build client layouts without outer mover GUID.
+
+No capture, native execution or exact native EOF assurance is claimed. Fuzz
+infrastructure/hosted CI remain unavailable; local `make check` passes.
+
 ## ORACLE-025: Values type requirement and partial GUID panic
 
 Owners: [SPEC-025](SPEC-025-update-field-catalog-and-masks.md),

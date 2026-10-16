@@ -3,7 +3,7 @@
 Status: implemented; ready for independent review.
 
 Prerequisite: [SPEC-017](SPEC-017-queries-and-template-responses.md).
-Next numeric feature: [SPEC-019](../SPEC-019-player-movement.md).
+Next numeric feature: [SPEC-019](SPEC-019-player-movement.md).
 
 ## Delivered scope and ownership
 

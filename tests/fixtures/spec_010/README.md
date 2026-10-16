@@ -14,7 +14,10 @@ aliases on their single AzerothCore numeric record. Direction/evidence columns
 retain the reviewed snapshot in `specs/COVERAGE.md`, including unresolved MSG
 candidates and the teleport/calendar disputes. Codec-state columns track actual
 later delivery: SPEC-014/015 and fourteen reviewed SPEC-016 payloads are marked
-implemented. BOOTME remains codec-free with `ReviewedCatalogOnly` evidence
+implemented. SPEC-017 adds25 query/inspect rows; SPEC-019 adds24 movement rows
+with47 reviewed directions (23 bidirectional,034A server-only).034A's native
+receiver corrects prior catalog-only label; absent gtker/AC body remains explicit.
+BOOTME remains codec-free with `ReviewedCatalogOnly` evidence
 from SPEC-016's bounded native endpoint review. This differs from `CatalogOnly`,
 which merely records absence of a matching gtker declaration. Neither is codec
 coverage.
