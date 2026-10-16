@@ -6,8 +6,8 @@
 0005|SMSG_QUERY_OBJECT_POSITION||NotIndicated|Catalogued|ReviewedCatalogOnly|Unimplemented
 0006|CMSG_QUERY_OBJECT_ROTATION||Catalogued|NotIndicated|ReviewedCatalogOnly|Unimplemented
 0007|SMSG_QUERY_OBJECT_ROTATION||NotIndicated|Catalogued|ReviewedCatalogOnly|Unimplemented
-0008|CMSG_WORLD_TELEPORT||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-0009|CMSG_TELEPORT_TO_UNIT||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+0008|CMSG_WORLD_TELEPORT||Catalogued|NotIndicated|CorrectionRequired|Implemented
+0009|CMSG_TELEPORT_TO_UNIT||Catalogued|NotIndicated|LayoutCandidate|Implemented
 000A|CMSG_ZONE_MAP||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 000B|SMSG_ZONE_MAP||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 000C|CMSG_DEBUG_CHANGECELLZONE||Catalogued|NotIndicated|CatalogOnly|Unimplemented
@@ -60,9 +60,9 @@
 003B|SMSG_CHAR_ENUM||NotIndicated|Catalogued|LayoutCandidate|Implemented
 003C|SMSG_CHAR_DELETE||NotIndicated|Catalogued|LayoutCandidate|Implemented
 003D|CMSG_PLAYER_LOGIN||Catalogued|NotIndicated|LayoutCandidate|Implemented
-003E|SMSG_NEW_WORLD||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-003F|SMSG_TRANSFER_PENDING||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-0040|SMSG_TRANSFER_ABORTED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+003E|SMSG_NEW_WORLD||NotIndicated|Catalogued|LayoutCandidate|Implemented
+003F|SMSG_TRANSFER_PENDING||NotIndicated|Catalogued|LayoutCandidate|Implemented
+0040|SMSG_TRANSFER_ABORTED||NotIndicated|Catalogued|CorrectionRequired|Implemented
 0041|SMSG_CHARACTER_LOGIN_FAILED||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0042|SMSG_LOGIN_SETTIMESPEED||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0043|SMSG_GAMETIME_UPDATE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
@@ -195,9 +195,9 @@
 00C2|MSG_MOVE_SET_RUN_MODE||Catalogued|Catalogued|LayoutCandidate|Implemented
 00C3|MSG_MOVE_SET_WALK_MODE||Catalogued|Catalogued|LayoutCandidate|Implemented
 00C4|MSG_MOVE_TOGGLE_LOGGING||Unresolved|Unresolved|ReviewedCatalogOnly|Unimplemented
-00C5|MSG_MOVE_TELEPORT||CandidateUnreviewed|Catalogued|DirectionReviewRequired|Unimplemented
-00C6|MSG_MOVE_TELEPORT_CHEAT||Unresolved|CandidateUnreviewed|DirectionReviewRequired|Unimplemented
-00C7|MSG_MOVE_TELEPORT_ACK||CandidateUnreviewed|CandidateUnreviewed|DirectionReviewRequired|Unimplemented
+00C5|MSG_MOVE_TELEPORT||NotIndicated|Catalogued|CorrectionRequired|Implemented
+00C6|MSG_MOVE_TELEPORT_CHEAT||Catalogued|NotIndicated|CorrectionRequired|Implemented
+00C7|MSG_MOVE_TELEPORT_ACK||Catalogued|Catalogued|LayoutCandidate|Implemented
 00C8|MSG_MOVE_TOGGLE_FALL_LOGGING||Unresolved|Unresolved|ReviewedCatalogOnly|Unimplemented
 00C9|MSG_MOVE_FALL_LAND||Catalogued|Catalogued|LayoutCandidate|Implemented
 00CA|MSG_MOVE_START_SWIM||Catalogued|Catalogued|LayoutCandidate|Implemented
@@ -218,7 +218,7 @@
 00D9|MSG_MOVE_TOGGLE_COLLISION_CHEAT||NotIndicated|Catalogued|CorrectionRequired|Implemented
 00DA|MSG_MOVE_SET_FACING||Catalogued|Catalogued|LayoutCandidate|Implemented
 00DB|MSG_MOVE_SET_PITCH||Catalogued|Catalogued|LayoutCandidate|Implemented
-00DC|MSG_MOVE_WORLDPORT_ACK||CandidateUnreviewed|CandidateUnreviewed|DirectionReviewRequired|Unimplemented
+00DC|MSG_MOVE_WORLDPORT_ACK||Catalogued|NotIndicated|CorrectionRequired|Implemented
 00DD|SMSG_MONSTER_MOVE||NotIndicated|Catalogued|CorrectionRequired|Implemented
 00DE|SMSG_MOVE_WATER_WALK||NotIndicated|Catalogued|LayoutCandidate|Implemented
 00DF|SMSG_MOVE_LAND_WALK||NotIndicated|Catalogued|LayoutCandidate|Implemented
@@ -338,11 +338,11 @@
 0151|SMSG_SPELLENERGIZELOG||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0152|SMSG_BREAK_TARGET||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0153|CMSG_SAVE_PLAYER||Catalogued|NotIndicated|CatalogOnly|Unimplemented
-0154|CMSG_SETDEATHBINDPOINT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
-0155|SMSG_BINDPOINTUPDATE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-0156|CMSG_GETDEATHBINDZONE||Catalogued|NotIndicated|CatalogOnly|Unimplemented
-0157|SMSG_BINDZONEREPLY||NotIndicated|Catalogued|CatalogOnly|Unimplemented
-0158|SMSG_PLAYERBOUND||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+0154|CMSG_SETDEATHBINDPOINT||Catalogued|NotIndicated|ReviewedCatalogOnly|Unimplemented
+0155|SMSG_BINDPOINTUPDATE||NotIndicated|Catalogued|LayoutCandidate|Implemented
+0156|CMSG_GETDEATHBINDZONE||Catalogued|NotIndicated|ReviewedCatalogOnly|Unimplemented
+0157|SMSG_BINDZONEREPLY||NotIndicated|Catalogued|CorrectionRequired|Implemented
+0158|SMSG_PLAYERBOUND||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0159|SMSG_CLIENT_CONTROL_UPDATE||NotIndicated|Catalogued|CorrectionRequired|Implemented
 015A|CMSG_REPOP_REQUEST||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 015B|SMSG_RESURRECT_REQUEST||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
@@ -435,7 +435,7 @@
 01B2|CMSG_TRAINER_BUY_SPELL||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 01B3|SMSG_TRAINER_BUY_SUCCEEDED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 01B4|SMSG_TRAINER_BUY_FAILED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-01B5|CMSG_BINDER_ACTIVATE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+01B5|CMSG_BINDER_ACTIVATE||Catalogued|NotIndicated|LayoutCandidate|Implemented
 01B6|SMSG_PLAYERBINDERROR||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 01B7|CMSG_BANKER_ACTIVATE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 01B8|SMSG_SHOW_BANK||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
@@ -510,7 +510,7 @@
 01FD|CMSG_CHANGEPLAYER_DIFFICULTY||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 01FE|SMSG_RWHOIS||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 01FF|SMSG_LFG_PLAYER_REWARD||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-0200|SMSG_LFG_TELEPORT_DENIED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+0200|SMSG_LFG_TELEPORT_DENIED||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0201|CMSG_UNLEARN_SPELL||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0202|CMSG_UNLEARN_SKILL||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0203|SMSG_REMOVED_SPELL||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
@@ -745,7 +745,7 @@
 02E8|SMSG_GROUP_JOINED_BATTLEGROUND||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 02E9|MSG_BATTLEGROUND_PLAYER_POSITIONS||CandidateUnreviewed|CandidateUnreviewed|DirectionReviewRequired|Unimplemented
 02EA|CMSG_PET_STOP_ATTACK||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-02EB|SMSG_BINDER_CONFIRM||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+02EB|SMSG_BINDER_CONFIRM||NotIndicated|Catalogued|CorrectionRequired|Implemented
 02EC|SMSG_BATTLEGROUND_PLAYER_JOINED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 02ED|SMSG_BATTLEGROUND_PLAYER_LEFT||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 02EE|CMSG_BATTLEMASTER_JOIN||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
@@ -812,7 +812,7 @@
 032B|SMSG_UPDATE_INSTANCE_OWNERSHIP||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 032C|CMSG_IGNORE_KNOCKBACK_CHEAT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 032D|SMSG_CHAT_PLAYER_AMBIGUOUS||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-032E|MSG_DELAY_GHOST_TELEPORT||Unresolved|Unresolved|CatalogOnly|Unimplemented
+032E|MSG_DELAY_GHOST_TELEPORT||Unresolved|Unresolved|ReviewedCatalogOnly|Unimplemented
 032F|SMSG_SPELLINSTAKILLLOG||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0330|SMSG_SPELL_UPDATE_CHAIN_TARGETS||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0331|CMSG_CHAT_FILTERED||Catalogued|NotIndicated|CatalogOnly|Unimplemented
@@ -878,7 +878,7 @@
 036D|SMSG_LFG_BOOT_PROPOSAL_UPDATE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 036E|CMSG_LFD_PLAYER_LOCK_INFO_REQUEST||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 036F|SMSG_LFG_PLAYER_INFO||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-0370|CMSG_LFG_TELEPORT||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+0370|CMSG_LFG_TELEPORT||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0371|CMSG_LFD_PARTY_LOCK_INFO_REQUEST||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0372|SMSG_LFG_PARTY_INFO||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0373|SMSG_TITLE_EARNED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented

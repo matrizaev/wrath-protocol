@@ -304,8 +304,11 @@ Research found issues that must not become local codec behavior:
 - `MSG_MOVE_TELEPORT` (`0x00C5`) has a `_Server` name/comment but a `cmsg`
   declaration and client dispatch in pinned gtker. Native build-12340 client
   registration plus AzerothCore's sender establish S→C use, but do not disprove
-  possible C→S use too. SPEC-022 tracks that candidate and unknown native
-  exact-EOF behavior.
+  possible C→S use too. [Archived SPEC-022](implemented/SPEC-022-world-transfer-and-teleports.md)
+  closes C→S through bounded outgoing-producer review and implements corrected
+  S→C body; native exact-EOF behavior remains unknown. Its final review also
+  corrects C6 to client-only, DC to client-only empty,0157 to two raw words and
+ 02EB to full GUID only.
 - `CMSG_CALENDAR_GET_NUM_PENDING` (`0x0447`) is declared `msg` by gtker, giving
   it both dispatch directions. AzerothCore receives it and sends the distinct
   `SMSG_CALENDAR_SEND_NUM_PENDING`. Do not assume the disputed server direction.

@@ -9,29 +9,61 @@ a separate non-interactive `pi` process.
 ```sh
 ./scripts/spec-loop.sh             # Loop through specs in numeric order
 ./scripts/spec-loop.sh --spec 013  # Run only SPEC-013, including repair/review passes
+./scripts/spec-loop.sh --review --spec 022  # Resume an archived staged patch at checks/review
 ```
 
-`--spec NNN` runs one selected spec and exits after its successful commit. To
-preserve repository order, selected spec must be the lowest-numbered
-unimplemented spec. Without `--spec`, script continues to next spec after each
-commit.
+`--spec NNN` runs one selected spec and exits after its successful commit. In
+normal mode, the selected spec must be the lowest-numbered unimplemented spec.
+Without `--spec`, script continues to next spec after each commit. `--review`
+requires `--spec NNN` naming an archived spec and a nonempty
+staged patch; all intended changes must be staged, with no unstaged or untracked
+files. It runs the focused and full checks, then starts independent review
+without another implementation pass. Review findings resume implementation and
+repair normally; approval follows the usual guarded commit path.
 
 Requires Bash, Git, GNU Make, Cargo, `cmp`, Node.js, `pi` on `PATH`, and
 configured Pi model/provider credentials. Set `PI_BIN` to use another `pi`
 executable path. Script runs child Pi processes in JSON mode, prints the actual
 provider/model reported by assistant messages (including a differing provider
-response model), and preserves final response text for loop markers. No
+response model), and preserves final response text for loop markers. JSON-mode
+Pi exit status alone is not approval: any assistant `error`, `aborted`, or
+`length` stop reason, aborted settlement, missing settlement, or missing model
+metadata rejects the invocation and clears response text. Failure is sticky
+within that invocation, even if later messages contain approval; restart after
+inspection rather than trusting partial/recovered review text. Only the latest
+completed `stop` message supplies markers, and publication waits for stream EOF.
+A failing pipeline also clears response text. Normal
+runs require a clean Git worktree; `--review` is the staged-only resume
+exception described above. No
 `PI_MODEL` or `PI_PROVIDER` environment variables are required. Script requires
-a clean Git worktree at startup and creates logs/prompts outside the checkout,
-even when `TMPDIR` points inside it.
+a selected spec's archived file in review mode and creates logs/prompts outside
+the checkout, even when `TMPDIR` points inside it.
+
+## Script regression tests
+
+```sh
+node --test scripts/spec-loop.test.cjs
+bash -n scripts/spec-loop.sh
+```
+
+Script runs these Node regressions at startup before implementation/review or
+any guarded commit path. Tests replay JSONL through the actual `run_pi` pipeline
+with a zero-exit fake Pi, without credentials or Git writes. Cases cover partial
+and stale approvals on error/abort/token truncation, aborted settlement, missing
+settlement/model, late failures, repeated messages, empty/tool-call turns,
+nonzero process exits, and successful implementation/review markers. These
+script-specific checks supplement crate `make check`; they do not invoke commits.
 
 ## State transitions
 
 ```mermaid
 stateDiagram-v2
     [*] --> CheckWorktree
-    CheckWorktree --> DiscoverSpec: clean Git worktree and dependencies present
+    CheckWorktree --> DiscoverSpec: clean worktree, normal mode
+    CheckWorktree --> ResumeReview: --review with staged-only patch
     CheckWorktree --> Stop: dirty worktree / missing dependency / no external temp dir
+    ResumeReview --> Stop: spec not archived / unstaged or untracked files / empty patch
+    ResumeReview --> Validate: archived selected spec
     DiscoverSpec --> Stop: matching .codex plan missing
     DiscoverSpec --> Implement: lowest unimplemented spec found
     DiscoverSpec --> Done: no unimplemented specs

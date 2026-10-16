@@ -7,10 +7,12 @@ SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 REPO_ROOT=$(cd -- "$SCRIPT_DIR/.." && pwd -P)
 PI_BIN=${PI_BIN:-pi}
 requested_spec=''
+review_mode=false
 
 usage() {
-    printf 'Usage: %s [--spec NNN]\n' "${0##*/}"
+    printf 'Usage: %s [--spec NNN] [--review]\n' "${0##*/}"
     printf 'Run all active specs, or stop after one selected active spec.\n'
+    printf 'With --review, resume a staged implementation at checks and independent review.\n'
 }
 
 while (($# > 0)); do
@@ -23,6 +25,10 @@ while (($# > 0)); do
             fi
             requested_spec=$2
             shift 2
+            ;;
+        --review)
+            review_mode=true
+            shift
             ;;
         --help|-h)
             usage
@@ -41,6 +47,11 @@ if [[ -n "$requested_spec" && ! "$requested_spec" =~ ^[0-9]{3}$ ]]; then
     usage >&2
     exit 2
 fi
+if [[ "$review_mode" == true && -z "$requested_spec" ]]; then
+    printf 'Option --review requires --spec NNN.\n' >&2
+    usage >&2
+    exit 2
+fi
 
 cd -- "$REPO_ROOT"
 
@@ -50,15 +61,32 @@ for command_name in "$PI_BIN" git make cargo cmp node; do
         exit 127
     fi
 done
+# Review parser regressions must pass before any implementation/review can authorize a commit.
+node --test "$SCRIPT_DIR/spec-loop.test.cjs"
+
 if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
     printf 'Run script inside a Git worktree.\n' >&2
     exit 2
 fi
 
 initial_status=$(git status --porcelain=v1 --untracked-files=all)
-if [[ -n "$initial_status" ]]; then
-    printf 'Refusing to start: Git worktree must be clean.\n%s\n' "$initial_status" >&2
-    exit 2
+if [[ "$review_mode" == true ]]; then
+    unstaged_status=$(git diff --name-only)
+    untracked_status=$(git ls-files --others --exclude-standard)
+    if [[ -n "$unstaged_status" || -n "$untracked_status" ]]; then
+        printf 'Refusing review resume: stage all intended changes and leave no unstaged or untracked files.\n%s\n%s\n' \
+            "$unstaged_status" "$untracked_status" >&2
+        exit 2
+    fi
+    if git diff --cached --quiet HEAD; then
+        printf 'Refusing review resume: no staged changes to review.\n' >&2
+        exit 2
+    fi
+else
+    if [[ -n "$initial_status" ]]; then
+        printf 'Refusing to start: Git worktree must be clean.\n%s\n' "$initial_status" >&2
+        exit 2
+    fi
 fi
 
 make_temp_dir() {
@@ -87,6 +115,13 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+
+review_resume_status=$initial_status
+review_resume_head=$(git rev-parse HEAD)
+review_resume_patch="$temp_dir/review-resume-start.patch"
+if [[ "$review_mode" == true ]]; then
+    git diff --no-ext-diff --no-color --binary HEAD -- >"$review_resume_patch"
+fi
 
 is_archived() {
     local spec_id=$1
@@ -178,9 +213,15 @@ const LF = String.fromCharCode(10);
 const CR = String.fromCharCode(13);
 let pending = "";
 let lastAssistantText = "";
+let lastAssistantError = "";
 let lastSelectedModel = "";
 let lastResponseModel = "";
 let settled = false;
+
+function failResponse(reason) {
+    lastAssistantText = "";
+    if (!lastAssistantError) lastAssistantError = reason;
+}
 
 function logLine(text) {
   fs.appendFileSync(logPath, `${text}${LF}`);
@@ -203,6 +244,44 @@ function reportModel(message) {
   }
 }
 
+function captureAssistantText(message) {
+    if (message?.role !== "assistant") return;
+    if (["error", "aborted", "length"].includes(message.stopReason)) {
+        failResponse(`stopReason=${message.stopReason}: ${message.errorMessage || "Pi assistant response did not complete."}`);
+        return;
+    }
+    // Never reuse approval from an earlier turn or accept text from a tool-call turn.
+    lastAssistantText = "";
+    if (lastAssistantError || message.stopReason !== "stop" || !Array.isArray(message.content)) return;
+    const text = message.content
+        .filter((block) => block.type === "text" && typeof block.text === "string")
+        .map((block) => block.text)
+        .join("");
+    if (text) {
+        lastAssistantText = text;
+    }
+}
+
+function finalizeResponse() {
+    if (lastAssistantError) {
+        const diagnostic = `Pi assistant response failed: ${lastAssistantError}`;
+        fs.writeFileSync(responsePath, "");
+        fs.appendFileSync(logPath, `${diagnostic}${LF}`);
+        process.stderr.write(`${diagnostic}${LF}`);
+        process.exitCode = 1;
+        return;
+    }
+    fs.writeFileSync(responsePath, lastAssistantText);
+    if (lastAssistantText) {
+        process.stdout.write(lastAssistantText);
+        fs.appendFileSync(logPath, lastAssistantText);
+        if (!lastAssistantText.endsWith(LF)) {
+            process.stdout.write(LF);
+            fs.appendFileSync(logPath, LF);
+        }
+    }
+}
+
 function handleLine(line) {
   if (!line) return;
   let event;
@@ -216,22 +295,13 @@ function handleLine(line) {
     reportModel(event.message);
   }
   if (event.type === "message_end" && event.message?.role === "assistant") {
-    const blocks = Array.isArray(event.message.content) ? event.message.content : [];
-    lastAssistantText = blocks
-      .filter((block) => block.type === "text" && typeof block.text === "string")
-      .map((block) => block.text)
-      .join("");
+        captureAssistantText(event.message);
+    }
+    if (event.type === "agent_end" && Array.isArray(event.messages)) {
+        for (const message of event.messages) captureAssistantText(message);
   }
   if (event.type === "agent_settled") {
-    fs.writeFileSync(responsePath, lastAssistantText);
-    if (lastAssistantText) {
-      process.stdout.write(lastAssistantText);
-      fs.appendFileSync(logPath, lastAssistantText);
-      if (!lastAssistantText.endsWith(LF)) {
-        process.stdout.write(LF);
-        fs.appendFileSync(logPath, LF);
-      }
-    }
+    if (event.aborted === true) failResponse("Pi agent settlement was aborted.");
     settled = true;
   }
 }
@@ -253,23 +323,12 @@ process.stdin.on("end", () => {
     if (line.endsWith(CR)) line = line.slice(0, -1);
     handleLine(line);
   }
-  if (!settled) {
-    fs.writeFileSync(responsePath, lastAssistantText);
-    if (lastAssistantText) {
-      process.stdout.write(lastAssistantText);
-      fs.appendFileSync(logPath, lastAssistantText);
-      if (!lastAssistantText.endsWith(LF)) {
-        process.stdout.write(LF);
-        fs.appendFileSync(logPath, LF);
-      }
-    }
-  }
-  if (!lastSelectedModel) {
-    logLine("Pi JSON stream did not report an assistant model.");
-    process.exitCode = 1;
-  }
+  if (!settled) failResponse("Pi JSON stream ended before agent_settled.");
+  if (!lastSelectedModel) failResponse("Pi JSON stream did not report an assistant model.");
+  finalizeResponse();
 });
 ' "$output_file" "$response_file"; then
+        : >"$response_file"
         printf 'pi failed; stopping without committing.\n' >&2
         return 1
     fi
@@ -489,7 +548,16 @@ EOF
 }
 
 while true; do
-    if ! active_spec=$(next_active_spec); then
+    if [[ "$review_mode" == true ]]; then
+        if ! is_archived "$requested_spec"; then
+            printf 'Cannot start review: SPEC-%s is not archived.\n' "$requested_spec" >&2
+            exit 2
+        fi
+        active_spec=$(find_spec_path "$requested_spec") || {
+            printf 'Cannot find archived spec file for SPEC-%s.\n' "$requested_spec" >&2
+            exit 2
+        }
+    elif ! active_spec=$(next_active_spec); then
         if [[ -n "$requested_spec" ]]; then
             printf 'Requested SPEC-%s is not an unimplemented spec.\n' "$requested_spec" >&2
             exit 2
@@ -498,8 +566,12 @@ while true; do
         exit 0
     fi
 
-    spec_id=${active_spec#specs/SPEC-}
-    spec_id=${spec_id%%-*}
+    if [[ "$review_mode" == true ]]; then
+        spec_id=$requested_spec
+    else
+        spec_id=${active_spec#specs/SPEC-}
+        spec_id=${spec_id%%-*}
+    fi
     if [[ -n "$requested_spec" && "$requested_spec" != "$spec_id" ]]; then
         printf 'Requested SPEC-%s is not next in numeric order; active spec is SPEC-%s.\n' "$requested_spec" "$spec_id" >&2
         exit 2
@@ -515,40 +587,47 @@ while true; do
     iteration=1
     implementation_attempt=1
     previous_feedback=''
+    resume_at_review=$review_mode
+    review_resume=$review_mode
 
     while true; do
         spec_file=$(find_spec_path "$spec_id") || {
             printf 'Cannot find spec file for SPEC-%s.\n' "$spec_id" >&2
             exit 2
         }
-        implementation_prompt="$temp_dir/implement-${spec_id}-${iteration}-${implementation_attempt}.md"
-        implementation_log="$temp_dir/implement-${spec_id}-${iteration}-${implementation_attempt}.log"
-        make_implementation_prompt "$implementation_prompt" "$spec_id" "$spec_file" "$plan_file" "$iteration" "$previous_feedback"
-
-        head_before_implementation=$(git rev-parse HEAD)
-        if (( implementation_attempt == 1 )); then
-            printf '\n--- Implementation pass %s ---\n' "$iteration"
+        if [[ "$resume_at_review" == true ]]; then
+            printf '\n--- Resuming SPEC-%s at checks and independent review ---\n' "$spec_id"
+            resume_at_review=false
         else
-            printf '\n--- Implementation pass %s continuation %s ---\n' "$iteration" "$implementation_attempt"
-        fi
-        run_pi "$implementation_log" "$implementation_prompt"
-        head_after_implementation=$(git rev-parse HEAD)
-        if [[ "$head_before_implementation" != "$head_after_implementation" ]]; then
-            printf 'Implementation process changed Git HEAD; stopping before review.\n' >&2
-            exit 2
-        fi
+            implementation_prompt="$temp_dir/implement-${spec_id}-${iteration}-${implementation_attempt}.md"
+            implementation_log="$temp_dir/implement-${spec_id}-${iteration}-${implementation_attempt}.log"
+            make_implementation_prompt "$implementation_prompt" "$spec_id" "$spec_file" "$plan_file" "$iteration" "$previous_feedback"
 
-        implementation_result=$(last_nonempty_line "${implementation_log}.response")
-        case "$implementation_result" in
-            SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW)
-                ;;
-            *)
-                printf 'Implementation pass %s is incomplete; continuing with its response.\n' "$iteration" >&2
-                previous_feedback="${implementation_log}.response"
-                implementation_attempt=$((implementation_attempt + 1))
-                continue
-                ;;
-        esac
+            head_before_implementation=$(git rev-parse HEAD)
+            if (( implementation_attempt == 1 )); then
+                printf '\n--- Implementation pass %s ---\n' "$iteration"
+            else
+                printf '\n--- Implementation pass %s continuation %s ---\n' "$iteration" "$implementation_attempt"
+            fi
+            run_pi "$implementation_log" "$implementation_prompt"
+            head_after_implementation=$(git rev-parse HEAD)
+            if [[ "$head_before_implementation" != "$head_after_implementation" ]]; then
+                printf 'Implementation process changed Git HEAD; stopping before review.\n' >&2
+                exit 2
+            fi
+
+            implementation_result=$(last_nonempty_line "${implementation_log}.response")
+            case "$implementation_result" in
+                SPEC_LOOP_IMPLEMENTATION=READY_FOR_REVIEW)
+                    ;;
+                *)
+                    printf 'Implementation pass %s is incomplete; continuing with its response.\n' "$iteration" >&2
+                    previous_feedback="${implementation_log}.response"
+                    implementation_attempt=$((implementation_attempt + 1))
+                    continue
+                    ;;
+            esac
+        fi
         if ! is_archived "$spec_id"; then
             printf 'SPEC-%s is ready for review but is not archived; move its file into specs/implemented/.\n' "$spec_id" >&2
             exit 2
@@ -575,7 +654,19 @@ while true; do
             previous_feedback=$check_feedback
             iteration=$((iteration + 1))
             implementation_attempt=1
+            review_resume=false
             continue
+        fi
+
+        if [[ "$review_resume" == true ]]; then
+            status_after_checks=$(git status --porcelain=v1 --untracked-files=all)
+            head_after_checks=$(git rev-parse HEAD)
+            git diff --no-ext-diff --no-color --binary HEAD -- >"$temp_dir/review-resume-after-checks.patch"
+            if [[ "$head_after_checks" != "$review_resume_head" || "$status_after_checks" != "$review_resume_status" ]] || ! cmp -s "$review_resume_patch" "$temp_dir/review-resume-after-checks.patch"; then
+                printf 'Review-resume input changed during checks; refusing to stage or review.\n' >&2
+                exit 2
+            fi
+            review_resume=false
         fi
 
         git add --all

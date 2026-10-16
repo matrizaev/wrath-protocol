@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-022](SPEC-022-world-transfer-and-teleports.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-022](implemented/SPEC-022-world-transfer-and-teleports.md). Numeric implementation order still applies.
 
 ## Goal
 

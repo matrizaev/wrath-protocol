@@ -569,9 +569,9 @@ and size. Add unrelated bits without changing the selected path layout.
 00 00 80 c0 00 00 b0 40 00 00 c8 c0
 ```
 
-## ORACLE-022: `MSG_MOVE_TELEPORT` native S→C evidence and unresolved C→S claim
+## ORACLE-022: `MSG_MOVE_TELEPORT` native S→C and reviewed C→S exclusion
 
-Owner: [SPEC-022](SPEC-022-world-transfer-and-teleports.md); opcode catalog
+Owner: [SPEC-022](implemented/SPEC-022-world-transfer-and-teleports.md); opcode catalog
 correction belongs to implemented SPEC-010. Native target: build-12340 client
 SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
 reviewed with Binana profile `3.3.5a-windows-386` and radare2 5.5.0.
@@ -597,16 +597,49 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
   `msg_move_teleport_server.rs::read_inner` parses packed GUID + MovementInfo
   and accepts body sizes 31–97. Layout and size range agree with native
   MovementInfo (30–88 bytes) plus packed GUID (1–9 bytes). Native establishes
-  S→C use, but does not disprove C→S use too. Preserve gtker's C→S claim as
-  unreviewed until native client-send or independent exclusion evidence exists;
-  retain conditional MovementInfo rules under SPEC-018.
+  S→C use alone does not disprove C→S use. Subsequent bounded original outgoing
+  producer/console review closes the C→S candidate as reviewed nonblocking;
+  [final contracts](../tests/fixtures/spec_022/contracts.md) record exact paths,
+  source gaps, limits and reopening conditions. SPEC-018 owns nested branches.
 
 The independent `MOVE-TELEPORT-SERVER-TO-CLIENT-BASE` fixture is 33 synthetic
 bytes (packed GUID plus 30-byte base MovementInfo), not a capture. Public local
-codec tests remain required under SPEC-022. SPEC-010 catalog records native
-S→C evidence plus an unreviewed C→S candidate, with codec unimplemented. No
-native execution or trailer-rejection claim is made. Full comparison and fixture derivation:
+codec/regressions are implemented in `tests/spec_022.rs`, including all130 nested
+shapes. Catalog records corrected S→C admission and implemented codec. No
+native execution or native trailer-rejection claim is made. Full comparison and fixture derivation:
 [tracked dossier](../tests/fixtures/spec_022/README.md).
+
+### ORACLE-022-PORT-BIND: Missing client sender, missing bind reply, extra area
+
+Owner: [SPEC-022](implemented/SPEC-022-world-transfer-and-teleports.md), implemented.
+Same wow_messages/AC/native-image pins as ORACLE-022 above.
+[Native follow-up](../tests/fixtures/spec_022/native-review.md) records exact
+instructions, jump-table bytes and source comparisons; [final contracts](../tests/fixtures/spec_022/contracts.md)
+close its historical gates. Named public regressions are in `tests/spec_022.rs`.
+
+-00C6 `MSG_MOVE_TELEPORT_CHEAT`: pinned `.wowm`/shared codec declares S→C only,
+ but original `port` computes C6 at00407159..00407163 and writes XYZO before
+ sending through00406F40→00632B50. C→S16-byte body is implemented; bounded
+ receiver review closes opposite S→C candidate. AC has NULL/no body agreement.
+ `S022-00C6-CS-NATIVE-PORT` has an independent16-byte client regression.
+-0157 `SMSG_BINDZONEREPLY`: both source projects lack body codecs/writers;
+ original006E8855 registration,006E2E90 dispatch tables and006E308C..006E30AD
+ establish two u32 words S→C (8 bytes). Not catalog-only exclusion or guessed
+ single area word. `S022-0157-SC-TWO-WORDS` tests unequal ordered raw words.
+-02EB `SMSG_BINDER_CONFIRM`: pinned Wrath codec requires12 bytes including
+ area; AC `Player::SetBindPoint` writes full GUID alone. Original02EB dispatch
+ selects006E3D9B..006E3DC9, reading only full GUID. Correct body is8 bytes, no
+ optional area extension. `S022-02EB-SC-NO-AREA` tests high GUID bytes and
+ trailing-area rejection. Reference comment cites arcemu for the faulty field.
+
+Production codecs and independent synthetic regressions are implemented. Native
+C7's alternate full-GUID branch requires nonzero manager type; reviewed standard
+initializer passes zero and normal queued path uses packed GUID/counter/time.
+Bounded applicability closure is in final contracts, with no length heuristic.
+DC is client-only empty, not a server echo;0040 preserves raw selected argument
+and default no-tail reasons.0008 retains32 native bytes despite AC24-byte reader.
+All19 rows are resolved (16 codec slots /17 directions;3 reviewed exclusions).
+Local `make check` passes; no capture or native exact-EOF/fuzz assurance claim.
 
 ## ORACLE-017: Query reply conditional tails
 
@@ -935,8 +968,8 @@ structural/manual scope. No fuzz or native codec assurance is claimed.
 
 ## Remaining discrepancies and closure
 
-[CONTRACT.md](CONTRACT.md) retains unresolved player movement, teleport/calendar
-directions, compound packets and Warden obligations. Corrected reference revision
+[CONTRACT.md](CONTRACT.md) retains remaining calendar and Warden obligations;
+closed movement, transfer and compound-envelope reviews remain in archived specs. Corrected reference revision
 alone does not resolve these. Original login instructions now close realm raw
 footer, survey04, proof tails and nonzero reconnect keys; see new entries above.
 Remaining concrete source conflicts have saved byte comparisons:

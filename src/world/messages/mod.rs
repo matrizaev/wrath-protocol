@@ -14,3 +14,5 @@ pub mod movement_control;
 pub mod player_movement;
 /// Reviewed query bodies; other query opcodes remain unimplemented.
 pub mod query;
+/// World transfers, teleports, ACKs and bind-location metadata.
+pub mod transfer;

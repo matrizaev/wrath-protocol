@@ -56,28 +56,28 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::LayoutCandidate)
             .count(),
-        840
+        838
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CatalogOnly)
             .count(),
-        360
+        356
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::DirectionReviewRequired)
             .count(),
-        33
+        29
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CorrectionRequired)
             .count(),
-        49
+        56
     );
     assert_eq!(
         catalog
@@ -141,12 +141,12 @@ fn client_and_server_opcodes_keep_distinct_wire_widths() {
 #[test]
 fn asymmetric_direction_lookups_preserve_known_unimplemented_and_wrong_direction() {
     assert!(matches!(
-        resolve_client_opcode(ClientOpcode::new(0x0008)),
+        resolve_client_opcode(ClientOpcode::new(0x000A)),
         Err(OpcodeError::KnownUnimplemented {
             opcode: OpcodeValue::Client(raw),
             direction: PacketDirection::ClientToServer,
             ..
-        }) if raw.value() == 0x0008
+        }) if raw.value() == 0x000A
     ));
     assert!(matches!(
         resolve_server_opcode(ServerOpcode::new(0x0008)),
@@ -207,41 +207,34 @@ fn unresolved_and_disputed_message_directions_remain_distinct() {
 }
 
 #[test]
-fn native_teleport_server_direction_preserves_client_candidate() {
+fn native_teleport_server_direction_closes_reviewed_client_candidate() {
     let info = opcode_info(0x00C5).unwrap();
     assert_eq!(
         info.direction().client_to_server(),
-        DirectionClaim::CandidateUnreviewed
+        DirectionClaim::NotIndicated
     );
     assert_eq!(
         info.direction().server_to_client(),
         DirectionClaim::Catalogued
     );
-    assert_eq!(
-        info.evidence_status(),
-        EvidenceStatus::DirectionReviewRequired
-    );
+    assert_eq!(info.evidence_status(), EvidenceStatus::CorrectionRequired);
     assert!(matches!(
         resolve_client_opcode(ClientOpcode::new(0x00C5)),
-        Err(OpcodeError::DirectionUnresolved {
+        Err(OpcodeError::WrongDirection {
             direction: PacketDirection::ClientToServer,
             ..
         })
     ));
-    assert!(matches!(
-        resolve_server_opcode(ServerOpcode::new(0x00C5)),
-        Err(OpcodeError::KnownUnimplemented {
-            opcode: OpcodeValue::Server(raw),
-            direction: PacketDirection::ServerToClient,
-            ..
-        }) if raw.value() == 0x00C5
-    ));
+    assert_eq!(
+        resolve_server_opcode(ServerOpcode::new(0x00C5)).unwrap(),
+        info
+    );
+    assert_eq!(info.codec_status(), CodecStatus::Implemented);
 }
 
 #[test]
 fn one_sided_msg_candidates_keep_opposite_direction_unresolved() {
     let cases = [
-        (0x00C6, PacketDirection::ServerToClient),
         (0x0139, PacketDirection::ServerToClient),
         (0x013A, PacketDirection::ServerToClient),
         (0x02E0, PacketDirection::ClientToServer),
@@ -354,16 +347,17 @@ fn catalog_boundary_and_candidate_statuses_are_explicit() {
         assert_eq!(corrected.codec_status(), CodecStatus::Implemented);
     }
 
-    // SPEC-020 resolves02B1 as native server-only; teleport ACK remains provisional.
-    let both_candidate = opcode_info(0x00C7).unwrap();
+    // SPEC-022 admits both ACK directions with different body layouts.
+    let ack = opcode_info(0x00C7).unwrap();
     assert_eq!(
-        both_candidate.direction().client_to_server(),
-        DirectionClaim::CandidateUnreviewed
+        ack.direction().client_to_server(),
+        DirectionClaim::Catalogued
     );
     assert_eq!(
-        both_candidate.direction().server_to_client(),
-        DirectionClaim::CandidateUnreviewed
+        ack.direction().server_to_client(),
+        DirectionClaim::Catalogued
     );
+    assert_eq!(ack.codec_status(), CodecStatus::Implemented);
 }
 
 fn parse_names(value: &str) -> Vec<&str> {

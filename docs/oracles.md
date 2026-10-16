@@ -154,7 +154,14 @@ item WoW_3.3.5-12340 via ZIP member/range reads, **not executed**. Local SHA-256
 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`
 exactly matches sample catalog; size7,704,216 bytes. Full searchable `.text`
 disassembly and opcode/callsite extraction indexes are kept locally in the
-gitignored `.upstream/native-12340/` cache ([local README](../.upstream/native-12340/README.md));
+gitignored `.upstream/native-12340/` cache ([local README](../.upstream/native-12340/README.md)).
+The cache now also retains the identity-verified original image as
+`client-12340.pe` (non-executable file mode),30 SPEC-022 re-disassembly windows,
+initialized jump-table/string evidence and PE section mappings. Its reproducible
+`cache-spec-022-evidence.py` verifies image identity and never executes it;
+`SHA256SUMS` covers the image and supplemental artifacts. Research no longer
+requires the temporary acquisition path. These ignored files are not build/test
+dependencies;
 the tracked [reproducible native login evidence](evidence/login-native-12340.md)
 documents its contents, identity, and limits. That dossier records inspected instructions
 resolving proof lengths/nonzero reconnect keys/security/realm/transfer/survey
@@ -168,6 +175,40 @@ to Cargo-locked0.7.0. Source inspection records known API/panic behavior, not a
 requirement to harden/test upstream. Dependency panics are accepted and missing
 deterministic RNG hooks do not block handoff. No runtime panic probe is required.
 Checkout-only integrity/PIN/matrix modules do not become published APIs.
+
+## Native artifact retention
+
+Agents must preserve new native research artifacts for reuse, not leave required
+evidence only in `/tmp`, transient tool output or session history.
+
+1. Inspect `.upstream/native-12340/README.md`, its manifest, existing disassembly,
+   indexes and supplemental excerpts first. Reuse them when sufficient; do not
+   repeat client acquisition or disassembly merely because the original temporary
+   path is absent. The cached `client-12340.pe` supports static extraction.
+2. If missing evidence requires disassembling `wow.exe` again, including a new
+   instruction-boundary decode, or extracting additional initialized tables,
+   strings or other image data, verify the pinned build-12340 image SHA-256
+   before using it. Do not execute the image.
+3. Save the new reusable output under `.upstream/native-12340/`, preferably in a
+   cohesive feature/research subdirectory. Preserve addresses/ranges and raw bytes
+   where relevant; distinguish code, embedded data and inferred annotations.
+   Temporary working files are allowed but are not the final evidence cache.
+4. Update the cache README and `manifest.json` with artifact paths, image identity,
+   tool/version, purpose and limitations. Record reproducible extraction commands
+   or retain a focused research script using the cached image, without depending
+   on ephemeral acquisition paths. Update `SHA256SUMS` and verify the checksums
+   using the cache README's documented commands.
+5. Update the owning tracked spec/fixture dossier or evidence document with
+   findings, exact function/address and artifact locators, provenance and remaining
+   gaps. Keep enough reviewed contract evidence in tracked docs that normal tests
+   and evidence handoff do not depend on this ignored cache.
+
+This rule applies to every new extraction, not only SPEC-022. Keep cached images,
+disassembly and research scripts gitignored; do not vendor them, modify reference
+checkouts, introduce a production generator, or add cache dependencies to normal
+builds/tests. Artifact retention avoids repeated extraction; it does not certify
+wire compatibility, close unreviewed indirect paths, or replace mandatory source
+comparison and independent fixtures.
 
 ## Byte evidence
 
