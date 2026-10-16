@@ -711,6 +711,41 @@ and fixture derivation are in owning spec and
 [fixture dossier](../tests/fixtures/spec_017/README.md). No capture, fuzz or
 native exact-EOF assurance claimed.
 
+## ORACLE-023: Taxi and mount source corrections
+
+Owner: [SPEC-023](implemented/SPEC-023-taxi-and-mount-messages.md), implemented.
+Pinned wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`, AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, and native build-12340 image
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+Full comparisons, native endpoints, independent bodies, and bounded exclusions
+are recorded in [contracts](../tests/fixtures/spec_023/contracts.md),
+[native review](../tests/fixtures/spec_023/native-review.md), and
+[fixture dossier](../tests/fixtures/spec_023/README.md).
+
+- `SMSG_SHOWTAXINODES` (`01A9`): source candidate always reads GUID/node and
+  sizes mask from remaining bytes. Native `006D6075..006D60A8` selects those
+  fields only when display word is nonzero; both branches read fixed 14-u32
+  mask. Regression `show_nodes_native_zero_branch_still_has_fixed_fourteen_word_mask_regression`
+  and independent menu/zero fixtures preserve 72/60-byte forms.
+- `CMSG_ACTIVATETAXIEXPRESS` (`0312`): old 1.2 candidate contains a total-cost
+  word; Wrath body is full GUID, u32 node count, and that many u32 nodes. Native
+  `006D6430..006D64D1` reads no total cost. Count/length bounds and zero/three
+  node forms have independent fixtures and named regression
+  `single_hop_and_express_have_distinct_counts_no_old_total_cost`.
+- Closed mount/reply enums and Bool-like status collapse valid raw values.
+  Preserve full u32 result words and the raw `SMSG_TAXINODE_STATUS` octet;
+  regressions exhaust all result/mode/status octets and retain high bits.
+- `SMSG_DISMOUNTRESULT` (`016F`) lacks a matching Wrath body codec, but native
+  `006E83CD -> 006E3468..006E3491 -> 00401170 -> 006CEE10..006CEE2C` proves
+  four-byte S→C result. Implemented from native evidence; no source agreement
+  claimed. Five other historical command rows are reviewed catalog-only /
+  nonblocking under bounded native review, not universal absence claims.
+
+Local public-codec regressions and independent expected bytes are in
+`tests/spec_023.rs`; all 21 catalog rows retain final disposition in
+[COVERAGE.md](COVERAGE.md). Static native evidence is not execution/capture or
+proof of native EOF behavior; fuzz infrastructure remains unavailable.
+
 ## ORACLE-017-TEMPLATES: Query template width and presence defects
 
 Owner: [SPEC-017](implemented/SPEC-017-queries-and-template-responses.md).

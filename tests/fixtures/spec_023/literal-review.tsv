@@ -1,0 +1,189 @@
+opcode	va	finding
+016E	005AC18A	local error presenter ID, not network packet
+016E	00634083	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+016E	006AB429	allocation/free diagnostic source-line parameter; not wire opcode
+016E	006CE480	callback deregistration, not sender or body
+016E	006DF7B1	local UI event ID, not network packet
+016E	006E83B7	admitted server callback registration; resolved body chain in contracts.md
+016F	0046E8FA	allocation/free diagnostic source-line parameter; not wire opcode
+016F	00599E72	local UI event ID, not network packet
+016F	005EFC12	object lookup diagnostic source-line parameter, not opcode
+016F	00634094	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+016F	006CE48A	callback deregistration, not sender or body
+016F	006E83C8	admitted server callback registration; resolved body chain in contracts.md
+016F	0074654B	object lookup diagnostic source-line parameter, not opcode
+016F	00753D13	local UI/game error value returned, not packet opcode
+016F	00919C4A	allocation/free diagnostic source-line parameter; not wire opcode
+0171	005CFD86	local UI event ID, not network packet
+0171	005E880F	object lookup diagnostic source-line parameter, not opcode
+0171	006340B6	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+0171	0072ECA1	admitted client opcode writer; body/send chain in contracts.md
+0171	008C6D3A	allocation/free diagnostic source-line parameter; not wire opcode
+0172	005CF912	local UI event ID, not network packet
+0172	005DE3B0	allocation/free diagnostic source-line parameter; not wire opcode
+0172	006340C7	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+0172	007426CF	admitted server callback registration; resolved body chain in contracts.md
+0172	00742E9B	callback deregistration, not sender or body
+01A6	004F1A29	allocation/free diagnostic source-line parameter; not wire opcode
+01A6	005D6A8F	local UI event ID, not network packet
+01A6	005F3187	allocation/free diagnostic source-line parameter; not wire opcode
+01A6	0063443B	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+01A6	006E3BA1	local error presenter ID, not network packet
+01A6	00899759	initialized local size/stride field, not packet opcode
+01A6	008997B6	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A6	0089DE43	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A6	0089DEBF	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A6	0089DF11	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A6	0089E130	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A6	0089E231	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A6	0089ECAE	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A6	0089ECF4	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A7	004D7A4A	allocation/free diagnostic source-line parameter; not wire opcode
+01A7	005F843D	local UI event ID, not network packet
+01A7	0063444C	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+01A7	006E3BEA	local error presenter ID, not network packet
+01A8	004052AB	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00518C6D	local UI event ID, not network packet
+01A8	0055A415	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A8	0055B212	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0055BB62	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063445D	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+01A8	00635E2B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00635E9B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00635F0E	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00635F8B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00635FFB	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063606B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	006360DB	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063614B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	006361BB	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063622B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00636298	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063631B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063638E	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063643E	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	006364BB	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063652B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063659B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063660B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063667B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	006366EE	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063676B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	006367DE	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063685B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	006368CB	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0063693E	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	006369BE	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00636A3B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00636AA8	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00636B2E	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00636BAE	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00636C4B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00636CBB	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00636D2B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00636D9B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00636E0B	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	00689C34	local memset/structure size, not opcode
+01A8	00689C5F	initialized local size/stride field, not packet opcode
+01A8	00689EB5	initialized local size/stride field, not packet opcode
+01A8	0068C8AC	local memset/structure size, not opcode
+01A8	0068C8CD	initialized local size/stride field, not packet opcode
+01A8	0068C9E4	initialized local size/stride field, not packet opcode
+01A8	006E3BF1	local error presenter ID, not network packet
+01A8	007132F9	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A8	007135AB	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A8	007AE7F6	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A8	007AE826	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A8	007AE85A	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A8	007EB2AB	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	0081C5BA	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	008D68FC	allocation/free diagnostic source-line parameter; not wire opcode
+01A8	009314B5	local memset/structure size, not opcode
+01A8	009320D3	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A8	009A00B3	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01A9	005135DB	local UI event ID, not network packet
+01A9	0063446E	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+01A9	006CE683	callback deregistration, not sender or body
+01A9	006E3BF8	local error presenter ID, not network packet
+01A9	006E873C	admitted server callback registration; resolved body chain in contracts.md
+01A9	0070AF4C	object lookup diagnostic source-line parameter, not opcode
+01AA	004D7A6E	allocation/free diagnostic source-line parameter; not wire opcode
+01AA	005135F7	local UI event ID, not network packet
+01AA	0063447F	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+01AA	006D5162	admitted client opcode writer; body/send chain in contracts.md
+01AA	006E3BFF	local error presenter ID, not network packet
+01AA	007DA7E4	allocation/free diagnostic source-line parameter; not wire opcode
+01AB	005135A4	local UI event ID, not network packet
+01AB	00526C97	local error presenter ID, not network packet
+01AB	00634490	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+01AB	006CE679	callback deregistration, not sender or body
+01AB	006E872B	admitted server callback registration; resolved body chain in contracts.md
+01AB	008F0647	allocation/free diagnostic source-line parameter; not wire opcode
+01AC	004373B0	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	0045E0EB	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	0045EEE6	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	0045EF69	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	0045F0B0	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	0045F279	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	00501C0C	allocation/free diagnostic source-line parameter; not wire opcode
+01AC	005135C0	local UI event ID, not network packet
+01AC	006059E3	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	006344A1	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+01AC	006D6329	admitted client opcode writer; body/send chain in contracts.md
+01AC	0075F523	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	0078A033	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	007A0E8C	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	007C1D7C	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	0081E9C3	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	008201C3	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	008201CA	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	009C6699	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AC	009C67C9	local stack/object offset or DSP stride arithmetic, not opcode serialization
+01AD	006344B2	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+01AD	006D63A9	admitted client opcode writer; body/send chain in contracts.md
+01AD	007FE162	local UI event ID, not network packet
+01AD	00800A22	local UI event ID, not network packet
+01AE	0045B623	allocation/free diagnostic source-line parameter; not wire opcode
+01AE	006344C3	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+01AE	006CE68D	callback deregistration, not sender or body
+01AE	006E8750	admitted server callback registration; resolved body chain in contracts.md
+01AE	00754074	object lookup diagnostic source-line parameter, not opcode
+01AE	007FE171	local UI event ID, not network packet
+01AE	00800A29	local UI event ID, not network packet
+01AE	00807609	local UI event ID, not network packet
+01AE	0080806B	local UI/game error value returned, not packet opcode
+01AF	004D7AA4	allocation/free diagnostic source-line parameter; not wire opcode
+01AF	005A1315	local UI event ID, not network packet
+01AF	005F8991	allocation/free diagnostic source-line parameter; not wire opcode
+01AF	006344D4	StaticDBLoadAll diagnostic source-line value; unrelated DB store
+01AF	006CE74E	callback deregistration, not sender or body
+01AF	006E889C	admitted server callback registration; resolved body chain in contracts.md
+01AF	00808075	local UI/game error value returned, not packet opcode
+0241	004B6E98	allocation/free diagnostic source-line parameter; not wire opcode
+0241	005725D6	local error presenter ID, not network packet
+0241	005B9413	local UI event ID, not network packet
+0241	005BEFC7	local UI event ID, not network packet
+0241	005F1AE8	local UI event ID, not network packet
+0241	007C60A2	allocation/free diagnostic source-line parameter; not wire opcode
+0242	004FB640	local error presenter ID, not network packet
+0242	005C0C2D	local UI event ID, not network packet
+0242	005C0D8C	local UI event ID, not network packet
+0242	008F7D9F	allocation/free diagnostic source-line parameter; not wire opcode
+0312	0048EFA1	key-code formatting bound, not opcode
+0312	004F6111	key-code formatting bound, not opcode
+0312	0055DE71	key-code formatting bound, not opcode
+0312	006D643A	admitted client opcode writer; body/send chain in contracts.md
+0375	004F767E	object lookup diagnostic source-line parameter, not opcode
+0375	00741325	admitted client opcode writer; body/send chain in contracts.md
+0389	00517B59	admitted client opcode writer; body/send chain in contracts.md
+03AC	0046AC12	allocation/free diagnostic source-line parameter; not wire opcode
+03AC	0057F4F8	local stack/object offset or DSP stride arithmetic, not opcode serialization
+03AC	00595153	local stack/object offset or DSP stride arithmetic, not opcode serialization
+03AC	005DB553	local stack/object offset or DSP stride arithmetic, not opcode serialization
+03AC	006118C3	local stack/object offset or DSP stride arithmetic, not opcode serialization
+03AC	00742961	admitted server callback registration; resolved body chain in contracts.md
+03AC	00743034	callback deregistration, not sender or body
+03AC	00833331	allocation/free diagnostic source-line parameter; not wire opcode
+03AC	0092AA61	allocation/free diagnostic source-line parameter; not wire opcode
+03AC	0098812B	movement direction diagnostic source-line parameter, not opcode
+0493	006D62A9	admitted client opcode writer; body/send chain in contracts.md

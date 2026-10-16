@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-023](SPEC-023-taxi-and-mount-messages.md). Numeric implementation order still applies.
+Prerequisite: [SPEC-023](implemented/SPEC-023-taxi-and-mount-messages.md) is complete.
 
 ## Goal
 

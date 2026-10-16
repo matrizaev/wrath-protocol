@@ -67,6 +67,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-020](spec_020/README.md) | Completed:80 admitted opcode rows /81 directions,18 reviewed catalog-only/nonblocking rows;16 independent literals, all130 nested movement shapes,33 public tests and doctest; computed00E0 correction included |
 | [SPEC-021](spec_021/README.md) | Native packed/full count-zero and smooth count-zero reader shapes; AC validated sender excludes smooth zero; native server writer unknown |
 | [SPEC-022](spec_022/README.md) | Native worldport writer and S→C `0x00C5` teleport witness; C→S candidate remains unresolved; AC 24-byte reader divergence retained |
+| [SPEC-023](spec_023/README.md) | Completed:16 admitted bodies, five bounded reviewed catalog-only rows,20 independent literals and10 public codec tests; native EOF/fuzz assurance unavailable |
 | [SPEC-024](spec_024/README.md) | Reviewed packed vehicle GUID and signed seat regressions |
 | [SPEC-025](spec_025/README.md) | Values-mask core/boundaries/padding/partial GUID; named catalog review pending |
 | [SPEC-026](spec_026/README.md) | VALUES no-type and partial-GUID regressions; other update forms pending |
