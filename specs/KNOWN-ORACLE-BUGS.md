@@ -920,7 +920,7 @@ object-update compatibility.
 
 ## ORACLE-024-PACKED-SEAT: Explicit vehicle switch GUID encoding
 
-Owner: [SPEC-024](SPEC-024-vehicle-messages.md). Opcode 0479 C→S.
+Owner: [SPEC-024](implemented/SPEC-024-vehicle-messages.md). Opcode 0479 C→S.
 Reference `c649e09477` declares/reads/writes full GUID then u8 seat and requires
 nine body bytes. Actual `WorldSession::HandleChangeSeatsOnControlledVehicle`,
 `VehicleHandler.cpp:61–139`, explicit 0479 case, reads packed GUID then int8 seat.
@@ -930,10 +930,48 @@ Supplemental WowPacketParser revision
 
 Required contract: `2 + popcount(guid_mask)` bytes; retain signed seat bits and
 semantic GUID, canonically omit present-zero GUID bytes when writing.
-[Five saved cases](../tests/fixtures/spec_024/README.md) include
-VEHICLE-SWITCH-HIGH (4), ZERO (2), FULL (10), NONCANONICAL (3) and CANONICAL (2).
+[Five saved cases](../tests/fixtures/spec_024/README.md) are
+`S024-0479-CS-HIGH` (4), `S024-0479-CS-ZERO` (2),
+`S024-0479-CS-FULL` (10), `S024-0479-CS-NONCANONICAL` (3), and
+`S024-0479-CS-CANONICAL` (2).
 Do not demand identical re-encoded bytes for the noncanonical presence mask.
 No occupancy/permission policy or other vehicle-body layout is inferred.
+
+## ORACLE-024-DISMISS-MOVEMENT: Empty declaration omits native movement body
+
+Owner: [SPEC-024](implemented/SPEC-024-vehicle-messages.md). Opcode 046D C→S.
+Pinned wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6` declares
+`CMSG_DISMISS_CONTROLLED_VEHICLE` empty in
+`wow_message_parser/wowm/world/vehicle/cmsg_dismiss_controlled_vehicle.wowm:1–3`
+and generated Rust `cmsg_dismiss_controlled_vehicle.rs::{read_inner,write_into_vec,size_without_header}` likewise reads/writes/sizes zero.
+
+AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`,
+`WorldSession::HandleDismissControlledVehicle`,
+`src/server/game/Handlers/VehicleHandler.cpp:26–59`, reads packed mover GUID
+then shared `ReadMovementInfo` (`Server/WorldSession.cpp:1078`). Supplemental
+TrinityCore `92127cd6252edb96fbfa36540db0eba17d0031fa`,
+`WorldSession::HandleDismissControlledVehicle`,
+`src/server/game/Handlers/VehicleHandler.cpp:28–49`, independently reads
+`mi.guid.ReadAsPacked()` then `MovementInfo`. Native build-12340
+`CMovement_C__UpdatePlayerMovement` (`0x6EF860`) pushes opcode `0x046D` at
+`0x6F06C6` into the common local-event path (`0x6EFAA0` →
+`CGUnit_C__ProcessLocalMoveEvent`, `0x7413F0`). Generic sender
+`CGUnit_C__SendMovementUpdate` (`0x71F0C0`) calls common writer
+`CGUnit_C__BuildMovementUpdate` (`0x71EF80`), which writes its supplied opcode
+and packed mover GUID; helper `0x7164B0` uses the SPEC-018 MovementInfo writer
+(`0x4F4ED0`) for this non-`0xC7` opcode. Its state gate (`0x71EF20`) calls
+`IsMessageAllowedWhileOnSpline` (`0x9904E0`), whose `0x99051F` branch admits
+`0x046D`; successful send follows at `0x71F1C8`. This does not claim that static
+disassembly resolves every state-dependent local-event/callback edge.
+
+Correct body is packed mover GUID followed by validated shared MovementInfo,
+length `31 + popcount(mask)` (31–97). No native EOF rule is inferred. Independent
+public fixtures `S024-046D-CS-MIN` (zero packed GUID + base movement, 31 bytes)
+and `S024-046D-CS-FULL` (all movement branches, 97 bytes) are retained in
+[the dossier](../tests/fixtures/spec_024/README.md); the full tests exercise all
+strict prefixes and trailing-byte rejection. Preserve raw movement bits and do
+not add gameplay eligibility checks. Empty candidate is a reference defect for
+the target, not evidence for a zero-body codec.
 
 ## ORACLE-034-USE-ITEM: Wrath prefix and trajectory order
 

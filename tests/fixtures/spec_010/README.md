@@ -18,9 +18,10 @@ implemented. SPEC-017 adds25 query/inspect rows; SPEC-019 adds24 movement rows
 with47 reviewed directions (23 bidirectional,034A server-only).034A's native
 receiver corrects prior catalog-only label; absent gtker/AC body remains explicit.
 BOOTME remains codec-free with `ReviewedCatalogOnly` evidence
-from SPEC-016's bounded native endpoint review. This differs from `CatalogOnly`,
-which merely records absence of a matching gtker declaration. Neither is codec
-coverage.
+from SPEC-016's bounded native endpoint review. SPEC-024 adds ten implemented
+vehicle-body rows and three more `ReviewedCatalogOnly` dispositions after source
+and native review. This differs from `CatalogOnly`, which merely records absence
+of a matching gtker declaration. Neither catalog-only status is codec coverage.
 
 `tests/spec_010.rs` compares every row against the public production catalog,
 checks each numeric slot once, checks aliases do not create duplicate names, and

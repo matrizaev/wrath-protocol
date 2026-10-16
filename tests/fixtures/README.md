@@ -68,7 +68,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-021](spec_021/README.md) | Native packed/full count-zero and smooth count-zero reader shapes; AC validated sender excludes smooth zero; native server writer unknown |
 | [SPEC-022](spec_022/README.md) | Native worldport writer and S→C `0x00C5` teleport witness; C→S candidate remains unresolved; AC 24-byte reader divergence retained |
 | [SPEC-023](spec_023/README.md) | Completed:16 admitted bodies, five bounded reviewed catalog-only rows,20 independent literals and10 public codec tests; native EOF/fuzz assurance unavailable |
-| [SPEC-024](spec_024/README.md) | Reviewed packed vehicle GUID and signed seat regressions |
+| [SPEC-024](spec_024/README.md) | Completed:10 vehicle bodies /10 directions, three reviewed catalog-only rows,17 independent literals,ten public tests; native capture/fuzz assurance unavailable |
 | [SPEC-025](spec_025/README.md) | Values-mask core/boundaries/padding/partial GUID; named catalog review pending |
 | [SPEC-026](spec_026/README.md) | VALUES no-type and partial-GUID regressions; other update forms pending |
 | [SPEC-029](spec_029/README.md) | Native minimum reader shape fixture; resurrection trailing semantics/tail unresolved |

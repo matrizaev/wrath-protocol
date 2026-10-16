@@ -18,3 +18,5 @@ pub mod query;
 pub mod taxi;
 /// World transfers, teleports, ACKs and bind-location metadata.
 pub mod transfer;
+/// Reviewed vehicle control and vehicle-record message bodies.
+pub mod vehicle;
