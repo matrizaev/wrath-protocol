@@ -366,9 +366,9 @@ fixture, named `computed_native_charmport_opcode_has_typed_four_float_body_regre
 and arbitrary/structured properties implement correction. Literal misses, names
 and generic allowlists alone never close computed-opcode paths.
 
-## ORACLE-025: Values type requirement and partial GUID panic
+## ORACLE-025: Values type requirement, partial GUID panic, and record ranges
 
-Owners: [SPEC-025](SPEC-025-update-field-catalog-and-masks.md),
+Owners: [SPEC-025](implemented/SPEC-025-update-field-catalog-and-masks.md),
 [SPEC-026](SPEC-026-object-update-and-destruction.md).
 Pinned wow_messages common update-mask macro requires field2 OBJECT_FIELD_TYPE
 on every mask, including VALUES deltas; otherwise it returns `Missing object TYPE`.
@@ -384,15 +384,32 @@ presence must not silently become None. Both absent is None, both present is
 one low/high little-endian GUID. No partial state is fabricated by whole-field
 setters: prepare both words and capacity before mutating.
 
-[Core dossier](../tests/fixtures/spec_025/README.md) freezes 12 literal mask
-cases, including 255-word/highest-index boundary, padding canonicalization and
-explicit zero. [Complete VALUES bodies](../tests/fixtures/spec_026/README.md)
-freeze `OBJECT-VALUES-NO-TYPE` (17 bytes) and
-`OBJECT-VALUES-PARTIAL-GUID` (21 bytes). Public pinned-reference probing
-reproduced the no-TYPE rejection and `object_guid()` unwrap panic. These are
-synthetic structural regression bytes, not native captures or claims that
-AC normally changes GUID halves independently. All 324 named groups and
-remaining update branches still need their separate review.
+The same pinned Wrath helper has over-wide record search ranges:
+`VisibleItemIndex::last()` returns `first + 2` for a two-word record, and
+`SkillInfoIndex::last()` returns `first + 3` for a three-word record. Their
+`from_range` readers consume only their expected two/three words, but the
+inclusive map range also captures the next record's first word when present.
+Local array views enforce exact strides and do not copy that range.
+
+Native build-12340 `0x004D3F10` rejects mask counts above 42; `0x004D53C0`
+scans only the selected object field count, with maximum observed count 1326.
+The pinned wow_messages generic helper reads any u8 count up to 255 and parses
+all set bits; it does not enforce the native count limit. Local SPEC-025 caps N
+at 42 and preserves all mask-representable indices 0..=1343, K<=1344, maximum
+raw subrecord length 5545. This type-independent raw preservation does not
+claim the native client scans/applies tail bits above an object's field count.
+
+[Core dossier](../tests/fixtures/spec_025/README.md) freezes 17 literal cases,
+including native max-count/index, count-43 rejection, packed-neighbor bytes,
+padding canonicalization and explicit zero. [Complete
+VALUES bodies](../tests/fixtures/spec_026/README.md) freeze
+`OBJECT-VALUES-NO-TYPE` (17 bytes) and `OBJECT-VALUES-PARTIAL-GUID` (21 bytes).
+Public pinned-reference probing reproduced the no-TYPE rejection and
+`object_guid()` unwrap panic. These are synthetic structural regression bytes,
+not native captures or claims that AC normally changes GUID halves
+independently. The [SPEC-025 review](../tests/fixtures/spec_025/source-review.md)
+closes catalog span/type and native mask-bound review without claiming field
+semantics; remaining packet update branches belong to SPEC-026.
 
 ## ORACLE-021: Monster movement defects fixed in the reference
 
@@ -1013,7 +1030,7 @@ width defect or proof of native use of the synthetic high selector.
 
 One-time audits outside the repository checked unchanged catalog ownership,
 login declarations and update fields, exact source ranges, all feature revision
-pins, and the 12 literal body fixture lengths/values above. They are evidence
+pins, and the literal body fixture lengths/values above. They are evidence
 checks, not production decoder tests or automated architecture enforcement.
 
 Focused tests against the pinned reference were run with:

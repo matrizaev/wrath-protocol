@@ -1,7 +1,7 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-024 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-025 are implemented and archived.
 SPEC-069 is also implemented under its explicit approved out-of-order exception.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
 nonblocking disposition. SPEC-017 covers25 admitted opcode rows /26 bodies and
@@ -15,8 +15,11 @@ closes3 reviewed catalog-only rows. SPEC-023 implements16 taxi/mount bodies
 across16 directions and closes five reviewed catalog-only rows; no evidence
 blocker remains. SPEC-024 implements ten vehicle bodies across ten directions
 and closes three reviewed catalog-only rows; no evidence blocker remains.
-SPEC-025–068 remain **unimplemented**. Specs describe the full
-work queue; creating them does not authorize parallel/out-of-order codecs.
+SPEC-025 completes sparse raw values and all 324 named field groups; native
+per-field semantics are explicitly not claimed. SPEC-026–068 remain
+**unimplemented**. Specs
+describe the full work queue; creating them does not authorize
+parallel/out-of-order codecs.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
 guards and completion/CI configuration.
@@ -72,7 +75,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-022](implemented/SPEC-022-world-transfer-and-teleports.md) | World transfers, teleports and bind metadata | 19 | 0 | 0 | implemented |
 | [SPEC-023](implemented/SPEC-023-taxi-and-mount-messages.md) | Taxi and mount messages | 21 | 0 | 0 | implemented:16 bodies /16 directions; five reviewed catalog-only rows |
 | [SPEC-024](implemented/SPEC-024-vehicle-messages.md) | Vehicle messages | 13 | 0 | 0 | implemented:10 bodies /10 directions; three reviewed catalog-only rows |
-| [SPEC-025](SPEC-025-update-field-catalog-and-masks.md) | Update-field catalog and masks | 0 | 0 | 0 | unimplemented |
+| [SPEC-025](implemented/SPEC-025-update-field-catalog-and-masks.md) | Update-field catalog and masks | 0 | 0 | 0 | implemented: raw masks and all 324 named field groups |
 | [SPEC-026](SPEC-026-object-update-and-destruction.md) | Object updates and destruction | 2 | 0 | 0 | unimplemented |
 | [SPEC-027](SPEC-027-gameobject-interactions.md) | Gameobject interactions and notifications | 11 | 0 | 3 | unimplemented |
 | [SPEC-028](SPEC-028-combat-control-and-duels.md) | Combat control and duels | 24 | 0 | 1 | unimplemented |

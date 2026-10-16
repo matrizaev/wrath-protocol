@@ -4,7 +4,7 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-024 are implemented and archived. SPEC-069 is
+reuse them. SPEC-001 through SPEC-025 are implemented and archived. SPEC-069 is
 also complete under its explicit order exception. Hosted CI and fuzz assurance
 remain unavailable. This page is implementation status, not a new protocol
 feature or order.
@@ -143,7 +143,15 @@ with reproducible scripts/docs/checksums, avoiding temporary-path dependence.
 | SPEC-021 monster/spline movement | `world::messages::monster_movement`, `world::movement::spline` |29 admitted rows/directions; corrected zero-count paths, packed-root and spline-done GUID;14 public tests plus doctest; archived |
 | SPEC-022 transfers/teleports/bind | `world::messages::transfer` |16 admitted slots /17 directions;3 reviewed catalog-only/nonblocking slots;17 public tests plus doctest; archived |
 | SPEC-024 vehicle messages | `world::messages::vehicle` |10 admitted bodies /10 directions;3 reviewed catalog-only/nonblocking rows;17 independent bodies, ten public tests; archived |
+| SPEC-025 update-field catalog and masks | `world::update::fields` | Sparse raw masks and all 324 named getter/setter groups across eight families; native mask count <=42 and raw indices 0..=1343; partial multiword detection; reversible packed/record views; 17 independent synthetic literals and 12 public tests. Native trace proves mask/count scan bounds and update dispatch, not a per-field semantic table; accessors make no gameplay claims. Archived. [Evidence](../tests/fixtures/spec_025/source-review.md) |
 | SPEC-069 login account credentials (approved out-of-order slice) | `crypto::login` | Canonical usernames; randomized verifier provisioning; borrowed verifier/salt and fixed challenge parameter observations |
+
+SPEC-025's focused 12-test suite, `cargo test --test architecture` (13 tests),
+nightly format check, all-target/all-feature Clippy, all-feature tests/doctests,
+warning-denied rustdoc and `make check` pass locally. Seventeen synthetic
+literals are independent fixtures, not captures. Native evidence establishes
+mask/count scan bounds and dispatch, not per-field semantics. No hosted CI or
+fuzz assurance is claimed.
 
 SPEC-013 compression/envelope implementation is complete at envelope layer.
 Typed object-update and movement child payloads remain owned by later specs.

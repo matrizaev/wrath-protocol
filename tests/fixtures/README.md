@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**468 literal files /30 owning specs, plus the SPEC-010 catalog metadata TSV.**
+**489 `.hex` files across 30 specs; 31 fixture-owning specs including SPEC-023's 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -69,7 +69,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-022](spec_022/README.md) | Native worldport writer and S→C `0x00C5` teleport witness; C→S candidate remains unresolved; AC 24-byte reader divergence retained |
 | [SPEC-023](spec_023/README.md) | Completed:16 admitted bodies, five bounded reviewed catalog-only rows,20 independent literals and10 public codec tests; native EOF/fuzz assurance unavailable |
 | [SPEC-024](spec_024/README.md) | Completed:10 vehicle bodies /10 directions, three reviewed catalog-only rows,17 independent literals,ten public tests; native capture/fuzz assurance unavailable |
-| [SPEC-025](spec_025/README.md) | Values-mask core/boundaries/padding/partial GUID; named catalog review pending |
+| [SPEC-025](spec_025/README.md) | Complete: raw values-mask core and all 324 named field groups reviewed; 17 independent synthetic literals and 12 public tests; native mask/count bounds established, field semantics not claimed |
 | [SPEC-026](spec_026/README.md) | VALUES no-type and partial-GUID regressions; other update forms pending |
 | [SPEC-029](spec_029/README.md) | Native minimum reader shape fixture; resurrection trailing semantics/tail unresolved |
 | [SPEC-034](spec_034/README.md) | Reviewed item-use prefix and trajectory-order regressions |

@@ -10,3 +10,5 @@ pub mod messages;
 pub mod movement;
 /// World opcode catalog and direction metadata.
 pub mod opcode;
+/// Shared object update-field values and indices.
+pub mod update;

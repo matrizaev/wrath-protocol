@@ -49,8 +49,16 @@ receiver definitions, including methods whose body has no literal opcode token.
   contracts and 17 independent bodies are indexed in
   [its dossier](../tests/fixtures/spec_024/README.md). Features after SPEC-024
   (apart from approved SPEC-069) remain **unimplemented** at the complete typed
-  payload-codec layer. `gt-layout` means research
-  material exists, not that bytes, direction or tests have been verified.
+  payload-codec layer. SPEC-025 completes the shared raw values-mask and named
+  field-accessor layer in `world::update::fields`: all 324 groups, native mask
+  count <=42 (raw indices 0..=1343), 12 public tests and 17 independent
+  synthetic literals. Native parser review proves count/scan bounds and update
+  dispatch, not per-field semantics; accessors preserve raw values and make no
+  gameplay claims ([review](../tests/fixtures/spec_025/source-review.md)).
+  SPEC-025 owns no opcode rows; object-update packet ownership remains with
+  SPEC-026.
+  `gt-layout` means research material exists, not that bytes, direction or
+  tests have been verified.
 - SPEC-018 shared `world::movement::info` is implemented and archived, with
   zero opcode rows owned. Both-direction shared-record encode/decode, raw u32
   fall time, physical jump A/B slots,130 literal shapes and eight public tests

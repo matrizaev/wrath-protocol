@@ -25,7 +25,7 @@ All `.wowm` paths are relative to the pinned gtker fork
 | `Milliseconds` / `Seconds` | integer units, field-specific signedness/width; SPEC-009 and users |
 | `Spell` / `Item` / `Gold` / level forms | fixed-width raw IDs/amounts, not DBC/gameplay validation; SPEC-009 and users |
 | vectors / packed coordinates / rotation | preserve f32/raw words; signed packing/quantization requires independent vectors; SPEC-009/021/026 |
-| `UpdateMask` | sparse word-presence masks and ordered raw values; SPEC-025 |
+| `UpdateMask` | u8 count, at most 42 LE u32 mask words, then ascending raw values; raw indices 0..=1343, object-specific scan bounds remain separate; SPEC-025 |
 | `MonsterMoveSpline` / `FullMonsterMoveSpline` | distinct destination-plus-packed-offset / full-vector count layouts, selected by any smooth bit; SPEC-021 |
 | reputation list index / base faction ID | distinct lossless u32 concepts; do not copy the closed Faction<u16> fields; SPEC-050 |
 | `AuraMask` | slot presence plus aura records, exact count/word width; SPEC-031/042 |
@@ -1852,13 +1852,21 @@ proof for DBC-driven identifiers. Definitions and names stay hand-maintained.
 
 ## Wrath update-field group inventory
 
-Owner: [SPEC-025](SPEC-025-update-field-catalog-and-masks.md). The reference
+Owner: [SPEC-025](implemented/SPEC-025-update-field-catalog-and-masks.md). The reference
 contains 324 named field groups over eight object kinds. Offsets and spans below
-are reference word indices/spans, not bytes; inherited endpoints and grouped
-arrays must be checked against AzerothCore
-`src/server/game/Entities/Object/Updates/UpdateFields.h` at the pinned revision.
+are reference word indices/spans, not bytes. All listed intervals have been
+checked against pinned AzerothCore `UpdateFields.h` declarations, including
+inheritance endpoints and grouped arrays; this range audit is not independent
+native evidence or proof of gameplay semantics. See the
+[SPEC-025 source/native review](../tests/fixtures/spec_025/source-review.md).
 Raw u32 word preservation is required even when a named view combines GUIDs,
-float words, two shorts, packed bytes or arrays.
+float words, two shorts, packed bytes or arrays. `PLAYER_FIELD_BYTES2` has
+numeric type metadata (`6`) in AzerothCore's generated header, while its
+operational code uses byte/word accessors and wow_messages exposes four bytes.
+The public view therefore exposes only reversible little-endian octets, without
+claiming semantic byte labels; raw u32 remains available. `VISIBLE_ITEM` is 19
+records of entry-id u32 plus packed two-u16 enchantments. `SKILL_INFO` is 128
+records of three words/six u16 values; skill identifiers stay raw u16.
 
 | Object kind | Named field group | Reference word offset | Word span | Reference view |
 | --- | --- | --- | --- | --- |
@@ -2149,8 +2157,8 @@ float words, two shorts, packed bytes or arrays.
 | Player | `KILLS` | 1225 | 1 | TwoShort |
 | Player | `TODAY_CONTRIBUTION` | 1226 | 1 | Int |
 | Player | `YESTERDAY_CONTRIBUTION` | 1227 | 1 | Int |
-| Player | `LIFETIME_HONORBALE_KILLS` | 1228 | 1 | Int |
-| Player | `BYTES2_GLOW` | 1229 | 1 | Bytes |
+| Player | `LIFETIME_HONORABLE_KILLS` | 1228 | 1 | Int |
+| Player | `FIELD_BYTES2` | 1229 | 1 | Bytes |
 | Player | `WATCHED_FACTION_INDEX` | 1230 | 1 | Int |
 | Player | `COMBAT_RATING_1` | 1231 | 25 | Int |
 | Player | `ARENA_TEAM_INFO_1_1` | 1256 | 21 | Int |
@@ -2164,7 +2172,7 @@ float words, two shorts, packed bytes or arrays.
 | Player | `GLYPHS_1` | 1318 | 6 | Int |
 | Player | `GLYPHS_ENABLED` | 1324 | 1 | Int |
 | Player | `PET_SPELL_POWER` | 1325 | 1 | Int |
-| Object | `CREATED_BY` | 6 | 2 | Guid |
+| GameObject | `CREATED_BY` | 6 | 2 | Guid |
 | GameObject | `DISPLAYID` | 8 | 1 | Int |
 | GameObject | `FLAGS` | 9 | 1 | Int |
 | GameObject | `PARENTROTATION` | 10 | 4 | Float |
