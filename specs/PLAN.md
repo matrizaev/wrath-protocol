@@ -1,7 +1,7 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-020 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-021 are implemented and archived.
 SPEC-069 is also implemented under its explicit approved out-of-order exception.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
 nonblocking disposition. SPEC-017 covers25 admitted opcode rows /26 bodies and
@@ -9,7 +9,8 @@ eight reviewed catalog-only / nonblocking rows. SPEC-018 adds shared movement
 information without opcode ownership. SPEC-019 adds24 player-movement bodies
 across47 reviewed directions, including native S→C034A. SPEC-020 implements80
 admitted opcode rows /81 directions and closes18 reviewed catalog-only rows.
-SPEC-021–068 remain **unimplemented**. Specs describe the full work
+SPEC-021 implements all29 monster/spline opcode rows, including corrected native
+packed-GUID prefixes and count-zero paths. SPEC-022–068 remain **unimplemented**. Specs describe the full work
 queue; creating them does not authorize parallel/out-of-order codecs.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
@@ -62,7 +63,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-018](implemented/SPEC-018-movement-info.md) | Shared Wrath movement information | 0 | 0 | 0 | implemented |
 | [SPEC-019](implemented/SPEC-019-player-movement.md) | Player movement messages | 24 | 0 | 0 | implemented;47 directions, native034A S→C |
 | [SPEC-020](implemented/SPEC-020-movement-control-and-acknowledgements.md) | Movement controls and acknowledgements | 98 | 0 | 0 | implemented;80 admitted rows /81 directions;18 reviewed catalog-only nonblocking |
-| [SPEC-021](SPEC-021-monster-and-spline-movement.md) | Monster and spline movement | 29 | 0 | 1 | unimplemented |
+| [SPEC-021](implemented/SPEC-021-monster-and-spline-movement.md) | Monster and spline movement | 29 | 0 | 0 | implemented;29 admitted rows/directions |
 | [SPEC-022](SPEC-022-world-transfer-and-teleports.md) | World transfers, teleports and bind metadata | 19 | 0 | 5 | unimplemented |
 | [SPEC-023](SPEC-023-taxi-and-mount-messages.md) | Taxi and mount messages | 21 | 0 | 6 | unimplemented |
 | [SPEC-024](SPEC-024-vehicle-messages.md) | Vehicle messages | 13 | 0 | 3 | unimplemented |

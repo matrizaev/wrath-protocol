@@ -1,8 +1,11 @@
 # SPEC-021: monster-movement regressions
 
 Target: build 12340, S→C, world payloads only. Literal bytes are synthetic,
-not captures. No local codec tests exist; this is not a complete SPEC-021
-handoff.
+not captures. All29 admitted opcode rows are implemented in
+`world::messages::monster_movement`, with14 public tests in `tests/spec_021.rs`
+and one module doctest. [Final field/source contracts](contracts.md) and
+[native endpoint/literal review](native-review.md) close per-row admission;
+no catalog-only exclusions. Source gaps are recorded, not called agreement.
 
 | ID | File | Opcode | Bytes | Expected fields / evidence status |
 | --- | --- | --- | ---: | --- |
@@ -65,10 +68,14 @@ CatmullRom-cyclic, CatmullRom count-zero reader shape and pitch-rate cases. It
 does not establish a server-side native writer for smooth count zero, application
 path behavior, strict trailing-byte policy or spline speed limits.
 
-Reviewed rows require independent public read/write/length assertions, exact
-STOP termination, strict-prefix failures and trailing rejection. The helper-only smooth-zero/no-node candidate records an unreachable AC writer
-formula, not native packet output. Additional facing, parabolic, flag combinations,
-malformed counts, packed maxima and transport branches remain required.
+Public tests independently read/write all eleven reviewed MM literals, assert
+lengths, exact STOP termination, every strict prefix and trailing rejection.
+Cyclic writes use separately constructed point arrays. The helper-only
+smooth-zero/no-node candidate remains under unresolved/ as historical
+unreachable AC formula, and is explicitly rejected for missing native vector.
+Facing/effect/smooth/transport combinations, malformed counts, signed packing
+boundaries and maximum-plus-one are covered by literal-segment matrix below.
+No source/helper round trip substitutes for independent expected bytes.
 
 ## Two-source provenance
 
@@ -106,4 +113,57 @@ This agrees with the native receive handler.
   writer is evidenced. The no-node low-level helper candidate is not emitted by
   normal AC Launch and is not a complete body for this native reader.
 
-[Owning plan](../../../.codex/spec-021-implementation-plan.md).
+## Stable fixture/test matrix
+
+Each scope opcode owns base `S021-OPCODE-{SC,CS}` as listed in
+[archived spec](../../../specs/implemented/SPEC-021-monster-and-spline-movement.md).
+Append READ/WRITE/LENGTH/PREFIX/TRAIL/UNKNOWN/BOUNDARY to identify assertion.
+All fixtures synthetic build12340 body bytes; header tests independently use
+prepared frames. Inline literals/segments in `tests/spec_021.rs` are durable
+fixtures too, not source encoder output.
+
+- `stop_ends_at_selector_transport_signed_seat_and_missing_moving_tail_regression`:
+  MM-STOP/MM-TRANSPORT-STOP; all unknown selectors5..255 retain raw error octet.
+- `independent_known_bug_literals_have_separate_write_expectations`:
+  MM-LINEAR-SIGNED/MM-ENTER-CYCLE/MM-ANIMATION/MM-FULL.
+- `both_zero_count_modes_keep_mandatory_vector_and_count_one_boundaries`:
+  MM-LINEAR-ZERO/MM-CATMULL-ZERO-NATIVE-READ, transport counterparts and
+  independent count-one packed/full variants for either/both smooth bits.
+- `cyclic_fake_point_orders_have_independent_read_and_write_expectations`:
+  both cyclic literals with independent point arrays.
+- `facing_animation_parabolic_smooth_bits_and_transport_complete_branch_matrix`:
+  `S021-{00DD,02AE}-SC-FACING{0,2,3,4}-SMOOTH{0,2000,40000,42000}-EFFECT{0,200000,800,200800}`.
+  Four independent smooth/effect selectors × four moving facing selectors,
+  both opcodes, unrelated high flags80100101, time91223344/F1223344,
+  raw signaling-NaN acceleration, two unequal full nodes or destination plus
+  two unequal signed packed offsets, high sparse GUIDs and transport seat80.
+  Expected bytes compose frozen literal segments, not production serialization.
+- `packed_offsets_sign_boundaries_quantization_and_raw_words`: signed11/11/10
+  minima/maxima/max-plus-one, fractions, NaN/infinities and toward-zero behavior.
+- `constructor_couplings_and_host_width_count_errors_before_allocation_regression`:
+  three mismatched presence cases, count0 missing vector, counts3/40000000/FFFFFFFF
+  across packed/either/both smooth modes, before any vector reserve/loop.
+  Checked host-size arithmetic includes count word: unrepresentable path sizes
+  require `CountOverflow`; representable sizes require `InfeasibleCount` with
+  exact count/needed/remaining fields. Huge counts overflow on32-bit but remain
+  representable and infeasible on64-bit; count3 remains infeasible on both.
+- `every_server_notification_opcode_literal_width_direction_and_bounds`:
+  every nine rate kinds and16 state kinds uses literal zero/sparse/full GUIDs,
+  raw float7FA12345, exact lengths, every prefix/trailer and opcode/direction/frame.
+- `root_is_packed_pitch_native_admitted_and_sync_float_precedes_guid`:
+  S021-031A-SC sparse051133 vs erroneous full GUID, MM-PITCH-RATE,
+  S021-0388-SC `45 23 c1 ff 85 11 33 88` (f32 first).
+- `spline_done_outer_packed_guid_then_all_130_nested_shapes_then_counter_regression`:
+  S021-02C9-CS-S018-MI-SHAPE-* at zero/sparse/full outer mover GUIDs,
+  each existing independent SPEC-018 body + final literal44332291 counter.
+  Constructor fields assembled independently; both GUID namespaces distinct.
+- `nonminimal_guid_masks_canonicalize_without_dropping_meaning`: selected-zero
+  packed bytes normalize while raw rates/metadata/seats survive; maximum37 STOP.
+- Arbitrary-input and two structured property tests cover every decoder surface,
+  raw flags/float/GUID words, offsets and transported paths. Properties supplement
+  independent literals, not fuzz assurance.
+
+Local `make check` passes nightly format, Clippy, all tests/doctests including13
+architecture guards, and warning-denied rustdoc. No new dependency, lint exception
+or byte primitive. Fuzz infrastructure and hosted CI unavailable; no such result
+claimed. [Owning plan](../../../.codex/spec-021-implementation-plan.md).

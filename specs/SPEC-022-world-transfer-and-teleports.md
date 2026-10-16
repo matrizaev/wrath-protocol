@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-021](SPEC-021-monster-and-spline-movement.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-021](implemented/SPEC-021-monster-and-spline-movement.md). Numeric implementation order still applies.
 
 ## Goal
 

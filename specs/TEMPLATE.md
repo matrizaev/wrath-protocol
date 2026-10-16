@@ -43,12 +43,33 @@ land only in numeric order; the shared bootstrap is not completion of later spec
 
 ## Wire contract
 
-Apply `CONTRACT.md` and record reviewed per-message field tables. Source-layout
-candidates do not automatically establish a compatible wire contract.
+Apply `CONTRACT.md`. Record a wire table for every admitted message direction;
+do not infer a second direction from an opcode name or a matching-looking
+layout. A shared table may be referenced by multiple directions only when the
+evidence for each direction is recorded separately. Source-layout candidates
+do not automatically establish a compatible wire contract.
+Use `MUST` and `MUST NOT` for requirements, and `SHOULD` and `MAY` for
+recommendations and optional behavior. Distinguish native-observed behavior from
+repository policy and unresolved interpretation.
 
-- Field order, widths, signedness, endianness, bit layout:
-- Conditional/length rules:
-- Unknown-value and error behavior:
+Use this shape for each message/direction, adding rows for every field and
+conditional branch. Offsets may be relative to a nested record or expressed as
+length formulas when preceding fields are conditional.
+
+### `<message name>` — `<C→S or S→C>`
+
+- Opcode and admission status:
+- Boundary covered by the codec (`body`, `packet`, or `frame`):
+- Total length (fixed value, range, or formula):
+
+| Order / offset | Field | Wire representation | Presence / boundary | Read, write, and invalid-value behavior |
+| --- | --- | --- | --- | --- |
+|  |  |  |  |  |
+
+Record field order, widths, signedness, endianness, bit layout, conditional
+presence, nested byte boundaries, unknown-value handling and typed failures.
+Public Rustdoc describes the API contract; this table and its cited evidence
+remain the wire-layout record.
 
 ## Protocol boundary
 

@@ -2,7 +2,7 @@
 
 Every protocol behavior change starts with a numbered spec in this directory.
 
-## Complete coverage roadmap
+## Documentation map
 
 - [PLAN.md](PLAN.md): SPEC-001 through SPEC-069, implementation order and feature ownership, including SPEC-069's approved out-of-order exception.
 - [COVERAGE.md](COVERAGE.md): all 1,310 observed world opcode slots and16 login message/direction pairs, aliases, evidence gaps and special classifications.
@@ -11,55 +11,28 @@ Every protocol behavior change starts with a numbered spec in this directory.
 - [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md): exact protocol-8/Wrath codec re-exports and 429 non-null receiver method locators.
 - [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md): confirmed corrections, independent regression bodies and unresolved discrepancies. Review before implementing; corrected field tables override faulty source candidates.
 
-**SPEC-001 through SPEC-020 are implemented and archived. SPEC-069 is also
-implemented and archived under its explicitly approved out-of-order exception.
-SPEC-016 has 14 admitted message codecs and a reviewed BOOTME catalog-only /
-nonblocking disposition from [native endpoint review](../tests/fixtures/spec_016/native-bootme.md).
-It is archived. SPEC-017 implements25 admitted opcode rows /26 query bodies;
-eight additional rows have reviewed catalog-only / nonblocking dispositions in
-[bounded native review](../tests/fixtures/spec_017/native-catalog-review.md).
-[Archived SPEC-017](implemented/SPEC-017-queries-and-template-responses.md)
-records signed item counts, full templates, native19-slot inspect updates,
-independent fixtures and passing local gates. SPEC-018 implements shared
-movement information with raw integer fall time and ordered jump slots A/B;
-[archived spec](implemented/SPEC-018-movement-info.md) records130 literal shapes
-and eight public tests. SPEC-019 adds24 movement bodies /47 directions, including
-native S→C034A; [archived spec](implemented/SPEC-019-player-movement.md) and
-[evidence/fixtures](../tests/fixtures/spec_019/README.md) record resolved contracts,
-28 public tests and passing local gates. [Archived SPEC-020](implemented/SPEC-020-movement-control-and-acknowledgements.md)
-implements80 admitted opcode
-rows /81 directions, with33 public tests and one doctest. [Final contracts](../tests/fixtures/spec_020/contracts.md)
-and [bounded catalog review](../tests/fixtures/spec_020/catalog-review.md) close
-all98 assigned rows, including18 reviewed catalog-only/nonblocking dispositions.
-[Computed-opcode correction](../tests/fixtures/spec_020/native-computed-opcodes.md)
-admits00E0 after tracing original console arithmetic and sender.
-It is archived. SPEC-021 is next; no later codec work is claimed. SPEC-015's per-message
-codecs, independent fixtures, focused
-tests, and local quality gates are recorded in
-[its archived spec](implemented/SPEC-015-character-screen.md) and
-[fixture dossier](../tests/fixtures/spec_015/README.md). `SMSG_MULTIPLE_PACKETS`
-(`0x04CD`) belongs to SPEC-068 because its unlength-delimited children require
-full typed dispatch.
-ORACLE-013 records native correction to the gtker compressed-movement reader.
-SPEC-011's
-native nonminimal-header acceptance evidence and quality gates are recorded in
-[its archived spec](implemented/SPEC-011-world-framing.md) and the
-[native dossier](../docs/evidence/login-native-12340.md). SPEC-012's independent
-header vectors, source review, wrapper/progress tests, and quality gates are in
-[its archived spec](implemented/SPEC-012-wrath-header-cryptography.md) and
-[fixture dossier](../tests/fixtures/spec_012/README.md). SPEC-014's authentication
-and addon codecs, public byte tests, wire evidence and verification status are
-recorded in [its archived spec](implemented/SPEC-014-world-authentication-and-addons.md)
-and [fixture dossier](../tests/fixtures/spec_014/README.md). Other later feature
-specs remain unimplemented. Catalog and credential results and quality gates
-appear in [bootstrap](../docs/bootstrap.md).
-Read [docs/architecture.md](../docs/architecture.md) for binding decisions and
-[docs/bootstrap.md](../docs/bootstrap.md) for implemented foundations/reuse.
-[SPEC-001–009 handoff](../docs/evidence/spec-001-009-readiness.md) records reviewed
-protocol/API contracts and literal fixtures. SPEC-010's catalog snapshot is
-tracked separately in `tests/fixtures/spec_010/catalog.tsv`. SPEC-008 follows the approved policy:
-trust wow_srp, document/accept dependency panics, and test our adaptation rather
-than upstream crypto/RNG.
+## Documentation authority
+
+Use each document for one kind of protocol fact:
+
+- [architecture.md](../docs/architecture.md) is authoritative for enduring crate boundaries and design decisions.
+- [PLAN.md](PLAN.md) is authoritative for feature ownership and implementation order.
+- [COVERAGE.md](COVERAGE.md) is authoritative for each opcode/message-direction row and its current disposition.
+- Numbered specs are the wire contracts for their feature; completed specs under `implemented/` preserve the reviewed contract and evidence.
+- [tests/fixtures/README.md](../tests/fixtures/README.md) defines byte-evidence conventions; feature fixture dossiers record bytes, provenance and expected observations.
+- [docs/bootstrap.md](../docs/bootstrap.md) records implemented foundations, local verification results and unavailable infrastructure.
+- Rustdoc documents the consumer-facing Rust API. It complements, but does not replace, the spec's wire contract and evidence.
+
+This file describes navigation and lifecycle, not a second status ledger. The
+root README is a project overview; avoid copying rolling spec counts or per-row
+status into it. Use the documents above for current facts.
+
+The [SPEC-001–009 research handoff](../docs/evidence/spec-001-009-readiness.md)
+records reviewed contracts and fixtures. SPEC-010's catalog snapshot is tracked
+separately in `tests/fixtures/spec_010/catalog.tsv`. Follow the approved SPEC-008
+policy: trust wow_srp, document and accept its known panics, and test our
+adaptation rather than upstream crypto or RNG.
+
 Later specs are planning contracts with explicit evidence obligations;
 source-layout candidates are not proof of compatibility. Distinguish missing
 reference layouts from reviewed `catalog-only / nonblocking` dispositions using

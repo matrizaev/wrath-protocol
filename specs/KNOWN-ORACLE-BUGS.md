@@ -396,8 +396,28 @@ remaining update branches still need their separate review.
 
 ## ORACLE-021: Monster movement defects fixed in the reference
 
-Owner: [SPEC-021](SPEC-021-monster-and-spline-movement.md).
-Reference status: corrected in `c649e09477`; local codec status: unimplemented.
+Owner: [SPEC-021](implemented/SPEC-021-monster-and-spline-movement.md).
+Local codecs/regressions implemented in `tests/spec_021.rs`; `make check` passes.
+Reference `c649e09477` fixes older monster defects but still has count-zero path,
+02C9 outer-GUID and031A GUID-packing discrepancies. [Final source/native contracts](../tests/fixtures/spec_021/contracts.md)
+and [literal/endpoint review](../tests/fixtures/spec_021/native-review.md) record corrections.
+
+-02C9 `CMSG_MOVE_SPLINE_DONE`: gtker omits outer packed mover GUID in declaration,
+reader/writer/size. Native71F229→71EFAC→7164B0→4F4ED0 then71F257, and AC
+TaxiHandler.cpp204..216 agree on packed GUID + MovementInfo + u32 spline counter.
+Regression `spline_done_outer_packed_guid_then_all_130_nested_shapes_then_counter_regression`;
+fixture base `S021-02C9-CS`,35..101 canonical bytes.
+-031A `SMSG_SPLINE_MOVE_ROOT`: gtker declares full GUID8; native741C3F→76DC20
+and AC Unit.cpp14514..14516 use packed GUID1..9. Regression
+`root_is_packed_pitch_native_admitted_and_sync_float_precedes_guid`, fixture
+`S021-031A-SC`, sparse `05 11 33` and zero/full masks.
+-045E native/AC body admitted; gtker lacks declaration. Packed GUID + f32,
+`MM-PITCH-RATE`; no guessed counter or application rate validation.
+-Zero counts in either mode require one full vector; pinned helper's empty path
+branch is not native-correct. `MM-LINEAR-ZERO` and `MM-CATMULL-ZERO-NATIVE-READ`
+are independently read/written, with missing-vector/trailing/count regressions.
+
+Older defects and required contracts (now exercised locally):
 
 | Previous defect | Required local contract / regression |
 | --- | --- |
@@ -449,8 +469,8 @@ validates `args.path.size() > 1`; CatmullRom storage is `path_size + 2` points
 `point_count - 3`, so normal output counts are at least one and two respectively.
 The unresolved no-node fixture was derived from the low-level writer formula but
 is unreachable through validated Launch and is not a normal AC packet shape.
-No native server-side writer is claimed. This does not resolve SPEC-018's
-fall-time/jump-order dispute or SPEC-021's pitch-rate slot.
+No native server-side writer is claimed. SPEC-018 separately resolved integer fall-time/physical jump slots; its trig
+labels remain unknown. SPEC-021's pitch-rate slot is admitted by native/AC above.
 
 ### Independent monster-move body fixtures
 

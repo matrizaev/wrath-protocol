@@ -6,6 +6,8 @@ pub mod authentication;
 pub mod character;
 /// World login/logout, ping/pong, keep-alive, movie and time-sync bodies.
 pub mod liveness;
+/// Monster/transport paths and spline speed, state and completion bodies.
+pub mod monster_movement;
 /// Reviewed movement controls and explicitly assigned metadata requests.
 pub mod movement_control;
 /// Player movement events with reviewed mover GUID and shared movement state.

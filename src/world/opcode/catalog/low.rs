@@ -336,7 +336,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
         BOTH_UNREVIEWED,
         DIRECTION_REVIEW,
     ),
-    OpcodeInfo::native(0x00DD, "SMSG_MONSTER_MOVE", S2C, LAYOUT),
+    OpcodeInfo::implemented(0x00DD, "SMSG_MONSTER_MOVE", S2C, CORRECTION),
     OpcodeInfo::implemented(0x00DE, "SMSG_MOVE_WATER_WALK", S2C, LAYOUT),
     OpcodeInfo::implemented(0x00DF, "SMSG_MOVE_LAND_WALK", S2C, LAYOUT),
     OpcodeInfo::implemented(0x00E0, "CMSG_MOVE_CHARM_PORT_CHEAT", C2S, CORRECTION),
