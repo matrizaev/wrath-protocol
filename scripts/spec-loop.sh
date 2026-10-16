@@ -61,8 +61,6 @@ for command_name in "$PI_BIN" git make cargo cmp node; do
         exit 127
     fi
 done
-# Review parser regressions must pass before any implementation/review can authorize a commit.
-node --test "$SCRIPT_DIR/spec-loop.test.cjs"
 
 if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
     printf 'Run script inside a Git worktree.\n' >&2

@@ -46,13 +46,13 @@ node --test scripts/spec-loop.test.cjs
 bash -n scripts/spec-loop.sh
 ```
 
-Script runs these Node regressions at startup before implementation/review or
-any guarded commit path. Tests replay JSONL through the actual `run_pi` pipeline
-with a zero-exit fake Pi, without credentials or Git writes. Cases cover partial
-and stale approvals on error/abort/token truncation, aborted settlement, missing
-settlement/model, late failures, repeated messages, empty/tool-call turns,
-nonzero process exits, and successful implementation/review markers. These
-script-specific checks supplement crate `make check`; they do not invoke commits.
+These Node regressions are opt-in and are not run by `spec-loop.sh`. They replay
+JSONL through the actual `run_pi` pipeline with a zero-exit fake Pi, without
+credentials or Git writes. Cases cover partial and stale approvals on
+error/abort/token truncation, aborted settlement, missing settlement/model,
+late failures, repeated messages, empty/tool-call turns, nonzero process exits,
+and successful implementation/review markers. These script-specific checks
+supplement crate `make check`; they do not invoke commits.
 
 ## State transitions
 
