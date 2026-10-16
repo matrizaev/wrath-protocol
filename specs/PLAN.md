@@ -1,11 +1,12 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-017 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-018 are implemented and archived.
 SPEC-069 is also implemented under its explicit approved out-of-order exception.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
 nonblocking disposition. SPEC-017 covers25 admitted opcode rows /26 bodies and
-eight reviewed catalog-only / nonblocking rows. SPEC-018–068 remain
+eight reviewed catalog-only / nonblocking rows. SPEC-018 adds shared movement
+information without opcode ownership. SPEC-019–068 remain
 **unimplemented**. Specs describe the full work
 queue; creating them does not authorize parallel/out-of-order codecs.
 
@@ -56,7 +57,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-015](implemented/SPEC-015-character-screen.md) | Character enumeration and character services | 25 | 0 | 0 | implemented |
 | [SPEC-016](implemented/SPEC-016-world-login-logout-and-liveness.md) | World login/logout and liveness | 15 | 0 | 0 | implemented: 14 codecs; BOOTME reviewed catalog-only/nonblocking |
 | [SPEC-017](implemented/SPEC-017-queries-and-template-responses.md) | Queries and template responses | 33 | 0 | 9 | implemented:25 admitted rows /26 bodies;8 reviewed catalog-only nonblocking |
-| [SPEC-018](SPEC-018-movement-info.md) | Shared Wrath movement information | 0 | 0 | 0 | unimplemented |
+| [SPEC-018](implemented/SPEC-018-movement-info.md) | Shared Wrath movement information | 0 | 0 | 0 | implemented |
 | [SPEC-019](SPEC-019-player-movement.md) | Player movement messages | 24 | 0 | 1 | unimplemented |
 | [SPEC-020](SPEC-020-movement-control-and-acknowledgements.md) | Movement controls and acknowledgements | 98 | 0 | 32 | unimplemented |
 | [SPEC-021](SPEC-021-monster-and-spline-movement.md) | Monster and spline movement | 29 | 0 | 1 | unimplemented |

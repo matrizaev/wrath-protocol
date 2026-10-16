@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-018](SPEC-018-movement-info.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-018](implemented/SPEC-018-movement-info.md). Numeric implementation order still applies.
 
 ## Goal
 

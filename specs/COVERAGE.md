@@ -27,14 +27,22 @@ receiver definitions, including methods whose body has no literal opcode token.
   realm lists, and SPEC-006 transfer messages have public codecs and byte tests.
   SPEC-007 adds static directional framing/dispatch across all16 admitted pairs;
   SPEC-008 adds SRP adapters without packet ownership; SPEC-009 adds shared wire
-  primitives without packet ownership. SPEC-001–016 are implemented and archived;
+  primitives without packet ownership. SPEC-001–018 are implemented and archived;
   SPEC-010 owns static catalog/direction metadata, SPEC-011/012 add plaintext
   framing and header crypto, SPEC-013 adds outer envelopes, and SPEC-014 adds
   typed authentication/addon payload codecs. SPEC-015 adds 22 character-screen
   bodies; SPEC-016 adds 14 liveness bodies and a reviewed BOOTME catalog-only
-  disposition. Later numbered features (apart from the approved SPEC-069 slice)
+  disposition. SPEC-017 adds25 admitted query/inspect opcode rows and eight
+  reviewed catalog-only/nonblocking dispositions. Features after SPEC-018
+  (apart from the approved SPEC-069 slice)
   remain **unimplemented** at the complete typed payload-codec layer. `gt-layout` means research
   material exists, not that bytes, direction or tests have been verified.
+- SPEC-018 shared `world::movement::info` is implemented and archived, with
+  zero opcode rows owned. Both-direction shared-record encode/decode, raw u32
+  fall time, physical jump A/B slots,130 literal shapes and eight public tests
+  are recorded in [archived spec](implemented/SPEC-018-movement-info.md).
+  Movement message opcodes remain with SPEC-019 onward, not codec-supported
+  merely because their nested record exists.
 - `world::opcode` contains the checked 1,310-slot catalog, aliases, sentinels,
   excluded TC9 extensions, and unresolved/disputed direction metadata. `unimplemented`
   means an admitted payload codec has not landed. `reviewed catalog-only / nonblocking`

@@ -6,5 +6,7 @@ pub mod envelope;
 pub mod framing;
 /// Typed world message payload codecs.
 pub mod messages;
+/// Shared movement wire structures.
+pub mod movement;
 /// World opcode catalog and direction metadata.
 pub mod opcode;

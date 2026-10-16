@@ -37,12 +37,14 @@ wow_srp-backed login adapters without owning packet codecs; SPEC-009 adds
 shared, publicly tested wire primitives. SPEC-010 adds the static world opcode
 catalog and preserves unresolved direction evidence; SPEC-011 adds world framing,
 SPEC-012 adds header crypto, SPEC-013 adds bounded zlib/envelope codecs, and
-SPEC-014 adds typed world authentication/addon payloads; SPEC-001–016 are archived.
+SPEC-014 adds typed world authentication/addon payloads; SPEC-001–018 are archived.
 SPEC-015 adds per-message character-screen codecs with independent fixtures and
 passing local quality gates. SPEC-016 adds 14 reviewed liveness/login/logout
 body codecs; native endpoint review closes BOOTME as catalog-only/nonblocking,
-not codec-supported. SPEC-017 is next. Typed nested update/movement payloads
-remain owned by later specs. Local gate results appear in `docs/bootstrap.md`.
+not codec-supported. SPEC-017 adds query/template and inspect bodies;
+SPEC-018 adds shared movement information with raw integer fall time and ordered
+jump slots A/B. SPEC-019 is next. Movement packets and typed object-update
+payloads remain owned by later specs. Local gate results appear in `docs/bootstrap.md`.
 See [`docs/bootstrap.md`](docs/bootstrap.md) for reuse/status and
 [`docs/migration.md`](docs/migration.md) for Rustshire-owned migration adapters.
 [SPEC-001–009 research handoff](docs/evidence/spec-001-009-readiness.md) records

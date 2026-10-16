@@ -105,6 +105,69 @@ Binana profile `3.3.5a-windows-386`; radare2 5.5.0.
   slots sine then cosine. It corroborates AC naming but is not original-client
   evidence. Do not use majority vote against wow_messages as native proof.
 
+## Implemented independent fixture matrix
+
+[shapes.tsv](shapes.tsv) freezes130 independently constructed synthetic shared
+records (build12340, both C→S/S→C structure use, no opcode/mover/header).
+No oracle encoder or production codec produced these expected bytes. Each row
+contains ID, literal masks, GUID value, independent transport/time2/pitch/jump/
+spline presence expectations, exact length and literal hex. `tests/spec_018.rs`
+constructs expected public values separately from the decoder and tests every
+strict prefix, forbidden trailing octet and prefix consumed count.
+
+- `S018-MI-T{0,1}I{0,1}P{0..7}J{0,1}S{0,1}`:128 combinations of transport,
+  interpolation, all eight pitch-trigger subsets, falling and spline. High
+  unknown mask bits and opposing forward/backward bits remain set in every row.
+  GUID FE00000000000001 encodes `81 01 fe`; seat FF, time55667788,
+  time2=99AABBCC. Base raw XYZO words are 80000000/7FC12345/7FA54321/FF800000;
+  transport XYZO are 3F800000/C0000000/7FCABCDE/80000000, pitch80000000,
+  fall time01020304, jump40A00000/3E800000/3F400000/40C00000,
+  splineFFC01234. Physical u32 and u16 masks precede timestamp11223344.
+- `S018-MI-ZERO` / `S018-MI-FULL`: all tails, transport GUID0 /8877665544332211,
+  lengths80/88. Minimum record30; pitch adds4, jump16, spline4. High-octet
+  transport adds24, or28 with interpolation. No transport = no time2 bytes.
+- `S018-MI-JUMP-SLOTS`: the two explicitly selected files under `unresolved/`
+  remain semantic-label research cases. Both are accepted as physical A/B
+  layouts with independent write expectations; neither proves a trig label.
+- `S018-MI-NONCANONICAL`: [noncanonical.hex](noncanonical.hex),53 bytes, selects
+  a zero high GUID octet; [canonical.hex](canonical.hex) expects52 output bytes. Nested consumed length53 is not encoded
+  length52. Source contract is shared packed-GUID behavior, not a new layout.
+- `S018-MI-MASK-BOUNDARY`: each of48 physical bits, all-ones masks/scalars,
+  opposing motion, zero minimum record and successive prefix records. More than
+  88 bytes is possible only as trailing input (not an admitted extra branch).
+
+Each ID has `-{READ,WRITE,LENGTH,PREFIX,TRAIL}` checks; boundary/unknown cases
+add `-{BOUNDARY,UNKNOWN}`. There are no wire counts/allocations or scalar
+maximum-plus-one encodings to test. Constructor tests cover missing/extra data
+for every predicate, preserving raw flag context. Seven fixed/property test
+families plus the mask-boundary test total eight passing public tests.
+
+### Implementation-pass native review
+
+Rechecked both actual checkout revisions above, their transport/vector/GUID
+helpers, runtime codec size/presence branches, AC anticheat separation and absent
+MovementInfo runtime tests. Read native cache README and manifest (LLVM18 full
+`.text`, same executable hash/profile pin). Direct full-text call-target searches
+located reader/writer/builders independently of opcode indexes. Reader range
+004F4D40–004F4ECC, writer004F4ED0–004F504A and packed helpers0076DC20–0076DD14
+confirm every conditional in both directions. Integer fall read004F4E74 and
+write004F4FE3 agree with AC. Extra interpolation read clears its in-memory bit at
+004F4E11: local codec intentionally retains original wire bits. GetMoveStatus
+00987140–00987296 and UpdateFallState00988990–00988A1B copy A/B at +44/+48 in
+order; no trig labels claimed. Builder007164B0–00716506 has an opcode-C7 special
+ACK bypass; that packet contract is not this shared record. Outgoing0071EF80
+and0071F0C0 reach send at0071F1C8. Outer conditional ACK/speed/vehicle tails are
+not included or claimed implemented.
+
+Zero owned opcode rows: per-opcode handler/literal disposition matrix is not
+applicable. Native extractor query `MovementInfo --all-literals --max-refs 20`
+reports `Unknown opcode name or number: MovementInfo`; this is a shared structure,
+not absent endpoint evidence. Per-opcode admission remains later-spec work.
+Static review is not capture/execution, and native exact EOF stays unknown.
+Local focused tests, architecture/target tests and full `make check` pass.
+Hosted CI and fuzz infrastructure unavailable; arbitrary/structured properties
+are not fuzz assurance.
+
 ## Frozen decisions and remaining uncertainty
 
 - Fall time is an always-present u32 wire word; expose losslessly, not as f32.
@@ -118,5 +181,5 @@ Binana profile `3.3.5a-windows-386`; radare2 5.5.0.
 - No native exact-EOF rule is established for this nested reader. Local complete
   message codecs still reject trailing bytes under the repository contract.
 
-Owning spec: [SPEC-018](../../../specs/SPEC-018-movement-info.md) ·
+Owning spec: [SPEC-018](../../../specs/implemented/SPEC-018-movement-info.md) ·
 Owning plan: [implementation plan](../../../.codex/spec-018-implementation-plan.md).

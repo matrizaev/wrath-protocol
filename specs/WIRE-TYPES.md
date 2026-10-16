@@ -1001,31 +1001,33 @@ if mask predicate(update_flag; ROTATION):
 
 #### `MovementInfo`
 
-Definition: `wow_message_parser/wowm/world/movement/common_movement_3_3_5.wowm:78–110`.
+Implemented corrected contract: [SPEC-018](implemented/SPEC-018-movement-info.md),
+`world::movement::info`. Reference definition
+`wow_message_parser/wowm/world/movement/common_movement_3_3_5.wowm:78–110`
+is superseded by native physical masks, integer fall time and unnamed jump slots.
 
 ```text
-flags: MovementFlags<u48; mask>
+flags: u32 mask
+extra_flags: u16 mask
 timestamp: u32
-position: Vector4d
-if mask predicate(flags; ON_TRANSPORT_AND_INTERPOLATED_MOVEMENT):
-    transport_info: TransportInfo
+position: Vector4 (F32Bits)
+if flags ON_TRANSPORT:
+    transport_guid: packed Guid
+    transport_position: Vector4 (F32Bits)
     transport_time: u32
-else if mask predicate(flags; ON_TRANSPORT):
-    transport: TransportInfo
-if mask predicate(flags; SWIMMING):
-    pitch1: f32 bits
-else if mask predicate(flags; FLYING):
-    pitch2: f32 bits
-else if mask predicate(flags; ALWAYS_ALLOW_PITCHING):
-    pitch3: f32 bits
-fall_time: f32 bits
-if mask predicate(flags; FALLING):
-    z_speed: f32 bits
-    cos_angle: f32 bits
-    sin_angle: f32 bits
-    xy_speed: f32 bits
-if mask predicate(flags; SPLINE_ELEVATION):
-    spline_elevation: f32 bits
+    seat: raw u8
+    if extra_flags INTERPOLATED_MOVEMENT:
+        transport_time2: u32
+if flags SWIMMING or flags FLYING or extra_flags ALWAYS_ALLOW_PITCHING:
+    pitch: F32Bits (exactly one)
+fall_time: raw u32
+if flags FALLING:
+    z_speed: F32Bits
+    slot_a: F32Bits (no sine/cosine claim)
+    slot_b: F32Bits (no sine/cosine claim)
+    xy_speed: F32Bits
+if flags SPLINE_ELEVATION:
+    spline_elevation: F32Bits
 ```
 
 #### `NpcTextUpdate`

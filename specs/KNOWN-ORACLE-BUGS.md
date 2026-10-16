@@ -245,8 +245,9 @@ normal native UI emits every outfit byte. [Fixture dossier](../tests/fixtures/sp
 
 ## ORACLE-018: MovementInfo fall-time type and jump-slot labels
 
-Owner: [SPEC-018](SPEC-018-movement-info.md). Local codec and regressions are
-not implemented. References: wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`,
+Owner: [SPEC-018](implemented/SPEC-018-movement-info.md). Shared codec and public
+regressions are implemented in `tests/spec_018.rs`: integer fall time/ordered
+slots, four-byte pitch size, all branch combinations and raw mask preservation. References: wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`,
 AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, build-12340 client
 SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
 
@@ -260,9 +261,9 @@ SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
   `MovementInfo::size` overstates that branch by 6 bytes. Generated flag
   `clear_*` helpers use `reverse_bits()` rather than complement masks; do not
   copy them or their value-transform APIs.
-- Middle jump fields disagree by name/order: AC `ReadMovementInfo` and
-  wow_messages' declaration name sine then cosine; generated wow_messages I/O
-  names cosine then sine. Native reader `0x004F4D40` reads four f32 words
+- Middle jump fields disagree by name/order: AC `ReadMovementInfo` names sine
+  then cosine; pinned wow_messages declaration and generated I/O both name
+  cosine then sine. Native reader `0x004F4D40` reads four f32 words
   z/A/B/XY, and outgoing writer `0x004F4ED0` writes same physical order. Native
   `GetMoveStatus` helper `0x00987140` obtains A/B from movement-state offsets
   `+0x70/+0x74`; no inspected native routine names them sine/cosine. Do not
@@ -842,7 +843,9 @@ Remaining concrete source conflicts have saved byte comparisons:
 - [SPEC-029](../tests/fixtures/spec_029/README.md): empty-name resurrection
   is 14 bytes in gtker versus 15/19 in AC; trace string NUL and timer branch.
 
-All remain unresolved evidence, not accepted negative/positive native fixtures.
+SPEC-018's physical slot layout is resolved and implemented with raw A/B names;
+only trigonometric labels remain unknown. Other listed discrepancies retain
+their owning specs' evidence status. None of these synthetic bytes is a capture.
 Independent [SPEC-012 header vectors](../tests/fixtures/spec_012/README.md)
 matched published public wow_srp APIs using random ProofSeeds and known key;
 private fixed-seed constructor is not needed for header ciphertext replay.

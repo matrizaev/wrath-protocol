@@ -309,10 +309,12 @@ Research found issues that must not become local codec behavior:
 - `CMSG_CALENDAR_GET_NUM_PENDING` (`0x0447`) is declared `msg` by gtker, giving
   it both dispatch directions. AzerothCore receives it and sends the distinct
   `SMSG_CALENDAR_SEND_NUM_PENDING`. Do not assume the disputed server direction.
-- gtker movement declarations call `fall_time` an `f32` and order the jump
-  cosine before sine; AzerothCore uses `uint32 fallTime` and writes sine before
-  cosine. SPEC-018 requires an independent native-client resolution and captures
-  with asymmetric jump components, not a blind source-layout transcription.
+- gtker movement declarations call `fall_time` an `f32` and name jump slots
+  cosine before sine; AzerothCore uses `uint32 fallTime` and names sine before
+  cosine. [SPEC-018](implemented/SPEC-018-movement-info.md) resolves native u32
+  fall time and physical z/A/B/XY order through original reader/writer evidence.
+  Implemented codec retains raw slots A/B, not unproved trig names. Independent
+  asymmetric fixtures test bytes; no capture or semantic-label proof is claimed.
 - Realm-list footer0 in gtker versus10 00 in AC is resolved: original native
   reader accepts/preserves raw u16. SPEC-005 imposes no constant, protects footer
   region and retains metadata/float words. [Native evidence](../docs/evidence/login-native-12340.md).
