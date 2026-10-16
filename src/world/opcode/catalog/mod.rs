@@ -8,6 +8,10 @@ mod middle;
 
 const C2S: DirectionEvidence = DirectionEvidence::CLIENT_TO_SERVER;
 const S2C: DirectionEvidence = DirectionEvidence::SERVER_TO_CLIENT;
+const BOTH: DirectionEvidence = DirectionEvidence {
+    client_to_server: DirectionClaim::Catalogued,
+    server_to_client: DirectionClaim::Catalogued,
+};
 const BOTH_UNREVIEWED: DirectionEvidence = DirectionEvidence::BOTH_UNREVIEWED;
 const C2S_UNREVIEWED: DirectionEvidence = DirectionEvidence::CLIENT_TO_SERVER_UNREVIEWED;
 const S2C_UNREVIEWED: DirectionEvidence = DirectionEvidence::SERVER_TO_CLIENT_UNREVIEWED;

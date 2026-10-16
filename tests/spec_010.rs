@@ -56,28 +56,28 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::LayoutCandidate)
             .count(),
-        829
+        822
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CatalogOnly)
             .count(),
-        403
+        394
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::DirectionReviewRequired)
             .count(),
-        70
+        69
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CorrectionRequired)
             .count(),
-        6
+        15
     );
     assert_eq!(
         catalog
@@ -351,6 +351,17 @@ fn catalog_boundary_and_candidate_statuses_are_explicit() {
     let catalog_only = opcode_info(0x0003).unwrap();
     assert_eq!(catalog_only.evidence_status(), EvidenceStatus::CatalogOnly);
     assert_eq!(catalog_only.codec_status(), CodecStatus::Unimplemented);
+
+    // ORACLE-017: implemented native corrections must remain visible even though
+    // pinned wow_messages has declarations for both response opcodes.
+    for opcode in [0x005B, 0x0244] {
+        let corrected = opcode_info(opcode).unwrap();
+        assert_eq!(
+            corrected.evidence_status(),
+            EvidenceStatus::CorrectionRequired
+        );
+        assert_eq!(corrected.codec_status(), CodecStatus::Implemented);
+    }
 
     let both_candidate = opcode_info(0x02B1).unwrap();
     assert_eq!(

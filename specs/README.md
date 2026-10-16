@@ -11,11 +11,16 @@ Every protocol behavior change starts with a numbered spec in this directory.
 - [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md): exact protocol-8/Wrath codec re-exports and 429 non-null receiver method locators.
 - [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md): confirmed corrections, independent regression bodies and unresolved discrepancies. Review before implementing; corrected field tables override faulty source candidates.
 
-**SPEC-001 through SPEC-016 are implemented and archived. SPEC-069 is also
+**SPEC-001 through SPEC-017 are implemented and archived. SPEC-069 is also
 implemented and archived under its explicitly approved out-of-order exception.
 SPEC-016 has 14 admitted message codecs and a reviewed BOOTME catalog-only /
 nonblocking disposition from [native endpoint review](../tests/fixtures/spec_016/native-bootme.md).
-It is archived; SPEC-017 is next in numeric order. SPEC-015's per-message
+It is archived. SPEC-017 implements25 admitted opcode rows /26 query bodies;
+eight additional rows have reviewed catalog-only / nonblocking dispositions in
+[bounded native review](../tests/fixtures/spec_017/native-catalog-review.md).
+[Archived SPEC-017](implemented/SPEC-017-queries-and-template-responses.md)
+records signed item counts, full templates, native19-slot inspect updates,
+independent fixtures and passing local gates. SPEC-018 is next in numeric order. SPEC-015's per-message
 codecs, independent fixtures, focused
 tests, and local quality gates are recorded in
 [its archived spec](implemented/SPEC-015-character-screen.md) and

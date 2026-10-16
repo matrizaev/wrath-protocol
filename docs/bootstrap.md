@@ -4,7 +4,7 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-016 are implemented and archived. SPEC-069 is
+reuse them. SPEC-001 through SPEC-017 are implemented and archived. SPEC-069 is
 also complete under its explicit order exception. Hosted CI and fuzz assurance
 remain unavailable. This page is implementation status, not a new protocol
 feature or order.
@@ -24,14 +24,23 @@ resolves console registration/dispatch, material sender literals and receiver
 registrations, closing that row as reviewed catalog-only/nonblocking. No guessed
 BOOTME body codec or global typed dispatch was added. Public opcode evidence
 `ReviewedCatalogOnly` distinguishes this disposition from mere missing gtker
-layout. SPEC-017 is active; only its UI-time request/reply (04F6/04F7) codecs and
-public exact-byte tests have landed. Remaining 31 opcode rows remain unfinished;
-SPEC-017 is not complete or archived. No later codec is implemented here.
-The independent KEEP_ALIVE frame fixture's size byte order was corrected and
-covered by a named regression. No dependency or shared codec-engine change.
-Local `make check` passes: nightly formatting, all-target/all-feature Clippy,
+layout. SPEC-017 is implemented and archived:25 admitted opcode rows /26
+query bodies, including full item/gameobject/creature templates and native19-slot
+inspect updates. Eight remaining inventory rows are reviewed catalog-only /
+nonblocking, not codec-supported:
+[native endpoint review](../tests/fixtures/spec_017/native-catalog-review.md).
+[Archived spec](../specs/implemented/SPEC-017-queries-and-template-responses.md)
+freezes per-message source/native contracts, signed stat-count and mask decisions,
+missing source paths and independent fixture IDs. ORACLE-017/TEMPLATES/ITEM-INSPECT
+retain corrections; caller gameplay filtering never becomes wire validation.
+SPEC-018 is next; no later codec implemented here.
+Local `make check` passes nightly formatting, all-target/all-feature Clippy,
 all-feature tests/doctests, architecture checks and warning-denied rustdoc.
-Thirteen SPEC-016 tests pass; hosted CI and fuzz assurance remain unavailable.
+SPEC-017 has63 public fixture/property tests (56 query,7 inspect/catalog), plus13
+architecture guards. Shared Writer gains signed-i32 LE append with its first
+item/inspect users; no new dependency, local byte engine or lint exception.
+Catalog metadata and independent snapshot agree with delivered codecs and eight
+reviewed exclusions. Hosted CI and fuzz assurance remain unavailable.
 
 ## Available foundations
 
@@ -58,6 +67,7 @@ Thirteen SPEC-016 tests pass; hosted CI and fuzz assurance remain unavailable.
 | SPEC-014 world authentication/addons | `world::messages::authentication` | Typed challenge, validated auth session with typed compressed addons, result-specific auth response, and contextual addon/banned records; catalog status implemented |
 | SPEC-015 character enumeration and services | `world::messages::character` | 22 admitted per-message codecs, 28 independent synthetic fixtures, passing focused public tests and local quality gates; archived |
 | SPEC-016 world login/logout and liveness | `world::messages::liveness` | 14 reviewed fixed/empty body codecs; BOOTME reviewed catalog-only/nonblocking, with no guessed codec; archived |
+| SPEC-017 query/template bodies | `world::messages::query` |25 admitted opcode rows /26 bodies, full item/gameobject/creature templates,19-slot inspect updates,63 public tests;8 reviewed catalog-only nonblocking rows have no codec |
 | SPEC-069 login account credentials (approved out-of-order slice) | `crypto::login` | Canonical usernames; randomized verifier provisioning; borrowed verifier/salt and fixed challenge parameter observations |
 
 SPEC-013 compression/envelope implementation is complete at envelope layer.
@@ -222,8 +232,9 @@ SPEC-009 public primitive tests, 8 SPEC-010 public catalog tests, 12 SPEC-011
 public framing tests, 11 SPEC-012 public header-crypto/framing tests, 10 SPEC-013
 public zlib/envelope tests, 17 SPEC-014 public auth/addon tests, 10 SPEC-069
 public credential API tests, and 15 SPEC-015 public character-screen fixture/property
-tests, plus 13 SPEC-016 liveness/native-disposition tests. SPEC-001–016 and
-SPEC-069 are archived. SPEC-013 local gate results are
+tests, plus 13 SPEC-016 liveness/native-disposition tests. SPEC-001–017 and
+SPEC-069 are archived. SPEC-017 adds63 public query/inspect/catalog tests; its
+full source/native and fixture record is in archived spec. SPEC-013 local gate results are
 recorded below; SPEC-014 and SPEC-015 `make check` pass locally. SPEC-069 tests
 cover canonicalization, credential validation, storage byte transfer, challenge
 parameters, repeated role exchanges, failure mapping, redacted diagnostics, and

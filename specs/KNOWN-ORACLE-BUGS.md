@@ -501,6 +501,151 @@ S→C evidence plus an unreviewed C→S candidate, with codec unimplemented. No
 native execution or trailer-rejection claim is made. Full comparison and fixture derivation:
 [tracked dossier](../tests/fixtures/spec_022/README.md).
 
+## ORACLE-017: Query reply conditional tails
+
+Owner: [SPEC-017](implemented/SPEC-017-queries-and-template-responses.md). Pins unchanged:
+wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`, AC
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`. Public regressions implemented.
+
+- Wrath `msg_corpse_query_server.wowm` and generated codec put unknown u32
+  outside found branch, wrongly requiring five-byte missing response. AC
+  `QueryHandler.cpp::HandleCorpseQueryOpcode` emits zero alone. Original
+  build-12340 `005266F2..00526741` tests result zero before all six words;
+  zero jumps to `00526787`, returning without a final read. Native nonzero
+  octets all select 25-byte found form. Named regression
+  `corpse_query_missing_has_no_unconditional_unknown_word`, fixtures
+  `S017-0216-SC-{MISSING,FOUND}-*` prove corrected lengths and raw preservation.
+- `smsg_name_query_response.wowm` forces result zero and its generated reader
+  always parses strings, omitting native nonzero-result forms. It also treats
+  declined selector as closed 0/1. AC `NameQueryResponse::Write` returns after
+  any nonzero result and appends five strings after any nonzero declined octet.
+  Original `ReceiveName` `006357FD..00635960` confirms packed GUID, those
+  branches and exact five-string loop. Regressions
+  `name_response_nonzero_results_stop_after_packed_guid` and
+  `name_response_declined_nonzero_reads_exactly_five_raw_strings` exhaust all
+  octets with independent `S017-0051-SC-{MISSING,PRESENT,DECLINED}-*` literals.
+  Raw catalog octets/strings are preserved; reference UTF-8, catalog closure
+  and generated length cap are not native validity.
+
+- `SMSG_PAGE_TEXT_QUERY_RESPONSE` (`005B`):
+  `queries/smsg_page_text_query_response.wowm` and shared
+  `smsg_page_text_query_response_vanilla_tbc_wrath.rs::{read_inner,write_into_vec,size}`
+  require an unconditional CString/u32 tail and reject four-byte replies.
+  Original `ReceivePageText` `006352A0..006352B9` selects single-item mode;
+  `PageTextCache_C__AddItems` `0067E5A3..0067E634` tests key bit31 and
+  skips unpack for marked keys. Ordinary keys invoke `0098E4D0..0098E519`
+  for CString + u32. AC `QueryHandler.cpp::HandlePageTextQueryOpcode:361–396`
+  emits ordinary-key text/next-page fields even on lookup failure (policy
+  text), so does not exercise the marked branch. Supplemental TrinityCore
+  `92127cd6252edb96fbfa36540db0eba17d0031fa`,
+  `QueryPackets.cpp::QueryPageTextResponse::Write:90–106`, independently emits
+  only the marked u32 when missing. Correct body lengths: four missing,
+  nine plus raw text bytes present. Regression
+  `page_text_high_bit_missing_and_present_empty_regression`, independent
+  `S017-005B-SC-{MISSING,EMPTY-PRESENT}-{READ,WRITE,LENGTH,PREFIX,TRAIL}`
+  (`34 12 00 80` / `34 12 00 00 00 78 56 34 12`). No reference
+  264-byte cap, UTF-8 restriction or AC policy string becomes wire validity.
+- `SMSG_ITEM_TEXT_QUERY_RESPONSE` (`0244`):
+  `queries/smsg_item_text_query_response.wowm:9–24` and Wrath
+  `smsg_item_text_query_response.rs::{read_inner,write_into_vec,size}` close
+  result over zero/one and cannot preserve other nonzero octets. Original
+  `ReceiveItemText` `00635A40..00635AA9` reads result at `00635A5E`, then
+  `00635A63..00635A67` branches on zero/nonzero: every nonzero returns
+  without more reads; zero reads full GUID and CString at `00635A6F/00635A82`.
+  AC `ItemHandler.cpp::HandleItemTextQuery:1461–1481` exercises zero/one only;
+  no AC sender agreement for 2..255 claimed. Preserve all nonzero result
+  octets in one-byte no-tail form; zero requires ten plus raw text bytes.
+  Regression `item_text_response_result_branch_raw_strings_and_all_nonzero_results`
+  exhausts 1..255, independently encodes each octet and rejects appended tails.
+  `S017-0244-SC-{PRESENT,MISSING}-*` retain independent 11/one-byte literals;
+  present empty/raw/8001-byte text tests reject reference UTF-8/265-byte caps
+  as native rules. Native destination capacity is not a wire limit.
+
+Both corrections are implemented, not outstanding local work. Catalog evidence
+stays `CorrectionRequired` to identify incompatibility in pinned reference;
+codec status stays `Implemented`. Public catalog regression and independent
+snapshot track both rows (822 layout candidates, 15 corrections).
+
+Exact native identity, helpers, function ranges, reference test applicability
+and fixture derivation are in owning spec and
+[fixture dossier](../tests/fixtures/spec_017/README.md). No capture, fuzz or
+native exact-EOF assurance claimed.
+
+## ORACLE-017-TEMPLATES: Query template width and presence defects
+
+Owner: [SPEC-017](implemented/SPEC-017-queries-and-template-responses.md).
+Pinned wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6` remains
+defective; local corrected codecs and named public regressions implemented.
+Pinned AC `015976f5298ad374c4e6f8a8d22665946cb4ec32` operational writers
+and original build-12340 receiver establish corrections:
+
+- `SMSG_GAMEOBJECT_QUERY_RESPONSE` uses **24** data words, not six.
+  AC `QueryHandler.cpp::HandleGameObjectQueryOpcode`,
+  `SharedDefines.h::MAX_GAMEOBJECT_DATA`; native unpack loop
+  `0098D841..0098D857` and writer loop `0098D6F2..0098D711`.
+  Regression `gameobject_response_has_twenty_four_data_words_and_full_wrath_tail`,
+  independent `S017-005F-SC-PRESENT` (150 bytes).
+- `SMSG_CREATURE_QUERY_RESPONSE` family stays u32. Generated reader narrows
+  to u8/closed enum. Native `0098D5CB..0098D5D1` reads full word; AC writes
+  uint32. Regression `creature_response_preserves_family_word_leader_octet_and_final_movement`,
+  `S017-0061-SC-PRESENT` (93 bytes, family 89ABCDEF).
+- `SMSG_ITEM_NAME_QUERY_RESPONSE` inventory type is **u32**, not u8.
+  AC `ItemHandler.cpp::HandleItemNameQueryOpcode`, native unpack
+  `0098D8F8..0098D8FE` and writer `0098D8A4..0098D8AA` agree.
+  Regression `item_name_response_inventory_is_u32_not_u8`, independent
+  `S017-02C5-SC-PRESENT` (11 bytes, inventory 89ABCDEF).
+- All three select missing solely by key bit31: marked key is exactly four
+  bytes; ordinary key requires full tail. Reference's template readers use
+  remaining body size, and item-name codec requires a universal tail.
+  Native single-item callbacks and AddItems branch ranges in owning spec
+  resolve selector. AC emits marked missing creature/gameobject responses;
+  no exercised missing item-name sender is claimed. Regression
+  `template_response_high_bit_not_remaining_length_selects_missing`,
+  `S017-{005F,0061,02C5}-SC-MISSING`.
+
+Raw names, leader octet, catalog/flag words and float payloads survive.
+Generated UTF-8 checks/caps and client destination-buffer sizes do not become
+wire restrictions. Complete local decoding rejects tails; original native EOF
+policy remains unknown. [Fixture dossier](../tests/fixtures/spec_017/README.md)
+records independent synthetic provenance, not captures or fuzz assurance.
+
+## ORACLE-017-ITEM-INSPECT: Signed counts and fixed inspect slots
+
+Owner: [archived SPEC-017](implemented/SPEC-017-queries-and-template-responses.md).
+Public codecs and regressions implemented. Same mandatory pins and native image
+identity as above; complete contracts and missing source paths recorded in spec.
+
+- 0058 reference infers presence by remaining length, narrows full-width class/
+  quality/inventory/level/skill/faction/school/trigger/link words, assumes UTF-8
+  and allocates unsigned stat count before feasibility. Original unpacker
+  `0098D910..0098DDA7` uses key-selected full template and signed count predicate
+  (`0098DAB3..0098DAE3`); native cache packer `0098DEFE..0098DF44` agrees.
+  Nonpositive counts select zero records; positive selects exactly N eight-byte
+  records. AC normal nonnegative counts agree; no exercised negative sender
+  claimed. Preserve raw nonpositive count and catalogs; no ten-record wire cap.
+  `item_template_signed_nonpositive_stat_counts_skip_records`,
+  `item_template_count_feasibility_includes_suffix_before_reservation`,
+  `item_template_full_wrath_tail_and_full_width_catalog_regression`,
+  `item_template_missing_is_key_selected_not_length_selected` exercise independent
+  `S017-0058-SC-{MISSING,PRESENT,ZERO,NEGATIVE}-*` and checked8*N+313 suffix.
+- 0115 has no matching Wrath gtker/AC body. Vanilla SMSG_INSPECT full-GUID alias
+  is inapplicable. Supplemental WPP `ReadInspectPart` loops32 slots; original
+  `006CDF30..006CE067` loops exactly19. High13 outer bits select no records
+  in native receiver and are retained; do not adopt higher-slot bodies. Local
+  GUID mismatch/null-cache exits are discard policy, not valid short packets.
+  Preserve signed item words instead of native's application-level negation.
+  Independent `S017-0115-SC-{EMPTY,SPARSE,FULL,HIGH-MASK}-*` and public
+  `inspect_high_outer_bits_do_not_select_nonexistent_slots`,
+  `inspect_sparse_slots_and_high_enchantment_bit_exact_bytes`,
+  `inspect_all_slots_and_all_submask_bits_independent_maximum_fixture`,
+  `inspect_selected_zero_guid_octets_canonicalize_without_losing_mask_bits`
+  cover masks0/18/31, enchantments0/15/present zero, all19 slots, full16 submask,
+  raw words and packed GUID canonicalization. No original server/capture claim.
+
+Receiver-established syntax resolves these predicates; unknown native EOF
+policy remains distinct from complete local trailing-byte rejection. Fuzz
+infrastructure unavailable; property tests are not fuzz assurance.
+
 ## ORACLE-050: Reputation list namespace and width defect
 
 Owner: [SPEC-050](SPEC-050-progression-and-reputation.md).

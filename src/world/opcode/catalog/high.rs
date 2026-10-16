@@ -2,7 +2,7 @@
 
 use super::{
     BOTH_UNREVIEWED, C2S, C2S_UNREVIEWED, CALENDAR, CATALOG_ONLY, DIRECTION_DISPUTED,
-    DIRECTION_REVIEW, LAYOUT, OpcodeInfo, S2C, S2C_UNREVIEWED, UNRESOLVED,
+    DIRECTION_REVIEW, LAYOUT, OpcodeInfo, REVIEWED_CATALOG_ONLY, S2C, S2C_UNREVIEWED, UNRESOLVED,
 };
 
 pub(super) static ENTRIES: &[OpcodeInfo] = &[
@@ -534,8 +534,13 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     ),
     OpcodeInfo::native(0x049E, "SMSG_CRITERIA_DELETED", S2C, LAYOUT),
     OpcodeInfo::native(0x049F, "SMSG_ACHIEVEMENT_DELETED", S2C, LAYOUT),
-    OpcodeInfo::native(0x04A0, "CMSG_SERVER_INFO_QUERY", C2S, CATALOG_ONLY),
-    OpcodeInfo::native(0x04A1, "SMSG_SERVER_INFO_RESPONSE", S2C, CATALOG_ONLY),
+    OpcodeInfo::native(0x04A0, "CMSG_SERVER_INFO_QUERY", C2S, REVIEWED_CATALOG_ONLY),
+    OpcodeInfo::native(
+        0x04A1,
+        "SMSG_SERVER_INFO_RESPONSE",
+        S2C,
+        REVIEWED_CATALOG_ONLY,
+    ),
     OpcodeInfo::native(0x04A2, "CMSG_CHECK_LOGIN_CRITERIA", C2S, CATALOG_ONLY),
     OpcodeInfo::native(0x04A3, "SMSG_SERVER_BUCK_DATA_START", S2C, CATALOG_ONLY),
     OpcodeInfo::native(0x04A4, "CMSG_SET_BREATH", C2S, CATALOG_ONLY),
@@ -581,8 +586,8 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x04B3, "CMSG_ITEM_REFUND_INFO", C2S, LAYOUT),
     OpcodeInfo::native(0x04B4, "CMSG_ITEM_REFUND", C2S, LAYOUT),
     OpcodeInfo::native(0x04B5, "SMSG_ITEM_REFUND_RESULT", S2C, LAYOUT),
-    OpcodeInfo::native(0x04B6, "CMSG_CORPSE_MAP_POSITION_QUERY", C2S, LAYOUT),
-    OpcodeInfo::native(
+    OpcodeInfo::implemented(0x04B6, "CMSG_CORPSE_MAP_POSITION_QUERY", C2S, LAYOUT),
+    OpcodeInfo::implemented(
         0x04B7,
         "SMSG_CORPSE_MAP_POSITION_QUERY_RESPONSE",
         S2C,
@@ -693,8 +698,8 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x04F1, "SMSG_GMRESPONSE_STATUS_UPDATE", S2C, LAYOUT),
     OpcodeInfo::native(0x04F2, "SMSG_GMRESPONSE_CREATE_TICKET", S2C, CATALOG_ONLY),
     OpcodeInfo::native(0x04F3, "CMSG_GMRESPONSE_CREATE_TICKET", C2S, CATALOG_ONLY),
-    OpcodeInfo::native(0x04F4, "CMSG_SERVERINFO", C2S, CATALOG_ONLY),
-    OpcodeInfo::native(0x04F5, "SMSG_SERVERINFO", S2C, CATALOG_ONLY),
+    OpcodeInfo::native(0x04F4, "CMSG_SERVERINFO", C2S, REVIEWED_CATALOG_ONLY),
+    OpcodeInfo::native(0x04F5, "SMSG_SERVERINFO", S2C, REVIEWED_CATALOG_ONLY),
     OpcodeInfo::implemented(0x04F6, "CMSG_WORLD_STATE_UI_TIMER_UPDATE", C2S, LAYOUT),
     OpcodeInfo::implemented(0x04F7, "SMSG_WORLD_STATE_UI_TIMER_UPDATE", S2C, LAYOUT),
     OpcodeInfo::implemented(0x04F8, "CMSG_CHAR_RACE_CHANGE", C2S, LAYOUT),

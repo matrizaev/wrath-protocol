@@ -1,12 +1,42 @@
 # SPEC-017: Queries and template responses
 
-Status: partially implemented (04F6/04F7 only); feature incomplete.
+Status: implemented. All33 inventory rows resolved: 25 admitted opcode rows,
+26 directional body codecs (0216 has two), eight reviewed catalog-only /
+nonblocking rows without codecs.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility. Only
-04F6/04F7 have public codecs and tests; all other rows remain unimplemented.
+**Final delivery:** `world::messages::query` implements every admitted body,
+including complete item/gameobject/creature templates and native19-slot inspect
+updates. `tests/spec_017.rs` and `tests/spec_017_inspect.rs` cover independent
+literal bytes, lengths, frame/direction metadata, conditional masks/selectors,
+truncation/trailing failures and arbitrary/structured input. Eight exclusions:
+0004/0005/0006/0007/04A0/04A1/04F4/04F5; exact pinned source/native review,
+material literal disambiguation and bounded limitations are in
+[native catalog dossier](../../tests/fixtures/spec_017/native-catalog-review.md).
+These are not codec-supported. No original server binary, captures, native
+exact-EOF guarantee or fuzz assurance claimed. Receiver-established syntax
+resolves0058's signed count and0115's fixed19 slots/high bits; details below.
 
-Prerequisites: [SPEC-009](implemented/SPEC-009-wire-primitives-and-bounds.md), [SPEC-010](implemented/SPEC-010-world-opcode-catalogs.md), [SPEC-011](implemented/SPEC-011-world-framing.md). Numeric implementation order still applies.
+Local `make check` passes: nightly format, warning-denied all-target/all-feature
+Clippy, all tests/doctests including13 architecture guards, warning-denied
+rustdoc. No new dependency or lint exception. Shared `Writer::write_i32_le` is
+introduced with item/inspect signed-word use. Reader/Writer, raw string, GUID
+and float primitives remain single shared implementations. Caller-owned state
+unchanged on returned errors; encode reserves/checks lengths before exposing
+complete output. Hosted CI and fuzz infrastructure remain unavailable.
+
+Review repair: ORACLE-017 now also tracks005B's marked-key/no-tail correction
+and0244's arbitrary nonzero no-tail results, using existing named public
+regressions and independent fixture IDs. Both catalog rows retain `Implemented`
+and now expose `CorrectionRequired` rather than `LayoutCandidate`; independent
+snapshot, public metadata assertions and coverage agree. Aggregate evidence
+counts:822 layout candidates,15 corrections. No body contract changed.
+
+Historical pass records below retain chronology, including superseded candidate
+labels/counts and research questions. Final scope table, item/inspect contracts
+and catalog dossier override those provisional states; they are not outstanding
+gates. Independent fixture dossier records final provenance and test IDs.
+
+Prerequisites: [SPEC-009](SPEC-009-wire-primitives-and-bounds.md), [SPEC-010](SPEC-010-world-opcode-catalogs.md), [SPEC-011](SPEC-011-world-framing.md). Numeric implementation order still applies.
 
 ## Goal
 
@@ -19,37 +49,37 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x0004` | `CMSG_QUERY_OBJECT_POSITION` | C→S | catalog-only |
-| `0x0005` | `SMSG_QUERY_OBJECT_POSITION` | S→C | catalog-only |
-| `0x0006` | `CMSG_QUERY_OBJECT_ROTATION` | C→S | catalog-only |
-| `0x0007` | `SMSG_QUERY_OBJECT_ROTATION` | S→C | catalog-only |
+| `0x0004` | `CMSG_QUERY_OBJECT_POSITION` | C→S | reviewed catalog-only / nonblocking |
+| `0x0005` | `SMSG_QUERY_OBJECT_POSITION` | S→C | reviewed catalog-only / nonblocking |
+| `0x0006` | `CMSG_QUERY_OBJECT_ROTATION` | C→S | reviewed catalog-only / nonblocking |
+| `0x0007` | `SMSG_QUERY_OBJECT_ROTATION` | S→C | reviewed catalog-only / nonblocking |
 | `0x0050` | `CMSG_NAME_QUERY` | C→S | gt-layout |
-| `0x0051` | `SMSG_NAME_QUERY_RESPONSE` | S→C | gt-layout |
+| `0x0051` | `SMSG_NAME_QUERY_RESPONSE` | S→C | native-reviewed, corrected selectors; implemented |
 | `0x0056` | `CMSG_ITEM_QUERY_SINGLE` | C→S | gt-layout |
-| `0x0058` | `SMSG_ITEM_QUERY_SINGLE_RESPONSE` | S→C | gt-layout |
+| `0x0058` | `SMSG_ITEM_QUERY_SINGLE_RESPONSE` | S→C | native-reviewed signed count/full template; implemented |
 | `0x005A` | `CMSG_PAGE_TEXT_QUERY` | C→S | gt-layout |
-| `0x005B` | `SMSG_PAGE_TEXT_QUERY_RESPONSE` | S→C | gt-layout |
+| `0x005B` | `SMSG_PAGE_TEXT_QUERY_RESPONSE` | S→C | native-reviewed; corrected high-bit missing selector; implemented |
 | `0x005E` | `CMSG_GAMEOBJECT_QUERY` | C→S | gt-layout |
-| `0x005F` | `SMSG_GAMEOBJECT_QUERY_RESPONSE` | S→C | gt-layout |
+| `0x005F` | `SMSG_GAMEOBJECT_QUERY_RESPONSE` | S→C | native-reviewed; corrected 24-word data and key selector; implemented |
 | `0x0060` | `CMSG_CREATURE_QUERY` | C→S | gt-layout |
-| `0x0061` | `SMSG_CREATURE_QUERY_RESPONSE` | S→C | gt-layout |
-| `0x0115` | `SMSG_INSPECT_RESULTS_UPDATE` | S→C | catalog-only |
+| `0x0061` | `SMSG_CREATURE_QUERY_RESPONSE` | S→C | native-reviewed; full family word and key selector; implemented |
+| `0x0115` | `SMSG_INSPECT_RESULTS_UPDATE` | S→C | native-reviewed19-slot receiver; implemented |
 | `0x0147` | `SMSG_INSTANCE_LOCK_WARNING_QUERY` | S→C | gt-layout |
 | `0x017F` | `CMSG_NPC_TEXT_QUERY` | C→S | gt-layout |
 | `0x01CE` | `CMSG_QUERY_TIME` | C→S | gt-layout |
 | `0x01CF` | `SMSG_QUERY_TIME_RESPONSE` | S→C | gt-layout |
-| `0x0216` | `MSG_CORPSE_QUERY` | C↔S | gt-layout; MSG review |
+| `0x0216` | `MSG_CORPSE_QUERY` | C↔S | both directions native-reviewed; corrected missing tail; implemented |
 | `0x0243` | `CMSG_ITEM_TEXT_QUERY` | C→S | gt-layout |
-| `0x0244` | `SMSG_ITEM_TEXT_QUERY_RESPONSE` | S→C | gt-layout |
+| `0x0244` | `SMSG_ITEM_TEXT_QUERY_RESPONSE` | S→C | native-reviewed; corrected zero/nonzero result predicate; implemented |
 | `0x02C4` | `CMSG_ITEM_NAME_QUERY` | C→S | gt-layout |
-| `0x02C5` | `SMSG_ITEM_NAME_QUERY_RESPONSE` | S→C | gt-layout |
+| `0x02C5` | `SMSG_ITEM_NAME_QUERY_RESPONSE` | S→C | native-reviewed; corrected u32 inventory and key selector; implemented |
 | `0x02E2` | `CMSG_AREA_SPIRIT_HEALER_QUERY` | C→S | gt-layout |
-| `0x04A0` | `CMSG_SERVER_INFO_QUERY` | C→S | catalog-only |
-| `0x04A1` | `SMSG_SERVER_INFO_RESPONSE` | S→C | catalog-only |
+| `0x04A0` | `CMSG_SERVER_INFO_QUERY` | C→S | reviewed catalog-only / nonblocking |
+| `0x04A1` | `SMSG_SERVER_INFO_RESPONSE` | S→C | reviewed catalog-only / nonblocking |
 | `0x04B6` | `CMSG_CORPSE_MAP_POSITION_QUERY` | C→S | gt-layout |
 | `0x04B7` | `SMSG_CORPSE_MAP_POSITION_QUERY_RESPONSE` | S→C | gt-layout |
-| `0x04F4` | `CMSG_SERVERINFO` | C→S | catalog-only |
-| `0x04F5` | `SMSG_SERVERINFO` | S→C | catalog-only |
+| `0x04F4` | `CMSG_SERVERINFO` | C→S | reviewed catalog-only / nonblocking |
+| `0x04F5` | `SMSG_SERVERINFO` | S→C | reviewed catalog-only / nonblocking |
 | `0x04F6` | `CMSG_WORLD_STATE_UI_TIMER_UPDATE` | C→S | gt-layout |
 | `0x04F7` | `SMSG_WORLD_STATE_UI_TIMER_UPDATE` | S→C | gt-layout |
 
@@ -59,7 +89,7 @@ reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Each response has its own not-found marker or conditional tail. High-bit ID sentinels, packed versus full GUIDs, localized strings, and fixed repeated fields must be field-table facts, not a generic found boolean inferred from object presence.
@@ -75,7 +105,7 @@ or eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
@@ -89,12 +119,527 @@ Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+[COVERAGE.md](../COVERAGE.md); registration status is not a wire-validity rule.
 
 Additional reference locations to inspect, not claimed exhaustive evidence:
 
 - `src/server/game/Handlers/QueryHandler.cpp`
 - `src/server/game/Server/Packets/QueryPackets.cpp`
+
+### Name request closure (0050; partial feature delivery)
+
+Pinned wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`:
+`wow_message_parser/wowm/world/queries/cmsg_name_query.wowm:3–5`
+declares full GUID; `wow_world_messages/src/world/shared/cmsg_name_query_vanilla_tbc_wrath.rs::{read_inner,write_into_vec,size_without_header}`
+reads/writes eight LE bytes and sizes eight. No attached source fixture.
+Pinned AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`:
+`src/server/game/Server/Packets/QueryPackets.cpp::NameQuery::Read`
+reads full `ObjectGuid`; `QueryPackets.h::NameQuery` declares that field;
+`Handlers/QueryHandler.cpp::HandleNameQueryOpcode` uses it for lookup.
+Lookup restrictions are policy, not wire validity.
+
+Original client build-12340 SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`:
+`.text` `0x009CB770..0x009CB791` supplies opcode `0x50` and zero
+GUID flag to `DBCache__NameCache__constructor` (`0x00676270`);
+name-cache constructor `0x00676298..0x006762A7` stores selected opcode
+at `+0x3C` and flag at `+0x44`. `DBCache__NameCache__SendSingleQuery`
+`0x00668CE0..0x00668D93` writes opcode via `0x0047B0A0`, then
+request GUID words via full eight-byte writer `0x0047B100` at
+`0x00668D1C..0x00668D27`, then sends at `0x00668D5C`.
+Flag zero skips optional extra GUID at `0x00668D2C..0x00668D55`.
+Pet-name writer `0x00668FB0` is a distinct cache; name overlaps alone
+cannot assign its opcode to 0050. Extractor `--all-literals` yields 329
+numeric hits (many stack offsets and constants); this positive writer proof
+is not an exhaustive classification of other hits or indirect paths.
+Contract: C→S full LE u64 GUID, exactly eight body bytes. No count,
+selector, nested region or nonzero-ID restriction. Native sender does not
+establish receiver EOF behavior; local complete decoder rejects tails.
+Synthetic, not captured, `S017-0050-CS-FULL-GUID-{READ,WRITE,LENGTH,PREFIX,TRAIL,BOUNDARY}`:
+`08 07 06 05 04 03 02 01`, GUID `0x0102030405060708`.
+Public fixture `tests/fixtures/spec_017/name-request.hex`, test
+`name_query_full_guid_exact_bytes_and_boundaries`; arbitrary and
+structured properties supplement it. No fuzz infrastructure or native
+capture claimed. Other rows remain pending.
+
+### Server-time query closure (01CE/01CF; partial feature delivery)
+
+Pinned wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`:
+`wow_message_parser/wowm/world/queries/cmsg_query_time.wowm:3–7`
+and shared `cmsg_query_time_vanilla_tbc_wrath.rs::{read_inner,write_into_vec,size_without_header}`
+specify an empty request; attached test is Vanilla only. Wrath variant in
+`smsg_query_time_response.wowm:20–28` and shared
+`smsg_query_time_response_tbc_wrath.rs::{read_inner,write_into_vec,size_without_header}`
+read/write/size two LE u32 words (eight bytes); its attached four-byte
+fixture is explicitly Vanilla, not a Wrath fixture. Pinned AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`:
+`Server/Packets/QueryPackets.h::TimeQuery::Read` is empty;
+`QueryPackets.cpp::TimeQueryResponse::Write` appends `ServerTime` then
+`TimeResponse` (two u32), and `Handlers/QueryHandler.cpp::HandleTimeQueryOpcode/SendTimeQueryResponse`
+exercise both paths. Its calculation of the reset interval is application
+policy, not a wire restriction.
+
+Original build-12340 client SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`:
+`CGQuestLog__EnterWorld` `0x005E6FA9..0x005E6FD7` writes opcode 0x01CE
+via u32 store writer `0x0047B0A0`, then calls `ClientServices::Send` without
+body writes. `CGQuestLog__Update` `0x005E6D79..0x005E6D9F` repeats the same
+opcode-only send. `CGQuestLog__InitializeGame` `0x005E7261..0x005E7266`
+registers 0x01CF to `CGQuestLog__OnQueryTimeResponse` `0x005E08A0..0x005E08E0`;
+this reader calls LE-u32 reader `0x0047B3C0` twice before passing the two
+words to `0x005DFF40`. Native reader does not prove exact EOF. Extractor
+`--all-literals` finds eight hits each; other hits (including StaticDBLoadAll
+and quest-log cleanup) have not all been traced, so this is positive endpoint
+proof, not exhaustive negative classification. Body contract: zero-byte C→S
+request; S→C `u32 server_time, u32 time_until_daily_reset` (8 bytes), raw
+words, no selectors or counts. Local complete decoders reject trailing bytes.
+Independent synthetic fixture `S017-01CE-CS-EMPTY-{READ,WRITE,LENGTH,TRAIL}`
+and `S017-01CF-SC-TWO-WORDS-{READ,WRITE,LENGTH,PREFIX,TRAIL,BOUNDARY}`
+(`78 56 34 12 fe dc ba 98`) exercise both directions; not captures.
+
+### Corpse query reviewed contract (0216, both directions)
+
+Pins: wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`;
+AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`; native executable
+SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+Inspected wow_messages `queries/msg_corpse_query_{client,server}.wowm`,
+shared `msg_corpse_query_client_vanilla_tbc_wrath.rs` and Wrath
+`msg_corpse_query_server.rs::{read_inner,write_into_vec,size}`. No applicable
+attached fixture. Request empty. Reference incorrectly places final unknown u32
+outside found branch, requiring five-byte missing reply. AC
+`Handlers/QueryHandler.cpp::HandleCorpseQueryOpcode:226–272` ignores request
+body, emits one-byte zero for missing, otherwise one + map u32 + three float
+words + corpse-map u32 + unknown u32 (25 bytes). Map lookup/entrance substitution
+and unknown zero are sender policy.
+
+Native extractor rerun with exhaustive literal output. Positive request sender
+`CGGameUI__UpdateCorpseLocation` `00524AB3..00524AE1` constructs opcode 0216
+via `0047B0A0` and sends without body writes. Registration `0052B569..0052B56E`
+selects shared `00526530`. Dispatch `00526680..00526697` subtracts 0216;
+byte table `00526F24` first byte is zero and jump table `00526EF0` entry zero
+is `005266F2`. Reader `005266F2..00526741` consumes u8; zero jumps to
+`00526787` without further reads; nonzero reads u32, three float words via
+`00401190..004011BE` (three calls to `0047B440`), then two u32 words.
+Both return paths end without another wire read. This independently resolves
+reference's misplaced final word; native predicate is zero/nonzero, not enum
+membership. Preserve nonzero result octet and raw map/float/unknown words.
+No native exact-EOF claim: local complete decoder rejects tails. No counts,
+allocations or nested variable regions. Empty request; reply exactly 1 or 25.
+Other seven-literal sweep hits are not certified exhaustive endpoint exclusions.
+
+Independent synthetic fixture IDs `S017-0216-CS-EMPTY-*`,
+`S017-0216-SC-MISSING-*` (`00`), `S017-0216-SC-FOUND-*`
+(`01 78 56 34 12 00 00 80 3f 00 00 00 80 01 00 c0 7f ef cd ab 89 40 30 20 10`).
+No captures or fuzz assurance. Test all nonzero octets, every strict prefix,
+trailing data, raw high words, signed zero and NaN payload.
+
+### Item-name request reviewed contract (02C4)
+
+Same source/native pins as above. Inspected `.wowm`
+`queries/cmsg_item_name_query.wowm` and shared
+`cmsg_item_name_query_vanilla_tbc_wrath.rs::{read_inner,write_into_vec,size_without_header}`:
+u32 item then full LE GUID; exactly 12 bytes; no attached test. AC
+`ItemHandler.cpp::HandleItemNameQueryOpcode:1061–1065` reads u32 then skips
+u64, agreeing in widths/order. Content lookup is application policy.
+Native constructor call `009CB6E0..009CB6FC` initializes item-name cache
+`00C5D7A0` with opcode 02C4 and GUID flag one. Constructor
+`00675F08..00675F17` stores opcode at +3C and GUID flag at +44. Its query
+path `0067C469..0067C46C` passes cache to writer `00668AD0..00668B73`;
+`00668AFE/00668B0D` write opcode/item via u32 helper, and flag-selected
+`00668B12..00668B33` writes full GUID via `0047B100` (zero GUID if no
+valid pointer). Send at `00668B3F`. Positive sender resolves C→S, with no
+nonzero/content restriction or counts. Complete decoder rejects tails;
+server-native EOF behavior unknown. Independent synthetic
+`S017-02C4-CS-FIXED-*`: `78 56 34 12 08 07 06 05 04 03 02 01`, 12 bytes.
+
+Additional response research (not implementation permission): registration
+`00635B63..00635B68` selects `006351D0`, which passes single-item flag one
+to `0067C570`. Key reader `0067C5A3..0067C5D2` tests high bit; marked keys
+skip unpack. Ordinary branch calls `0098D8C0` at `0067C68D`; unpack
+`0098D8DE..0098D8FE` reads CString then **u32**, matching AC
+`HandleItemNameQueryOpcode` response writer but contradicting shared reference
+`smsg_item_name_query_response_tbc_wrath.rs`'s **u8** inventory type. A 400-byte
+local name buffer is not an established wire cap. No response codec or high-bit
+sender/capture claim added here. Response branch closure/fixtures remain needed.
+
+### Name reply reviewed contract (0051)
+
+Same pins. Inspected wow_messages `queries/smsg_name_query_response.wowm`
+Wrath declaration and `world/wrath/smsg_name_query_response.rs` read/write/size:
+packed GUID, forced zero result, two CStrings, three octets, 0/1 declined
+selector and five selected strings. Attached fixtures are Vanilla, not Wrath.
+AC `Server/Packets/QueryPackets.{h,cpp}::NameQueryResponse::Write` writes
+packed GUID, raw u8 NameUnknown; any nonzero returns immediately. Zero writes
+two strings, race/sex/class u8, raw u8 Declined, five strings if nonzero.
+`HandleNameQueryOpcode/SendNameQueryResponse` exercise writer. ByteBuffer
+strings append raw bytes + NUL; ObjectGuid packed helper follows presence mask.
+
+Native registration `00635BA4..00635BA6` selects `ReceiveName` `006357D0`.
+`006357FD` reads packed GUID via `0076DC20`; `00635817..00635830` reads
+result octet and separates zero, two, three and other nonzero values. Every
+nonzero branch reaches `006359B4` without further wire reads: results two
+and three have distinct cache effects, not different wire tails. Zero branch
+`006358BD..0063591C` reads two CStrings and race/sex/class/declined u8.
+`00635921..00635960` tests declined against zero; nonzero reads exactly five
+CStrings (loop offset increments 0x40 until 0x140). Cache allocation buffers
+48/256/64 bytes are not native wire limits. Shared reader `0047B480` consumes
+NUL strings; packed GUID `0076DC20..0076DC7F` consumes selected octets.
+No content-catalog, UTF-8 or arbitrary generated 1806-byte cap. Native EOF
+policy unestablished; local complete decoder rejects tails.
+
+Frozen body: packed GUID + nonzero result only (minimum 2), or packed GUID +
+zero + two CStrings + three raw octets + declined selector (minimum 8), then
+five CStrings iff declined nonzero. Preserve nonzero selectors rather than
+normalize. Independent synthetic `S017-0051-SC-{MISSING,PRESENT,DECLINED}-*`
+fixtures include GUID 0x0100000000000008 (`81 08 01`), raw strings and unequal
+selected names. Sparse GUID selected-zero bytes canonicalize as shared Guid.
+No captures/fuzz assurance. Full fixture/error/property matrix required.
+
+### Reviewed response contracts: 02C5, 005F, 0061
+
+Pins: wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`,
+AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, original
+12340 image SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+Extractor rerun uncapped with `--all-literals --max-refs 100000` for all three.
+Native registration 00635B47..00635B68 selects 00635190 (61), 006351B0
+(5F), 006351D0 (2C5). Each callback supplies single-item flag one, so no
+leading item count. AddItems 0067B840 (creature), 0067BEE0 (gameobject),
+0067C570 (item-name) read u32 key; bit31 selects missing, skipping unpack;
+ordinary keys call corresponding unpacker. Missing is exactly four bytes.
+Notification callbacks receive cache key/object, not wire reader. Native
+receiver branches establish this syntax without requiring an independently
+observed server sender for every key. AC emits missing 61/5F; its item-name
+handler emits only present replies. No claim of observed missing 2C5 sender.
+
+02C5: `ItemHandler.cpp::HandleItemNameQueryOpcode:1061–1082` emits u32 key,
+raw CString, **u32** inventory type. Native `0098D8C0..0098D908` agrees;
+`0098D890..0098D8B2` independently writes CString/u32. wow_messages
+`queries/smsg_item_name_query_response.wowm:8–14` and shared
+`smsg_item_name_query_response_tbc_wrath.rs::{read_inner,write_into_vec,size}`
+incorrectly use u8 inventory type, mandatory tail, UTF-8 and 261-byte cap.
+No applicable attached fixture. Frozen present length = 9 + name bytes;
+missing length 4. Preserve raw inventory word, including unknown/high bits.
+All eight literal hits reviewed: 006355EE/00635B63 clear/register; 005383FB
+and 0053842F pass diagnostic line to 005326D0 (varargs forwarding to 0081AC90),
+0054B317/006CCEB7 pass UI-error ID to 005216F0, 005F7A6E is source-line
+argument to free helper 0076E5A0, 009207E1 is allocation source-line argument
+to 008CFDA0 (pool allocator, 008CFDA0..008CFE86), not opcode writers.
+
+005F: AC `QueryHandler.cpp::HandleGameObjectQueryOpcode:166–224` plus
+`SharedDefines.h::MAX_GAMEOBJECT_DATA=24`, GameObjectData.h quest count six.
+Native `GameObjectStats_C__Unpack` 0098D750..0098D886 reads u32 type/display,
+four CStrings, icon/caption/unknown CStrings, **24 u32 data**, one float
+word, six u32 quest items. Loops 0098D841..0098D857 (24) and
+0098D867..0098D87E (6). Native writer 0098D680..0098D746 agrees, including
+24-word loop. wow_messages Wrath declaration and
+`smsg_gameobject_query_response.rs::{read_inner,write_into_vec,size}`
+incorrectly specify six data words and choose presence by remaining size,
+not high key bit; no attached fixture. Frozen present minimum 143 =
+4 key + 8 type/display + 7 NULs + 96 data + 4 float + 24 quests.
+
+0061: AC `QueryHandler.cpp::HandleCreatureQueryOpcode:88–164` and native
+`CreatureStats_C__Unpack` 0098D4C0..0098D67A agree: four name CStrings,
+subname CString, icon CString; u32 flags/type/family/rank, two kill-credit
+u32, four display u32; two float words; raw racial-leader u8; six quest
+u32; movement u32. Native four-name loop 0098D4D4..0098D535; scalar reads
+0098D5B5..0098D63F; six-quest loop 0098D651..0098D667; final word
+0098D669..0098D66F. Native converts nonzero leader locally; preserve wire
+byte. wow_messages Wrath declaration and
+`smsg_creature_query_response.rs::{read_inner,write_into_vec,size}` agree
+on order/counts but truncate family to u8/closed enum and infer presence
+from remaining size. Attached test is explicitly Vanilla, not Wrath.
+Frozen present minimum 87 = 4 key + 6 NULs + 40 scalar/model bytes +
+8 float bytes + 1 leader + 24 quests + 4 movement.
+
+For all three: raw NUL strings, no content-membership, UTF-8 or destination
+buffer cap; checked aggregate sizes, fixed arrays, no wire counts. Local
+complete decoders reject tails; native EOF policy unknown. Independent
+synthetic fixture IDs `S017-{02C5,005F,0061}-SC-{MISSING,PRESENT}-*`,
+including nonzero full template tails, high family/inventory words, unequal
+localized strings and float payloads. Not captures or fuzz assurance.
+
+### Inspect-update receiver contract (0115; continuation decision)
+
+Re-read original `006CDF30..006CE0BB` in full, including both early exits,
+all 19 iterations, every submask bit, final reads and returns. Earlier demand
+for an original server sender is not an independent syntactic ambiguity: native
+receiver fixes low-19 slot selection and **does not** select records for bits
+19..31. Preserve those bits as uninterpreted metadata with no selected records;
+never copy WPP's 32-slot loop. This decision admits receiver-established wire
+syntax, not observed high-bit server output. No native server/capture claimed.
+Exact EOF remains local complete-decoder policy, as for other query replies.
+
+Both mandatory pins inspected: wow_messages has no Wrath 0115 body/codec/test;
+Vanilla `item/smsg_inspect.wowm` and `vanilla/smsg_inspect.rs` are full-GUID
+version-1-only, not applicable. AC `Opcodes.h:307`, `Opcodes.cpp:408` is
+server metadata only; repository-wide body search finds no 0115 writer.
+`MiscHandler.cpp::HandleInspectOpcode` sends 03F4, not 0115. Supplemental
+WPP pin/functions and all eleven native literal classifications remain as
+recorded below; agreement is limited to low-19 nested field order, not high-bit
+semantics. Original receiver overrides WPP's higher-slot interpretation.
+
+Frozen S→C: packed GUID, u32 outer mask; for each set bit 0..18, ascending:
+i32 raw item ID (retain sign, do not negate), u16 enchantment mask, one u16
+per selected bit 0..15 ascending, u16 unknown, packed creator GUID, u32 unknown.
+Native `006CDF70..006CE05C` iterates exactly 19; `006CDFC4..006CDFEC`
+shifts u16 submask through highest set bit; `006CDFEE..006CE04A` reads
+unconditional u16/GUID/u32. No selector changes these terminal fields. Minimum
+body five bytes, each selected slot minimum13 plus two bytes per enchantment
+and packed GUID's nonzero octets. Maximum body 1020 (9+4+19*(4+2+32+2+9+4)).
+GUID mismatch and null cache are application-local discard paths, **not** short
+wire forms. Decode complete structure without application GUID/cache context.
+Masks derive from fixed optional arrays; independent raw high13 bits retained.
+Fixed arrays bound all loops; check minimum selected-slot/enchantment feasibility
+before nested reads. No wire-driven dynamic allocation except final encoding.
+
+Independent synthetic `S017-0115-SC-{EMPTY,SPARSE,FULL,HIGH-MASK}-*` fixtures:
+zero mask, unequal slots0/18, enchantment bits0/15, negative/minimum IDs,
+unknown full words, sparse/full GUIDs, every prefix/trailing byte and canonical
+selected-zero GUID regression. These test reviewed syntax, not captured traffic.
+Earlier provisional sender/high-mask questions below are superseded by this
+explicit receiver-based contract; no catalog-only exclusion for 0115.
+
+### Supplemental literal disambiguation at completion
+
+Same source/native pins; full disassembly hash rechecked as
+`cfb4c98f727135309b699f3a6ac7ffab7e6928a30a3df68b7e3195cf14f23e2a`.
+Earlier unclassified 02E2 literal008F8D1B is allocator source-line input:
+008F8D0C..008F8D2B passes block, file00A97238, line02E2 and zero to
+008CFF30..008CFFE9. Full allocator loop/return does not interpret line as
+opcode; catalog dossier records its callback-argument trace.
+
+0147's other literals:00633DEC belongs to sequential StaticDBLoadAll source
+lines0145/0146/0147/0148 with fixed file pointer00A26E8C, not packet builder;
+0072B594 passes UI error ID to005216F0;007FEE0F forwards local script-signal
+ID to0060BF60..0060BFD4, which resolves unit tokens and passes event/format
+arguments to0081B530..0081B548;00921C95 passes allocator source-line to
+008CFF30 after unlinking a node. None adds0147 wire fields.
+0216's other candidates:00571CA1 allocates mail record via0076E540 with
+source line0216;006C74F4 frees string storage via0076E5A0 with source line;
+006CCA38 sets UI error ID passed by006CCA8A..006CCAD6 to005216F0, not a
+message writer;007DC691 selects script signal0216/0217 via00615020..00615041.
+The latter forwards zero GUID + event ID to Script_SendUniqueSignal006143F0,
+not a packet CDataStore. Positive request/register paths remain as reviewed.
+
+01CF's006346F4 is sequential DB-load source line;005E764B/005E7AD5/
+005E7BD6 call FrameScript_SignalEvent0081B530..0081B548 with01CF as event ID,
+forwarding varargs to0081AC90.00757123 passes it as source-line to GUID/type
+lookup004D4DB0..004D4E01.0073D121 supplies animation-local virtual-method
+argument before duration lookup0082CED0, not opcode word writer.01CE's
+004729E8 is realloc source-line (008D0280..008D02A4);0049E43E is allocation
+source-line (0076E540);005A963F is object lookup source-line (004D4DB0).
+006346E3 is DB source-line.006E5671/006E5D9B use01CE as callback user data
+in object-mirror registration004D5A80..004D5B33/unregistration004D5B40..004D5B9B,
+not transport handler registration. Callback006CDDD0..006CDDEF forwards that
+user data to0081B530 as script event ID. These are not new query bodies.
+No universal whole-program or capture claim follows from literal classification.
+
+### Historical implementation and verification (superseded by final delivery)
+
+Latest continuation implements `query/{item_name_response,gameobject_response,
+creature_response}.rs` from reviewed contracts above: 23 opcode rows / 24
+bodies; 50 focused public tests. Independent present/missing literals, full
+24-word data and six-item tails, unknown full-width family/inventory/type words,
+raw strings/float bits/leader octets, exact lengths/frames/directions, all
+representative prefixes, marked constructors, tails, zero/max keys and
+arbitrary/structured properties. No new dependency, lint exemption or shared
+byte engine. Catalog status/expected snapshot retain corrections. Remaining:
+0004/0005/0006/0007, 0058, 0115, 04A0/04A1/04F4/04F5. No unresolved
+catalog candidate is promoted; no archive or feature-completion claim.
+Local `make check` passes: nightly formatting, warning-denied all-target/
+all-feature Clippy, tests/doctests (including 13 architecture tests), rustdoc.
+Hosted CI and fuzz infrastructure remain unavailable.
+
+Earlier continuation adds `item_name_request.rs` with independent S017-02C4-CS-FIXED fixture,
+all prefixes/trailing data, raw maxima/zero, frame/direction assertions and
+arbitrary/structured properties. Current total: 20 opcode rows, 21 bodies,
+43 public tests. Item-name response remains unimplemented; native u32 inventory
+width correction and marked-key branch findings recorded above, without claiming
+an independently observed high-bit sender.
+
+Continuation adds `name_response.rs`, `corpse_request.rs`, `corpse_response.rs`
+from reviewed tables above. Seven new public fixture/property tests bring
+SPEC-017 to 40 passing tests and 19 implemented opcode rows (20 bodies).
+All 255 nonzero name-result, declined-selector and corpse-result octets are
+tested. Native predicate corrections recorded as ORACLE-017; independent literal
+files, every representative prefix, trailing bytes, packed GUID canonicalization,
+long/raw names, IEEE-754 words and structured/arbitrary inputs are covered.
+Checked five-string minimum feasibility before selected-string allocation;
+aggregate size arithmetic checked before reservation; no caller state changes
+or partial output on returned errors. No dependencies, lint exceptions or
+shared byte-kernel changes. Direction metadata for 0216 now admits both reviewed
+directions. Catalog snapshot and exact aggregate counts updated for corrected
+metadata; no guard weakened. Focused tests, 13 architecture tests and local
+`make check` pass. Hosted CI and decoder fuzz infrastructure remain unavailable.
+
+Earlier partial delivery: eight additional bodies are implemented under `src/world/messages/query/`:
+`item_request.rs`, `gameobject_request.rs`, `creature_request.rs`,
+`npc_text_request.rs`, `item_text_request.rs`, `item_text_response.rs`,
+`corpse_map_request.rs`, `corpse_map_response.rs`. Reviewed tables below
+preceded implementation. Shared checked Reader/Writer, Guid, F32Bits and
+WireCString are reused; no dependency or byte-kernel addition. Fixed arrays
+and bounded raw strings own their representations. Item-text nonzero results
+use NonZeroU8; selected zero always includes GUID and text. All errors leave
+caller input/state unchanged and expose no partial output.
+
+`tests/spec_017.rs` has 33 passing public fixture/property tests; architecture
+has 13 passing tests. `make check` passes locally (nightly format, all-target /
+all-feature Clippy, all-feature tests/doctests, warning-denied rustdoc).
+An initial full run exposed stale catalog codec-status expectations; updated
+both actual metadata and corresponding SPEC-010 fixture to reflect implemented
+bodies, retaining numeric/name/direction/evidence expectations. No test or guard
+was weakened. Hosted CI and fuzz infrastructure remain unavailable.
+
+Earlier-pass remaining rows (superseded by latest continuation):
+0004/0005/0006/0007, 0058, 005F, 0061, 0115, 02C5, 04A0/04A1, 04F4/04F5. No unreviewed
+catalog-only candidate was promoted. 0115 still has its positive native reader
+and unresolved complete-contract obligations documented below.
+
+### Item-template continuation contract (0058)
+
+Continuation rechecked both pinned oracles and full original unpack/pack paths.
+Native receiver is sufficient positive wire evidence; a separate original server
+binary is not required to establish its syntactic signed-count predicate. AC's
+normal nonnegative counts agree; negative counts are native receiver/cache-writer
+representations, not claimed exercised AC output. Preserve signed count <= 0
+with zero stat records; positive count selects exactly that many eight-byte
+records. Do not interpret bit31 as a huge unsigned allocation or impose storage
+capacity ten as wire validity. Native cache packer is not a network sender.
+
+Registration `00635B74..00635B76` selects `ReceiveSingleItem` 006354D0;
+`006354D6..006354DE` passes single-item flag one to 0067CBD0. This skips
+leading count byte. `0067CC03..0067CC1F` reads key/tests bit31;
+marked path `0067CC32..0067CC9D` performs cache/listener updates with no
+unpack; ordinary `0067CCF0..0067CCFE` invokes 0098D910.
+`0098D910..0098DDA7` reads complete template; `0098DDB0..0098E1E7`
+independently packs same order and signed stat loop. No other wire selector.
+Native helpers 0047B3C0/0047B440 consume four bytes; 0047B480 consumes NUL
+strings. Destination capacities 400/1024 and cache-array ten are not wire caps.
+
+Frozen S→C body: u32 key, bit31 => missing/no tail. Otherwise three raw u32
+class/subclass/sound; four raw CStrings; 21 words display through container
+slots in appendix order; i32 stat count; max(count,0) records (u32 kind/i32
+value); two scaling u32; two (F32Bits min/max,u32 school); seven i32 armor/
+resistances; u32 delay/ammo, F32Bits range; five (u32 spell/trigger,i32
+charges/cooldown,u32 category,i32 category cooldown); u32 bonding; CString
+description; 16 words page through totem in appendix order; three (u32
+color/content); u32 socket bonus/gem/disenchant, F32Bits armor modifier,
+u32 duration/limit/holiday. Minimum present 421 bytes; missing four.
+After count, require checked 8*max(count,0) plus minimum 313-byte suffix
+before allocation/iteration. Complete decoder rejects tails; native EOF
+policy unestablished. Unknown catalog words, mask bits and float payloads
+remain raw. AC spell cooldown/content-selection branches all emit same six
+words, so no spell-dependent wire selector exists.
+
+Inspected pinned `smsg_item_query_single_response.wowm:836–922`, Wrath Rust
+`read_inner/write_into_vec/size`, shared.rs itemstat/itemdamagetype/itemspells/
+itemsocket read/write helpers; no applicable attached fixture. Reference
+incorrectly infers presence by remaining length, allocates unsigned stat count
+before feasibility, narrows many catalog words and uses UTF-8 strings. AC
+`ItemHandler.cpp::HandleItemQuerySingleOpcode:389–547` and `ItemTemplate.h`
+field widths confirm normal field order/counts; its reserve 600 and template
+lookup/cooldown policies are not validity rules. Native resolves count conflict.
+Independent synthetic IDs `S017-0058-SC-{MISSING,PRESENT,ZERO,NEGATIVE}-*`;
+present uses unequal two stats, full nonzero nested tails and high catalog
+words. No capture or fuzz claim. This freezes 0058 before implementation.
+
+Earlier research, superseded by signed-count decision above:
+
+Inspected AC `ItemHandler.cpp::HandleItemQuerySingleOpcode:389–547`,
+wow_messages `queries/smsg_item_query_single_response.wowm:836–922` and
+Wrath reader's scalar/count/nested paths, and original
+`ItemStats_C__Unpack` `0098D910..0098DDA7`. Additional discrepancy:
+stat-count word read at `0098DA81..0098DA87` is tested with **signed**
+`jle` at `0098DAB3..0098DAB6`; positive loop uses signed `jl`
+`0098DADD..0098DAE3`. Negative words skip stat records in this reader,
+unlike reference's u32 loop. Local cache writer `0098DEFE..0098DF44`
+writes raw count and uses the same signed condition; it is not a native
+server sender. AC emits u32 count and checks template content elsewhere.
+Do not import a ten-record cap from native storage or assume every high
+count bit selects billions of entries. Native reads full class/subclass/
+sound words, four strings; two damage triples, seven resistances, five
+six-word spell records, description and three sockets/seven final words.
+Signed-count validity and sender applicability still require reconciliation;
+no 0058 fixture or codec admitted here. Preserve this concrete discrepancy
+rather than repeating the earlier generic template-layout candidate.
+
+### Additional reviewed fixed contracts (0056/005E/0060/017F/0243/04B6/04B7)
+
+Pins remain wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`,
+AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, native image
+SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+Reran extractor for all 33 assigned names with `--all-literals --max-refs
+100000`; saved uncapped results locally. Reviewed full `.text` windows below,
+not merely symbol names. These positive endpoints establish fixed contracts;
+remaining literal occurrences and catalog-only rows still need bounded review.
+
+| Opcode/direction | Frozen complete body | Native instructions | Pinned AC operational path |
+| --- | --- | --- | --- |
+| 0056 CS | u32 item ID (4 bytes) | constructor call `009CB710..009CB731` selects 56 and GUID flag zero; `00676038..00676047` stores opcode/flag; `00668B80..00668C29` writes opcode then u32 and skips GUID | `Handlers/ItemHandler.cpp::HandleItemQuerySingleOpcode:389–394` reads u32 |
+| 005E CS | u32 entry, full u64 GUID (12) | `009CB6B0..009CB6CE` selects 5E and flag one; `00675DD8..00675DE7` stores them; `00668A20..00668AC9` writes opcode, u32, full GUID, sends | `QueryHandler.cpp::HandleGameObjectQueryOpcode:166–173` reads u32/full GUID |
+| 0060 CS | u32 entry, full u64 GUID (12) | `009CB680..009CB69E` selects 60 and flag one; `00675CA8..00675CB7` stores them; `00668970..00668A19` writes opcode, u32, full GUID, sends | `QueryHandler.cpp::HandleCreatureQueryOpcode:88–95` reads u32/full GUID |
+| 017F CS | u32 text ID, full u64 GUID (12) | `009CB740..009CB761` selects 17F/flag one; `00676168..00676177` stores them; `00668C30..00668CD9` writes opcode, u32, full GUID, sends | `QueryHandler.cpp::HandleNpcTextQueryOpcode:274–284` reads u32/full GUID |
+| 0243 CS | full u64 item GUID (8) | `009CB890..009CB8B1` selects 243/flag zero; `006769B8..006769C7` stores them; `00669110..006691C0` writes opcode, full GUID, skips extra GUID, sends | `ItemHandler.cpp::HandleItemTextQuery:1461–1464` reads full GUID |
+| 04B6 CS | u32 unknown (4) | `CGGameUI__GetCorpsePosition` `0051F521..0051F550` writes 4B6 then one u32 and sends | `Server/Packets/QueryPackets.cpp::CorpseMapPositionQuery::Read` reads u32 `unk`; handler ignores value |
+| 04B7 SC | four F32Bits in order (16) | registration `0052B745..0052B74A` to shared `00526530`; opcode-minus-413 dispatch (documented above) selects `00526E4A..00526E8B`: three float words via `0047B5F0`, then fourth via `0047B440`; passes all to `00512BD0` | `QueryHandler.cpp::HandleCorpseMapPositionQuery:399–409` writes four floats (zero is policy) |
+
+Native `0047B0A0..0047B0F0` stores four LE bytes and advances by four;
+`0047B100..0047B157` stores two words and advances by eight. GUID-flag
+branches choose zero GUID for absent/tagged pointers; this does not impose
+nonzero validity. Float-array helper `0047B5F0` multiplies count by four;
+there is no wire count here: caller supplies three. No conditional wire tail,
+count or nested allocation in these seven fixed bodies. Local complete decode
+rejects tails; native EOF policy remains unestablished.
+
+Pinned wow_messages `.wowm` declarations in `world/queries/` and Rust
+`read_inner/write_into_vec/size_without_header` agree on these contracts:
+shared `cmsg_item_query_single_tbc_wrath.rs`,
+`cmsg_gameobject_query_vanilla_tbc_wrath.rs`,
+`cmsg_creature_query_vanilla_tbc_wrath.rs`,
+`cmsg_npc_text_query_vanilla_tbc_wrath.rs`; Wrath
+`cmsg_item_text_query.rs`, `cmsg_corpse_map_position_query.rs`,
+`smsg_corpse_map_position_query_response.rs`. No attached fixture exists for
+these applicable declarations. LE helpers/full GUID paths agree with AC
+ObjectGuid and ByteBuffer scalar extraction. No content lookup, float-finiteness,
+zero-constant or sender UI restriction becomes wire validity.
+
+Independent synthetic fixture IDs:
+`S017-{0056,005E,0060,017F,0243,04B6,04B7}-{CS or SC}-FIXED-{READ,WRITE,LENGTH,PREFIX,TRAIL,BOUNDARY}`.
+Bodies: 0056/04B6 `78 56 34 12`; 005E/0060/017F
+`78 56 34 12 08 07 06 05 04 03 02 01`; 0243
+`08 07 06 05 04 03 02 01`; 04B7
+`00 00 80 3f 00 00 00 80 01 00 c0 7f 00 00 80 ff`.
+Last fixture retains negative zero, NaN payload and negative infinity, not
+claims of observed native content. No captures/fuzz assurance claimed.
+
+### Item-text response closure (0244)
+
+Both mandatory pins above inspected: wow_messages
+`queries/smsg_item_text_query_response.wowm:9–24` and Wrath
+`smsg_item_text_query_response.rs::{read_inner,write_into_vec,size}` use
+u8 result, zero => full GUID + CString, one => no tail. No source fixture;
+reference 265-byte maximum/UTF-8 conversion is not native wire validity.
+AC `ItemHandler.cpp::HandleItemTextQuery:1461–1481` emits zero + full GUID
++ string for found item, one alone for missing. ObjectGuid writes u64;
+ByteBuffer string append includes one NUL.
+
+Native registration `00635BFE..00635C03` selects opcode 244 and
+`ReceiveItemText` `00635A40..00635AA9`. It reads u8 via `0047B340` at
+`00635A5E`; `00635A63..00635A67` branches on zero/nonzero. Zero reads full
+u64 via `0047B400` at `00635A6F`, CString via `0047B480` at `00635A82`,
+then calls cache update `0067F680`; nonzero returns without more reads.
+All nonzero result octets therefore have the same no-tail structure; preserve
+the raw octet, rather than falsely rejecting 2..255 or canonicalizing to 1.
+No matching exercised AC sender for 2..255 is claimed. Native 8000-byte
+local destination and reference 265-byte limit are implementation details,
+not admitted wire limits. Original EOF policy remains unknown.
+
+Frozen SC body: zero + full GUID + raw NUL string (minimum 10 bytes),
+or any nonzero result alone (one byte). Independent synthetic fixtures
+`S017-0244-SC-{PRESENT,MISSING}-*`: respectively
+`00 08 07 06 05 04 03 02 01 ff 00` (11 bytes) and `01` (one).
+Present empty text is distinct from missing. Complete decoder rejects tails;
+no content lookup, UTF-8 or item-ownership restriction. No capture claimed.
 
 ### Implementation-pass evidence triage (unresolved; no codec changes)
 
@@ -503,6 +1048,31 @@ fixture matrix; `0x005B` selector closure alone does not approve entire spec.
 
 For `0x04F7`, exhaustive literal crossrefs contain precisely registration `0x0052B765` and shutdown unregistration `0x00529526`, not a sender. Registration passes callback `0x00526530` to `ClientServices::SetMessageHandler`. This callback dispatches through the second switch `0x00526C55..0x00526C6C`. The index is **opcode minus `0x0413`**, not minus `0x0412`: for `0x04F7`, `.text` byte at `0x00527030 + 0xE4` is 7; jump table entry at `0x00527004 + 4*7` targets `0x00526E8C`. The same calculation maps `0x04B7` to `0x00526E4A` and `0x04FA` to `0x00526EB0`; treating the extractor's shared callback as an identical message reader would be wrong. At `0x00526E8C..0x00526EAF`, `0x0050F420..0x0050F445` reads exactly one little-endian u32 via `0x0047B3C0` and passes it to `0x005486E0` (local UI-time offset update). Pinned wow_messages `queries/smsg_world_state_ui_timer_update.wowm` and generated `world/wrath/smsg_world_state_ui_timer_update.rs::{read_inner,write_into_vec,size_without_header}` encode one u32 (four bytes), with no attached source fixture. AC `Server/Packets/MiscPackets.cpp::UITime::Write` (137–142), `MiscPackets.h::UITime` (204–211), and `MiscHandler.cpp::HandleWorldStateUITimerUpdate` write one u32 game-time word. All three support **S→C four-byte u32**; neither original receiver nor AC proves native exact EOF. Independent synthetic fixture candidate `S017-04F7-SC-TIME-READ/WRITE/LENGTH`: `78 56 34 12` (time `0x12345678`, four bytes); `S017-04F6-CS-EMPTY-READ/WRITE/LENGTH`: empty body. These are not captures or implemented tests. Disassembly ranges and the table bytes were checked against the identity-pinned executable, not guessed from Binana labels. This closes these two basic field tables, **not** their required error/property/fixture matrix or the other rows. No production/status change follows.
 
+### Partial implementation: page-text and UI-time request and response
+
+`src/world/messages/query::{CmsgPageTextQuery,SmsgPageTextQueryResponse}`
+implements request `0x005A` as 12 bytes (u32 page key + full GUID), and
+response `0x005B` as marked four-byte missing key or unmarked key + raw CString
++ u32 next key. Constructors reject high-bit keys supplied as unmarked page IDs;
+wire missing key preserves its low 31 bits. A present empty text differs from
+missing. No content-ID validation or UTF-8 restriction applies. Complete decoders
+reject tails; native exact-EOF behavior is unknown. Sources and conflicts:
+pinned wow_messages `.wowm` and shared Rust `read_inner/write_into_vec/size`
+paths plus AC `QueryHandler.cpp::HandlePageTextQueryOpcode` described above;
+original client `0x00668F00..0x00668F74` sends key/full GUID and
+`0x006352A0 → 0x0067E570..0x0067E73C → 0x0098E4D0` branches on
+high-bit key; supplemental TrinityCore `QueryPageTextResponse::Write:98–106`
+ends missing branch after key. AC's missing-page policy text and generated
+264-byte maximum do not become native wire rules. Independent synthetic bytes
+`S017-005A-CS-PAGE-GUID-{READ,WRITE,LENGTH,PREFIX,TRAIL}` and
+`S017-005B-SC-{MISSING,EMPTY-PRESENT}-{READ,WRITE,LENGTH,PREFIX,TRAIL}`
+are saved in `tests/fixtures/spec_017/`; public tests cover them, malformed
+NUL, raw non-UTF8, constructor high-bit rejection and arbitrary/structured
+input. No capture or fuzz assurance claimed. Focused SPEC-017 (8/8), architecture
+(13/13), and local `make check` pass after this addition. Hosted CI and fuzz
+infrastructure remain unavailable. This partial implementation does not close
+0115, other query/template layouts, or the feature.
+
 ### Partial implementation: UI-time request and response
 
 `src/world/messages/query::{CmsgWorldStateUiTimerUpdate,SmsgWorldStateUiTimerUpdate}`
@@ -528,13 +1098,88 @@ Hosted CI and fuzz assurance remain unavailable. No other row was promoted
 by this partial work; feature remains active and MUST NOT be archived or
 declared complete.
 
-Blocking rows (9):
+### Instance lock warning (0147; partial feature delivery)
+
+Pinned wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`:
+`wow_message_parser/wowm/world/queries/smsg_instance_lock_warning_query.wowm:1–7`
+selects 3.3.5 and declares `Milliseconds time; u32 encounter_mask; u8 unknown`.
+`wow_world_messages/src/world/wrath/smsg_instance_lock_warning_query.rs::{read_inner,write_into_vec,size_without_header}`
+reads and writes four-byte LE milliseconds, four-byte LE mask and one octet;
+its `Duration::as_millis() as u32` writer could truncate a caller-supplied
+oversized duration; local codec stores native-width `u32`. No attached source
+test. Pinned AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`:
+`src/server/game/Maps/Map.cpp:2104–2110` constructs `WorldPacket` with
+`SMSG_INSTANCE_LOCK_WARNING_QUERY`, appends uint32(60000), uint32 completed
+encounter mask (or zero), uint8(0), and sends. Nine-byte reserve matches written
+length; timeout and zero byte are sender choices, not wire validity.
+`Opcodes.{h,cpp}:357/458` supply catalog/registration only.
+
+Original build-12340 client SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`
+(LLVM 18.1.3 static disassembly, not packet capture): registration
+`0x006E8BF3..0x006E8C04` maps opcode 0x147 to `OnPlayerEvent`
+`0x006E2E90`. Its switch subtracts `0x112` at `0x006E2F93`, selects byte
+index `0x35` from table `0x006E41F4` (value 2), and jump-table entry 2 at
+`0x006E4190` targets `0x006E38F4`. Branch `0x006E38F4..0x006E3923`
+reads two words via `0x00401170` (which invokes LE-u32 reader
+`0x0047B3C0` at `0x0040117F`), then one octet via `0x00464560`
+(which invokes byte reader `0x0047B340` at `0x0046456C`), then calls
+`0x00513B20` with all three values; no additional byte reads occur in
+this branch. Extractor `--all-literals` lists six hits: registration,
+unregistration at `0x006CE93F`, and four other numeric occurrences
+(`StaticDBLoadAll`, `SetTrackingTarget`, `0x007FEE0F`, `0x00921C95`).
+Those other occurrences have not been exhaustively traced and are not claimed
+unrelated; positive receiver and server writer suffice to establish this
+body but not exhaustive sender discovery. Native reader EOF policy unknown;
+complete decoder rejects tails. No count, selector, or nested region; preserve
+all mask and trailing-octet bits. Synthetic independent fixture
+`S017-0147-SC-RAW-{READ,WRITE,LENGTH,PREFIX,TRAIL,BOUNDARY}`:
+`78 56 34 12 ef cd ab 89 a5` (nine bytes), saved at
+`tests/fixtures/spec_017/instance-lock-warning.hex`, tested via public API.
+This tests raw widths, not a claim that native servers emit chosen values.
+No fuzz infrastructure or capture claimed. Local focused `cargo test --test
+spec_017 --test architecture` passes (21/21 and 13/13); `make check` passes
+nightly formatting, warning-denied Clippy, all-feature tests/doctests and
+warning-denied rustdoc. Hosted CI unavailable. Remaining 24 opcode rows
+remain unfinished; `0x0115` is still an admitted native receiver with an
+unresolved complete contract. No archive or feature-completion claim.
+
+### Area spirit healer request (02E2; partial feature delivery)
+
+Pinned wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`:
+`wow_message_parser/wowm/world/queries/cmsg_area_spirit_healer_query.wowm:3–7`
+declares full `Guid`; shared
+`wow_world_messages/src/world/shared/cmsg_area_spirit_healer_query_vanilla_tbc_wrath.rs::{read_inner,write_into_vec,size_without_header}`
+reads/writes eight LE bytes. No attached fixture. Pinned AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`:
+`Handlers/MiscHandler.cpp::HandleAreaSpiritHealerQueryOpcode:1640–1660`
+extracts full ObjectGuid using `WorldPacket >> guid`; spirit-service and
+battleground checks are gameplay policy, not wire constraints. Original
+client build-12340 SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`:
+extractor `CMSG_AREA_SPIRIT_HEALER_QUERY --all-literals` reports two hits,
+`0x00523F02` and `0x008F8D1B`; `CGGameUI__SetAreaSpiritHealer`
+`0x00523EB0..0x00523F73` constructs store, writes opcode via u32 writer
+`0x0047B0A0` at `0x00523F24`, writes two GUID words using full eight-byte
+writer `0x0047B100` at `0x00523F39`, sends at `0x00523F45`.
+Nonzero-GUID check at `0x00523EF4..0x00523F00` is a sender UI choice,
+not a validity constraint on incoming bytes. `0x008F8D1B` remains an
+unclassified literal; no exhaustive exclusion claim. Contract C→S eight LE
+GUID bytes; no selector/count/nested region or nonzero requirement. Native
+server EOF behavior unknown; local complete decoder rejects tails. Synthetic
+independent `S017-02E2-CS-FULL-GUID-{READ,WRITE,LENGTH,PREFIX,TRAIL,BOUNDARY}`
+in `tests/fixtures/spec_017/area-spirit-healer-request.hex`: `08 07 06 05 04 03 02 01`.
+Public test exercises exact fields/bytes/frame, all prefixes, trail, zero,
+maximum, arbitrary and structured GUIDs; no capture or fuzz assurance claimed.
+Other rows remain unfinished.
+
+Blocking rows (9; plus remaining unreviewed source-layout rows):
 
 - `0x0004` `CMSG_QUERY_OBJECT_POSITION` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0005` `SMSG_QUERY_OBJECT_POSITION` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0006` `CMSG_QUERY_OBJECT_ROTATION` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0007` `SMSG_QUERY_OBJECT_ROTATION` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0115` `SMSG_INSPECT_RESULTS_UPDATE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x0115` `SMSG_INSPECT_RESULTS_UPDATE` — admitted native receiver; complete conditional layout and high-mask-bit validity unresolved; cannot classify catalog-only.
 - `0x04A0` `CMSG_SERVER_INFO_QUERY` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x04A1` `SMSG_SERVER_INFO_RESPONSE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x04F4` `CMSG_SERVERINFO` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
@@ -554,7 +1199,7 @@ behavior. Scalars are little-endian unless framing/field evidence says
 otherwise. `mask predicate` retains the source selector names; review whether
 it tests any/all bits and its branch precedence. Optional tails and self-size
 coverage require field-specific review. Specialized types and nested records
-are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
+are indexed in [WIRE-TYPES.md](../WIRE-TYPES.md). Source constants/ranges are
 observations, not automatically valid input restrictions.
 
 ### `CMSG_NAME_QUERY` (C→S declaration)

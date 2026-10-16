@@ -6,7 +6,7 @@ Status: unimplemented.
 labels remain unknown and are modeled as ordered raw slots. Numeric order and
 independent fixture/test obligations still block implementation.
 
-Prerequisites: [SPEC-017](SPEC-017-queries-and-template-responses.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-017](implemented/SPEC-017-queries-and-template-responses.md). Numeric implementation order still applies.
 
 ## Goal
 

@@ -52,6 +52,11 @@ impl Writer {
         self.write_bytes(&value.to_le_bytes())
     }
 
+    /// Appends a signed little-endian 32-bit integer.
+    pub(crate) fn write_i32_le(&mut self, value: i32) -> Result<(), WriteError> {
+        self.write_bytes(&value.to_le_bytes())
+    }
+
     /// Appends an unsigned little-endian 64-bit integer.
     pub(crate) fn write_u64_le(&mut self, value: u64) -> Result<(), WriteError> {
         self.write_bytes(&value.to_le_bytes())
