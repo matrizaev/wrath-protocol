@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**416 literal files /28 owning specs, plus the SPEC-010 catalog metadata TSV.**
+**468 literal files /30 owning specs, plus the SPEC-010 catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -64,6 +64,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-015](spec_015/README.md) | Synthetic character-screen read/write literals, two-record 23-slot enumeration, result-tail branches, strict prefixes, and arbitrary-input tests; no capture claim |
 | [SPEC-016](spec_016/README.md) | Public tests cover 14 reviewed fixed-size liveness bodies/frames; KEEP_ALIVE opcode-only natively confirmed; BOOTME reviewed catalog-only/nonblocking, no codec |
 | [SPEC-018](spec_018/README.md) | Native bidirectional MovementInfo layout evidence; jump sine/cosine names unresolved and independent tests pending |
+| [SPEC-020](spec_020/README.md) | Completed:80 admitted opcode rows /81 directions,18 reviewed catalog-only/nonblocking rows;16 independent literals, all130 nested movement shapes,33 public tests and doctest; computed00E0 correction included |
 | [SPEC-021](spec_021/README.md) | Native packed/full count-zero and smooth count-zero reader shapes; AC validated sender excludes smooth zero; native server writer unknown |
 | [SPEC-022](spec_022/README.md) | Native worldport writer and S→C `0x00C5` teleport witness; C→S candidate remains unresolved; AC 24-byte reader divergence retained |
 | [SPEC-024](spec_024/README.md) | Reviewed packed vehicle GUID and signed seat regressions |

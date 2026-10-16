@@ -11,7 +11,7 @@ Every protocol behavior change starts with a numbered spec in this directory.
 - [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md): exact protocol-8/Wrath codec re-exports and 429 non-null receiver method locators.
 - [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md): confirmed corrections, independent regression bodies and unresolved discrepancies. Review before implementing; corrected field tables override faulty source candidates.
 
-**SPEC-001 through SPEC-019 are implemented and archived. SPEC-069 is also
+**SPEC-001 through SPEC-020 are implemented and archived. SPEC-069 is also
 implemented and archived under its explicitly approved out-of-order exception.
 SPEC-016 has 14 admitted message codecs and a reviewed BOOTME catalog-only /
 nonblocking disposition from [native endpoint review](../tests/fixtures/spec_016/native-bootme.md).
@@ -26,7 +26,14 @@ movement information with raw integer fall time and ordered jump slots A/B;
 and eight public tests. SPEC-019 adds24 movement bodies /47 directions, including
 native S→C034A; [archived spec](implemented/SPEC-019-player-movement.md) and
 [evidence/fixtures](../tests/fixtures/spec_019/README.md) record resolved contracts,
-28 public tests and passing local gates. SPEC-020 is next in numeric order. SPEC-015's per-message
+28 public tests and passing local gates. [Archived SPEC-020](implemented/SPEC-020-movement-control-and-acknowledgements.md)
+implements80 admitted opcode
+rows /81 directions, with33 public tests and one doctest. [Final contracts](../tests/fixtures/spec_020/contracts.md)
+and [bounded catalog review](../tests/fixtures/spec_020/catalog-review.md) close
+all98 assigned rows, including18 reviewed catalog-only/nonblocking dispositions.
+[Computed-opcode correction](../tests/fixtures/spec_020/native-computed-opcodes.md)
+admits00E0 after tracing original console arithmetic and sender.
+It is archived. SPEC-021 is next; no later codec work is claimed. SPEC-015's per-message
 codecs, independent fixtures, focused
 tests, and local quality gates are recorded in
 [its archived spec](implemented/SPEC-015-character-screen.md) and

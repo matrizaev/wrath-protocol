@@ -56,28 +56,28 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::LayoutCandidate)
             .count(),
-        845
+        844
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CatalogOnly)
             .count(),
-        393
+        361
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::DirectionReviewRequired)
             .count(),
-        46
+        33
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CorrectionRequired)
             .count(),
-        16
+        44
     );
     assert_eq!(
         catalog
@@ -242,20 +242,11 @@ fn native_teleport_server_direction_preserves_client_candidate() {
 fn one_sided_msg_candidates_keep_opposite_direction_unresolved() {
     let cases = [
         (0x00C6, PacketDirection::ServerToClient),
-        (0x00EC, PacketDirection::ServerToClient),
-        (0x00ED, PacketDirection::ServerToClient),
-        (0x00F1, PacketDirection::ServerToClient),
         (0x0139, PacketDirection::ServerToClient),
         (0x013A, PacketDirection::ServerToClient),
-        (0x02B0, PacketDirection::ServerToClient),
         (0x02E0, PacketDirection::ClientToServer),
-        (0x0319, PacketDirection::ServerToClient),
-        (0x037E, PacketDirection::ServerToClient),
         (0x038E, PacketDirection::ClientToServer),
-        (0x03AD, PacketDirection::ServerToClient),
         (0x03C6, PacketDirection::ClientToServer),
-        (0x045B, PacketDirection::ServerToClient),
-        (0x04D2, PacketDirection::ServerToClient),
     ];
 
     for (opcode, candidate_direction) in cases {
@@ -363,7 +354,8 @@ fn catalog_boundary_and_candidate_statuses_are_explicit() {
         assert_eq!(corrected.codec_status(), CodecStatus::Implemented);
     }
 
-    let both_candidate = opcode_info(0x02B1).unwrap();
+    // SPEC-020 resolves02B1 as native server-only; teleport ACK remains provisional.
+    let both_candidate = opcode_info(0x00C7).unwrap();
     assert_eq!(
         both_candidate.direction().client_to_server(),
         DirectionClaim::CandidateUnreviewed

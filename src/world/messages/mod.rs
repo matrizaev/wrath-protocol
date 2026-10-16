@@ -6,6 +6,8 @@ pub mod authentication;
 pub mod character;
 /// World login/logout, ping/pong, keep-alive, movie and time-sync bodies.
 pub mod liveness;
+/// Reviewed movement controls and explicitly assigned metadata requests.
+pub mod movement_control;
 /// Player movement events with reviewed mover GUID and shared movement state.
 pub mod player_movement;
 /// Reviewed query bodies; other query opcodes remain unimplemented.

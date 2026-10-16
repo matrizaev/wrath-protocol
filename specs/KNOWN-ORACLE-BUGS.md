@@ -309,6 +309,63 @@ records sources, instruction ranges, all conditional fixtures and limitations.
 No capture, native execution or exact native EOF assurance is claimed. Fuzz
 infrastructure/hosted CI remain unavailable; local `make check` passes.
 
+## ORACLE-020: Missing transition commands, pitch ACK and collision update
+
+Owner: [archived SPEC-020](implemented/SPEC-020-movement-control-and-acknowledgements.md).
+All80 admitted opcode rows /81 directions implemented;18 reviewed catalog-only
+nonblocking rows are not codec coverage. Pinned
+wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6` supplies no bodies
+for033E/033F/045D/0518. AC pin remains
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`; native build12340 image identity,
+exact functions, source gaps and independent fixture IDs are preserved in
+[native endpoint review](../tests/fixtures/spec_020/native-controls.md).
+
+-033E/033F native `OnForceMoveChange` reads packed mover GUID and u32
+counter only (5–13 canonical bytes). Enable/disable comes from opcode, not an
+extra boolean. AC has server registrations but no exercised writer found.
+-045D native pitch sender and AC `HandleForceSpeedChangeAck` agree on packed
+GUID, u32 counter, corrected MovementInfo, one f32 rate (39–105). Missing gtker
+declaration is not grounds for exclusion or use of full GUID.
+-0518 native `OnSpeedChangeEvent` and AC0517 ACK broadcast agree on packed
+GUID, MovementInfo, one f32 height (35–101). Unlike0516/0517, no counter.
+S→C admitted; MSG name does not establish a client sender.
+
+Named public regressions in `tests/spec_020_controls.rs` cover both transition
+opcodes, pitch ACK and no-counter collision update. Independent fixture bases
+`S020-{033E-SC,033F-SC,045D-CS,0518-SC}` plus all130 SPEC-018 literal shapes
+exercise bytes, lengths, every prefix/tail, direction, raw bits, canonical GUIDs,
+boundaries and arbitrary/structured input. No source-generated expected bytes,
+capture, native EOF or fuzz assurance claim. [Final contracts](../tests/fixtures/spec_020/contracts.md)
+and [bounded endpoint review](../tests/fixtures/spec_020/catalog-review.md) close
+remaining scope. Further native/source corrections are implemented:
+- EC/ED require outer packed mover GUID;02CA/0346/038D also omit it in gtker.
+- F0/F6/02CF/02D0/02D1/0345/0382/0384 use packed, not full, GUIDs.
+- 0345 apply tail is native float0/1 (3F800000 for true), not integer Bool32;
+  other flag ACK tails preserve raw float words as well. Regression
+  `flag_ack_float_one_is_not_integer_bool32_and_guid_prefix_regressions`.
+- 0159 preserves raw zero/nonzero octets rather than closed Bool. Regression
+  `metadata_bodies_have_raw_noncanonical_control_byte_and_independent_widths`.
+- Missing CD/CF/D1/D3/D5/D8 speed updates and D9/0341/0342 movement updates
+  are admitted S→C from original receivers. No guessed C→S body follows.
+The per-kind independent fixture/prefix/raw-bit/property matrix in
+`tests/spec_020_complete.rs` covers these corrections across all130 nested shapes.
+No canonicalization of application values, frame/runtime ownership or dependency added.
+
+### ORACLE-020-COMPUTED: Native charm-port sender missed by literal screening
+
+The initial local00E0 exclusion was wrong, not a verified absence in the native
+client. Both source pins lack a body (AC has NULL); original `charmport`
+registration00407891→004071F0 sets EAX1, then00406F90 computes00C6+001A
+at00407159..00407163.00407187 writes00E0,00407194/004071A5 append XYZ/
+orientation float words,004071B1 sends through00406F40→00632B50. Admit C→S
+exact16-byte four-float body, no GUID/map/counter/M. No two-source body agreement
+or native exact-EOF claim. Full identity, instruction/dataflow and remaining18
+exclusion recheck: [correction dossier](../tests/fixtures/spec_020/native-computed-opcodes.md).
+Public `CmsgMoveCharmPortCheat`, independent `S020-00E0-CS-COMPUTED-CONSOLE`
+fixture, named `computed_native_charmport_opcode_has_typed_four_float_body_regression`
+and arbitrary/structured properties implement correction. Literal misses, names
+and generic allowlists alone never close computed-opcode paths.
+
 ## ORACLE-025: Values type requirement and partial GUID panic
 
 Owners: [SPEC-025](SPEC-025-update-field-catalog-and-masks.md),
