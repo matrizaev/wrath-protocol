@@ -9,7 +9,8 @@ Large IDs exercise widths; they do not assert native content membership.
 | --- | --- | --- | --- | --- |
 | REP-VISIBLE-32 | [visible-32.hex](visible-32.hex) | 0123 S→C | 4 | reputation-list index 257 |
 | REP-WATCH-NONE | [watch-none.hex](watch-none.hex) | 0318 C→S | 4 | raw watched index FFFFFFFF, semantic none |
-| REP-ATWAR-RAW | [atwar-raw.hex](atwar-raw.hex) | 0125 C→S | 5 | list index 257, raw toggle 02 (true) |
+| REP-ATWAR-RAW | [atwar-raw.hex](atwar-raw.hex) | 0125 C→S | 5 | list index 257, raw request toggle 02 (nonzero true) |
+| REP-ATWAR-SERVER-RAW | [atwar-server-raw.hex](atwar-server-raw.hex) | 0313 S→C | 5 | list index 257, raw state bits 02; native handler tests bit 02 |
 | REP-INACTIVE-RAW | [inactive-raw.hex](inactive-raw.hex) | 0317 C→S | 5 | list index 257, raw toggle FF (true) |
 | REP-STANDING-32 | [standing-32.hex](standing-32.hex) | 0124 S→C | 17 | bonus bits 0, rank-change byte 1, count 1, list index 257, standing bits FFFFF448 (-3000) |
 | REP-FORCED-32 | [forced-32.hex](forced-32.hex) | 02A5 S→C | 12 | count 1, base Faction.dbc ID 00012345, rank word 4 |
@@ -43,7 +44,7 @@ fixtures are structural expectations, not captures.
 - Adopt exercised writer/reader widths and keep distinct namespaces. Scalar
   truth is an observation; retain underlying byte. No faction gameplay policy.
 
-## Native count evidence
+## Native count and server-at-war evidence
 
 Original client binary `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`,
 SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
@@ -56,6 +57,18 @@ count. Higher faction indexes may lack client-side DBC application, which is
 not a wire count rule. Native parser evidence does not establish strict
 trailing-byte rejection or validate arbitrary incomplete/huge declared counts;
 codec must prove count feasibility against remaining bytes before looping.
+
+The same registered reputation handler table maps `0x0313` to
+`CGReputationInfo__OnSetFactionAtWar` (`0x005D0850–0x005D08CE`). It calls the
+native u32 reader at `0x0047B3C0`, then u8 reader at `0x0047B340`; the loaded
+byte is tested with mask `0x02` and used to set/clear only that state bit.
+The native handler establishes S→C applicability and the five-byte minimum
+shape, not trailing-byte policy. The tracked synthetic literal
+`REP-ATWAR-SERVER-RAW` is independent from the native disassembly and distinguishes
+this bit-mask field from `CMSG_SET_FACTION_ATWAR`'s nonzero boolean semantics.
+The pinned wow_messages checkout has no declaration/codec; pinned AzerothCore
+has only opcode registration (`STATUS_NEVER`) and no operational writer. No
+two-source agreement is claimed.
 
 
 [Owning plan](../../../.codex/spec-050-implementation-plan.md).

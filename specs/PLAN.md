@@ -2,7 +2,8 @@
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
 admitted message direction. SPEC-001 through SPEC-028 are implemented and archived.
-SPEC-069 is also implemented under its explicit approved out-of-order exception.
+SPEC-069 is implemented under its explicit approved out-of-order exception.
+SPEC-070 is the active, user-approved provisional out-of-order Rustshire slice; it retains canonical payload ownership and schedules 75 selected codecs across their existing owners.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
 nonblocking disposition. SPEC-017 covers25 admitted opcode rows /26 bodies and
 eight reviewed catalog-only / nonblocking rows. SPEC-018 adds shared movement
@@ -27,9 +28,10 @@ uncertainty ([dossier](../tests/fixtures/spec_027/README.md)). SPEC-028 implemen
 all 24 owned combat/duel rows, including native-only `0x0298`; its independent
 fixtures and source/native corrections are in
 [the dossier](../tests/fixtures/spec_028/README.md). SPEC-029–068 remain
-**unimplemented**. Specs
-describe the full work queue; creating them does not authorize
-parallel/out-of-order codecs.
+**unimplemented**. SPEC-070 is the sole active out-of-order exception and may
+implement only its enumerated Rustshire slice. After its provisional delivery,
+resume numeric order at SPEC-029. The complete build-12340 catalog remains the
+final target; SPEC-070 does not narrow it.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
 guards and completion/CI configuration.
@@ -130,6 +132,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-067](SPEC-067-umsg-and-catalog-boundaries.md) | UMSG and catalog boundary audit | 4 | 0 | 4 | unimplemented |
 | [SPEC-068](SPEC-068-full-dispatch-and-compatibility-gate.md) | Full directional dispatch and compatibility gate | 1 | 0 | 0 | unimplemented |
 | [SPEC-069](implemented/SPEC-069-login-account-credentials.md) | Login account credentials and dependency-free facade | 0 | 0 | 0 | implemented (approved out-of-order slice) |
+| [SPEC-070](SPEC-070-rustshire-provisional-message-slice.md) | Rustshire provisional world-message slice | 0 (ownership stays with canonical specs) | 0 | 0 | active approved exception; 75 selected codecs, 57 reused; evidence maturity remains provisional |
 
 ## Coverage acceptance
 

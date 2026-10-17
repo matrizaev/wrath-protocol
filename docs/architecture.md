@@ -285,6 +285,12 @@ implementation. Source priority and hand-constructed fixtures do not settle
 native disputes. Never adopt server policy/extensions as native wire validity.
 See [oracles.md](oracles.md#mandatory-two-source-implementation-review).
 
+SPEC-070 is an approved, bounded provisional evidence exception: review cached
+native endpoints where available and permit one complete pinned oracle source per
+selected row. The exception changes evidence maturity/order only; it does not
+change codec architecture, ownership, safety, resource-bound, fixture, lint, or
+quality contracts. Delivered rows remain provisional until canonical owner review.
+
 Exact-byte fixtures, sizes, conditions, every representative truncation point,
 unknown values/bits, boundary arithmetic, arbitrary input, and successive
 stateful operations are required. Round trips and same-bug oracle agreement do

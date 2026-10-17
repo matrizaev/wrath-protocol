@@ -133,6 +133,13 @@ if selector(cast_flags; EXTRA):
         info: MovementInfo
 ```
 
+Native `SendCast` tests cast flag bit `0x02`; AzerothCore
+`HandleClientCastFlags` also uses a bit test. Pinned wow_messages uses equality
+with `EXTRA`. Use bitwise condition while preserving other raw flag bits
+(`ORACLE-030-CAST-SPELL-EXTRA-MASK`). Source/destination target locations also
+carry packed transport GUID before xyz floats; see
+`ORACLE-030-SPELLCAST-TARGET-LAYOUT`.
+
 ### `CMSG_CANCEL_CAST` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/spell/cmsg_cancel_cast.wowm:1–5`.
@@ -145,6 +152,15 @@ provenance. These are not independent local expected-byte fixtures.
 ```text
 id: Spell
 ```
+
+Build-12340 native senders `Spell_C_CancelSpell`
+(`0x00806200..0x0080638A`) and `Spell_C_SpellFailed`
+(`0x00808200..0x00808B8E`) write a raw u8 cancel counter followed by u32 spell
+ID. AzerothCore `WorldSession::HandleCancelCastOpcode`,
+`SpellHandler.cpp:552–560`, reads that u8 then u32; pinned wow_messages omits
+the counter. Use `u8 cancel_count + u32 spell_id` provisionally
+(ORACLE-030-CANCEL-CAST). No independent Wrath fixture or native EOF policy is
+claimed.
 
 ### `SMSG_CAST_FAILED` (S→C declaration)
 
@@ -191,6 +207,14 @@ else if selector(result; FISHING_TOO_LOW):
     fishing_skill_required: u32
 ```
 
+Build-12340 evidence correction: native `CastFailedHandler`
+`0x00809AF0..0x00809C6B` reads the six-byte base (`u8 cast_count`, `u32 id`,
+`u8 result`) and then up to two result-payload u32 values; AzerothCore
+`Spell::WriteCastResultInfo` writes the same base and no `multiple_casts` byte.
+The pinned wow_messages 3.3.5 declaration's extra `Bool multiple_casts` is a
+known source defect (ORACLE-030-CAST-FAILED). Use corrected base layout
+provisionally; native reader does not establish complete-body EOF policy.
+
 ### `SMSG_SPELL_START` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/spell/smsg_spell_start.wowm:34–56`.
@@ -217,6 +241,11 @@ if mask predicate(flags; UNKNOWN_23):
     unknown1: u32
     unknown2: u32
 ```
+
+Native start receiver also checks `RUNE_LIST` bit `0x00200000` after targets:
+when set, two u8 rune masks follow, then one u8 cooldown for each of six bits
+set before and clear after. Pinned wow_messages omits this group. See
+`ORACLE-030-SPELL-START-RUNE-LIST`.
 
 ### `SMSG_SPELL_GO` (S→C declaration)
 
@@ -257,6 +286,14 @@ if mask predicate(flags; VISUAL_CHAIN):
 if mask predicate(flags; DEST_LOCATION):
     unknown3: u8
 ```
+
+Native and AzerothCore establish `RUNE_UPDATE` cooldown payload as variable:
+two mask bytes, then one cooldown byte per rune transitioned from set to clear,
+not fixed six bytes. The final u8 is selected by target-mask
+`DEST_LOCATION` (`0x40`), not cast flags. Each flagged source/destination
+location in `SpellCastTargets` also includes packed transport GUID before its
+three f32 coordinates. See `ORACLE-030-SPELL-GO-RUNE-COOLDOWNS` and
+`ORACLE-030-SPELLCAST-TARGET-LAYOUT`.
 
 ### `SMSG_SPELL_FAILURE` (S→C declaration)
 
@@ -334,6 +371,12 @@ spell: Spell
 duration: u32
 ```
 
+Native `SpellChannelStart` reads packed caster GUID, spell ID, and duration;
+AzerothCore `Spell::SendChannelStart`, `Spell.cpp:5215–5223`, writes same
+sequence. Body length 9–17 bytes. Native later branches on duration value; that
+client behavior is not codec-level validation. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `MSG_CHANNEL_UPDATE_Server` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/spell/msg_channel_update.wowm:7–12`.
@@ -347,6 +390,11 @@ provenance. These are not independent local expected-byte fixtures.
 caster: PackedGuid
 time: u32
 ```
+
+Native `SpellChannelUpdate` reads packed caster GUID and u32 time; AzerothCore
+`Spell::SendChannelUpdate`, `Spell.cpp:5201–5204`, writes same sequence. Body
+length 5–13 bytes. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_CANCEL_CHANNELLING` (C→S declaration)
 
@@ -402,17 +450,24 @@ if selector(cast_flags; EXTRA):
 
 ### `SMSG_SPELL_FAILED_OTHER` (S→C declaration)
 
-Definition: `wow_message_parser/wowm/world/spell/smsg_spell_failed_other.wowm:1–6`.
+Pinned wow_messages definition: `wow_message_parser/wowm/world/spell/smsg_spell_failed_other.wowm:1–6`.
+Its two-field declaration is defective; see [ORACLE-030](KNOWN-ORACLE-BUGS.md).
+The pinned AzerothCore `Spell::SendInterrupted` writer and registered
+build-12340 client handler agree on the corrected four-field layout; see the
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Provisional wire contract:
 
 ```text
-caster: Guid<u64>
-id: Spell
+caster: PackedGuid
+cast_count: u8
+spell_id: u32
+result: u8
 ```
+
+Independent literal fixture and local codec regression remain required before
+this row is complete. Do not reuse the `SMSG_SPELL_FAILURE` codec by opcode
+alias: `0x0133` and `0x02A6` remain distinct messages.
 
 ### `SMSG_SPELL_UPDATE_CHAIN_TARGETS` (S→C declaration)
 

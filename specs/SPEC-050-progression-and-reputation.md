@@ -26,7 +26,7 @@ Encode and decode every independently admitted direction.
 | `0x01D4` | `SMSG_LEVELUP_INFO` | S→C | gt-layout |
 | `0x01F8` | `SMSG_EXPLORATION_EXPERIENCE` | S→C | gt-layout |
 | `0x02A5` | `SMSG_SET_FORCED_REACTIONS` | S→C | gt-layout |
-| `0x0313` | `SMSG_SET_FACTION_ATWAR` | S→C | catalog-only |
+| `0x0313` | `SMSG_SET_FACTION_ATWAR` | S→C | native receiver; no matching source body path |
 | `0x0317` | `CMSG_SET_FACTION_INACTIVE` | C→S | gt-layout |
 | `0x0318` | `CMSG_SET_WATCHED_FACTION` | C→S | gt-layout |
 | `0x03F7` | `CMSG_SET_TITLE_SUFFIX` | C→S | catalog-only |
@@ -61,12 +61,14 @@ All scalar words below are little-endian.
 | `CMSG_SET_FACTION_INACTIVE` | `u32 reputation_list_id`, `u8 inactive` | 5 |
 | `CMSG_SET_FACTION_ATWAR` | `u32 reputation_list_id`, `u8 at_war` | 5 |
 | `SMSG_SET_FORCED_REACTIONS` | `u32 count`, count × (`u32 faction_id`, `u32 reputation_rank`) | `4 + 8*count` |
+| `SMSG_SET_FACTION_ATWAR` | `u32 reputation_list_id`, raw `u8 state_bits` (native handler tests bit `0x02`) | 5 |
 
 - Reputation-list indices and base `Faction.dbc` IDs are different protocol concepts. Use distinct lossless `u32` representations; neither is a closed DBC enum. The forced-reaction message uses base faction IDs, not list indices, and has its own related two-byte oracle defect.
 - Watched value `0xFFFFFFFF` means no watched faction. Preserve other `u32` values at the structural boundary; caller/content interpretation decides whether a slot exists. Do not impose a 128-slot application validity rule on these scalar codecs.
 - At-war/inactive bytes use zero versus nonzero semantics. Preserve raw bytes, including `0x02` and `0xFF`; do not interpret at-war as testing the `FactionFlag::AT_WAR` bit or normalize input silently. Define any convenience boolean constructors separately from lossless decoding.
 - Standing is a 32-bit two's-complement earned-offset word, not an unsigned nonnegative reputation total or a rank. Preserve all bits; a signed observation/construction must use bit-preserving byte conversions, not a lossy numeric cast.
 - Initialization has `u32 count`, then count × (`u8 flags`, `u32 standing_bits`). Native `CGReputationInfo__OnInitializeFactions` reads the count and consumes count five-byte records; no fixed 128-record wire cap appears. AzerothCore emits count 128, hence 644 payload bytes; fixture is structural and synthetic, not a capture. Enforce count feasibility against remaining bytes before looping or allocating; do not import the native DBC-application range or AzerothCore's standard count as wire validity.
+- `SMSG_SET_FACTION_ATWAR` (`0x0313`) is native-only evidence: client receiver reads a u32 list index and a raw u8 whose `0x02` bit sets/clears at-war state. Keep this distinct from `CMSG_SET_FACTION_ATWAR`, whose AC receiver treats any nonzero byte as true. Do not infer identical scalar semantics from matching field widths.
 - Check count multiplication, payload feasibility and encoded sizes before looping or allocating. Truncated six-byte standing/forced-reaction records and two-byte visible/watched payloads are invalid, not compatibility variants.
 
 Independent literal bodies and required regression IDs are recorded in the bug
@@ -106,11 +108,12 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Reputation/ReputationMgr.h:39–49`: `RepListID` is `uint32`, distinct from base faction ID.
 - Original client binary `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`, SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`, Binana `3.3.5a-windows-386`: `CGReputationInfo__OnInitializeFactions` at `0x005D2E30–0x005D2EA3`, registered for `0x0122` by `CGReputationInfo__InitializeGame` at `0x005D2EB0–0x005D2F86`. Handler reads u32 count and loops count times, each iteration reading u8 then u32; no fixed 128 parser cap appears. It then calls `CGReputationInfo__EnterWorld`. Records beyond the DBC lookup range may not be applied, but remain parsed wire entries.
 - `src/server/game/Handlers/CharacterHandler.cpp:1292–1301`, `1338–1353`: at-war, watched and inactive readers.
-- `wow_message_parser/wowm/world/faction/` plus the corresponding Wrath codecs: still faulty `Faction<u16>` fields, with no attached fixtures for the five corrected messages.
+- `wow_message_parser/wowm/world/faction/` plus the corresponding Wrath codecs: still faulty `Faction<u16>` fields, with no attached fixtures for the five corrected request/visible/standing declarations. No operational `0x0313` body path exists in either oracle.
+- Cached native client receiver `CGReputationInfo__OnSetFactionAtWar` at `0x005D0850–0x005D08CE`, registered for `0x0313` at `0x005D2ECD`: reads `u32` via `0x0047B3C0`, then `u8` via `0x0047B340`; tests raw-byte bit `0x02` and updates the client's at-war state. This admits the S→C row and establishes five-byte minimum body shape; native EOF policy is not established. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md) and retained cache artifact `.upstream/native-12340/spec-070/`.
 
-Blocking rows (3):
+Blocking rows (2):
 
-- `0x0313` `SMSG_SET_FACTION_ATWAR` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x03F7` `CMSG_SET_TITLE_SUFFIX` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x03F7` `CMSG_SET_TITLE_SUFFIX` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x04EC` `CMSG_TOGGLE_XP_GAIN` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 
@@ -209,6 +212,13 @@ if selector(exp_type; KILL):
 exp_includes_recruit_a_friend_bonus: Bool<u8>
 ```
 
+Native `CGChat__OnLogXPGain` reads the same fields and conditional: award type
+zero reads u32 experience-without-rested and f32 group bonus; nonzero skips both,
+then reads the recruit-a-friend byte. AzerothCore `Player::SendLogXPGain`,
+`Player.cpp:2385–2397`, emits 22-byte KILL and 14-byte NON_KILL bodies. Matches
+pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_LEVELUP_INFO` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/exp/smsg_levelup_info.wowm:18–35`.
@@ -234,6 +244,11 @@ stamina: u32
 intellect: u32
 spirit: u32
 ```
+
+Native `OnPlayerEvent` reads 14 u32s for this opcode. AzerothCore
+`LevelUpInfo::Write`, `MiscPackets.cpp:34–47`, writes level, health, seven power
+values, and five stats: exact 56-byte body. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_EXPLORATION_EXPERIENCE` (S→C declaration)
 

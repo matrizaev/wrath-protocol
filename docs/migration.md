@@ -44,9 +44,10 @@ account/authentication concerns also need not be removed merely to replace codec
 
 ## Incremental adoption
 
-1. Define consumer readiness separately from library completeness. Migrate only
-   implemented/reviewed spec slices; do not reorder the library roadmap around
-   Rustshire's currently used messages.
+1. Define consumer readiness separately from library completeness. Reuse
+   implemented/reviewed slices; SPEC-070 is the narrowly approved exception for
+   provisional Rustshire-used codecs. Its use does not reorder any other feature
+   work or reduce full-protocol coverage.
 2. Migrate the complete used login boundary first, preserving version/proof/error
    responses, realm results, and session sequencing. Keep caller SRP orchestration.
 3. Integrate world framing/crypto once ready. Use one framing/cipher owner per

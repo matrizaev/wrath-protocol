@@ -14,8 +14,14 @@ order.
 reviewed research contracts/fixtures; this page records subsequent
 implementation and validation status. SPEC-008 now follows
 user-approved wow_srp trust policy: document/accept dependency panics, without
-patches, panic catching or deterministic RNG test gates. Numeric order remains. New test guidance calls for labeled tables/proptest at
-first actual decoder-test use, not speculative dependencies in this bootstrap.
+patches, panic catching or deterministic RNG test gates. SPEC-070 is the active,
+user-approved out-of-order provisional slice: it schedules 75 Rustshire-relevant
+world message codecs (57 already implemented, 75 still to add after native-only
+`0x0313` discovery) while retaining canonical owners and full-protocol scope.
+No SPEC-070 codecs are implemented yet. Native body-layout and retained endpoint
+candidate reviews are complete for the selected slice; provisional implementation
+remains pending. After delivery, numeric order resumes at SPEC-029. New test guidance calls for labeled tables/proptest at first
+actual decoder-test use, not speculative dependencies in this bootstrap.
 
 SPEC-016 is implemented and archived. Fourteen reviewed liveness, logout,
 time/speed, time-sync and movie bodies have public exact-byte/error/property

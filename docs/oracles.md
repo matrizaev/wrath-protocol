@@ -60,6 +60,19 @@ This is a mandatory **manual evidence-review gate**. No automated oracle-review
 checker is currently implemented. Normal builds/tests remain independent of
 ignored reference checkouts; preserve evidence and literal fixtures locally.
 
+### Approved SPEC-070 provisional exception
+
+SPEC-070 is the sole approved exception to numeric execution order and mandatory
+two-source review. For its exact 75 new message types, review available cached
+build-12340 client endpoints/functions, then use one complete pinned AzerothCore
+or wow_messages contract where native evidence does not establish the body. Native
+observations override source candidates. Record missing paths, unreviewed code,
+source disagreements, and every fixture's derivation in the SPEC-070 dossier and
+canonical owner evidence. Provisional implementation is not two-source agreement,
+native confirmation, or promoted compatibility. Keep rows visibly provisional
+until later review. This exception does not relax validation, bounds, exact-byte
+tests, lint policy, or source-independence from normal builds.
+
 ## gtker / wow_messages
 
 Use `.upstream/wow_messages`. Identify whether the checkout is upstream or a

@@ -89,6 +89,17 @@ operational wire oracle; wow_messages is the secondary declaration/catalog/codec
 oracle. Native evidence can override either. Priority is not permission to copy
 server policy or silently choose a source when native behavior remains ambiguous.
 
+**Approved SPEC-070 exception only:** a provisional codec in the exact SPEC-070
+message set may be implemented from one complete pinned AzerothCore or
+wow_messages contract after reviewing available cached native evidence. Record
+source gaps, exact native endpoints/findings, and deferred comparisons per row.
+Native-observed wire shape overrides source candidates. Do not claim two-source
+agreement, native confirmation where only a locator was found, or reviewed
+compatibility. Mark delivered rows `provisional / single-source` until canonical
+owner review promotes them. This exception does not alter row ownership, byte
+validation, resource bounds, fixture/test requirements, lints, or the complete
+build-12340 coverage goal. All other specs retain mandatory two-source review.
+
 Before implementing a message:
 
 1. Consult [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md) for confirmed corrections,

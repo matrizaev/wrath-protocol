@@ -195,6 +195,12 @@ provenance. These are not independent local expected-byte fixtures.
 target: Guid<u64>
 ```
 
+Native `CGGameUI__SendTarget`, `CGGameUI__ClearTarget`, and
+`CGGameUI__EnterWorld` send this opcode with full u64 GUID. AzerothCore
+`HandleSetSelectionOpcode`, `MiscHandler.cpp:534–537`, reads one `ObjectGuid`.
+Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_DELETEEQUIPMENT_SET` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/client_set/cmsg_deleteequipment_set.wowm:1–5`.
@@ -275,6 +281,11 @@ provenance. These are not independent local expected-byte fixtures.
 data_type: u32
 ```
 
+Native `DownloadAccountData` sends opcode plus one u32 at
+`0x006B92C0..0x006B933D`; AzerothCore `HandleRequestAccountData`,
+`MiscHandler.cpp:863–866`, reads one u32. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_UPDATE_ACCOUNT_DATA` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/login_logout/cmsg_update_account_data.wowm:27–38`.
@@ -289,6 +300,14 @@ data_type: u32
 unix_time: u32
 compressed_data: compressed-region(u8[*payload remainder])
 ```
+
+Native `UploadAccountData` writes three u32 fields followed by compressed
+bytes; AzerothCore `HandleUpdateAccountData`, `MiscHandler.cpp:810–815`, reads
+type, timestamp, decompressed size, then compressed remainder. The wow_messages
+compressed field encoding supplies decompressed-size u32 prefix. Native middle
+u32 is emitted from a pre-incremented global counter; preserve as raw u32 and
+do not treat native value provenance as proof of timestamp semantics. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_UPDATE_ACCOUNT_DATA` (S→C declaration)
 
@@ -306,6 +325,11 @@ unix_time: u32
 decompressed_size: u32
 compressed_data: u8[*payload remainder]
 ```
+
+Native `UpdateAccountData` reads full u64 GUID, three u32 values, then
+compressed remainder; AzerothCore `MiscHandler.cpp:890–895` writes the same
+layout. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_SET_ACTIONBAR_TOGGLES` (C→S declaration)
 
@@ -359,3 +383,8 @@ provenance. These are not independent local expected-byte fixtures.
 ```text
 (empty payload in this reference declaration; verify native applicability)
 ```
+
+Native `Script_ReadyForAccountDataTimes` sends the opcode with no body writes;
+AzerothCore `HandleReadyForAccountDataTimes`, `MiscHandler.cpp:1624–1629`,
+ignores body. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).

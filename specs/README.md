@@ -4,7 +4,7 @@ Every protocol behavior change starts with a numbered spec in this directory.
 
 ## Documentation map
 
-- [PLAN.md](PLAN.md): SPEC-001 through SPEC-069, implementation order and feature ownership, including SPEC-069's approved out-of-order exception.
+- [PLAN.md](PLAN.md): SPEC-001 through SPEC-070, implementation order and feature ownership, including approved out-of-order exceptions SPEC-069 and SPEC-070.
 - [COVERAGE.md](COVERAGE.md): all 1,310 observed world opcode slots and16 login message/direction pairs, aliases, evidence gaps and special classifications.
 - [CONTRACT.md](CONTRACT.md): shared validation, direction, evidence and exact-byte acceptance requirements.
 - [WIRE-TYPES.md](WIRE-TYPES.md): nested structure candidates, enum/flag catalogs, specialized helpers and all 324 reference update-field groups.
@@ -44,8 +44,9 @@ opaque forwarding as codec support.
 
 ## Lifecycle
 
-- The active spec is the lowest-numbered unimplemented spec.
-- Implement only the active spec. Higher-numbered specs wait.
+- The active spec is the lowest-numbered unimplemented spec, except for a narrowly approved out-of-order exception recorded in PLAN.md.
+- SPEC-070 is active under its explicit user-approved exception. It may implement only its listed Rustshire message slice; after provisional delivery, resume normal numeric order at SPEC-029. Other higher-numbered specs wait.
+- SPEC-069 remains a separate completed out-of-order exception.
 - Move completed specs to `implemented/` as history; delete original root-level
   files. Do not leave redirects, stubs, or duplicate copies. Search all repository
   references to old root path, repair inbound links and relative URLs to archived
@@ -55,8 +56,8 @@ opaque forwarding as codec support.
 - Feature specs follow the binding architecture, canonical modules and shared `codec` kernel. Record reuse and additions in the template's architecture section. Do not choose alternate general architecture, duplicate generic byte helpers, add runtime ownership, or weaken guards without an approved architecture change.
 - Run `cargo test --test architecture` while changing structure and `make check` before completion. Hosted CI configuration does not prove hosted execution or branch protection.
 - Keep specs cohesive and independently verifiable. Incremental delivery must not silently narrow complete build-12340 login/world coverage.
-- Mandatory two-source review applies to every codec/framing implementation or change, including SPEC-001: inspect both wow_messages and AzerothCore per message/direction/conditional branch. Treat matching, exercised AzerothCore packet code as primary operational wire evidence, subject to stronger native-client evidence; never copy server policy as wire validity.
-- Record exact revisions/functions, comparison findings, contract decisions and independent fixture/regression IDs. Document missing source paths and supporting evidence without claiming agreement; remaining layout/direction/native-applicability ambiguity requires independent native evidence. Material unresolved gaps/conflicts block affected implementation and spec completion. This is a manual gate, not implemented automation. See [docs/oracles.md](../docs/oracles.md#mandatory-two-source-implementation-review).
+- Mandatory two-source review applies to every codec/framing implementation or change, including SPEC-001: inspect both wow_messages and AzerothCore per message/direction/conditional branch. Treat matching, exercised AzerothCore packet code as primary operational wire evidence, subject to stronger native-client evidence; never copy server policy as wire validity. SPEC-070 is the sole current exception: provisional delivery may use one complete pinned source after available cached native evidence is reviewed; record all gaps and do not claim reviewed/native compatibility. Codec safety and quality requirements remain unchanged.
+- Record exact revisions/functions, comparison findings, contract decisions and independent fixture/regression IDs. Document missing source paths and supporting evidence without claiming agreement; remaining layout/direction/native-applicability ambiguity requires independent native evidence. Material unresolved gaps/conflicts block affected implementation and spec completion, except explicitly provisional SPEC-070 rows with a complete selected-source shape. This is a manual gate, not implemented automation. See [docs/oracles.md](../docs/oracles.md#mandatory-two-source-implementation-review).
 
 Use `TEMPLATE.md` for new specs. Allocate the next unused number after the full
 spec history; never restart numbering or silently reuse an existing number.

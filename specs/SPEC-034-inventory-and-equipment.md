@@ -243,6 +243,11 @@ source_bag: u8
 source_slot: u8
 ```
 
+Build-12340 `CGPlayer_C__AutoEquipCursorItem` writes two u8 fields;
+AzerothCore `WorldPackets::Item::AutoEquipItem::Read`,
+`ItemPackets.cpp:49–53`, reads the same order and widths. Matches pinned
+wow_messages. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_AUTOSTORE_BAG_ITEM` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/item/cmsg_autostore_bag_item.wowm:3–9`.
@@ -257,6 +262,12 @@ source_bag: u8
 source_slot: u8
 destination_bag: u8
 ```
+
+Build-12340 `CGPlayer_C__AutoStoreItemInBag` writes three u8 fields;
+AzerothCore `WorldPackets::Item::AutoStoreBagItem::Read`,
+`ItemPackets.cpp:108–113`, reads the same layout. Matches pinned wow_messages.
+The unrelated `OnGuildEvent` literal candidate is not this packet sender. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_SWAP_ITEM` (C→S declaration)
 
@@ -274,6 +285,11 @@ source_bag: u8
 source_slot: u8
 ```
 
+`CGPlayer_C__SwapItems` has a distinct native `0x010C` branch that emits four
+byte values. AzerothCore `WorldPackets::Item::SwapItem::Read`,
+`ItemPackets.cpp:41–47`, reads the same four-byte field sequence. Matches pinned
+wow_messages. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_SWAP_INV_ITEM` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/item/cmsg_swap_inv_item.wowm:15–20`.
@@ -287,6 +303,12 @@ provenance. These are not independent local expected-byte fixtures.
 destination_slot: ItemSlot<u8; numeric catalog>
 source_slot: ItemSlot<u8; numeric catalog>
 ```
+
+`CGPlayer_C__SwapItems` has a distinct native `0x010D` branch that emits two
+byte values. AzerothCore `WorldPackets::Item::SwapInventoryItem::Read`,
+`ItemPackets.cpp:29–33`, reads destination then source slot. Matches pinned
+wow_messages 3.3.5 declaration. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_SPLIT_ITEM` (C→S declaration)
 
@@ -302,8 +324,14 @@ source_bag: u8
 source_slot: u8
 destination_bag: u8
 destination_slot: u8
-amount: u32; reference range 1..255 (review)
+amount: u32
 ```
+
+Build-12340 `CGPlayer_C__SplitItem` sends four u8 bag/slot fields followed by
+u32 amount; AzerothCore `WorldPackets::Item::SplitItem::Read`,
+`ItemPackets.cpp:20–27`, reads same order and widths. The client sender's
+1..255 count check is caller behavior, not a codec validity bound. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_AUTOEQUIP_ITEM_SLOT` (C→S declaration)
 
@@ -318,6 +346,13 @@ provenance. These are not independent local expected-byte fixtures.
 guid: Guid<u64>
 destination_slot: u8
 ```
+
+`CGPlayer_C__AutoEquipItemToSlot` sends opcode selector followed by full u64
+item GUID and u8 destination slot. AzerothCore
+`WorldPackets::Item::AutoEquipItemSlot::Read`, `ItemPackets.cpp:35–39`,
+reads same fields. An earlier `0x010F` literal in that function signals a
+FrameScript event, not packet data. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_DESTROYITEM` (C→S declaration)
 
@@ -337,6 +372,12 @@ unknown2: u8
 unknown3: u8
 ```
 
+Build-12340 `Script_DeleteCursorItem` writes a six-byte body as two u8 calls
+and one little-endian u32 call; AzerothCore `DestroyItem::Read`,
+`ItemPackets.cpp:55–63`, reads six u8 fields, matching wow_messages. Treat the
+final four bytes as the four declared raw bytes; native helper grouping does not
+make them one semantic u32. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_INVENTORY_CHANGE_FAILURE` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/item/smsg_inventory_change_failure.wowm:17–31`.
@@ -355,6 +396,14 @@ if selector(result; CANT_EQUIP_LEVEL_I, CANT_EQUIP_SKILL, ITEM_DOESNT_GO_TO_SLOT
 if selector(result; CANT_EQUIP_LEVEL_I):
     required_level: Level32
 ```
+
+Native `OnPlayerEvent` and AzerothCore `Player::SendEquipError`,
+`PlayerStorage.cpp:4098–4129`, add selector-dependent layouts omitted by pinned
+wow_messages: results 1 and 87 append u32 required level; result 81 appends full
+GUID, u32 slot, full GUID; results 84, 85, and 89 append u32 category. Every
+nonzero result starts with two full GUIDs and u8 bag subclass; result zero has
+only its u8. See `ORACLE-034-INVENTORY-CHANGE-FAILURE` and
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_INSPECT` (C→S declaration)
 
@@ -392,6 +441,11 @@ item_count: u32
 item_count_in_inventory: u32
 ```
 
+Native `OnPlayerEvent` reads full GUID, three u32 fields, u8 bag slot, then six
+u32 item/count fields. AzerothCore `Player::SendNewItem`,
+`PlayerStorage.cpp:4828–4839`, writes same 45-byte body; matches pinned
+wow_messages.
+
 ### `SMSG_BUY_FAILED` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/item/smsg_buy_failed.wowm:16–21`.
@@ -406,6 +460,14 @@ guid: Guid<u64>
 item: Item
 result: BuyResult<u8; numeric catalog>
 ```
+
+Native `OnVendorEvent` routes opcode `0x01A5` to
+`CGPlayer_C__OnBuyFailed`, which reads u64 GUID, u32 item, and u8 result; no
+optional u32. AzerothCore `Player::SendBuyError`, `PlayerStorage.cpp:4141–4150`,
+writes that 13-byte body when `param == 0`; its generic helper can insert a u32
+for `param > 0`, but reviewed call sites pass zero. Treat that extra value as an
+emulator extension, not build-12340 layout. Matches wow_messages declaration.
+See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_WRAP_ITEM` (C→S declaration)
 

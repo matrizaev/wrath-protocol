@@ -115,6 +115,11 @@ provenance. These are not independent local expected-byte fixtures.
 guid: Guid<u64>
 ```
 
+Native `CGPlayer_C__ShopFromMerchant` sends full u64 vendor GUID; AzerothCore
+`WorldPackets::Item::ListInventory::Read`, `ItemPackets.cpp:103–106`, reads one
+`ObjectGuid`. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_LIST_INVENTORY` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/item/smsg_list_inventory.wowm:39–46`.
@@ -129,6 +134,14 @@ vendor: Guid<u64>
 amount_of_items: u8; count/length for items
 items: ListInventoryItem[amount_of_items]
 ```
+
+Native `CGPlayer_C__OnVendorInventory` reads full vendor GUID and u8 item count;
+zero count carries one additional u8 result, otherwise each item contains eight
+u32 fields. AzerothCore `WorldSession::SendListInventory`,
+`ItemHandler.cpp:886–952`, writes matching order and empty-inventory byte. Each
+nonempty item is 32 bytes; body length is 10 bytes for zero count or
+`9 + 32 * count` otherwise. Native code has a 150-entry client storage guard;
+see [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_SELL_ITEM` (C→S declaration)
 
@@ -145,6 +158,11 @@ item: Guid<u64>
 amount: u32
 ```
 
+Native `CGPlayer_C__SellItem` sends two full u64 values then u32 amount;
+AzerothCore `WorldPackets::Item::SellItem::Read`, `ItemPackets.cpp:71–76`,
+reads vendor GUID, item GUID, and count. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_SELL_ITEM` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/item/smsg_sell_item.wowm:48–54`.
@@ -159,6 +177,13 @@ guid: Guid<u64>
 item: Guid<u64>
 result: SellItemResult<u8; numeric catalog>
 ```
+
+Native `OnVendorEvent` dispatches `SMSG_SELL_ITEM` to
+`CGPlayer_C__OnSellResponse`, which reads vendor GUID, item GUID, and u8 result.
+AzerothCore `Player::SendSellError`, `PlayerStorage.cpp:4153–4164`, writes the
+same 17-byte base body when `param == 0`; all pinned-source call sites pass zero.
+Its optional u32 extension is not read by native client and is not build-12340
+layout. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_BUY_ITEM` (C→S declaration)
 
@@ -176,6 +201,12 @@ slot: u32
 amount: u32
 unknown1: u8
 ```
+
+Native `CGPlayer_C__XBuyItem` writes vendor GUID, two u32 item/slot words, u32
+amount, and final byte. AzerothCore `WorldPackets::Item::BuyItem::Read`,
+`ItemPackets.cpp:94–101`, reads vendor, item, slot, count, and u8 `Unk`; matches
+pinned wow_messages. Exact body length: 21 bytes. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_BUY_ITEM_IN_SLOT` (C→S declaration)
 
@@ -210,6 +241,12 @@ vendor_slot: u32
 amount_for_sale: u32
 amount_bought: u32
 ```
+
+Native `OnVendorEvent` routes opcode `0x01A4` to `CGPlayer_C__OnBuySucceeded`,
+which reads vendor GUID and three u32 fields in declared order. AzerothCore
+`Player::BuyItemFromVendorSlot`, `Player.cpp:10856–10860`, writes the same
+20-byte body. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_TRAINER_LIST` (C→S declaration)
 
@@ -397,6 +434,11 @@ guid: Guid<u64>
 slot: BuybackSlot<u32; numeric catalog>
 ```
 
+Native `Script_BuybackItem` sends full u64 vendor GUID and u32 slot;
+AzerothCore `WorldPackets::Item::BuybackItem::Read`, `ItemPackets.cpp:78–82`,
+reads same. Preserve slot numeric value without applying catalog eligibility.
+See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_REPAIR_ITEM` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/item/cmsg_repair_item.wowm:8–14`.
@@ -411,3 +453,16 @@ npc: Guid<u64>
 item: Guid<u64>
 from_guild_bank: Bool<u8>
 ```
+
+Native `Script_RepairAllItems` sends NPC GUID, zero item GUID, and one-byte
+`from_guild_bank`. Four additional native paths—`Script_PickupContainerItem`,
+`Script_UseContainerItem`, `CGCharacterInfo__PickupItem`, and
+`CGCharacterInfo__UseItem`—write the selected item object's GUID (not a zero
+literal) and trailing byte zero. Thus native paths establish the repair-one
+variable item-GUID field alongside repair-all's zero-GUID form, with the same
+field order; no packet capture or specific runtime GUID value is claimed.
+AzerothCore `WorldSession::HandleRepairItemOpcode`, `NPCHandler.cpp:759–771`,
+reads NPC GUID, item GUID, then `uint8 guildBank`; wow_messages declares the same
+field sequence with `Bool<u8>`. Preserve the trailing octet in the protocol
+model. Exact native instruction addresses are in
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).

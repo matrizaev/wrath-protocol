@@ -274,6 +274,13 @@ hit_info: HitInfo<u32; mask>
 extend_flag: u8
 ```
 
+Native shared reader consumes optional f32 debug groups when `extend_flag != 0`:
+2 floats for HitInfo bit `0x01`, 2 for `0x04`, and 6 for `0x20`. Pinned
+wow_messages omits this tail. AzerothCore `Unit::SendSpellNonMeleeDamageLog`,
+`Unit.cpp:6740–6774`, sets flags but leaves float writes commented out.
+Preserve raw flags; see `ORACLE-032-NONMELEE-LOG-EXTENSION` and
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_DISPEL_FAILED` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/spell/smsg_dispel_failed.wowm:3–9`.

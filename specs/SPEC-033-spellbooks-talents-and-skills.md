@@ -141,6 +141,13 @@ cooldown_count: u16; count/length for cooldowns
 cooldowns: CooldownSpell[cooldown_count]
 ```
 
+Native `OnInitialSpells` reads u8 header, u16 spell count, 6-byte spell records,
+u16 cooldown count, then 16-byte cooldown records. AzerothCore
+`Player::SendInitialSpells`, `Player.cpp:2793–2892`, writes same order. Native
+uses category-cooldown high bit internally but codec must preserve raw bits. Body
+length `5 + 6 * spell_count + 16 * cooldown_count`; see
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_LEARNED_SPELL` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/spell/smsg_learned_spell.wowm:7–13`.

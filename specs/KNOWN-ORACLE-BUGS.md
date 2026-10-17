@@ -838,6 +838,113 @@ Receiver-established syntax resolves these predicates; unknown native EOF
 policy remains distinct from complete local trailing-byte rejection. Fuzz
 infrastructure unavailable; property tests are not fuzz assurance.
 
+## ORACLE-030: `SMSG_SPELL_FAILED_OTHER` omits cast-count and result
+
+Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md); local codec:
+unimplemented. Pinned wow_messages declares `SMSG_SPELL_FAILED_OTHER` (`0x02A6`)
+as only `Guid caster; Spell id;`, but both the pinned AzerothCore writer and the
+identity-verified build-12340 client establish a four-field body.
+
+- AzerothCore `Spell::SendInterrupted`, `Spell.cpp:5176–5190`, writes packed
+  caster GUID, `u8(m_cast_count)`, `u32(m_spellInfo->Id)`, and `u8(result)` for
+  both `SMSG_SPELL_FAILURE` and `SMSG_SPELL_FAILED_OTHER`.
+- Native registration at `0x0081012E` selects handler `0x00806AD0`. The handler
+  calls packed-GUID reader `0x0076DC20` at `0x00806AE2`, then reads u8 at
+  `0x00806AF0`, u32 at `0x00806AFB`, and u8 at `0x00806B06`. Native order agrees
+  with AzerothCore: packed caster GUID, cast-count byte, spell ID, result byte.
+- Use this four-field contract, not the incomplete wow_messages declaration.
+  The related `SMSG_SPELL_FAILURE` declaration is a separate opcode and is not
+  evidence for narrowing `SMSG_SPELL_FAILED_OTHER`.
+
+The native findings and exact code locators are in the
+[SPEC-070 native dossier](../docs/evidence/spec-070-native-review.md). Add an
+independent literal fixture and named public-codec regression before marking the
+owner row complete. No native trailing-byte policy, capture, or local codec
+result is claimed.
+
+## ORACLE-030-CANCEL-CAST: `CMSG_CANCEL_CAST` includes a counter byte
+
+Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md); local codec:
+unimplemented. The pinned wow_messages declaration contains only `Spell id`,
+but both the native build-12340 sender and AzerothCore reader establish a
+leading counter byte.
+
+- Native `Spell_C_CancelSpell` (`0x00806200..0x0080638A`) writes u8 at
+  `0x008062E6`, u32 at `0x008062F2`, and sends `0x012F` at `0x008062FB`.
+  `Spell_C_SpellFailed` (`0x00808200..0x00808B8E`) has a second path writing u8
+  at `0x008082B1`, u32 at `0x008082C0`, and sending at `0x008082C9`.
+- AzerothCore `WorldSession::HandleCancelCastOpcode`,
+  `SpellHandler.cpp:552–560`, reads and discards a u8 counter, then reads u32
+  spell ID.
+- Use `u8 cancel_count + u32 spell_id` provisionally. The wow_messages tests
+  shown in `cmsg_cancel_cast.wowm` are tagged 1.12 and do not establish Wrath
+  bytes; no independent Wrath fixture is claimed.
+
+See the [SPEC-070 native dossier](../docs/evidence/spec-070-native-review.md).
+A named exact-byte codec regression remains required.
+
+## ORACLE-030-CAST-FAILED: `SMSG_CAST_FAILED` has no multiple-casts byte
+
+Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md); local codec:
+unimplemented. The pinned wow_messages 3.3.5 declaration inserts
+`Bool multiple_casts` after result; the build-12340 native receiver and pinned
+AzerothCore writer do not emit/read that extra byte.
+
+- Native registration `0x0081010E` selects `CastFailedHandler`
+  `0x00809AF0..0x00809C6B`. It reads u8 at `0x00809B0E`, u32 at
+  `0x00809B19`, u8 at `0x00809B24`, then up to two optional u32 words at
+  `0x00809B40` and `0x00809B53` when bytes remain. No second base u8 read occurs.
+- AzerothCore `Spell::WriteCastResultInfo`, `Spell.cpp:4551–4668`, writes cast
+  count, spell ID and result, followed by result-dependent payload only.
+  `Spell::SendCastResult`, `Spell.cpp:4671–4679`, sizes the base as `1 + 4 + 1`.
+- Use `u8 cast_count + u32 spell_id + u8 result` as six-byte base, then the
+  source-defined result payload provisionally. Native read behavior does not
+  establish complete-body EOF policy.
+
+See the [SPEC-070 native dossier](../docs/evidence/spec-070-native-review.md).
+An independent literal fixture and public codec regression remain required.
+
+## ORACLE-030-CAST-SPELL-EXTRA-MASK: bit test, not enum equality
+
+Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Pinned wow_messages
+`cmsg_cast_spell.wowm` includes trajectory fields only when
+`cast_flags == EXTRA`. Native `SendCast` (`0x0080AC90..0x0080B5C5`) writes the
+flags byte and tests bit `0x02` at `0x0080B3E7`; AzerothCore
+`HandleClientCastFlags`, `SpellHandler.cpp:35–55`, does the same bit test. Use
+`cast_flags & 0x02 != 0`, preserving other raw bits.
+
+## ORACLE-030-SPELLCAST-TARGET-LAYOUT: transport GUIDs and destination trailer
+
+Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Pinned wow_messages
+3.3.5 `SpellCastTargets` declares source/destination positions as three floats
+only. Native `SpellPutCastTargets`/`SpellGetCastTargets`
+(`0x009AB8B0`/`0x009AB9C0`) and AzerothCore `SpellCastTargets::Write`/`Read`,
+`Spell.cpp:126–185`, include a packed transport GUID before each flagged
+location's three f32 coordinates. For `SMSG_SPELL_GO`, native `OnSpellGo`
+checks target-mask bit `0x40` after optional cast fields and reads a trailing
+u8; AzerothCore writes this byte when `m_targets` has `TARGET_FLAG_DEST_LOCATION`.
+Pinned wow_messages instead selects the byte by cast `flags & 0x40`. Preserve
+raw target flags and use target-mask condition.
+
+## ORACLE-030-SPELL-START-RUNE-LIST: omitted conditional group
+
+Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Native
+`SMSG_SPELL_START` body handler `0x00806700..0x00806ACF` checks cast flag
+`0x00200000` after target parsing; if set, reads two u8 rune masks and one u8
+cooldown for each of six rune bits set before but clear after. Pinned
+wow_messages `smsg_spell_start.wowm` omits this group. AzerothCore's current
+start writer does not set this bit, but that does not narrow native receive
+layout. Keep separate from `SMSG_SPELL_GO` rune encoding.
+
+## ORACLE-030-SPELL-GO-RUNE-COOLDOWNS: variable entries, not six bytes
+
+Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Pinned wow_messages
+`SMSG_SPELL_GO` declares six cooldown bytes when rune-update bit `0x00200000`
+is set. Native `OnSpellGo` (`0x0080E1B0..0x0080FED1`) reads two u8 masks, then
+one u8 per rune bit set before and clear after. AzerothCore
+`Spell::SendSpellGo`, `Spell.cpp:4885–4906`, writes same variable group. Fixed
+six-byte decoding misaligns following optional fields.
+
 ## ORACLE-050: Reputation list namespace and width defect
 
 Owner: [SPEC-050](SPEC-050-progression-and-reputation.md).
@@ -866,6 +973,14 @@ Evidence:
   `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`).
   Native evidence does not establish trailing-byte policy or permit unchecked
   count allocation.
+- Native-only server update `SMSG_SET_FACTION_ATWAR` (`0x0313`):
+  `CGReputationInfo__OnSetFactionAtWar` at `0x005D0850–0x005D08CE`, registered
+  at `0x005D2ECD`, reads `u32 reputation_list_id` then raw `u8 state_bits`.
+  Handler tests `state_bits & 0x02`; this is a bit-mask update, distinct from
+  CMSG `0x0125`'s scalar zero/nonzero request. Pinned AzerothCore has only
+  `STATUS_NEVER` registration and no writer; pinned wow_messages has no body
+  declaration/codec. Native evidence establishes direction and minimum shape,
+  not trailing-byte behavior. See the [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 - `src/server/game/Handlers/CharacterHandler.cpp:1292–1301`, `1338–1353`:
   `uint32` indices and `uint8` scalar readers. ReputationMgr accepts scalar
   toggles as C++ bool, so every nonzero byte means true.
@@ -886,6 +1001,7 @@ encoder output. Standing -3000 has raw bits `0xFFFFF448`.
 | REP-VISIBLE-32 | `0x0123` S→C | list index 257 | 4 | `01 01 00 00` |
 | REP-WATCH-NONE | `0x0318` C→S | no watched faction | 4 | `ff ff ff ff` |
 | REP-ATWAR-RAW | `0x0125` C→S | list index 257, scalar true byte `0x02` | 5 | `01 01 00 00 02` |
+| REP-ATWAR-SERVER-RAW | `0x0313` S→C | list index 257, native state mask `0x02` | 5 | `01 01 00 00 02` |
 | REP-INACTIVE-RAW | `0x0317` C→S | list index 257, scalar true byte `0xFF` | 5 | `01 01 00 00 ff` |
 | REP-STANDING-32 | `0x0124` S→C | bonus 0, rank-increased 1, count 1, list index 257, standing -3000 | 17 | `00 00 00 00 01 01 00 00 00 01 01 00 00 48 f4 ff ff` |
 | REP-INIT-ZERO | `0x0122` S→C | count 0 | 4 | `00 00 00 00` |
@@ -1054,6 +1170,50 @@ and `S024-046D-CS-FULL` (all movement branches, 97 bytes) are retained in
 strict prefixes and trailing-byte rejection. Preserve raw movement bits and do
 not add gameplay eligibility checks. Empty candidate is a reference defect for
 the target, not evidence for a zero-body codec.
+
+## ORACLE-031-AURA-UPDATE: reversed caster selector and missing removal layout
+
+Owner: [SPEC-031](SPEC-031-aura-cooldown-and-spell-state.md). Pinned wow_messages
+`world/spell/smsg_aura_update_all.wowm:17–36` reads packed caster GUID when flag
+`0x08` is set and declares no zero-spell branch. Build-12340
+`AuraData__Unpack` (`0x00716510`) reads packed caster GUID only when bit `0x08`
+is clear and returns after spell ID zero. AzerothCore
+`AuraApplication::BuildUpdatePacket`, `SpellAuras.cpp:187–222`, agrees: removal
+writes visual slot + u32 zero; normal updates omit caster GUID when AFLAG_CASTER
+(0x08) is set and include packed GUID otherwise. Correct layouts are therefore
+5-byte removal records or nonzero spell records with conditional caster GUID
+and duration fields. Preserve raw flags; do not treat selectors as mutually
+exclusive. See [SPEC-070 evidence](../docs/evidence/spec-070-native-review.md).
+
+## ORACLE-032-NONMELEE-LOG-EXTENSION: omitted debug float tail
+
+Owner: [SPEC-032](SPEC-032-combat-spell-and-threat-logs.md). Pinned wow_messages
+`world/spell/smsg_spellnonmeleedamagelog.wowm:21–40` stops after u8 extension
+flag. Native build-12340 shared handler `0x006D3840` reads optional f32 groups
+when that flag is nonzero: two floats for HitInfo bit `0x01`, two for `0x04`,
+and six for `0x20`. AzerothCore `Unit::SendSpellNonMeleeDamageLog`,
+`Unit.cpp:6740–6774`, writes extension flag from those HitInfo bits but leaves
+corresponding float writes commented out. Preserve raw HitInfo/flag; do not
+assume the ordinary zero-flag body has a tail. Native/source review is in
+[SPEC-070 evidence](../docs/evidence/spec-070-native-review.md). Independent
+fixtures for zero and each extension combination remain required.
+
+## ORACLE-034-INVENTORY-CHANGE-FAILURE: omitted conditional fields
+
+Owner: [SPEC-034](SPEC-034-inventory-and-equipment.md). Pinned wow_messages
+`world/item/smsg_inventory_change_failure.wowm:17–31` declares common nonzero
+item GUIDs and bag subclass, plus a u32 only for `CANT_EQUIP_LEVEL_I` (1).
+Build-12340 `OnPlayerEvent` case `0x006E30AE` and AzerothCore
+`Player::SendEquipError`, `PlayerStorage.cpp:4098–4129`, establish additional
+conditional payloads: `PURCHASE_LEVEL_TOO_LOW` (87) also adds required-level u32;
+`EVENT_AUTOEQUIP_BIND_CONFIRM` (81) adds full GUID, u32 slot, full GUID; and
+`ITEM_MAX_LIMIT_CATEGORY_COUNT_EXCEEDED` (84), `_SOCKETED_EXCEEDED` (85), and
+`_EQUIPPED_EXCEEDED` (89) each add u32 category. All other nonzero results in
+reviewed native switch add no fields. Preserve this exact selector-dependent
+layout; do not collapse result values into closed enum discriminants. Native
+instruction review and comparison are recorded in
+[SPEC-070 evidence](../docs/evidence/spec-070-native-review.md). Exact-byte
+regressions remain required under SPEC-034.
 
 ## ORACLE-034-USE-ITEM: Wrath prefix and trajectory order
 
@@ -1282,6 +1442,47 @@ Local fixed-target and structural tests are not native codec coverage or these
 oracle-defect regressions. Current completion checks run through `make check`.
 See the [bootstrap document](../docs/bootstrap.md) for gate coverage and
 structural/manual scope. No fuzz or native codec assurance is claimed.
+
+## ORACLE-036-LOOT-ERROR: Error response has no success tail
+
+Owner: [SPEC-036](SPEC-036-loot-and-rolls.md). At pinned wow_messages
+`world/loot/smsg_loot_response.wowm:131–142`, `loot_error` is conditional on
+`loot_method == ERROR`, but `gold`, `amount_of_items`, and `items` follow the
+conditional unconditionally. Its named success fixture does not cover error.
+
+Pinned AzerothCore `Entities/Player/Player.cpp::Player::SendLootError`,
+`Player.cpp:8379–8385`, emits GUID, `LOOT_NONE` method byte, and error byte only
+(10-byte body). Normal `Player::SendLoot` writes GUID, method, and `LootView`
+(`Player.cpp:8362–8367`). Native `CGPlayer_C__OnLootResponse`
+(`0x006D53B0..0x006D5827`) reads GUID and method; ERROR reads one error byte
+then returns through error handling without reading gold/count/items. For
+non-error methods, native reads u32 gold, u8 item count and item records. Its
+18-item display clamp is application behavior, not a wire count limit.
+
+Decision: layout is `guid, ERROR, loot_error` for error; successful method
+uses `guid, method, gold, u8 count, count-sized items`. AC output and native
+branch agree against wow_messages' unconditional tail. Native handler does not
+prove EOF/trailing-byte rejection; no packet capture is claimed. Required
+independent exact-byte regression ID: `LOOT-ERROR-DIDNT-KILL-10B`, body
+`<guid:u64-le> 00 00`; retain under SPEC-036 fixtures at implementation.
+
+## ORACLE-040-QUESTGIVER-STATUS: Status width is u8
+
+Owner: [SPEC-040](SPEC-040-quests.md). Pinned wow_messages
+`world/quest/smsg_questgiver_status.wowm:3–6` declares a full GUID and u32
+`QuestGiverStatus`.
+
+Pinned AzerothCore `Entities/Creature/GossipDef.cpp::PlayerMenu::SendQuestGiverStatus`,
+`GossipDef.cpp:378–385`, writes GUID then `uint8(questStatus)`.
+Native `OnQuestGiverEvent` (`0x006D7F10`, opcode `0x0183` branch) dispatches to
+`CGPlayer_C__OnQuestGiverStatus` (`0x006D11C0`), which reads full u64 GUID and
+u8 status. Both operational paths establish a 9-byte body; source's u32 is wrong.
+
+Decision: use `guid:u64 + status:u8`; retain numeric status as an unvalidated
+wire value rather than importing server/application status policy. Required
+independent regression ID `QUEST-GIVER-STATUS-U8-9B`: GUID
+`0x0807060504030201`, status `0x03`, body
+`01 02 03 04 05 06 07 08 03`. No packet capture claimed.
 
 ## Remaining discrepancies and closure
 

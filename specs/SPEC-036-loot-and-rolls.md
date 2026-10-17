@@ -122,6 +122,11 @@ provenance. These are not independent local expected-byte fixtures.
 item_slot: u8
 ```
 
+Build-12340 `CGPlayer_C__AutoStoreLootItem` writes one u8 loot-slot byte;
+AzerothCore `WorldSession::HandleAutostoreLootItemOpcode`,
+`LootHandler.cpp:33–42`, reads one u8. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_LOOT` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/loot/cmsg_loot.wowm:3–7`.
@@ -134,6 +139,11 @@ provenance. These are not independent local expected-byte fixtures.
 ```text
 guid: Guid<u64>
 ```
+
+Build-12340 senders `CGPlayer_C__LootCorpse` and `CGPlayer_C__LootUnit` both
+write one full u64 GUID. AzerothCore `WorldSession::HandleLootOpcode`,
+`LootHandler.cpp:287–311`, reads full `ObjectGuid`; this matches the pinned
+wow_messages layout. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_LOOT_MONEY` (C→S declaration)
 
@@ -161,6 +171,11 @@ provenance. These are not independent local expected-byte fixtures.
 guid: Guid<u64>
 ```
 
+Build-12340 `CGGameUI__CloseLoot` and `CGPlayer_C__OnLootResponse` send one full
+u64 GUID. AzerothCore `WorldSession::HandleLootReleaseOpcode`,
+`LootHandler.cpp:313–323`, reads full `ObjectGuid`; this matches the pinned
+wow_messages layout. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_LOOT_RESPONSE` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/loot/smsg_loot_response.wowm:131–142`.
@@ -175,10 +190,20 @@ guid: Guid<u64>
 loot_method: LootMethod<u8; numeric catalog>
 if selector(loot_method; ERROR):
     loot_error: LootMethodError<u8; numeric catalog>
-gold: Gold
-amount_of_items: u8; count/length for items
-items: LootItem[amount_of_items]
+else:
+    gold: Gold
+    amount_of_items: u8; count/length for items
+    items: LootItem[amount_of_items]
 ```
+
+Pinned wow_messages places gold/count/items after the error conditional, but
+AzerothCore `Player::SendLootError`, `Player.cpp:8379–8385`, emits only GUID,
+ERROR method, and error byte. Native `CGPlayer_C__OnLootResponse`
+(`0x006D53B0..0x006D5827`) reads error byte and returns through error handling
+without reading a success tail. Use success-only gold/count/items; track source
+correction as ORACLE-036-LOOT-ERROR. The native handler does not establish
+strict trailing-byte rejection; no packet capture claimed. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_LOOT_RELEASE_RESPONSE` (S→C declaration)
 
@@ -194,6 +219,11 @@ guid: Guid<u64>
 unknown1: u8
 ```
 
+Native `OnLootEvent` routes this opcode to a handler that reads full u64 GUID
+then raw u8; AzerothCore `Player::SendLootRelease`, `Player.cpp:7968–7972`,
+writes GUID then 1. Preserve byte without imposing that observed sender value.
+See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_LOOT_REMOVED` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/loot/smsg_loot_removed.wowm:4–7`.
@@ -206,6 +236,11 @@ provenance. These are not independent local expected-byte fixtures.
 ```text
 slot: u8
 ```
+
+Native `OnLootEvent` routes this opcode to a handler that reads one u8 slot;
+AzerothCore `Player::SendNotifyLootItemRemoved`, `Player.cpp:8394–8398`,
+writes one u8. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_LOOT_MONEY_NOTIFY` (S→C declaration)
 

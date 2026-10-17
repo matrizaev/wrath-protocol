@@ -3,7 +3,7 @@
 ## Scope and method
 
 Audited Rustshire `crates/rustshire/src/**/*.rs` at checkout revision
-`5c5dd3a3d619eb3299eed136b1f6b9bb41210d2a`, excluding test files and comments.
+`96af28cd08cfbdcffd4a49333359a328b132a8de`, excluding test files and comments.
 Collected production references to canonical `CMSG_*`, `SMSG_*`, and `MSG_*`
 message names; checked the client dispatch in
 `src/protocol/world/messages/mod.rs`, character-screen/auth dispatch in
@@ -12,19 +12,21 @@ message names; checked the client dispatch in
 `specs/COVERAGE.md`.
 
 This is source-use evidence, not a wire review or compatibility claim. It counts
-123 explicitly referenced top-level message types: 49 CMSG, 15 MSG movement
-messages, and 59 SMSG. Rustshire treats those 64 client-originated messages as
-C→S and emits the 59 SMSG as S→C. Nested wire records and non-opcode types are
-not counted.
+125 explicitly referenced top-level message types: 49 CMSG, 17 MSG messages,
+and 59 SMSG. The MSG set contains 15 client-originated movement messages and
+two server-originated channel messages. Excluding the capacity-only ticket
+symbol below, Rustshire handles 63 client-originated and emits 61
+server-originated packet types. Nested wire records and non-opcode types are not
+counted.
 
 `CMSG_GMTICKET_CREATE` (`0x0205`) is a special case: transport only uses its
 expanded data length in ingress-capacity accounting. It is not a ticket handler;
-client-message conversion falls through to `Unsupported`. Do not treat this as
-Rustshire ticket support.
+client-message conversion falls through to `Unsupported`. Do not count it as a
+Rustshire packet-codec requirement or ticket support.
 
 Important completeness caveat: Rustshire calls the generic
 `ClientOpcodeMessage::read_encrypted` decoder, then preserves unmatched decoded
-messages in `WorldClientMessage::Unsupported`. Therefore this 123-name list is
+messages in `WorldClientMessage::Unsupported`. Therefore this 125-name list is
 the explicit Rustshire source-use set, **not** the full set of message codecs
 whose behavior the current generic decoder may exercise. Changing to a partial
 decoder can alter malformed-unhandled-packet behavior and diagnostics. Resolve
@@ -49,7 +51,7 @@ world codecs.
 | SPEC-021 | 1 | `SMSG_MONSTER_MOVE` (`0x00DD`) |
 | SPEC-026 | 2 | `SMSG_UPDATE_OBJECT` (`0x00A9`), `SMSG_DESTROY_OBJECT` (`0x00AA`) |
 | SPEC-028 | 7 | `CMSG_ATTACKSWING` (`0x0141`), `CMSG_ATTACKSTOP` (`0x0142`), `SMSG_ATTACKSTART` (`0x0143`), `SMSG_ATTACKSTOP` (`0x0144`), `SMSG_ATTACKSWING_NOTINRANGE` (`0x0145`), `SMSG_ATTACKSWING_BADFACING` (`0x0146`), `SMSG_ATTACKERSTATEUPDATE` (`0x014A`) |
-| SPEC-030 | 7 | `CMSG_CAST_SPELL` (`0x012E`), `CMSG_CANCEL_CAST` (`0x012F`), `SMSG_CAST_FAILED` (`0x0130`), `SMSG_SPELL_START` (`0x0131`), `SMSG_SPELL_GO` (`0x0132`), `SMSG_SPELL_FAILURE` (`0x0133`), `SMSG_SPELL_FAILED_OTHER` (`0x02A6`) |
+| SPEC-030 | 9 | `CMSG_CAST_SPELL` (`0x012E`), `CMSG_CANCEL_CAST` (`0x012F`), `SMSG_CAST_FAILED` (`0x0130`), `SMSG_SPELL_START` (`0x0131`), `SMSG_SPELL_GO` (`0x0132`), `SMSG_SPELL_FAILURE` (`0x0133`), `MSG_CHANNEL_START` (`0x0139`), `MSG_CHANNEL_UPDATE` (`0x013A`), `SMSG_SPELL_FAILED_OTHER` (`0x02A6`) |
 | SPEC-031 | 3 | `SMSG_SPELL_COOLDOWN` (`0x0134`), `SMSG_CLEAR_TARGET` (`0x03BF`), `SMSG_AURA_UPDATE_ALL` (`0x0495`) |
 | SPEC-032 | 1 | `SMSG_SPELLNONMELEEDAMAGELOG` (`0x0250`) |
 | SPEC-033 | 1 | `SMSG_INITIAL_SPELLS` (`0x012A`) |
@@ -64,9 +66,10 @@ world codecs.
 
 ## Migration-order implications
 
-The direct message owners span 21 specs: SPEC-014–017, SPEC-019–021,
-SPEC-026, SPEC-028, SPEC-030–036, SPEC-040–041, SPEC-050, SPEC-056, and
-SPEC-059. Two no-opcode feature specs are important transitive foundations:
+The direct operational message owners span 20 specs: SPEC-014–017, SPEC-019–021,
+SPEC-026, SPEC-028, SPEC-030–036, SPEC-040–041, SPEC-050, and SPEC-056.
+`SPEC-059` is capacity accounting only, not a message-codec dependency. Two
+no-opcode feature specs are important transitive foundations:
 SPEC-018 movement-info records for SPEC-019/020/021/026, and SPEC-025
 update-field catalog/masks for SPEC-026. Shared foundations SPEC-010–013 are
 already implemented.
@@ -78,13 +81,13 @@ sits before used combat; SPEC-029 before used spell casting; and SPEC-037–039
 before used quests. These are sequencing candidates, not reasons to delete or
 narrow complete-protocol scope.
 
-A Rustshire-first schedule could prioritize this dependency closure while
-keeping every other opcode/spec in the final compatibility target. It would
-require explicit approval and a reviewed dependency/order policy change; current
-`specs/README.md`, project instructions, and the spec loop enforce lowest-number
-first. It must also decide how Rustshire preserves generic decoding and
-`Unsupported` behavior for messages outside this explicit set. No spec order or
-implementation status was changed by this audit.
+SPEC-070 now approves a bounded provisional priority slice for Rustshire's
+current explicit message set plus queued SPEC-090 reputation packets. The audit
+is refreshed at Rustshire revision `96af28cd08cfbdcffd4a49333359a328b132a8de`;
+SPEC-070's implementation plan records the exact selected set and native-cache
+survey. It does not resolve how Rustshire preserves generic decoding and
+`Unsupported` behavior for unselected messages; its consumer-owned migration
+spec must decide that before partial decoding replaces the generic path.
 
 This audit's SPEC-016 row lists nine Rustshire-referenced message types only;
 it is not the full feature inventory. Subsequent SPEC-016 implementation added

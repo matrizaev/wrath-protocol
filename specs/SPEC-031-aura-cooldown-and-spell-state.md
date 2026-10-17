@@ -160,6 +160,14 @@ flags: u8
 cooldowns: SpellCooldownStatus[*payload remainder]
 ```
 
+Build-12340 native handler `SpellCooldownHandler`
+(`0x00806DD0..0x00807057`) reads full u64 GUID, raw u8 flags, and repeated
+`(u32 spell ID, u32 cooldown)` entries. This matches AzerothCore
+`Unit::BuildCooldownPacket`, `Unit.cpp:17035–17053`, and the pinned
+wow_messages declaration. Preserve unknown flag bits; native tests of `0x01`
+and `0x02` do not define an allowlist. Native path does not establish local
+complete-body EOF behavior. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_COOLDOWN_EVENT` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/spell/smsg_cooldown_event.wowm:3–8`.
@@ -490,6 +498,10 @@ provenance. These are not independent local expected-byte fixtures.
 target: Guid<u64>
 ```
 
+Native `OnUnitCombatEvent` reads one full u64 target GUID for opcode `0x03BF`.
+AzerothCore `SpellEffects.cpp:4786–4788` writes same 8-byte body. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_GET_MIRRORIMAGE_DATA` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/spell/cmsg_get_mirrorimage_data.wowm:7–11`.
@@ -640,6 +652,12 @@ provenance. These are not independent local expected-byte fixtures.
 unit: PackedGuid
 aura_updates: AuraUpdate[*payload remainder]
 ```
+
+Native reader and AzerothCore establish removal record `u8 slot + u32 zero`;
+nonzero records read flags/level/stack, packed caster GUID when bit `0x08` is
+clear, then duration/time when bit `0x20` is set. Pinned wow_messages reverses
+the caster selector and omits removal branch. See `ORACLE-031-AURA-UPDATE` and
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_AURA_UPDATE` (S→C declaration)
 

@@ -141,6 +141,13 @@ provenance. These are not independent local expected-byte fixtures.
 quest_id: u32
 ```
 
+Native `DBCache__QuestCache__SendSingleQuery` serializes quest ID as u32. Its
+build-12340 cache instance uses opcode `0x005C` with optional context-GUID flag
+zero, so generic sender skips its conditional u64 write. AzerothCore
+`WorldSession::HandleQuestQueryOpcode`, `QuestHandler.cpp:237–247`, reads one u32.
+Matches pinned wow_messages; body length 4 bytes. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_QUEST_QUERY_RESPONSE` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/quest/smsg_quest_query_response.wowm:93–151`.
@@ -195,6 +202,12 @@ item_requirements: QuestItemRequirement[6]
 objective_texts: CString<NUL>[4]
 ```
 
+Native `QuestCache__Unpack` and AzerothCore `PlayerMenu::SendQuestQueryResponse`
+confirm 26 leading 32-bit fields (one f32 honor multiplier), fixed reward,
+reputation, objective and requirement arrays, followed by NUL-terminated
+strings. No count prefixes; hidden-reward policy zeroes fixed fields only.
+See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_QUESTGIVER_STATUS_QUERY` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/queries/cmsg_questgive_status_query.wowm:3–7`.
@@ -208,6 +221,11 @@ provenance. These are not independent local expected-byte fixtures.
 guid: Guid<u64>
 ```
 
+Native `CGPlayer_C__UpdateQuestStatus` sends full u64 GUID; AzerothCore
+`HandleQuestgiverStatusQueryOpcode`, `QuestHandler.cpp:36–39`, reads one
+`ObjectGuid`. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_QUESTGIVER_STATUS` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/quest/smsg_questgiver_status.wowm:3–8`.
@@ -219,8 +237,14 @@ provenance. These are not independent local expected-byte fixtures.
 
 ```text
 guid: Guid<u64>
-status: QuestGiverStatus<u32; numeric catalog>
+status: QuestGiverStatus<u8; numeric catalog>
 ```
+
+Pinned wow_messages declares status u32, but AzerothCore
+`PlayerMenu::SendQuestGiverStatus`, `GossipDef.cpp:378–385`, writes u8 and native
+`CGPlayer_C__OnQuestGiverStatus` (`0x006D11C0..0x006D1227`) reads u8 after full
+u64 GUID. Use u8 status; track as ORACLE-040-QUESTGIVER-STATUS. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_QUESTGIVER_HELLO` (C→S declaration)
 
@@ -234,6 +258,11 @@ provenance. These are not independent local expected-byte fixtures.
 ```text
 guid: Guid<u64>
 ```
+
+Native `CGPlayer_C__TalkToQuestUnit` sends full u64 GUID; AzerothCore
+`HandleQuestgiverHelloOpcode`, `QuestHandler.cpp:79–82`, reads one
+`ObjectGuid`. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUESTGIVER_QUEST_LIST` (S→C declaration)
 
@@ -253,6 +282,13 @@ amount_of_entries: u8; count/length for quest_items; reference range 0..32 (revi
 quest_items: QuestItem[amount_of_entries]
 ```
 
+Native `OnQuestGiverEvent` routes to `OnQuestGiverListQuests`, reading full NPC
+GUID, title CString, two u32 emotes, u8 entry count, then each entry as four
+u32s, u8 repeatable, and title CString. Native has 32-slot backing arrays but
+no explicit count<=32 branch before its count-driven loop. wow_messages declares
+range 0..32; pinned AzerothCore has no matching writer. Keep count-range evidence
+provisional; see [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_QUESTGIVER_QUERY_QUEST` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/queries/cmsg_questgiver_query_quest.wowm:8–14`.
@@ -267,6 +303,11 @@ guid: Guid<u64>
 quest_id: u32
 unknown1: u8
 ```
+
+Native sender emits full u64 GUID, u32 quest ID, and u8 value 1. AzerothCore
+`HandleQuestgiverQueryQuestOpcode`, `QuestHandler.cpp:203–209`, reads those
+three fields. Preserve final byte raw. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` (C→S declaration)
 
@@ -322,6 +363,12 @@ amount_of_emotes: u32; count/length for emotes
 emotes: QuestDetailsEmote[amount_of_emotes]
 ```
 
+Native `OnQuestGiverSendQuest` reads two full GUIDs, quest ID, three CStrings,
+then fields and count-prefixed reward/emote arrays in declared order. Native
+records 3-u32 reward elements, three 5-u32 arrays, and 2-u32 emotes. Pinned
+AzerothCore has no matching writer; declaration/native comparison and source gap
+are recorded in [SPEC-070 review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_QUESTGIVER_ACCEPT_QUEST` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/quest/cmsg_questgiver_accept_quest.wowm:8–14`.
@@ -337,6 +384,11 @@ quest_id: u32
 unk1: u32
 ```
 
+Native sender emits full u64 GUID, quest ID u32, and raw unknown u32.
+AzerothCore `HandleQuestgiverAcceptQuestOpcode`, `QuestHandler.cpp:113–118`,
+reads same field sequence. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_QUESTGIVER_COMPLETE_QUEST` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/quest/cmsg_questgiver_complete_quest.wowm:3–8`.
@@ -350,6 +402,11 @@ provenance. These are not independent local expected-byte fixtures.
 guid: Guid<u64>
 quest_id: u32
 ```
+
+Native `CGPlayer_C__CompleteQuest` sends full u64 GUID and u32 quest ID;
+AzerothCore `HandleQuestgiverCompleteQuest`, `QuestHandler.cpp:478–484`, reads
+same. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUESTGIVER_REQUEST_ITEMS` (S→C declaration)
 
@@ -393,6 +450,11 @@ guid: Guid<u64>
 quest_id: u32
 ```
 
+Native `CGPlayer_C__GiveQuestItems` sends full u64 GUID and u32 quest ID;
+AzerothCore `HandleQuestgiverRequestRewardOpcode`, `QuestHandler.cpp:355–360`,
+reads same. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_QUESTGIVER_OFFER_REWARD` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/quest/smsg_questgiver_offer_reward.wowm:51–88`.
@@ -432,6 +494,12 @@ reward_reputations: u32[5]
 reward_reputations_override: u32[5]
 ```
 
+Native `OnQuestGiverChooseReward` reads full NPC GUID, quest ID, two CStrings,
+u8 auto-finish, flags/suggested-player u32s, count-prefixed emote and reward
+arrays, then scalar rewards and three fixed five-u32 arrays in declared order.
+Pinned AzerothCore has no matching writer; see
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_QUESTGIVER_CHOOSE_REWARD` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/quest/cmsg_questgiver_choose_reward.wowm:3–9`.
@@ -446,6 +514,11 @@ guid: Guid<u64>
 quest_id: u32
 reward: u32
 ```
+
+Native sender emits full u64 GUID and two u32 values. AzerothCore
+`HandleQuestgiverChooseRewardOpcode`, `QuestHandler.cpp:250–254`, reads same
+layout; reward eligibility/range is application policy. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUESTGIVER_QUEST_INVALID` (S→C declaration)
 
@@ -490,6 +563,10 @@ honor_reward: u32
 talent_reward: u32
 arena_point_reward: u32
 ```
+
+Native `OnQuestGiverQuestComplete` reads six u32s in declared order. AzerothCore
+`QuestGiverQuestComplete::Write`, `QuestPackets.cpp:27–34`, writes same 24-byte
+body. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUESTGIVER_QUEST_FAILED` (S→C declaration)
 
@@ -571,6 +648,11 @@ provenance. These are not independent local expected-byte fixtures.
 quest_id: u32
 ```
 
+Native `OnQuestUpdate` reads quest ID u32 for opcode `0x0198`; dispatcher branch
+adds no reads. AzerothCore `QuestUpdateComplete::Write`, `QuestPackets.cpp:20–25`,
+writes only QuestId. Body length 4 bytes. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `SMSG_QUESTUPDATE_ADD_KILL` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/quest/smsg_questupdate_add_kill.wowm:3–12`.
@@ -587,6 +669,12 @@ kill_count: u32
 required_kill_count: u32
 guid: Guid<u64>
 ```
+
+Native `OnQuestUpdate` reads the common quest ID u32, then creature entry,
+current count, required count as three u32s, and full u64 objective GUID.
+AzerothCore `QuestUpdateAddKill::Write`, `QuestPackets.cpp:78–86`, writes same
+fields. Body length 24 bytes. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUESTUPDATE_ADD_ITEM` (S→C declaration)
 

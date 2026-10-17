@@ -104,6 +104,11 @@ provenance. These are not independent local expected-byte fixtures.
 guid: Guid<u64>
 ```
 
+Native `CGPlayer_C__TalkToGossip` sends full u64 GUID; AzerothCore
+`HandleGossipHelloOpcode`, `NPCHandler.cpp:139–142`, reads one `ObjectGuid`.
+Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+
 ### `CMSG_GOSSIP_SELECT_OPTION` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/gossip/cmsg_gossip_select_option.wowm:12–22`.
@@ -152,6 +157,11 @@ provenance. These are not independent local expected-byte fixtures.
 ```text
 (empty payload in this reference declaration; verify native applicability)
 ```
+
+Native `CGGossipInfo__OnGossipComplete` performs no packet body reads;
+AzerothCore `GossipMenu::SendCloseGossip`, `GossipDef.cpp:243–244`, sends an
+empty body. Matches pinned wow_messages. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_NPC_TEXT_UPDATE` (S→C declaration)
 
