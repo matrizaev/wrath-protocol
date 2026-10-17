@@ -49,9 +49,10 @@ validity or eligibility. Caller-owned adapters perform application interpretatio
   operations and caller-selected output limits. `world::envelope` owns the three
   wire bodies and returns complete owned results only after validation.
 - `CompressedUpdateObject` exposes inflated `SMSG_UPDATE_OBJECT` body bytes;
-  SPEC-026 owns their structured codec. Movement envelopes parse every u8/u16
-  boundary and preserve each opcode/body, while movement specs own child payload
-  layouts. Raw child bytes are not claimed as typed child-message support.
+  SPEC-026 implements their structured codec for caller composition. Movement
+  envelopes parse every u8/u16 boundary and preserve each opcode/body, while
+  movement specs own child payload layouts. Raw envelope bytes alone are not
+  claimed as typed child-message support.
 - Decoders do not mutate caller state. Encoders prepare local output and expose
   no partial bytes on returned failure. Output-limit exhaustion remains distinct
   from malformed/truncated zlib; no retry or stream-state recovery is needed.
@@ -62,7 +63,7 @@ Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md), includi
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
-- Independently construct zlib streams for empty, one-object, and multiple-object update bodies; enforce caller output limit during expansion and compare declared versus actual output before returning inflated bytes. Typed `SMSG_UPDATE_OBJECT` interpretation remains SPEC-026; mini child payload interpretation remains with their owning message specs.
+- Independently construct zlib streams for empty, one-object, and multiple-object update bodies; enforce caller output limit during expansion and compare declared versus actual output before returning inflated bytes. The inflated A9 body can be passed to SPEC-026's complete decoder; mini child payload interpretation remains with their owning message specs.
 - Test truncated stream/checksum, extra compressed bytes, output shorter/longer than declared, decompression output-limit exhaustion, nested-size mismatch, invalid mini lengths, and child records crossing outer boundaries.
 - Use two mini records with different packed-GUID lengths and asymmetric counters; prove length exclusions and compressed/uncompressed semantic agreement against independent bytes. Preserve arbitrary child opcode values; do not use incomplete gtker mini-opcode enum as allowlist.
 - Add arbitrary-input properties for zlib and envelope decoders. Fuzz infrastructure and smoke targets remain unavailable; property tests are not fuzz assurance.

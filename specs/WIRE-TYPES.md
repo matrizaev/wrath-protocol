@@ -5,9 +5,11 @@ This is source-backed research, not generated Rust or a substitute for reviewed
 wire tables. Constants, widths, selector predicates, inheritance and optional
 presence rules must be independently checked before implementation; see
 [CONTRACT.md](CONTRACT.md) and [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md).
-Reviewed movement and reputation corrections below override the faulty oracle
-fields. Other structures remain candidates; switching snapshots does not verify
-them.
+Reviewed movement, reputation and object-update corrections below override the
+faulty oracle fields. SPEC-026's native selector-1 and create-POSITION corrections
+override source candidates that reuse `MovementBlock` or understate POSITION
+body width. Other structures remain candidates;
+switching snapshots does not verify them.
 
 All `.wowm` paths are relative to the pinned gtker fork
 `c649e09477528a36472f8c05baff60c0fc7db4d6`. Research version selection matches
@@ -1061,7 +1063,7 @@ if selector(update_type; VALUES):
     mask1: UpdateMask
 else if selector(update_type; MOVEMENT):
     guid2: PackedGuid
-    movement1: MovementBlock
+    movement_status: MovementUpdateStatus
 else if selector(update_type; CREATE_OBJECT, CREATE_OBJECT2):
     guid3: PackedGuid
     object_type: ObjectType<u8; numeric catalog>
@@ -1071,6 +1073,17 @@ else if selector(update_type; OUT_OF_RANGE_OBJECTS, NEAR_OBJECTS):
     count: u32; count/length for guids
     guids: PackedGuid[count]
 ```
+
+`MovementUpdateStatus` is specific to selector 1: `MovementInfo`, the nine
+speed/rate f32-bit words, and create-spline state when MovementFlags contains
+SPLINE_ENABLED. It does not begin with `UpdateFlag` and has no create-record
+UpdateFlag tails. The source `MovementBlock` remains the selector-2/3 create
+layout. Its POSITION branch is also corrected by native evidence: packed GUID +
+eight f32-bit words (32 bytes after GUID), not the candidate Vector3+Vector4
+(28 bytes) in wowm. For create records, keep bits 0x0008 and 0x0010 and their
+conditional u32 words raw; the pinned wowm and AzerothCore labels conflict.
+See [SPEC-026 native evidence](../tests/fixtures/spec_026/native-cases.md) and
+[ORACLE-026-POSITION](KNOWN-ORACLE-BUGS.md#oracle-026-position-create-object-position-body-is-eight-float-words).
 
 #### `PendingAuctionSale`
 

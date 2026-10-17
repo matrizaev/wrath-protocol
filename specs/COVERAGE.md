@@ -28,7 +28,7 @@ receiver definitions, including methods whose body has no literal opcode token.
   realm lists, and SPEC-006 transfer messages have public codecs and byte tests.
   SPEC-007 adds static directional framing/dispatch across all16 admitted pairs;
   SPEC-008 adds SRP adapters without packet ownership; SPEC-009 adds shared wire
-  primitives without packet ownership. SPEC-001–024 are implemented and archived;
+  primitives without packet ownership. SPEC-001–026 are implemented and archived;
   SPEC-010 owns static catalog/direction metadata, SPEC-011/012 add plaintext
   framing and header crypto, SPEC-013 adds outer envelopes, and SPEC-014 adds
   typed authentication/addon payload codecs. SPEC-015 adds 22 character-screen
@@ -47,7 +47,10 @@ receiver definitions, including methods whose body has no literal opcode token.
   and closes five reviewed rows. SPEC-024 implements ten vehicle bodies across
   ten directions and closes three reviewed catalog-only rows; source/native
   contracts and 17 independent bodies are indexed in
-  [its dossier](../tests/fixtures/spec_024/README.md). Features after SPEC-024
+  [its dossier](../tests/fixtures/spec_024/README.md). SPEC-026 adds both
+  reviewed object-update/destruction bodies and resolves the native selector-1
+  and create-POSITION corrections; these message contracts and fixtures are in
+  [its dossier](../tests/fixtures/spec_026/README.md). Features after SPEC-026
   (apart from approved SPEC-069) remain **unimplemented** at the complete typed
   payload-codec layer. SPEC-025 completes the shared raw values-mask and named
   field-accessor layer in `world::update::fields`: all 324 groups, native mask
@@ -55,8 +58,8 @@ receiver definitions, including methods whose body has no literal opcode token.
   synthetic literals. Native parser review proves count/scan bounds and update
   dispatch, not per-field semantics; accessors preserve raw values and make no
   gameplay claims ([review](../tests/fixtures/spec_025/source-review.md)).
-  SPEC-025 owns no opcode rows; object-update packet ownership remains with
-  SPEC-026.
+  SPEC-025 owns no opcode rows; its raw UpdateFields core is consumed by
+  SPEC-026's implemented `SMSG_UPDATE_OBJECT` body codec.
   `gt-layout` means research material exists, not that bytes, direction or
   tests have been verified.
 - SPEC-018 shared `world::movement::info` is implemented and archived, with
@@ -281,8 +284,8 @@ not complete field tables; `registration` is emulator metadata, not a codec poli
 | `0x00A6` | `CMSG_CHANNEL_UNBAN` | C→S | [SPEC-045](SPEC-045-channels-and-voice-control.md) | unimplemented | gt-layout | `Opcodes.h:196; Opcodes.cpp:297; STATUS_LOGGEDIN/HandleChannelUnban` | `src/server/game/Handlers/ChannelHandler.cpp:257` |
 | `0x00A7` | `CMSG_CHANNEL_ANNOUNCEMENTS` | C→S | [SPEC-045](SPEC-045-channels-and-voice-control.md) | unimplemented | gt-layout | `Opcodes.h:197; Opcodes.cpp:298; STATUS_LOGGEDIN/HandleChannelAnnouncements` | `src/server/game/Handlers/ChannelHandler.cpp:272` |
 | `0x00A8` | `CMSG_CHANNEL_MODERATE` | C→S | [SPEC-045](SPEC-045-channels-and-voice-control.md) | unimplemented | gt-layout | `Opcodes.h:198; Opcodes.cpp:299; STATUS_LOGGEDIN/HandleChannelModerateOpcode` | `src/server/game/Handlers/ChannelHandler.cpp:284` |
-| `0x00A9` | `SMSG_UPDATE_OBJECT` | S→C | [SPEC-026](SPEC-026-object-update-and-destruction.md) | unimplemented | gt-layout | `Opcodes.h:199; Opcodes.cpp:300; STATUS_NEVER/server` | `src/server/game/Server/WorldSocket.h:42`; `src/server/game/Entities/Object/Updates/UpdateData.cpp:66` |
-| `0x00AA` | `SMSG_DESTROY_OBJECT` | S→C | [SPEC-026](SPEC-026-object-update-and-destruction.md) | unimplemented | gt-layout | `Opcodes.h:200; Opcodes.cpp:301; STATUS_NEVER/server` | `src/server/game/Entities/Object/Object.cpp:284` |
+| `0x00A9` | `SMSG_UPDATE_OBJECT` | S→C | [SPEC-026](implemented/SPEC-026-object-update-and-destruction.md) | implemented | gt-layout; native 12340 reader; ORACLE-026 corrections | `Opcodes.h:199; Opcodes.cpp:300; STATUS_NEVER/server` | `src/server/game/Server/WorldSocket.h:42`; `src/server/game/Entities/Object/Updates/UpdateData.cpp:66`; [source/native contracts and fixtures](../tests/fixtures/spec_026/native-cases.md) |
+| `0x00AA` | `SMSG_DESTROY_OBJECT` | S→C | [SPEC-026](implemented/SPEC-026-object-update-and-destruction.md) | implemented | gt-layout; native 12340 reader | `Opcodes.h:200; Opcodes.cpp:301; STATUS_NEVER/server` | `src/server/game/Entities/Object/Object.cpp:284`; [source/native contract and fixtures](../tests/fixtures/spec_026/native-cases.md) |
 | `0x00AB` | `CMSG_USE_ITEM` | C→S | [SPEC-034](SPEC-034-inventory-and-equipment.md) | unimplemented | gt-layout | `Opcodes.h:201; Opcodes.cpp:302; STATUS_LOGGEDIN/HandleUseItemOpcode` | `src/server/game/Handlers/SpellHandler.cpp:130` |
 | `0x00AC` | `CMSG_OPEN_ITEM` | C→S | [SPEC-034](SPEC-034-inventory-and-equipment.md) | unimplemented | gt-layout | `Opcodes.h:202; Opcodes.cpp:303; STATUS_LOGGEDIN/HandleOpenItemOpcode` | `src/server/game/Handlers/SpellHandler.cpp:206` |
 | `0x00AD` | `CMSG_READ_ITEM` | C→S | [SPEC-034](SPEC-034-inventory-and-equipment.md) | unimplemented | gt-layout | `Opcodes.h:203; Opcodes.cpp:304; STATUS_LOGGEDIN/HandleReadItem` | `src/server/game/Handlers/ItemHandler.cpp:550`; `src/server/game/Server/Packets/ItemPackets.h:107` |
@@ -614,7 +617,7 @@ not complete field tables; `registration` is emulator metadata, not a codec poli
 | `0x01F3` | `SMSG_PLAY_SPELL_VISUAL` | S→C | [SPEC-031](SPEC-031-aura-cooldown-and-spell-state.md) | unimplemented | gt-layout | `Opcodes.h:529; Opcodes.cpp:630; STATUS_NEVER/server` | `src/server/game/Entities/Unit/Unit.cpp:15183` |
 | `0x01F4` | `CMSG_ZONEUPDATE` | C→S | [SPEC-056](SPEC-056-account-cache-and-client-settings.md) | unimplemented | gt-layout | `Opcodes.h:530; Opcodes.cpp:631; STATUS_LOGGEDIN/HandleZoneUpdateOpcode` | none found in game sources; research required |
 | `0x01F5` | `SMSG_PARTYKILLLOG` | S→C | [SPEC-032](SPEC-032-combat-spell-and-threat-logs.md) | unimplemented | gt-layout | `Opcodes.h:531; Opcodes.cpp:632; STATUS_NEVER/server` | `src/server/game/Entities/Unit/Unit.cpp:14020` |
-| `0x01F6` | `SMSG_COMPRESSED_UPDATE_OBJECT` | S→C | [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md) | envelope implemented; SPEC-026 body pending | gt-layout; native handler | `Opcodes.h:532; Opcodes.cpp:633; STATUS_NEVER/server` | `src/server/game/Server/WorldSocket.cpp:118` |
+| `0x01F6` | `SMSG_COMPRESSED_UPDATE_OBJECT` | S→C | [SPEC-013](implemented/SPEC-013-compression-and-compound-envelopes.md) | envelope implemented; child body implemented by SPEC-026 | gt-layout; native handler | `Opcodes.h:532; Opcodes.cpp:633; STATUS_NEVER/server` | `src/server/game/Server/WorldSocket.cpp:118` |
 | `0x01F7` | `SMSG_PLAY_SPELL_IMPACT` | S→C | [SPEC-031](SPEC-031-aura-cooldown-and-spell-state.md) | unimplemented | gt-layout | `Opcodes.h:533; Opcodes.cpp:634; STATUS_NEVER/server` | `src/server/game/Entities/Unit/Unit.cpp:15191` |
 | `0x01F8` | `SMSG_EXPLORATION_EXPERIENCE` | S→C | [SPEC-050](SPEC-050-progression-and-reputation.md) | unimplemented | gt-layout | `Opcodes.h:534; Opcodes.cpp:635; STATUS_NEVER/server` | `src/server/game/Entities/Player/PlayerMisc.cpp:163` |
 | `0x01F9` | `CMSG_GM_SET_SECURITY_GROUP` | C→S | [SPEC-063](SPEC-063-gm-administration-catalog.md) | unimplemented | catalog-only | `Opcodes.h:535; Opcodes.cpp:636; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |

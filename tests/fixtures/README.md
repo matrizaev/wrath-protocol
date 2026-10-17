@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**489 `.hex` files across 30 specs; 31 fixture-owning specs including SPEC-023's 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
+**503 `.hex` files across 30 specs; 31 fixture-owning specs including SPEC-023's 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -70,7 +70,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-023](spec_023/README.md) | Completed:16 admitted bodies, five bounded reviewed catalog-only rows,20 independent literals and10 public codec tests; native EOF/fuzz assurance unavailable |
 | [SPEC-024](spec_024/README.md) | Completed:10 vehicle bodies /10 directions, three reviewed catalog-only rows,17 independent literals,ten public tests; native capture/fuzz assurance unavailable |
 | [SPEC-025](spec_025/README.md) | Complete: raw values-mask core and all 324 named field groups reviewed; 17 independent synthetic literals and 12 public tests; native mask/count bounds established, field semantics not claimed |
-| [SPEC-026](spec_026/README.md) | VALUES no-type and partial-GUID regressions; other update forms pending |
+| [SPEC-026](spec_026/README.md) | 16 independent valid VALUES, selector-1 movement, create-body/spline, range-list and destroy literals plus a maximum nested spline-count truncation fixture; 20 public tests cover exact bytes, branches, prefixes and properties |
 | [SPEC-029](spec_029/README.md) | Native minimum reader shape fixture; resurrection trailing semantics/tail unresolved |
 | [SPEC-034](spec_034/README.md) | Reviewed item-use prefix and trajectory-order regressions |
 | [SPEC-037](spec_037/README.md) | Complete known trade-status selector matrix and tail/width regressions |

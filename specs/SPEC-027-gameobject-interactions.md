@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-026](SPEC-026-object-update-and-destruction.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-026](implemented/SPEC-026-object-update-and-destruction.md). Numeric implementation order still applies.
 
 ## Goal
 

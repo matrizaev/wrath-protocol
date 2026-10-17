@@ -369,7 +369,7 @@ and generic allowlists alone never close computed-opcode paths.
 ## ORACLE-025: Values type requirement, partial GUID panic, and record ranges
 
 Owners: [SPEC-025](implemented/SPEC-025-update-field-catalog-and-masks.md),
-[SPEC-026](SPEC-026-object-update-and-destruction.md).
+[SPEC-026](implemented/SPEC-026-object-update-and-destruction.md).
 Pinned wow_messages common update-mask macro requires field2 OBJECT_FIELD_TYPE
 on every mask, including VALUES deltas; otherwise it returns `Missing object TYPE`.
 AC `Object::BuildValuesUpdate` selects changed/notified fields without requiring
@@ -409,7 +409,7 @@ Public pinned-reference probing reproduced the no-TYPE rejection and
 not native captures or claims that AC normally changes GUID halves
 independently. The [SPEC-025 review](../tests/fixtures/spec_025/source-review.md)
 closes catalog span/type and native mask-bound review without claiming field
-semantics; remaining packet update branches belong to SPEC-026.
+semantics; remaining packet update branches are implemented and reviewed by SPEC-026.
 
 ## ORACLE-021: Monster movement defects fixed in the reference
 
@@ -916,9 +916,38 @@ count 1, synthetic base faction ID `0x00012345`, rank 4; 12 payload bytes:
 No global replacement of every Faction field is authorized; review each
 identifier's namespace and on-wire width independently.
 
+## ORACLE-026-POSITION: Create-object POSITION body is eight float words
+
+Owner: [SPEC-026](implemented/SPEC-026-object-update-and-destruction.md), selectors 2/3
+with UpdateFlag `POSITION` (`0x0100`). Pinned wowm
+`MovementBlock` declares packed transport GUID + `Vector3d` + `Vector4d`, only
+28 bytes after GUID. The exercised AzerothCore writer
+`Object::BuildMovementUpdate` emits eight f32 words after GUID: position XYZ,
+transport-offset XYZ (or position XYZ when no transport), orientation, then
+orientation for corpses or zero otherwise. The native create reader agrees with
+the 32-byte size and overrides the shorter wowm candidate.
+
+Native evidence: cached build-12340 reader `0x004D3890` branches on bit
+`0x0100` at `0x004D38CB–0x004D38D0`, reads packed GUID at
+`0x004D38D2–0x004D38DC`, then calls four-byte float reader `0x0047B440` eight
+times across `0x004D38E5–0x004D393E`. Reader `0x0047B440` requests four bytes
+at `0x0047B449–0x0047B44C` and advances four at `0x0047B461–0x0047B466`.
+AzerothCore `Object::BuildMovementUpdate` is called from
+`BuildCreateUpdateBlockForPlayer`; its field order agrees with the native eight
+words. `BuildMovementUpdateBlock` remains an uncalled selector-1 candidate and
+is not evidence for this create layout.
+
+Required contract: packed transport GUID followed by eight raw f32-bit words
+in the writer order above. The final word is losslessly retained; no corpse
+policy is imposed. Independent fixture `S026-A9-CREATE-POSITION-TAILS` (96
+bytes total) and public test verify exact body length, bytes, optional tails and
+precedence over `HAS_POSITION`. Native cache SHA256 and reusable reader listing
+are recorded in the [fixture dossier](../tests/fixtures/spec_026/native-cases.md);
+no new disassembly acquisition was needed.
+
 ## ORACLE-026-EFFECT-TIME: Create-object spline time is not a float
 
-Owner: [SPEC-026](SPEC-026-object-update-and-destruction.md).
+Owner: [SPEC-026](implemented/SPEC-026-object-update-and-destruction.md).
 The fork's `MovementBlock` declares `effect_start_time: f32`; AzerothCore
 `PacketBuilder::WriteCreate` writes the integer effect-start word, as does its
 monster-move parabolic tail. Width is four bytes in both cases, but numeric
@@ -930,10 +959,46 @@ object-update regression containing `0x11223344` as `44 33 22 11`, plus a high-b
 word, without numerically converting the integer to a float. The same signed
 storage caveat applies to the fork's monster-move animation/parabolic time words.
 
-The monster-move patch did not change create-object spline definitions.
-Independent native evidence and the rest of the complete update record/branch
-matrix remain SPEC-026 completion obligations; this correction is not complete
-object-update compatibility.
+The cached native spline reader at `0x004F4B50` reads this field through its u32
+reader at `0x004F4C09`. Independent complete living+spline fixture
+`S026-A9-CREATE-SPLINE-EFFECT-TIME` contains both `0x11223344` and a high-bit
+effect-start word. The field correction is implemented and tested by the named public
+`create_spline_effect_start_time_retains_integer_words` regression. See the
+[SPEC-026 evidence dossier](../tests/fixtures/spec_026/native-cases.md).
+
+## ORACLE-026-MOVEMENT-RECORD: Selector 1 is not MovementBlock
+
+Owner: [SPEC-026](implemented/SPEC-026-object-update-and-destruction.md), selector 1 of
+SMSG_UPDATE_OBJECT. The pinned wowm schema reuses `MovementBlock`, which starts
+with a u16 UpdateFlag. AzerothCore's `Object::BuildMovementUpdateBlock` also
+writes selector 1, packed GUID, and `BuildMovementUpdate`, whose first field is
+that u16. In the pinned checkout this helper has no call site beyond its
+declaration and definition, so it is not evidence of an exercised server
+writer.
+
+The native receiver takes a different path: `ObjectUpdateHandler` at
+`0x004D73A0` calls the selector loop at `0x004D7050`; selector 1 jumps to
+`0x004D7091`, reads a packed GUID with `0x0076DC20`, then calls
+`0x004F5050`. That routine calls `0x004F4CA0`, which reads u32 MovementFlags,
+u16 upper MovementFlags, the flag-sized MovementInfo remainder, then returns
+to read nine speed/rate words. SPLINE_ENABLED dispatches to `0x004F4A50`.
+There is no read of an outer UpdateFlag before those movement flags and no
+create-record tail parser on this path.
+
+Required selector-1 contract: packed GUID, MovementInfo, nine f32-bit
+speed/rate words, and optional spline state. Do not reuse `MovementBlock`.
+Independent body `S026-A9-MOVEMENT-STATUS` freezes the no-spline base case.
+The create selectors retain their separate UpdateFlag-prefixed layout, parsed
+by native `0x004D3890`.
+
+For create UpdateFlag bits 0x0008 and 0x0010, wowm calls them LOW_GUID/HIGH_GUID
+and names the gated words `unknown0`/`unknown1`; AzerothCore calls them UNKNOWN/
+LOWGUID. Native create parsing checks these bits separately, in this order, and
+reads one u32 for each. The contract therefore preserves the raw bit values and
+uses bit-position names for the words, without assigning disputed semantics.
+The selector-1, create POSITION-width and spline native paths are implemented
+and tested. Source pins and independent fixtures are in the
+[SPEC-026 evidence dossier](../tests/fixtures/spec_026/native-cases.md).
 
 ## ORACLE-024-PACKED-SEAT: Explicit vehicle switch GUID encoding
 

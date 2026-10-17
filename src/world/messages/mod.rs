@@ -10,6 +10,8 @@ pub mod liveness;
 pub mod monster_movement;
 /// Reviewed movement controls and explicitly assigned metadata requests.
 pub mod movement_control;
+/// Object update records, create movement blocks, raw values, and destruction.
+pub mod object_update;
 /// Player movement events with reviewed mover GUID and shared movement state.
 pub mod player_movement;
 /// Reviewed query bodies; other query opcodes remain unimplemented.

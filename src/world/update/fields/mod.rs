@@ -139,7 +139,7 @@ pub enum UpdateFieldError {
 /// Presence is independent of value: explicitly present zero remains present.
 /// Encoding trims trailing zero mask words; decoding accepts up to 42 padded
 /// mask words and preserves every present index through 1343.
-#[derive(Clone, Debug, Default, Eq, PartialEq)]
+#[derive(Clone, Debug, Default, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct UpdateFields {
     values: Vec<(FieldIndex, u32)>,
@@ -373,6 +373,11 @@ impl UpdateFields {
     /// Returns a typed read, allocation, mask-count, or field-index error for malformed input.
     pub fn decode_values_prefix(input: &[u8]) -> Result<(Self, usize), UpdateFieldError> {
         let mut reader = Reader::new(input);
+        let fields = Self::read_values(&mut reader)?;
+        Ok((fields, reader.position()))
+    }
+
+    pub(crate) fn read_values(reader: &mut Reader<'_>) -> Result<Self, UpdateFieldError> {
         let raw_mask_word_count = reader.read_u8()?;
         if raw_mask_word_count > MAX_MASK_WORD_COUNT {
             return Err(UpdateFieldError::InvalidMaskWordCount {
@@ -397,8 +402,7 @@ impl UpdateFields {
                     field: "update-field mask word index",
                 })?;
             for bit_index in 0..32_usize {
-                let bit = 1_u32 << bit_index;
-                if mask & bit != 0 {
+                if mask & (1_u32 << bit_index) != 0 {
                     present_count =
                         present_count
                             .checked_add(1)
@@ -426,7 +430,6 @@ impl UpdateFields {
                 field: "update-field value byte length",
             })?;
         let value_bytes = reader.take(value_bytes_len)?;
-        let consumed = reader.position();
         let mut values = Vec::new();
         values
             .try_reserve_exact(present_count)
@@ -459,7 +462,7 @@ impl UpdateFields {
         }
         mask_reader.finish()?;
         value_reader.finish()?;
-        Ok((Self { values }, consumed))
+        Ok(Self { values })
     }
 
     /// Returns canonical encoded length for this values subrecord.
@@ -494,8 +497,14 @@ impl UpdateFields {
     ///
     /// Returns [`UpdateFieldError::Write`] if sizing or output allocation fails.
     pub fn encode_values(&self) -> Result<Vec<u8>, UpdateFieldError> {
-        let mask_word_count = self.mask_word_count()?;
         let capacity = self.encoded_values_len()?;
+        let mut writer = Writer::with_capacity(capacity)?;
+        self.write_values(&mut writer)?;
+        Ok(writer.finish())
+    }
+
+    pub(crate) fn write_values(&self, writer: &mut Writer) -> Result<(), UpdateFieldError> {
+        let mask_word_count = self.mask_word_count()?;
         let count = u8::try_from(mask_word_count).map_err(|_| {
             UpdateFieldError::Write(WriteError::LengthOverflow {
                 field: "update-field mask-word count",
@@ -518,7 +527,6 @@ impl UpdateFields {
             })?;
             *mask |= 1_u32 << bit;
         }
-        let mut writer = Writer::with_capacity(capacity)?;
         writer.write_u8(count)?;
         for mask in masks.iter().take(mask_word_count) {
             writer.write_u32_le(*mask)?;
@@ -526,7 +534,7 @@ impl UpdateFields {
         for (_, value) in &self.values {
             writer.write_u32_le(*value)?;
         }
-        Ok(writer.finish())
+        Ok(())
     }
 
     fn mask_word_count(&self) -> Result<usize, UpdateFieldError> {

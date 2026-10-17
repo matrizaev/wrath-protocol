@@ -10,7 +10,7 @@ Compressed fixtures use zlib-wrapped stored DEFLATE blocks. Their exact bytes
 were independently constructed with Python's standard `zlib` API at level 0,
 then retained literally. Inflated object-update bodies below follow the
 AzerothCore `UpdateData::BuildPacket` out-of-range-object branch; tests validate
-the envelope only, not SPEC-026 object-update payload semantics.
+the envelope only; SPEC-026 separately implements and tests object-update payload semantics.
 
 | Fixture ID | File | Bytes | Meaning / expected result |
 | --- | --- | ---: | --- |

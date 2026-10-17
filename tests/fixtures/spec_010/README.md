@@ -20,7 +20,9 @@ receiver corrects prior catalog-only label; absent gtker/AC body remains explici
 BOOTME remains codec-free with `ReviewedCatalogOnly` evidence
 from SPEC-016's bounded native endpoint review. SPEC-024 adds ten implemented
 vehicle-body rows and three more `ReviewedCatalogOnly` dispositions after source
-and native review. This differs from `CatalogOnly`, which merely records absence
+and native review. SPEC-026 marks A9 implemented with `CorrectionRequired`
+evidence (native selector-1 and POSITION-width overrides) and AA implemented
+with `LayoutCandidate` evidence; both retain their reviewed S→C catalog claims. This differs from `CatalogOnly`, which merely records absence
 of a matching gtker declaration. Neither catalog-only status is codec coverage.
 
 `tests/spec_010.rs` compares every row against the public production catalog,

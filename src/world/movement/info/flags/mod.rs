@@ -17,6 +17,8 @@ impl MovementFlags {
     pub const FLYING: Self = Self(0x0200_0000);
     /// Selects the final spline-elevation word.
     pub const SPLINE_ELEVATION: Self = Self(0x0400_0000);
+    /// Selects create-object spline state after the nine movement rates.
+    pub const SPLINE_ENABLED: Self = Self(0x0800_0000);
 
     /// Constructs a mask without discarding unknown bits.
     pub const fn from_bits(bits: u32) -> Self {

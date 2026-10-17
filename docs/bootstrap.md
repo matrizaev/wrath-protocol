@@ -4,7 +4,7 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-025 are implemented and archived. SPEC-069 is
+reuse them. SPEC-001 through SPEC-026 are implemented and archived. SPEC-069 is
 also complete under its explicit order exception. Hosted CI and fuzz assurance
 remain unavailable. This page is implementation status, not a new protocol
 feature or order.
@@ -132,7 +132,7 @@ with reproducible scripts/docs/checksums, avoiding temporary-path dependence.
 | SPEC-010 world opcode catalog | `world::opcode` | 1,310 named slots, four aliases, raw client-u32/server-u16 wrappers, evidence/status metadata, typed direction resolution; no payload dispatch |
 | SPEC-011 world framing | `world::framing` | Pure client/server prefix and exact decoders; canonical plaintext preparation; checked u16/23-bit bounds; raw opcodes; native client accepts marked extended headers for nonminimal sizes |
 | SPEC-012 Wrath header cryptography | `crypto::header`, `world::framing::encrypted` | Public wow_srp proof transitions; redacted role-specific halves; prepare-before-encrypt sealing; fixed-storage incremental decrypt progress; header-only crypto and terminal malformed-header errors |
-| SPEC-013 compression/envelopes | `compression`, `world::envelope` | Implemented bounded pure-Rust zlib and typed outer boundaries for compressed update/movement bodies; nested child bodies remain owned by their message specs |
+| SPEC-013 compression/envelopes | `compression`, `world::envelope` | Implemented bounded pure-Rust zlib and typed outer boundaries for compressed update/movement bodies; object-update child body is implemented by SPEC-026, movement children remain owned by their message specs |
 | SPEC-014 world authentication/addons | `world::messages::authentication` | Typed challenge, validated auth session with typed compressed addons, result-specific auth response, and contextual addon/banned records; catalog status implemented |
 | SPEC-015 character enumeration and services | `world::messages::character` | 22 admitted per-message codecs, 28 independent synthetic fixtures, passing focused public tests and local quality gates; archived |
 | SPEC-016 world login/logout and liveness | `world::messages::liveness` | 14 reviewed fixed/empty body codecs; BOOTME reviewed catalog-only/nonblocking, with no guessed codec; archived |
@@ -144,6 +144,7 @@ with reproducible scripts/docs/checksums, avoiding temporary-path dependence.
 | SPEC-022 transfers/teleports/bind | `world::messages::transfer` |16 admitted slots /17 directions;3 reviewed catalog-only/nonblocking slots;17 public tests plus doctest; archived |
 | SPEC-024 vehicle messages | `world::messages::vehicle` |10 admitted bodies /10 directions;3 reviewed catalog-only/nonblocking rows;17 independent bodies, ten public tests; archived |
 | SPEC-025 update-field catalog and masks | `world::update::fields` | Sparse raw masks and all 324 named getter/setter groups across eight families; native mask count <=42 and raw indices 0..=1343; partial multiword detection; reversible packed/record views; 17 independent synthetic literals and 12 public tests. Native trace proves mask/count scan bounds and update dispatch, not a per-field semantic table; accessors make no gameplay claims. Archived. [Evidence](../tests/fixtures/spec_025/source-review.md) |
+| SPEC-026 object updates and destruction | `world::messages::object_update` | Both S→C bodies (`0x00A9`, `0x00AA`), all six A9 selectors, create/movement conditional layouts, raw sparse values and nonzero destroy-byte semantics; 16 independent valid literals, one maximum nested spline-count truncation fixture, 20 public tests. Native selector-1 and eight-word POSITION evidence overrides source candidates. [Dossier](../tests/fixtures/spec_026/README.md) |
 | SPEC-069 login account credentials (approved out-of-order slice) | `crypto::login` | Canonical usernames; randomized verifier provisioning; borrowed verifier/salt and fixed challenge parameter observations |
 
 SPEC-025's focused 12-test suite, `cargo test --test architecture` (13 tests),
@@ -154,7 +155,8 @@ mask/count scan bounds and dispatch, not per-field semantics. No hosted CI or
 fuzz assurance is claimed.
 
 SPEC-013 compression/envelope implementation is complete at envelope layer.
-Typed object-update and movement child payloads remain owned by later specs.
+Its object-update child body is implemented by SPEC-026; movement child payloads
+remain owned by their later message specs.
 SPEC-014 implements all four owned authentication/addon payload codecs and
 public exact-byte/error/property tests in `tests/spec_014.rs`. Its authentication
 compression routes through `world::envelope`; local `make check` passed before
@@ -317,7 +319,7 @@ public framing tests, 11 SPEC-012 public header-crypto/framing tests, 10 SPEC-01
 public zlib/envelope tests, 17 SPEC-014 public auth/addon tests, 10 SPEC-069
 public credential API tests, and 15 SPEC-015 public character-screen fixture/property
 tests, plus 13 SPEC-016 liveness/native-disposition tests, 10 SPEC-023 public
-fixture/property tests, and ten SPEC-024 vehicle public tests. SPEC-001–024
+fixture/property tests, and ten SPEC-024 vehicle public tests. SPEC-001–026
 and SPEC-069 are archived. SPEC-019 adds28 public movement-body tests and one
 doctest, with local `make check` passing. SPEC-020 adds33 public tests and one
 doctest, with all98 owned rows resolved and local gates passing.
@@ -325,7 +327,7 @@ SPEC-021 adds14 public tests and one doctest, all29 rows admitted and local
 `make check` passing. SPEC-022 adds17 public tests plus doctest and resolves
 all19 owned rows (16 codec slots /17 directions;3 reviewed exclusions), with
 local `make check` passing; SPEC-023 adds10 public tests,16 admitted bodies /
-16 directions, and five reviewed catalog-only exclusions, with local `make check` passing. SPEC-024 adds ten public tests,10 admitted bodies /10 directions, and three reviewed catalog-only rows, with local `make check` passing. SPEC-018 adds eight public movement tests and one doctest;
+16 directions, and five reviewed catalog-only exclusions, with local `make check` passing. SPEC-024 adds ten public tests,10 admitted bodies /10 directions, and three reviewed catalog-only rows, with local `make check` passing. SPEC-026 adds 20 public object-update/destruction tests, 16 independent valid synthetic byte bodies and one malformed `u32::MAX` nested-spline-count truncation fixture; its local `make check` passes, with fuzz infrastructure and hosted CI unavailable. SPEC-018 adds eight public movement tests and one doctest;
 local `make check` passes. No hosted CI or fuzz assurance claimed. SPEC-017 adds63 public query/inspect/catalog tests; its
 full source/native and fixture record is in archived spec. SPEC-013 local gate results are
 recorded below; SPEC-014 and SPEC-015 `make check` pass locally. SPEC-069 tests

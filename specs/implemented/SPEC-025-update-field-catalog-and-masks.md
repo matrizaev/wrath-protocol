@@ -15,7 +15,7 @@ gameplay claims. See [source/native review](../../tests/fixtures/spec_025/source
 
 Prerequisite: [SPEC-024](SPEC-024-vehicle-messages.md). Numeric order
 applies; SPEC-025 owns no packet opcode. Packet payload ownership remains with
-[SPEC-026](../SPEC-026-object-update-and-destruction.md).
+[SPEC-026](SPEC-026-object-update-and-destruction.md).
 
 ## Goal and scope
 

@@ -167,8 +167,8 @@
 00A6|CMSG_CHANNEL_UNBAN||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 00A7|CMSG_CHANNEL_ANNOUNCEMENTS||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 00A8|CMSG_CHANNEL_MODERATE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-00A9|SMSG_UPDATE_OBJECT||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-00AA|SMSG_DESTROY_OBJECT||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+00A9|SMSG_UPDATE_OBJECT||NotIndicated|Catalogued|CorrectionRequired|Implemented
+00AA|SMSG_DESTROY_OBJECT||NotIndicated|Catalogued|LayoutCandidate|Implemented
 00AB|CMSG_USE_ITEM||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 00AC|CMSG_OPEN_ITEM||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 00AD|CMSG_READ_ITEM||Catalogued|NotIndicated|LayoutCandidate|Unimplemented

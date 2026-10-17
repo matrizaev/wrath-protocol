@@ -12,7 +12,7 @@
 
 These references establish envelope boundaries, not every ordinary child-body
 codec. The implementation preserves inner object-update and movement payload
-bytes at this layer; SPEC-026 and movement specs own their typed interpretation.
+bytes at this layer; SPEC-026 implements the typed object-update body, while movement specs own movement children.
 No opaque forwarding is counted as complete child-message coverage.
 
 ## `SMSG_COMPRESSED_UPDATE_OBJECT` (`0x01F6`, S→C)
@@ -32,7 +32,7 @@ No opaque forwarding is counted as complete child-message coverage.
   `wow_message_parser/wowm/world/gameobject/smsg_update_object_3_3_5.wowm:172–199`:
   one u32-counted `Object` list, with type 4 selecting a u32 GUID count and
   packed-GUID array. The literal out-of-range bodies follow that branch; this
-  implementation leaves structured validation to SPEC-026.
+  structured A9 body validation is provided by SPEC-026 after decompression.
 - Native `ObjectCompressedUpdateHandler` at `0x4D74D0` reads output length,
   inflates the remaining bytes, and calls `ObjectUpdateHandler` at `0x4D73A0`.
   Client code does not visibly compare consumed compressed input to its full
@@ -41,14 +41,14 @@ No opaque forwarding is counted as complete child-message coverage.
 - The gtker and AzerothCore out-of-range branches agree on fixture field order.
   This spec does not validate that inner body beyond preserving bytes after exact
   inflation. The envelope contract is the four-byte inflated length followed by
-  one zlib stream; typed object-update handling remains SPEC-026.
+  one zlib stream; callers may pass inflated bytes to the implemented SPEC-026 body decoder.
 
 Fixtures `P013-CU-EMPTY`, `P013-CU-ONE`, and `P013-CU-TWO` each use independent
 inflated bodies. Empty is update block count zero. One and two contain one
 out-of-range update block (type 4) with respectively one GUID (`0xAABB`, packed
 `03 BB AA`) and two GUIDs (`0xAABB`, `0x0102030405060708`, packed
 `03 BB AA` and `FF 08 07 06 05 04 03 02 01`). They exercise empty, one-object,
-and multiple-object output lengths without claiming a full SPEC-026 codec.
+and multiple-object output lengths at the envelope layer; typed A9 validation is tested separately under SPEC-026.
 
 ## `SMSG_MULTIPLE_MOVES` (`0x051E`, S→C)
 
