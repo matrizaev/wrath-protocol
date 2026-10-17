@@ -4,6 +4,8 @@
 pub mod authentication;
 /// Character-screen and character-service message bodies.
 pub mod character;
+/// Reviewed combat control, combat logs, and duel message bodies.
+pub mod combat_control;
 /// Gameobject interaction requests and object/area-trigger notifications.
 pub mod gameobject;
 /// World login/logout, ping/pong, keep-alive, movie and time-sync bodies.

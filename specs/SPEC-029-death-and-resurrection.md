@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-028](SPEC-028-combat-control-and-duels.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-028](implemented/SPEC-028-combat-control-and-duels.md). Numeric implementation order still applies.
 
 ## Goal
 

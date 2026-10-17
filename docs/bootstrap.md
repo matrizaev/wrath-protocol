@@ -4,8 +4,8 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-027 are implemented and archived. SPEC-027's
-local gates pass; independent review remains pending. SPEC-069 is also complete
+reuse them. SPEC-001 through SPEC-028 are implemented and archived. Local gates
+pass; independent review remains pending. SPEC-069 is also complete
 under its explicit order exception. Hosted CI and fuzz assurance remain
 unavailable. This page is implementation status, not a new protocol feature or
 order.
@@ -127,11 +127,23 @@ through decode, encode/length agreement, and re-decode; packed GUIDs compare
 canonical decoded meaning. Message constructors use `try_new`, and every body
 length observation returns `Result<usize, GameObjectError>`. Local `make check`
 passes; hosted CI and fuzz assurance are unavailable, and independent review is pending.
-SPEC-022 through SPEC-024 pass local `make check`
+SPEC-028 implements all 24 combat-control/duel rows, including native-only
+`0x0298`, with 33 valid independent literals and one malformed duel-name input.
+Native evidence corrects attacker-state conditional arrays/tail, environmental
+damage GUID/order, and the empty `0x0149` body. Thirteen public tests cover exact reads, separately constructed writes, lengths,
+all prefixes/trailing bytes, individual attacker-state selector bits, maximum
+count, arbitrary inputs, structured raw bits, and direction-specific opcode
+constant widths. See the
+[archived spec](../specs/implemented/SPEC-028-combat-control-and-duels.md) and
+[source/native dossier](../tests/fixtures/spec_028/README.md). Local gates pass;
+independent review pending; hosted CI and fuzz assurance unavailable.
+SPEC-022 through SPEC-028 pass local `make check`
 (nightly format, all-target/all-feature Clippy, all-feature tests/doctests,
-architecture, and warning-denied rustdoc). Hosted CI has not run. Ignored native cache retains original identity-verified PE,
-30 boundary-aligned disassembly windows and initialized table/string artifacts
-with reproducible scripts/docs/checksums, avoiding temporary-path dependence.
+architecture, and warning-denied rustdoc). Hosted CI has not run. Ignored native
+cache retains identity-verified PE and initialized data; SPEC-022 adds 30
+boundary-aligned disassembly windows, while SPEC-028 adds focused reviewed
+endpoint windows. Reproducible scripts/docs/checksums avoid temporary-path
+dependence.
 
 ## Available foundations
 
@@ -168,6 +180,7 @@ with reproducible scripts/docs/checksums, avoiding temporary-path dependence.
 | SPEC-025 update-field catalog and masks | `world::update::fields` | Sparse raw masks and all 324 named getter/setter groups across eight families; native mask count <=42 and raw indices 0..=1343; partial multiword detection; reversible packed/record views; 17 independent synthetic literals and 12 public tests. Native trace proves mask/count scan bounds and update dispatch, not a per-field semantic table; accessors make no gameplay claims. Archived. [Evidence](../tests/fixtures/spec_025/source-review.md) |
 | SPEC-026 object updates and destruction | `world::messages::object_update` | Both S→C bodies (`0x00A9`, `0x00AA`), all six A9 selectors, create/movement conditional layouts, raw sparse values and nonzero destroy-byte semantics; 16 independent valid literals, one maximum nested spline-count truncation fixture, 20 public tests. Native selector-1 and eight-word POSITION evidence overrides source candidates. [Dossier](../tests/fixtures/spec_026/README.md) |
 | SPEC-027 gameobject interactions | `world::messages::gameobject` | Ten admitted bodies/directions; `0x0014` bounded reviewed catalog-only/nonblocking. 35 valid independent literals, including full-GUID zero/u64::MAX boundaries for all such bodies, plus one malformed AzerothCore multiline-writer witness; 21 public tests. [ORACLE-027](../specs/KNOWN-ORACLE-BUGS.md#oracle-027-area-trigger-cstring-suffix-counted-line-view-passed-as-c-string) records the sender mismatch; native unread-suffix behavior remains unknown. Local gates pass. Independent review pending; no hosted CI or fuzz assurance. [Dossier](../tests/fixtures/spec_027/README.md) |
+| SPEC-028 combat control and duels | `world::messages::combat_control` | 24 admitted bodies/directions, 33 valid independent literals and one malformed winner-name input; 13 public tests, including separately constructed literal writes and individual attacker-state selector bits. Native-only `0x0298`; native corrections for `0x0149`, `0x014A`, and `0x01FC`. Local gates pass; independent review pending; no hosted CI or fuzz assurance. [ORACLE-028](../specs/KNOWN-ORACLE-BUGS.md#oracle-028-attacker-state-update-native-conditional-shape); [dossier](../tests/fixtures/spec_028/README.md) |
 | SPEC-069 login account credentials (approved out-of-order slice) | `crypto::login` | Canonical usernames; randomized verifier provisioning; borrowed verifier/salt and fixed challenge parameter observations |
 
 SPEC-025's focused 12-test suite, `cargo test --test architecture` (13 tests),
@@ -342,7 +355,7 @@ public framing tests, 11 SPEC-012 public header-crypto/framing tests, 10 SPEC-01
 public zlib/envelope tests, 17 SPEC-014 public auth/addon tests, 10 SPEC-069
 public credential API tests, and 15 SPEC-015 public character-screen fixture/property
 tests, plus 13 SPEC-016 liveness/native-disposition tests, 10 SPEC-023 public
-fixture/property tests, and ten SPEC-024 vehicle public tests. SPEC-001–027
+fixture/property tests, and ten SPEC-024 vehicle public tests. SPEC-001–028
 and SPEC-069 are archived. SPEC-019 adds28 public movement-body tests and one
 doctest, with local `make check` passing. SPEC-020 adds33 public tests and one
 doctest, with all98 owned rows resolved and local gates passing.

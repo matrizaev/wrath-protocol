@@ -1161,6 +1161,98 @@ beyond preserving signed wire interpretation is imposed. The fixture's `change`
 value is the on-wire scalar; tests do not infer AzerothCore API-to-wire sign
 conversion.
 
+## ORACLE-028-ATTACKER-STATE: Native conditional shape
+
+Owner: [SPEC-028](implemented/SPEC-028-combat-control-and-duels.md). Independent
+read/write literals and exact branch values are recorded in
+[`native-cases.md`](../tests/fixtures/spec_028/native-cases.md):
+`S028-014A-SC-ATTACKER-STATE-{BASE,ABSORB-RESIST,BLOCK-RAGE,UNKNOWN-TAIL}-*`
+and
+`S028-014A-SC-ATTACKER-STATE-{ABSORB-BIT-20-ONLY,ABSORB-BIT-40-ONLY,RESIST-BIT-80-ONLY,RESIST-BIT-100-ONLY,BLOCK-ONLY,RAGE-ONLY}-*`.
+
+At pinned wow_messages revision `c649e09477528a36472f8c05baff60c0fc7db4d6`,
+`wow_message_parser/wowm/world/combat/smsg_attackerstateupdate_3_3_5.wowm`
+declares one absorb and resist word, an `UNK19` word, and ten float words in the
+`UNK1` branch. The generated Rust codec
+`wow_world_messages/src/world/wrath/smsg_attackerstateupdate.rs` applies a
+`24..=3176` body-size cap and follows those scalar/tail declarations.
+
+At pinned AzerothCore revision `015976f5298ad374c4e6f8a8d22665946cb4ec32`,
+exercised `Entities/Unit/Unit.cpp::Unit::SendAttackStateUpdate` emits a `u8`
+record count, 12-byte damage records, one absorb and resist `u32` per record
+when selected, block/rage conditionals, and ten float words in `UNK1`. It has no
+`UNK19` output. Native build-12340 `OnUnitCombatEvent` (`0x00756800`, registered
+for `0x014A` at `0x00756BFE`) reads count-sized absorb/resist arrays and block
+and rage conditionals, and has no `UNK19` payload branch. Under `UNK1`,
+`ATTACKROUNDINFO__Unpack` (`0x00755630`) attempts ten float reads followed by a
+trailer word, matching the source-declared `u32 + 10*f32 + u32` tail. The
+scalar/float `CDataStore` readers bounds-check each read but return the store
+object regardless of the check; the handler ignores the return and its
+destination struct was zero-initialized. The native read sequence corroborates
+the tail shape, but ignored read failures do not establish strict EOF validity.
+The `u8` count sizes native array loops; generated body-size cap is not a native
+validity rule.
+
+Decision: use the two-source ten-float `UNK1` wire tail, per-record arrays and
+order exercised by AzerothCore, and omit the unobserved `UNK19` payload. Native
+read failures are not elevated into a strict validity rule. Preserve all flag bits. Each selected array length
+equals record count, including present zero entries. Minimum body is 24 bytes.
+Maximum is 5196 bytes:
+`(4 + 9 + 9 + 8 + 1) + 255*(12 + 4 + 4) + (1 + 4 + 4 + 4 + 4 + 48)` for maximum
+packed GUIDs, records, both arrays, victim/unknown suffix, block, rage, and the
+48-byte source-defined `UNK1` tail. The local maximum-count constructor regression and ten independent branch
+literals are named in the fixture dossier. This is static reader/writer evidence, not a packet capture.
+
+## ORACLE-028-ENVIRONMENTAL-DAMAGE: Packed GUID and field order
+
+Owner: [SPEC-028](implemented/SPEC-028-combat-control-and-duels.md). Independent
+literal `S028-01FC-SC-ENVIRONMENTAL-DAMAGE-PACKED-GUID-*` and expected values
+are recorded in [`native-cases.md`](../tests/fixtures/spec_028/native-cases.md).
+
+The pinned wow_messages declaration and generated shared Rust codec use a full
+GUID and scalar order `damage, absorb, resist`.
+AzerothCore `Server/Packets/CombatLogPackets.cpp::EnvironmentalDamageLog::Write`
+writes full `Victim`, raw type, `Amount`, `Resisted`, `Absorbed`. Native
+`OnUnitCombatEvent` (`0x00756800`, opcode registration `0x00756C56`) reads a
+packed GUID, type byte, then amount/resisted/absorbed `u32`s. Native packed-GUID
+handling overrides the source full-GUID declaration; operational AzerothCore
+and native agree on scalar order, while wow_messages swaps absorb/resist.
+
+Decision: packed victim GUID + raw type + amount/resisted/absorbed, with body
+length 14–22. Codec preserves unknown damage-type values and does not apply
+school/type catalog policy. No packet capture is claimed.
+
+## ORACLE-028-CANT-ATTACK: Native dispatch branch reads no body
+
+Owner: [SPEC-028](implemented/SPEC-028-combat-control-and-duels.md). Accepted
+empty literal `S028-0149-SC-CANT-ATTACK-EMPTY-{READ,WRITE,LENGTH,TRAIL}` is
+listed in [`native-cases.md`](../tests/fixtures/spec_028/native-cases.md).
+
+Pinned wow_messages `combat/smsg_attackswing_cant_attack.wowm` and its shared
+Rust codec declare an empty body. AzerothCore
+`Entities/Player/PlayerMisc.cpp::Player::SendAttackSwingCantAttack` constructs a
+zero-payload packet, although its pinned checkout has no callsite. Pinned
+TrinityCore 3.3.5 revision `92127cd6252edb96fbfa36540db0eba17d0031fa` supplies
+an exercised counterpart: `Entities/Player/Player.cpp:1037` calls
+`Player::SendAttackSwingCantAttack` (`20068–20071`), and
+`Server/Packets/CombatPackets.h::AttackSwingCantAttack` has no fields and packet
+size zero.
+
+Native registration `0x00756C45` routes opcode `0x0149` to shared
+`OnUnitCombatEvent` (`0x00756800`). The jump-table entry at `0x00756BBC`
+(index `0x0149 - 0x0143`) targets `0x00756A41`, shared with `0x0148`. That
+branch makes no `CDataStore` reads. Earlier notes incorrectly attributed
+`0x00756A5D` to `0x0149`; dispatch first checks `opcode == 0x01FC` at
+`0x00756819`, and only that environmental-damage path reaches `0x00756A5D` and
+its packed-GUID/type/three-word reads (`CGUnit_C__HandleEnvironmentDamage`,
+`0x00755270`). The earlier speculative 16-byte interpretation came from
+misidentifying that separate branch and is withdrawn.
+
+Decision: encode/decode only the empty message. This is supported by both
+pinned source writers and the native shared no-read branch. No alternate body
+or native read-failure oddity is claimed; reopen only on concrete contrary
+wire evidence.
+
 ## Verification performed for this reference review
 
 One-time audits outside the repository checked unchanged catalog ownership,

@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**540 `.hex` files across 31 specs; count includes nine unresolved files and one malformed sender-witness file. The other 530 files are not all native captures or codec tests. There are 32 fixture-owning specs, including SPEC-023's 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
+**568 `.hex` files across 32 specs; count includes nine unresolved files and two malformed-input/source-derived witnesses. The other 557 files are not all native captures or codec tests. There are 33 fixture-owning specs, including SPEC-023's 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -72,6 +72,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-025](spec_025/README.md) | Complete: raw values-mask core and all 324 named field groups reviewed; 17 independent synthetic literals and 12 public tests; native mask/count bounds established, field semantics not claimed |
 | [SPEC-026](spec_026/README.md) | 16 independent valid VALUES, selector-1 movement, create-body/spline, range-list and destroy literals plus a maximum nested spline-count truncation fixture; 20 public tests cover exact bytes, branches, prefixes and properties |
 | [SPEC-027](spec_027/README.md) | 35 independent valid gameobject bodies plus one malformed AzerothCore multiline-writer witness; 21 public tests cover exact bytes, distinct lossless ID newtypes, full/packed GUID boundaries, counted raw bytes, prefixes and properties |
+| [SPEC-028](spec_028/README.md) | 33 independent valid combat/duel bodies plus one malformed winner-name input; 13 public tests cover all 24 rows, exact bytes/lengths, conditionals, prefixes, trailing bytes, arbitrary inputs and directional opcode widths |
 | [SPEC-029](spec_029/README.md) | Native minimum reader shape fixture; resurrection trailing semantics/tail unresolved |
 | [SPEC-034](spec_034/README.md) | Reviewed item-use prefix and trajectory-order regressions |
 | [SPEC-037](spec_037/README.md) | Complete known trade-status selector matrix and tail/width regressions |
