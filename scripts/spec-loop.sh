@@ -82,8 +82,19 @@ if [[ "$review_mode" == true ]]; then
     fi
 else
     if [[ -n "$initial_status" ]]; then
-        printf 'Refusing to start: Git worktree must be clean.\n%s\n' "$initial_status" >&2
-        exit 2
+        unstaged_status=$(git diff --name-only)
+        untracked_status=$(git ls-files --others --exclude-standard)
+        if [[ -n "$unstaged_status" || -n "$untracked_status" ]]; then
+            printf 'Refusing to start: stage intended changes and leave no unstaged or untracked files.\n%s\n%s\n' \
+                "$unstaged_status" "$untracked_status" >&2
+            exit 2
+        fi
+        if [[ -z "$requested_spec" ]]; then
+            printf 'Refusing to start with staged changes unless --spec NNN selects their commit scope.\n' >&2
+            exit 2
+        fi
+        printf 'Starting SPEC-%s with pre-staged changes; they will be included in its guarded review and commit.\n' \
+            "$requested_spec"
     fi
 fi
 

@@ -32,9 +32,11 @@ metadata rejects the invocation and clears response text. Failure is sticky
 within that invocation, even if later messages contain approval; restart after
 inspection rather than trusting partial/recovered review text. Only the latest
 completed `stop` message supplies markers, and publication waits for stream EOF.
-A failing pipeline also clears response text. Normal
-runs require a clean Git worktree; `--review` is the staged-only resume
-exception described above. No
+A failing pipeline also clears response text. Normal runs allow pre-staged
+changes only with `--spec NNN`, and only when no unstaged or untracked files
+remain; those staged changes are included in that spec's eventual review and
+commit. Without staged changes, normal runs require a clean worktree. `--review`
+is the staged-only resume exception described above. No
 `PI_MODEL` or `PI_PROVIDER` environment variables are required. Script requires
 a selected spec's archived file in review mode and creates logs/prompts outside
 the checkout, even when `TMPDIR` points inside it.
