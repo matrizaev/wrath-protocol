@@ -4,10 +4,11 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-026 are implemented and archived. SPEC-069 is
-also complete under its explicit order exception. Hosted CI and fuzz assurance
-remain unavailable. This page is implementation status, not a new protocol
-feature or order.
+reuse them. SPEC-001 through SPEC-027 are implemented and archived. SPEC-027's
+local gates pass; independent review remains pending. SPEC-069 is also complete
+under its explicit order exception. Hosted CI and fuzz assurance remain
+unavailable. This page is implementation status, not a new protocol feature or
+order.
 
 [Current SPEC-001–009 handoff](evidence/spec-001-009-readiness.md) records
 reviewed research contracts/fixtures; this page records subsequent
@@ -105,7 +106,28 @@ three other rows are reviewed catalog-only/nonblocking. Its [pinned-source revie
 [17 independent bodies](../tests/fixtures/spec_024/README.md), and ten public
 tests cover all rows, both movement-bearing branches, all 256 seat octets, GUID boundaries, strict prefixes,
 trailing bytes, direction/framing, and arbitrary inputs. No packet capture or
-fuzz assurance is claimed. SPEC-022 through SPEC-024 pass local `make check`
+fuzz assurance is claimed. SPEC-027 implements ten gameobject bodies across
+ten directions and keeps `0x0014` as bounded reviewed catalog-only/nonblocking,
+without a guessed codec. Animation, area-trigger, object-sound, and spell IDs
+use distinct lossless `u32` newtypes (`GameObjectAnimationId`, `AreaTriggerId`,
+`ObjectSoundId`, `SpellId`) to prevent namespace mixing without filtering values.
+[Archived spec](../specs/implemented/SPEC-027-gameobject-interactions.md) and
+[source/native dossier](../tests/fixtures/spec_027/README.md) record row
+evidence, field contracts, source divergences, bounded exclusions and fixture
+coverage. It contains 35 valid independent literals (including positive and
+negative signed destructible changes; zero, maximum, and typed animation,
+trigger, sound, and spell IDs; and full-GUID zero/u64::MAX cases for every
+full-GUID message body) plus a
+malformed AC multiline sender-output witness; native handling of its unread
+suffix remains unknown. `tests/spec_027.rs` has 21 public tests, including all
+valid-literal prefix/trailing cases, full-GUID boundary reads/writes, malformed
+sized-NUL inputs, signed i32/u32 boundaries,
+and arbitrary bytes. Its arbitrary-input property also runs each valid fixture
+through decode, encode/length agreement, and re-decode; packed GUIDs compare
+canonical decoded meaning. Message constructors use `try_new`, and every body
+length observation returns `Result<usize, GameObjectError>`. Local `make check`
+passes; hosted CI and fuzz assurance are unavailable, and independent review is pending.
+SPEC-022 through SPEC-024 pass local `make check`
 (nightly format, all-target/all-feature Clippy, all-feature tests/doctests,
 architecture, and warning-denied rustdoc). Hosted CI has not run. Ignored native cache retains original identity-verified PE,
 30 boundary-aligned disassembly windows and initialized table/string artifacts
@@ -145,6 +167,7 @@ with reproducible scripts/docs/checksums, avoiding temporary-path dependence.
 | SPEC-024 vehicle messages | `world::messages::vehicle` |10 admitted bodies /10 directions;3 reviewed catalog-only/nonblocking rows;17 independent bodies, ten public tests; archived |
 | SPEC-025 update-field catalog and masks | `world::update::fields` | Sparse raw masks and all 324 named getter/setter groups across eight families; native mask count <=42 and raw indices 0..=1343; partial multiword detection; reversible packed/record views; 17 independent synthetic literals and 12 public tests. Native trace proves mask/count scan bounds and update dispatch, not a per-field semantic table; accessors make no gameplay claims. Archived. [Evidence](../tests/fixtures/spec_025/source-review.md) |
 | SPEC-026 object updates and destruction | `world::messages::object_update` | Both S→C bodies (`0x00A9`, `0x00AA`), all six A9 selectors, create/movement conditional layouts, raw sparse values and nonzero destroy-byte semantics; 16 independent valid literals, one maximum nested spline-count truncation fixture, 20 public tests. Native selector-1 and eight-word POSITION evidence overrides source candidates. [Dossier](../tests/fixtures/spec_026/README.md) |
+| SPEC-027 gameobject interactions | `world::messages::gameobject` | Ten admitted bodies/directions; `0x0014` bounded reviewed catalog-only/nonblocking. 35 valid independent literals, including full-GUID zero/u64::MAX boundaries for all such bodies, plus one malformed AzerothCore multiline-writer witness; 21 public tests. [ORACLE-027](../specs/KNOWN-ORACLE-BUGS.md#oracle-027-area-trigger-cstring-suffix-counted-line-view-passed-as-c-string) records the sender mismatch; native unread-suffix behavior remains unknown. Local gates pass. Independent review pending; no hosted CI or fuzz assurance. [Dossier](../tests/fixtures/spec_027/README.md) |
 | SPEC-069 login account credentials (approved out-of-order slice) | `crypto::login` | Canonical usernames; randomized verifier provisioning; borrowed verifier/salt and fixed challenge parameter observations |
 
 SPEC-025's focused 12-test suite, `cargo test --test architecture` (13 tests),
@@ -319,7 +342,7 @@ public framing tests, 11 SPEC-012 public header-crypto/framing tests, 10 SPEC-01
 public zlib/envelope tests, 17 SPEC-014 public auth/addon tests, 10 SPEC-069
 public credential API tests, and 15 SPEC-015 public character-screen fixture/property
 tests, plus 13 SPEC-016 liveness/native-disposition tests, 10 SPEC-023 public
-fixture/property tests, and ten SPEC-024 vehicle public tests. SPEC-001–026
+fixture/property tests, and ten SPEC-024 vehicle public tests. SPEC-001–027
 and SPEC-069 are archived. SPEC-019 adds28 public movement-body tests and one
 doctest, with local `make check` passing. SPEC-020 adds33 public tests and one
 doctest, with all98 owned rows resolved and local gates passing.

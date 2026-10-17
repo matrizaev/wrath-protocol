@@ -18,7 +18,7 @@
 0011|CMSG_CREATEMONSTER||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0012|CMSG_DESTROYMONSTER||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0013|CMSG_CREATEITEM||Catalogued|NotIndicated|CatalogOnly|Unimplemented
-0014|CMSG_CREATEGAMEOBJECT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
+0014|CMSG_CREATEGAMEOBJECT||Catalogued|NotIndicated|ReviewedCatalogOnly|Unimplemented
 0015|SMSG_CHECK_FOR_BOTS||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0016|CMSG_MAKEMONSTERATTACKGUID||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0017|CMSG_BOT_DETECTED2||Catalogued|NotIndicated|CatalogOnly|Unimplemented
@@ -48,7 +48,7 @@
 002F|SMSG_DEBUG_AISTATE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0030|CMSG_DISABLE_PVP_CHEAT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0031|CMSG_ADVANCE_SPAWN_TIME||Catalogued|NotIndicated|CatalogOnly|Unimplemented
-0032|SMSG_DESTRUCTIBLE_BUILDING_DAMAGE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
+0032|SMSG_DESTRUCTIBLE_BUILDING_DAMAGE||NotIndicated|Catalogued|CatalogOnly|Implemented
 0033|CMSG_AUTH_SRP6_BEGIN||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0034|CMSG_AUTH_SRP6_PROOF||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0035|CMSG_AUTH_SRP6_RECODE||Catalogued|NotIndicated|CatalogOnly|Unimplemented
@@ -175,10 +175,10 @@
 00AE|SMSG_READ_ITEM_OK||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 00AF|SMSG_READ_ITEM_FAILED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 00B0|SMSG_ITEM_COOLDOWN||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-00B1|CMSG_GAMEOBJ_USE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+00B1|CMSG_GAMEOBJ_USE||Catalogued|NotIndicated|LayoutCandidate|Implemented
 00B2|CMSG_DESTROY_ITEMS||Catalogued|NotIndicated|CatalogOnly|Unimplemented
-00B3|SMSG_GAMEOBJECT_CUSTOM_ANIM||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-00B4|CMSG_AREATRIGGER||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+00B3|SMSG_GAMEOBJECT_CUSTOM_ANIM||NotIndicated|Catalogued|LayoutCandidate|Implemented
+00B4|CMSG_AREATRIGGER||Catalogued|NotIndicated|LayoutCandidate|Implemented
 00B5|MSG_MOVE_START_FORWARD||Catalogued|Catalogued|LayoutCandidate|Implemented
 00B6|MSG_MOVE_START_BACKWARD||Catalogued|Catalogued|LayoutCandidate|Implemented
 00B7|MSG_MOVE_STOP||Catalogued|Catalogued|LayoutCandidate|Implemented
@@ -477,7 +477,7 @@
 01DC|CMSG_PING||Catalogued|NotIndicated|LayoutCandidate|Implemented
 01DD|SMSG_PONG||NotIndicated|Catalogued|LayoutCandidate|Implemented
 01DE|SMSG_CLEAR_COOLDOWN||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-01DF|SMSG_GAMEOBJECT_PAGETEXT||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+01DF|SMSG_GAMEOBJECT_PAGETEXT||NotIndicated|Catalogued|LayoutCandidate|Implemented
 01E0|CMSG_SET_SHEATHED|CMSG_SETSHEATHED|Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 01E1|SMSG_COOLDOWN_CHEAT||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 01E2|SMSG_SPELL_DELAYED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
@@ -531,7 +531,7 @@
 0212|SMSG_GMTICKET_GETTICKET||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0213|CMSG_UNLEARN_TALENTS||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0214|SMSG_UPDATE_INSTANCE_ENCOUNTER_UNIT||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-0215|SMSG_GAMEOBJECT_DESPAWN_ANIM||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+0215|SMSG_GAMEOBJECT_DESPAWN_ANIM||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0216|MSG_CORPSE_QUERY||Catalogued|Catalogued|CorrectionRequired|Implemented
 0217|CMSG_GMTICKET_DELETETICKET||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0218|SMSG_GMTICKET_DELETETICKET||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
@@ -630,7 +630,7 @@
 0275|CMSG_STABLE_SWAP_PET||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0276|MSG_QUEST_PUSH_RESULT||CandidateUnreviewed|CandidateUnreviewed|DirectionReviewRequired|Unimplemented
 0277|SMSG_PLAY_MUSIC||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-0278|SMSG_PLAY_OBJECT_SOUND||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+0278|SMSG_PLAY_OBJECT_SOUND||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0279|CMSG_REQUEST_PET_INFO||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 027A|CMSG_FAR_SIGHT||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 027B|SMSG_SPELLDISPELLOG||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
@@ -677,7 +677,7 @@
 02A4|SMSG_LOOT_MASTER_LIST||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 02A5|SMSG_SET_FORCED_REACTIONS||NotIndicated|Catalogued|CorrectionRequired|Unimplemented
 02A6|SMSG_SPELL_FAILED_OTHER||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-02A7|SMSG_GAMEOBJECT_RESET_STATE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
+02A7|SMSG_GAMEOBJECT_RESET_STATE||NotIndicated|Catalogued|CatalogOnly|Implemented
 02A8|CMSG_REPAIR_ITEM||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 02A9|SMSG_CHAT_PLAYER_NOT_FOUND||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 02AA|MSG_TALENT_WIPE_CONFIRM||CandidateUnreviewed|CandidateUnreviewed|DirectionReviewRequired|Unimplemented
@@ -694,7 +694,7 @@
 02B5|CMSG_RUN_SCRIPT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 02B6|SMSG_SCRIPT_MESSAGE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 02B7|SMSG_DUEL_COUNTDOWN||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-02B8|SMSG_AREA_TRIGGER_MESSAGE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+02B8|SMSG_AREA_TRIGGER_MESSAGE||NotIndicated|Catalogued|LayoutCandidate|Implemented
 02B9|CMSG_SHOWING_HELM|CMSG_TOGGLE_HELM|Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 02BA|CMSG_SHOWING_CLOAK|CMSG_TOGGLE_CLOAK|Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 02BB|SMSG_LFG_ROLE_CHOSEN||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
@@ -1151,7 +1151,7 @@
 047E|CMSG_FORCE_SAY_CHEAT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 047F|SMSG_HEALTH_UPDATE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0480|SMSG_POWER_UPDATE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-0481|CMSG_GAMEOBJ_REPORT_USE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+0481|CMSG_GAMEOBJ_REPORT_USE||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0482|SMSG_HIGHEST_THREAT_UPDATE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0483|SMSG_THREAT_UPDATE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0484|SMSG_THREAT_REMOVE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented

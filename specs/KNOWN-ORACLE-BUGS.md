@@ -1091,6 +1091,76 @@ REFERRAL-NOT-IN-GROUP 8 and REFERRAL-HIGH-RESULT 8 bytes. The last must never
 become known result 9. This is a decoder narrowing defect, not a declaration
 width defect or proof of native use of the synthetic high selector.
 
+## ORACLE-027-AREA-TRIGGER-CSTRING-SUFFIX: Counted line view passed as C string
+
+Owner: [SPEC-027](implemented/SPEC-027-gameobject-interactions.md), implemented;
+local regression is `area_trigger_message_rejects_azerothcore_multiline_c_string_suffix`
+in [`tests/spec_027.rs`](../tests/spec_027.rs).
+
+At pinned AzerothCore revision
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`,
+`src/server/game/Server/WorldSession.cpp::WorldSession::SendAreaTriggerMessage`
+(lines 283–293) calls `Acore::Tokenize(str, '\n', true)`, computes
+`length = line.size() + 1`, writes that count, then evaluates `data << line.data()`.
+`src/common/Utilities/Tokenize.cpp::Acore::Tokenize` (20–37) returns
+newline-bounded `std::string_view` substrings into original `str`.
+`src/server/shared/Packets/ByteBuffer.h` (212–230) has an exact-span
+`std::string_view` overload, but `line.data()` has type `char const*` and selects
+its C-string overload at 228–230. That overload constructs a view through the
+first NUL; the view writer then appends one NUL. Consequently, for a
+NUL-terminated backing string `A\nB`, the first emitted body is
+`02 00 00 00 41 0A 42 00`: declared count 2 covers `A 0A` (not final-NUL
+terminated), while `42 00` remain outside the counted span. Later token packets
+are emitted separately. The exact-size `WorldPacket` argument is reserve capacity,
+not a body-length constraint. A non-NUL-terminated backing `string_view` also
+does not satisfy the selected C-string overload's precondition; no wire rule is
+inferred from that misuse.
+
+Native build-12340 registration `0x0052B5F1` selects shared handler
+`0x00526530`; pinned dispatch bytes resolve `0x02B8` to case `0x005268E7`.
+Case instructions `0x005268E7–0x00526936` read count with `0x0047B3C0`, then
+call `0x0047B6B0` to obtain the pointer and advance by exactly count. Its bounds
+check is `0x0047B290`. The case tests only null/first-byte-empty conditions,
+passes the pointer downstream, and returns success; it has no explicit final-NUL
+check or cursor-to-body-end comparison. This does not prove the outer dispatcher
+accepts or rejects unread bytes, nor that the malformed AC body is a valid native
+message.
+
+Decision: this is an AzerothCore sender bug, not an alternate native wire
+contract. Keep the declared count-delimited `SizedCString` shape, required final
+NUL, and complete-body exact-boundary validation. Do not broaden the decoder to
+emulate malformed server output or claim native rejection. Fixture
+`S027-02B8-SC-AC-MULTILINE-MISMATCH-READ`
+(`tests/fixtures/spec_027/area-trigger-message-ac-multiline-mismatch.hex`) is a
+source-derived malformed-output witness, not an accepted native fixture; the
+named regression asserts only that local decoder reports the non-NUL counted
+terminator. Tracked source/native analysis and remaining uncertainty are in the
+[SPEC-027 dossier](../tests/fixtures/spec_027/README.md).
+
+## ORACLE-027-DESTRUCTIBLE-SIGNED-CHANGE: Native signed discriminator
+
+Owner: [SPEC-027](implemented/SPEC-027-gameobject-interactions.md). The initial
+public model exposed destructible-building `change` as `u32`, hiding the native
+sign semantics. AzerothCore `GameObject::ModifyHealth` takes `int32 change` and
+writes `uint32(-change)` followed by `uint32(spellId)`; therefore its method
+argument is not emitted verbatim. Native `BuildingDamageHandler`
+(`0x00753730`) compares the first wire word with a signed `jle`
+(`0x00753771–0x00753776`) and negates it on one branch
+(`0x007537E4–0x007537E5`). Model the on-wire field as signed `i32 change`,
+without converting to/from AzerothCore's method argument; retain all bit
+patterns through explicit little-endian signed I/O, and leave `spell_id` as
+`u32`.
+
+Named regression `destructible_damage_reads_mixed_packed_guids_and_signed_change`
+checks negative `0x89ABCDEF` as `-1985229329`. The positive literal
+`S027-0032-SC-DAMAGE-POSITIVE-CHANGE-{READ,WRITE,LENGTH,PREFIX,TRAIL}` is
+`00 00 00 ff ff ff 7f d4 c3 b2 a1`; maximum-packed fixture checks
+`i32::MIN` and raw `u32::MAX` spell ID.
+Tests use independent decode values and constructed writes. No gameplay meaning
+beyond preserving signed wire interpretation is imposed. The fixture's `change`
+value is the on-wire scalar; tests do not infer AzerothCore API-to-wire sign
+conversion.
+
 ## Verification performed for this reference review
 
 One-time audits outside the repository checked unchanged catalog ownership,

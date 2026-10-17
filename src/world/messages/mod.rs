@@ -4,6 +4,8 @@
 pub mod authentication;
 /// Character-screen and character-service message bodies.
 pub mod character;
+/// Gameobject interaction requests and object/area-trigger notifications.
+pub mod gameobject;
 /// World login/logout, ping/pong, keep-alive, movie and time-sync bodies.
 pub mod liveness;
 /// Monster/transport paths and spline speed, state and completion bodies.

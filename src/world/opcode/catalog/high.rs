@@ -474,7 +474,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x047E, "CMSG_FORCE_SAY_CHEAT", C2S, CATALOG_ONLY),
     OpcodeInfo::native(0x047F, "SMSG_HEALTH_UPDATE", S2C, CATALOG_ONLY),
     OpcodeInfo::native(0x0480, "SMSG_POWER_UPDATE", S2C, LAYOUT),
-    OpcodeInfo::native(0x0481, "CMSG_GAMEOBJ_REPORT_USE", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x0481, "CMSG_GAMEOBJ_REPORT_USE", C2S, LAYOUT),
     OpcodeInfo::native(0x0482, "SMSG_HIGHEST_THREAT_UPDATE", S2C, LAYOUT),
     OpcodeInfo::native(0x0483, "SMSG_THREAT_UPDATE", S2C, LAYOUT),
     OpcodeInfo::native(0x0484, "SMSG_THREAT_REMOVE", S2C, LAYOUT),

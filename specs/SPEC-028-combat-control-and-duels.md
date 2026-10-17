@@ -5,7 +5,8 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-027](SPEC-027-gameobject-interactions.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-027](implemented/SPEC-027-gameobject-interactions.md).
+Numeric implementation order still applies.
 
 ## Goal
 

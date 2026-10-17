@@ -1,7 +1,7 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-026 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-027 are implemented and archived.
 SPEC-069 is also implemented under its explicit approved out-of-order exception.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
 nonblocking disposition. SPEC-017 covers25 admitted opcode rows /26 bodies and
@@ -17,8 +17,14 @@ blocker remains. SPEC-024 implements ten vehicle bodies across ten directions
 and closes three reviewed catalog-only rows; no evidence blocker remains.
 SPEC-025 completes sparse raw values and all 324 named field groups; native
 per-field semantics are explicitly not claimed. SPEC-026 implements both
-object-update/destruction bodies with native/source corrections. SPEC-027–068
-remain **unimplemented**. Specs
+object-update/destruction bodies with native/source corrections. SPEC-027
+implements ten admitted gameobject bodies and closes one row as reviewed
+catalog-only/nonblocking; its dossier records 35 valid independent literals,
+including zero-valued animation, trigger, and sound IDs plus full-GUID zero/u64::MAX
+boundaries, the AzerothCore `0x02B8`
+multiline C-string sender defect, and native unread-suffix
+uncertainty ([dossier](../tests/fixtures/spec_027/README.md)). SPEC-028–068 remain
+**unimplemented**. Specs
 describe the full work queue; creating them does not authorize
 parallel/out-of-order codecs.
 
@@ -78,7 +84,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-024](implemented/SPEC-024-vehicle-messages.md) | Vehicle messages | 13 | 0 | 0 | implemented:10 bodies /10 directions; three reviewed catalog-only rows |
 | [SPEC-025](implemented/SPEC-025-update-field-catalog-and-masks.md) | Update-field catalog and masks | 0 | 0 | 0 | implemented: raw masks and all 324 named field groups |
 | [SPEC-026](implemented/SPEC-026-object-update-and-destruction.md) | Object updates and destruction | 2 | 0 | 0 | implemented; source/native review and independent fixtures in [dossier](../tests/fixtures/spec_026/README.md) |
-| [SPEC-027](SPEC-027-gameobject-interactions.md) | Gameobject interactions and notifications | 11 | 0 | 3 | unimplemented |
+| [SPEC-027](implemented/SPEC-027-gameobject-interactions.md) | Gameobject interactions and notifications | 11 | 0 | 0 | implemented: ten admitted bodies/directions; one reviewed catalog-only/nonblocking; local gates pass; independent review pending |
 | [SPEC-028](SPEC-028-combat-control-and-duels.md) | Combat control and duels | 24 | 0 | 1 | unimplemented |
 | [SPEC-029](SPEC-029-death-and-resurrection.md) | Death and resurrection messages | 13 | 0 | 1 | unimplemented |
 | [SPEC-030](SPEC-030-spell-casting-and-targets.md) | Spell casting, channeling and targets | 22 | 0 | 4 | unimplemented |
@@ -143,6 +149,9 @@ Exact codec and receiver paths are indexed in
   admitted direction/branch to have public codecs and independent fixture IDs.
 - Native messages discovered outside the current reference union require an
   inventory update and a new spec before declaring compatibility complete.
+- SPEC-027 implements ten admitted gameobject bodies; `0x0014` is reviewed
+  catalog-only/nonblocking, not codec support. See its
+  [source review and fixture IDs](../tests/fixtures/spec_027/README.md).
 
 Maintain these Markdown documents directly. No source/code generator or new
 production dependency is introduced by the roadmap.

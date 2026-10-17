@@ -4,8 +4,8 @@ Status: implemented and archived. Complete source/native review; no unresolved
 wire-contract row remains.
 
 Prerequisite: [SPEC-025](SPEC-025-update-field-catalog-and-masks.md).
-Implementation order remains numeric; [SPEC-027](../SPEC-027-gameobject-interactions.md)
-is next active spec.
+Implementation order remains numeric; [SPEC-027](./SPEC-027-gameobject-interactions.md)
+was next in sequence and is archived here.
 
 ## Scope and ownership
 
