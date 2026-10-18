@@ -1,6 +1,6 @@
 # SPEC-070 — Rustshire provisional world-message slice
 
-**Status:** Archived provisional-delivery record. Bounded slice delivered locally: 75 new codecs implemented and tested, with 57 existing codecs reused. User-approved out-of-order implementation exception is closed; numeric work resumes at SPEC-029. Canonical owner specs remain incomplete and evidence maturity remains provisional. Archiving does not promote evidence or complete canonical owners; canonical feature specs retain opcode ownership.
+**Status:** Archived provisional-delivery record. Bounded slice delivered locally: 75 new codecs implemented and tested, with 57 existing codecs reused. User-approved out-of-order implementation exception is closed; SPEC-029 is implemented and numeric work resumes at SPEC-030. Canonical owner specs remain incomplete and evidence maturity remains provisional. Archiving does not promote evidence or complete canonical owners; canonical feature specs retain opcode ownership.
 
 **Delivery class:** Provisional consumer-enablement slice. A delivered codec is usable by an explicitly pinned Rustshire build, but does not establish native-reviewed wire compatibility or complete build-12340 coverage.
 
@@ -25,7 +25,7 @@ Still outstanding beyond provisional delivery:
 - Rustshire provider migration and consumer integration remain Rustshire-owned
   and unverified here. Preserve opcode-first selection, unmatched behavior, and
   no fallback after decode errors.
-- Full protocol coverage remains open. SPEC-029 is next numeric work; the 75-row
+- Full protocol coverage remains open. SPEC-029 is implemented; SPEC-030 is next numeric work. The 75-row
   slice covers only selected operational messages.
 
 ## Goal
@@ -134,7 +134,7 @@ Track two independent facts per selected row:
 1. **Codec delivery:** absent or present (provisional implementation).
 2. **Evidence maturity:** candidate/single-source, then normally reviewed under the canonical owner spec.
 
-SPEC-070's provisional delivery is locally complete: all 75 codecs and owner-specific tests exist, and `make check` passes. This does not complete canonical owner features, discharge their remaining blockers, close full-protocol coverage, or promote rows to reviewed evidence. The archived SPEC-070 record remains visibly provisional while numbered work resumes at SPEC-029. Do not move a parent spec to `implemented/` solely because its Rustshire subset landed.
+SPEC-070's provisional delivery is locally complete: all 75 codecs and owner-specific tests exist, and `make check` passes. This does not complete canonical owner features, discharge their remaining blockers, close full-protocol coverage, or promote rows to reviewed evidence. The archived SPEC-070 record remains visibly provisional while numbered work resumes at SPEC-030. Do not move a parent spec to `implemented/` solely because its Rustshire subset landed.
 
 ## Approval record
 

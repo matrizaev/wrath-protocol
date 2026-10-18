@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-029](SPEC-029-death-and-resurrection.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-029](implemented/SPEC-029-death-and-resurrection.md). Numeric implementation order still applies.
 
 ## Goal
 

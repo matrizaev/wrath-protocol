@@ -4,7 +4,7 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-028 are implemented and archived. Local gates
+reuse them. SPEC-001 through SPEC-029 are implemented and archived. Local gates
 pass; independent review remains pending. SPEC-069 is also complete
 under its explicit order exception. Hosted CI and fuzz assurance remain
 unavailable. This page is implementation status, not a new protocol feature or
@@ -23,7 +23,7 @@ resolves the target-string disagreement in favor of a fixed 128-byte raw field.
 All selected codecs remain provisional; no captures, client execution, hosted CI,
 or fuzz assurance establish full build-12340 compatibility. Canonical owner
 completion and Rustshire migration remain separate work; numeric order resumes
-at SPEC-029. New test guidance calls for labeled tables/proptest at first actual
+at SPEC-030. New test guidance calls for labeled tables/proptest at first actual
 decoder-test use, not speculative dependencies in this bootstrap.
 
 SPEC-016 is implemented and archived. Fourteen reviewed liveness, logout,
@@ -146,13 +146,31 @@ constant widths. See the
 [archived spec](../specs/implemented/SPEC-028-combat-control-and-duels.md) and
 [source/native dossier](../tests/fixtures/spec_028/README.md). Local gates pass;
 independent review pending; hosted CI and fuzz assurance unavailable.
-SPEC-022 through SPEC-028 pass local `make check`
+SPEC-022 through SPEC-029 pass local `make check`
 (nightly format, all-target/all-feature Clippy, all-feature tests/doctests,
 architecture, and warning-denied rustdoc). Hosted CI has not run. Ignored native
 cache retains identity-verified PE and initialized data; SPEC-022 adds 30
 boundary-aligned disassembly windows, while SPEC-028 adds focused reviewed
-endpoint windows. Reproducible scripts/docs/checksums avoid temporary-path
-dependence.
+endpoint windows. SPEC-029 adds no native artifacts; it reuses checked native
+cache data. Reproducible scripts/docs/checksums avoid temporary-path dependence.
+
+SPEC-029 implements 11 admitted death/resurrection directions and closes
+`0x01E5 CMSG_GHOST` and `0x0252 SMSG_RESURRECT_FAILED` as reviewed
+catalog-only/nonblocking. Its 20 canonical body fixtures plus one
+noncanonical packed-GUID witness and eleven public tests cover native raw
+resurrection flags, rejection of the AC-only `NO_RES_TIMER`
+extension, full/packed GUIDs, raw millisecond delay, map sentinel/float words,
+malformed sized names, truncations, suffixes, arbitrary input and structured
+nested offers. Native review corrects wow_messages' one-byte resurrection
+suffix, seconds conversion, and closed death-location Map. The `0x0252` native
+registered route consumes no fields but establishes neither an empty wire body
+nor EOF; no applicable writer resolves it. Its ArcEmu-only u32 is not adopted.
+The admitted `0x037A` empty-body codec retains native unread-suffix limitations.
+See [archived SPEC-029](../specs/implemented/SPEC-029-death-and-resurrection.md),
+[fixtures](../tests/fixtures/spec_029/README.md), and
+[native/source review](../tests/fixtures/spec_029/native-review.md). Local gates
+pass; independent review, hosted CI, packet captures, client execution and fuzz
+assurance remain unavailable.
 
 ## Available foundations
 
@@ -190,6 +208,7 @@ dependence.
 | SPEC-026 object updates and destruction | `world::messages::object_update` | Both S→C bodies (`0x00A9`, `0x00AA`), all six A9 selectors, create/movement conditional layouts, raw sparse values and nonzero destroy-byte semantics; 16 independent valid literals, one maximum nested spline-count truncation fixture, 20 public tests. Native selector-1 and eight-word POSITION evidence overrides source candidates. [Dossier](../tests/fixtures/spec_026/README.md) |
 | SPEC-027 gameobject interactions | `world::messages::gameobject` | Ten admitted bodies/directions; `0x0014` bounded reviewed catalog-only/nonblocking. 35 valid independent literals, including full-GUID zero/u64::MAX boundaries for all such bodies, plus one malformed AzerothCore multiline-writer witness; 21 public tests. [ORACLE-027](../specs/KNOWN-ORACLE-BUGS.md#oracle-027-area-trigger-cstring-suffix-counted-line-view-passed-as-c-string) records the sender mismatch; native unread-suffix behavior remains unknown. Local gates pass. Independent review pending; no hosted CI or fuzz assurance. [Dossier](../tests/fixtures/spec_027/README.md) |
 | SPEC-028 combat control and duels | `world::messages::combat_control` | 24 admitted bodies/directions, 33 valid independent literals and one malformed winner-name input; 13 public tests, including separately constructed literal writes and individual attacker-state selector bits. Native-only `0x0298`; native corrections for `0x0149`, `0x014A`, and `0x01FC`. Local gates pass; independent review pending; no hosted CI or fuzz assurance. [ORACLE-028](../specs/KNOWN-ORACLE-BUGS.md#oracle-028-attacker-state-update-native-conditional-shape); [dossier](../tests/fixtures/spec_028/README.md) |
+| SPEC-029 death and resurrection | `world::messages::death` | 11 admitted directions; `0x01E5` and `0x0252` reviewed catalog-only/nonblocking. 20 canonical body literals plus one selected-zero packed-GUID witness; eleven public tests. Native/source corrections for raw resurrection suffixes, millisecond delay, and raw map/f32 words. No fuzz assurance; native unread-suffix behavior remains unclaimed. [Archived spec](../specs/implemented/SPEC-029-death-and-resurrection.md); [native/source review](../tests/fixtures/spec_029/native-review.md); [fixtures](../tests/fixtures/spec_029/README.md) |
 | SPEC-030 spell casts (SPEC-070 provisional subset) | `world::messages::spell_cast` | Nine selected rows implemented locally with 30 independent literal bodies and 13 public tests; native STRING target field is 128 raw bytes, overriding lower-priority CString candidates; arbitrary-input tests provide no fuzz assurance. Parent spec remains unimplemented. [ORACLE-030-SPELL-TARGET-STRING-WIDTH](../specs/KNOWN-ORACLE-BUGS.md#oracle-030-spell-target-string-width-native-fixed-128-byte-field); [fixtures](../tests/fixtures/spec_030/README.md) |
 | SPEC-031 spell state (SPEC-070 provisional subset) | `world::messages::spell_state` | Three selected rows implemented locally with four independent literal bodies and eight public tests: cooldown list, aura-update-all records, and clear-target full GUID. Native aura selector/removal correction recorded as ORACLE-031-AURA-UPDATE. Parent spec remains unimplemented; arbitrary-input tests provide no fuzz assurance. [fixtures](../tests/fixtures/spec_031/README.md) |
 | SPEC-032 combat logs (SPEC-070 provisional subset) | `world::messages::combat_log` | One selected row: native `0x0250` body with extension-selected raw f32 groups; ten independent literals, four public tests, every selector combination, unknown-bit preservation, and arbitrary-input checks. Full parent spec remains unimplemented; no fuzz assurance. [ORACLE-032](../specs/KNOWN-ORACLE-BUGS.md#oracle-032-nonmelee-log-extension-omitted-debug-float-tail); [fixtures](../tests/fixtures/spec_032/README.md) |
@@ -375,7 +394,7 @@ public framing tests, 11 SPEC-012 public header-crypto/framing tests, 10 SPEC-01
 public zlib/envelope tests, 17 SPEC-014 public auth/addon tests, 10 SPEC-069
 public credential API tests, and 15 SPEC-015 public character-screen fixture/property
 tests, plus 13 SPEC-016 liveness/native-disposition tests, 10 SPEC-023 public
-fixture/property tests, and ten SPEC-024 vehicle public tests. SPEC-001–028
+fixture/property tests, and ten SPEC-024 vehicle public tests. SPEC-001–029
 and SPEC-069 are archived. SPEC-019 adds28 public movement-body tests and one
 doctest, with local `make check` passing. SPEC-020 adds33 public tests and one
 doctest, with all98 owned rows resolved and local gates passing.

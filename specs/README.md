@@ -45,7 +45,7 @@ opaque forwarding as codec support.
 ## Lifecycle
 
 - The active spec is the lowest-numbered unimplemented spec, except for a narrowly approved out-of-order exception recorded in PLAN.md.
-- SPEC-070 is archived as a completed provisional-delivery record under its user-approved exception: 75 new codecs and 57 reused codecs. Archiving does not promote evidence or complete canonical owners/full protocol coverage. Numeric work resumes at SPEC-029; other higher-numbered specs wait. See [the archived SPEC-070 record](implemented/SPEC-070-rustshire-provisional-message-slice.md).
+- SPEC-070 is archived as a completed provisional-delivery record under its user-approved exception: 75 new codecs and 57 reused codecs. Archiving does not promote evidence or complete canonical owners/full protocol coverage. SPEC-029 is implemented and archived; numeric work resumes at SPEC-030. Other higher-numbered specs wait. See [SPEC-070](implemented/SPEC-070-rustshire-provisional-message-slice.md) and [SPEC-029](implemented/SPEC-029-death-and-resurrection.md).
 - SPEC-069 remains a separate completed out-of-order exception.
 - Move completed specs to `implemented/` as history; delete original root-level
   files. Do not leave redirects, stubs, or duplicate copies. Search all repository

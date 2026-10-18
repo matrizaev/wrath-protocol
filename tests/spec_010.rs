@@ -56,21 +56,21 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::LayoutCandidate)
             .count(),
-        834
+        833
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CatalogOnly)
             .count(),
-        346
+        345
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::ReviewedCatalogOnly)
             .count(),
-        39
+        41
     );
     assert_eq!(
         catalog
@@ -342,6 +342,28 @@ fn catalog_boundary_and_candidate_statuses_are_explicit() {
     let catalog_only = opcode_info(0x0003).unwrap();
     assert_eq!(catalog_only.evidence_status(), EvidenceStatus::CatalogOnly);
     assert_eq!(catalog_only.codec_status(), CodecStatus::Unimplemented);
+
+    let reviewed_ghost = opcode_info(0x01E5).unwrap();
+    assert_eq!(reviewed_ghost.canonical_name(), "CMSG_GHOST");
+    assert_eq!(
+        reviewed_ghost.evidence_status(),
+        EvidenceStatus::ReviewedCatalogOnly
+    );
+    assert_eq!(reviewed_ghost.codec_status(), CodecStatus::Unimplemented);
+
+    let reviewed_resurrect_failed = opcode_info(0x0252).unwrap();
+    assert_eq!(
+        reviewed_resurrect_failed.canonical_name(),
+        "SMSG_RESURRECT_FAILED"
+    );
+    assert_eq!(
+        reviewed_resurrect_failed.evidence_status(),
+        EvidenceStatus::ReviewedCatalogOnly
+    );
+    assert_eq!(
+        reviewed_resurrect_failed.codec_status(),
+        CodecStatus::Unimplemented
+    );
 
     // ORACLE-017: implemented native corrections must remain visible even though
     // pinned wow_messages has declarations for both response opcodes.

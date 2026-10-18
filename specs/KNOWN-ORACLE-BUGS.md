@@ -1606,8 +1606,8 @@ No packet capture claimed.
 
 ## ORACLE-029-CORPSE-DELAY-MILLISECONDS: delay word is milliseconds
 
-Owner: [SPEC-029](SPEC-029-death-and-resurrection.md); local codec remains
-unimplemented. Mandatory pins: wow_messages
+Owner: [SPEC-029](implemented/SPEC-029-death-and-resurrection.md); implemented
+codec preserves raw milliseconds. Mandatory pins: wow_messages
 `c649e09477528a36472f8c05baff60c0fc7db4d6`, AzerothCore
 `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 
@@ -1623,10 +1623,10 @@ unimplemented. Mandatory pins: wow_messages
   (`Player.cpp:13275–13278`) writes that raw u32. Native and AC agree on a
   four-byte word, not wow_messages' seconds conversion.
 
-Contract correction: preserve raw u32 milliseconds. Synthetic independent
-`RECLAIM-DELAY-MILLISECONDS` (`78 56 34 12`) is recorded in
-[`SPEC-029 fixtures`](../tests/fixtures/spec_029/README.md); production codec and
-public regression remain pending.
+Contract correction: preserve raw u32 milliseconds. Independent
+`S029-0269-SC-CORPSE-RECLAIM-DELAY-MILLISECONDS` (`78 56 34 12`) and zero/u32::MAX
+boundary fixtures are recorded in
+[`SPEC-029 fixtures`](../tests/fixtures/spec_029/README.md) and pass public read/write tests.
 
 ## ORACLE-029-DEATH-LOCATION-MAP-WORD: map is raw u32
 
@@ -1635,15 +1635,16 @@ Owner and pins: SPEC-029 and revisions above.
 - `smsg_death_release_loc.wowm` and generated Wrath codec use closed `Map`; the
   reader converts u32 with `try_into`, rejecting values outside the catalog.
 - Native `OnPlayerEvent` reads one u32 map word and three f32 values without
-  enum conversion. AC's corpse-location update path writes a u32 and three
-  floats; `Player::UpdateCorpseLocation` sends `uint32(-1)` with zero
-  coordinates to clear the spirit-healer marker.
+  enum conversion. AzerothCore
+  `src/server/game/Entities/Player/Player.cpp::Player::ResurrectPlayer` and
+  `Player::RepopAtGraveyard` write the four raw words. `ResurrectPlayer` sends
+  `uint32(-1)` with zero coordinates to clear the spirit-healer marker;
+  `RepopAtGraveyard` sends closest-grave map/coordinates.
 
 Contract correction: preserve raw map u32 and all three float words. The AC
 `0xFFFFFFFF` marker is not representable by the closed Map enum. Independent
-synthetic `DEATH-RELEASE-CLEAR-MAP` is recorded in the
-[SPEC-029 fixture dossier](../tests/fixtures/spec_029/README.md); tests remain
-pending.
+`S029-0378-SC-DEATH-RELEASE-CLEAR-MAP` and raw-float-word fixtures are recorded in
+the [SPEC-029 fixture dossier](../tests/fixtures/spec_029/README.md) and pass public read/write tests.
 
 ## ORACLE-029-RESURRECT-REQUEST-RAW-FLAGS: suffix is two raw octets
 
@@ -1658,14 +1659,39 @@ Owner and pins: SPEC-029 and revisions above.
 - AC's ordinary writer emits a two-octet post-name suffix because CString adds
   NUL, then explicit zero, then its caster-dependent octet. Native interprets
   those two positions through sickness/timer accessors; AC comments do not
-  override native field behavior. Its conditional `NO_RES_TIMER` u32 remains a
-  separate unresolved tail question.
+  override native field behavior. Its conditional `NO_RES_TIMER` u32 is an
+  AzerothCore extension, not a native field: native reader does not consume it,
+  so the canonical codec excludes it and rejects it as trailing data. This does
+  not claim native EOF behavior.
 
 Contract correction: represent both fields as raw u8, preserving nonzero values;
-do not use strict Bool decoding. Independent synthetic
-`RESURRECT-NATIVE-RAW-FLAGS` is recorded in the
-[SPEC-029 fixture dossier](../tests/fixtures/spec_029/README.md). Exact EOF and
-conditional-tail decisions remain blockers; public codec tests are pending.
+do not use strict Bool decoding. Independent
+`S029-015B-SC-RESURRECT-REQUEST-RAW-FLAGS` fixture and named
+`S029-015B-SC-AC-NO-RES-TIMER-REJECT` regression are recorded in the
+[SPEC-029 fixture dossier](../tests/fixtures/spec_029/README.md).
+
+## ORACLE-029-RESURRECT-FAILED: no admitted body contract
+
+Owner and pins: SPEC-029 and revisions above.
+
+- Native registration at `0x006E8BA7` routes `0x0252` to `0x006CE470`, which
+  calls `0x00520F70` (`CGGameUI__UpdateActivePlayer`) and returns. The traced
+  path reads no packet fields, but does not establish exact body length or EOF.
+- Pinned AzerothCore has opcode metadata only (`Opcodes.h:624`, `Opcodes.cpp:725`)
+  and no matching packet writer/body reader. Supplemental TrinityCore 3.3.5
+  revision `92127cd6252edb96fbfa36540db0eba17d0031fa` likewise supplies only
+  opcode metadata. Pinned wow_messages declares a four-byte u32 but its source
+  comment says ArcEmu is the only emulator with that field; no Wrath test exists.
+- The native receiver is positive endpoint evidence and was traced before
+  disposition. Since no source or native path establishes a complete body
+  contract, an empty codec would guess both encoding and strict exact-body
+  acceptance. Retain S→C opcode metadata as reviewed catalog-only/nonblocking;
+  do not add a body codec or packet fixture. Reopen if build-specific writer,
+  capture, or explicit boundary evidence appears.
+
+`tests/spec_010.rs::catalog_boundary_and_candidate_statuses_are_explicit`
+checks the retained `ReviewedCatalogOnly` metadata. No message bytes are
+claimed as valid or invalid native packets.
 
 ## Remaining discrepancies and closure
 
@@ -1681,9 +1707,13 @@ Remaining concrete source conflicts have saved byte comparisons:
   is 24 bytes in AC versus 32 in gtker with explicit client-command evidence;
   do not assume the shorter reader is correct.
 - [SPEC-029](../tests/fixtures/spec_029/README.md): empty-name resurrection
-  is 14 bytes in gtker versus 15/19 in AC; native sickness/timer accessors now
-  traced. Strict EOF/`NO_RES_TIMER`, `SMSG_RESURRECT_FAILED`, and `CMSG_GHOST`
-  remain blockers.
+  is 14 bytes in wow_messages versus 15/19 in AC; native sickness/timer accessors
+  establish the two-octet suffix. AC's `NO_RES_TIMER` extension is excluded
+  from the canonical codec because native reader does not consume it; native
+  EOF is not claimed. `SMSG_RESURRECT_FAILED` has a traced native no-read route
+  but no admitted exact body contract, so it is reviewed catalog-only/nonblocking
+  with no codec or fixture. `CMSG_GHOST` is reviewed catalog-only/nonblocking
+  after all six native literal hits were disambiguated.
 
 SPEC-018's physical slot layout is resolved and implemented with raw A/B names;
 only trigonometric labels remain unknown. Other listed discrepancies retain

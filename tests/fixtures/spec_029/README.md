@@ -1,76 +1,92 @@
 # SPEC-029: Death and resurrection fixture evidence
 
-Build 12340 target, world bodies only. All literals synthetic, not packet
-captures.
+Build-12340 world message bodies only. The 21 accepted byte fixtures below
+include 20 canonical body expectations and one native-accepted noncanonical
+packed-GUID input; all are handwritten/synthetic, not packet captures. They
+are exercised through public production codecs by `tests/spec_029.rs`.
+`CMSG_GHOST` and
+`SMSG_RESURRECT_FAILED` are reviewed catalog-only and intentionally have no body
+fixtures.
 
-Native client disassembly confirms GUID `u64`, name-region length `u32`, that
-many name-region bytes, then two raw `u8` values. The 15-byte fixture below
-demonstrates the empty-name minimum. Native script accessors now identify the
-octets as sickness and timer flags, tested as nonzero rather than strict Bool.
-Native evidence still does not establish trailing-byte rejection or the optional
-AzerothCore `NO_RES_TIMER` tail. Do not treat this as a complete strict message
-contract. See the [per-message native review](native-review.md).
+## Accepted independent literals
 
-| ID | File | Bytes | Evidence scope |
+| Fixture ID | File | Bytes | Provenance / contract exercised |
 | --- | --- | ---: | --- |
-| RESURRECT-NATIVE-READ-SHAPE | [request-native-normal-15.hex](request-native-normal-15.hex) | 15 | opcode `0x015B`; zero GUID, name length 1, one name byte, two zero octets; native minimum reader shape, not strict EOF policy |
-| RESURRECT-NATIVE-RAW-FLAGS | [request-native-raw-flags.hex](request-native-raw-flags.hex) | 15 | opcode `0x015B`; same prefix, raw sickness `FE`, timer `80`; native stores both octets and accessors treat nonzero as true |
-| RECLAIM-DELAY-MILLISECONDS | [corpse-reclaim-delay-raw-milliseconds.hex](corpse-reclaim-delay-raw-milliseconds.hex) | 4 | opcode `0x0269`; raw u32 `0x12345678` milliseconds; native adds word to millisecond clock, AC converts seconds before writing |
-| DEATH-RELEASE-CLEAR-MAP | [death-release-location-clear-sentinel.hex](death-release-location-clear-sentinel.hex) | 16 | opcode `0x0378`; raw map `0xFFFFFFFF` plus three zero f32 words; AC clear-marker output, native reads raw location words |
+| `S029-015B-SC-RESURRECT-REQUEST-EMPTY-NAME` | [request-native-normal-15.hex](request-native-normal-15.hex) | 15 | Native full-GUID + sized-name + two-u8 read shape; empty raw name has count 1 including NUL. |
+| `S029-015B-SC-RESURRECT-REQUEST-RAW-FLAGS` | [request-native-raw-flags.hex](request-native-raw-flags.hex) | 15 | Native sickness/timer suffix octets `FE 80`; nonzero values retained, not decoded as bool. |
+| `S029-015B-SC-RESURRECT-REQUEST-NAME-RAW-FLAGS` | [resurrect-request-name-and-raw-flags.hex](resurrect-request-name-and-raw-flags.hex) | 16 | Nonempty raw name, u32 count including final NUL, independent full GUID and raw flag order. |
+| `S029-015C-CS-RESURRECT-RESPONSE-RAW-STATUS` | [resurrect-response-full-guid-raw-status.hex](resurrect-response-full-guid-raw-status.hex) | 9 | Native sender + AC reader: full GUID then raw status `FE`. |
+| `S029-015C-CS-RESURRECT-RESPONSE-STATUS-MAX` | [resurrect-response-status-max.hex](resurrect-response-status-max.hex) | 9 | Zero GUID and maximum raw status octet. |
+| `S029-01D2-CS-RECLAIM-CORPSE-FULL-GUID` | [reclaim-corpse-full-guid.hex](reclaim-corpse-full-guid.hex) | 8 | Native sender and AC reader full GUID. |
+| `S029-01D2-CS-RECLAIM-CORPSE-GUID-MAX` | [reclaim-corpse-guid-max.hex](reclaim-corpse-guid-max.hex) | 8 | Full-GUID `u64::MAX` boundary. |
+| `S029-021C-CS-SPIRIT-HEALER-ACTIVATE-FULL-GUID` | [spirit-healer-activate-full-guid.hex](spirit-healer-activate-full-guid.hex) | 8 | Native sender and AC reader full GUID. |
+| `S029-0222-SC-SPIRIT-HEALER-CONFIRM-FULL-GUID` | [spirit-healer-confirm-full-guid.hex](spirit-healer-confirm-full-guid.hex) | 8 | Native reader + wowm declaration full GUID; AC writer gap remains explicit. |
+| `S029-0269-SC-CORPSE-RECLAIM-DELAY-MILLISECONDS` | [corpse-reclaim-delay-raw-milliseconds.hex](corpse-reclaim-delay-raw-milliseconds.hex) | 4 | Native millisecond clock addition + AC raw u32 writer; `0x12345678`. |
+| `S029-0269-SC-CORPSE-RECLAIM-DELAY-ZERO` | [corpse-reclaim-delay-zero.hex](corpse-reclaim-delay-zero.hex) | 4 | Zero millisecond boundary. |
+| `S029-0269-SC-CORPSE-RECLAIM-DELAY-U32-MAX` | [corpse-reclaim-delay-u32-max.hex](corpse-reclaim-delay-u32-max.hex) | 4 | Maximum raw millisecond word. |
+| `S029-02B3-CS-SELF-RES-EMPTY` | [self-res-empty.hex](self-res-empty.hex) | 0 | Native opcode-only sender, AC no-read handler and empty declaration. |
+| `S029-0378-SC-DEATH-RELEASE-CLEAR-MAP` | [death-release-location-clear-sentinel.hex](death-release-location-clear-sentinel.hex) | 16 | AC-observed raw map `0xFFFFFFFF` clear marker plus three zero f32 words; native raw-word reader. |
+| `S029-0378-SC-DEATH-RELEASE-RAW-F32-WORDS` | [death-release-location-raw-f32-words.hex](death-release-location-raw-f32-words.hex) | 16 | Raw map and exact f32 words including NaN payload and signed zero. |
+| `S029-037A-SC-FORCED-DEATH-UPDATE-EMPTY` | [forced-death-update-empty.hex](forced-death-update-empty.hex) | 0 | Native registered no-read update path + empty wowm declaration; AC writer gap. |
+| `S029-0494-SC-PRE-RESURRECT-PACKED-GUID` | [pre-resurrect-packed-guid.hex](pre-resurrect-packed-guid.hex) | 3 | Native `GetPackedGuid` reader + AC `GetPackGUID`; sparse low GUID octets. |
+| `S029-0494-SC-PRE-RESURRECT-ZERO-PACKED-GUID` | [pre-resurrect-zero-packed-guid.hex](pre-resurrect-zero-packed-guid.hex) | 1 | Zero packed-GUID boundary (mask only). |
+| `S029-0494-SC-PRE-RESURRECT-SELECTED-ZERO-OCTET` | [pre-resurrect-selected-zero-octet.hex](pre-resurrect-selected-zero-octet.hex) | 2 | Native accepts selected zero octet; writer canonicalizes to the mask-only zero GUID. |
+| `S029-0494-SC-PRE-RESURRECT-GUID-U64-MAX` | [pre-resurrect-guid-u64-max.hex](pre-resurrect-guid-u64-max.hex) | 9 | Maximum full GUID encoded as packed mask plus eight octets. |
+| `S029-049C-CS-HEARTH-AND-RESURRECT-EMPTY` | [hearth-and-resurrect-empty.hex](hearth-and-resurrect-empty.hex) | 0 | Native opcode-only sender, AC no-read handler and empty declaration. |
 
-## Unresolved source candidates
+The `0x015B` field count includes the final NUL; empty-name body size is
+`8 + 4 + 1 + 2 = 15` bytes. AC's conditional four-byte `NO_RES_TIMER` output is
+not accepted as native wire data because native reader consumes only the two
+suffix octets. Its bytes remain a source candidate under `unresolved/`, not an
+accepted fixture. Complete-body codecs reject trailing bytes without claiming
+native EOF enforcement. `0x0252` has no packet fixture or codec: its registered
+native route consumes no fields, but exact body/EOF behavior remains
+unestablished.
 
-Synthetic caster GUID 0, empty player-resurrector name, advertised name size 1
-including its NUL. These bytes are source-derived candidates; disputed meanings
-are not accepted codec expectations.
+## Research-only source candidates
 
-| ID | File | Bytes | Source behavior |
-| --- | --- | ---: | --- |
-| RESURRECT-GTKER | [unresolved/request-reference.hex](unresolved/request-reference.hex) | 14 | full GUID, u32 name size 1, NUL name, one Bool called player |
-| RESURRECT-AC | [unresolved/request-ac.hex](unresolved/request-ac.hex) | 15 | std::string emits NUL, explicit uint8(0), then player-case uint8(0) |
-| RESURRECT-AC-NO-TIMER | [unresolved/request-ac-no-timer.hex](unresolved/request-ac-no-timer.hex) | 19 | AC body above plus uint32(0) selected by SPELL_ATTR3_NO_RES_TIMER |
+Files under [`unresolved/`](unresolved/) preserve historical source candidates;
+tests do not read them. `request-reference.hex` is the 14-byte one-Bool
+gtker/wow_messages shape and is rejected by native's second u8 read.
+`request-ac.hex` and `request-ac-no-timer.hex` record AzerothCore source output,
+including the custom conditional u32. These source candidates are not accepted
+native expectations. `request-ac-no-timer.hex` documents the known extension
+that the canonical codec rejects as trailing data. ByteBuffer reservation hints
+are not actual wire sizes; string append already writes its NUL. The AC explicit
+zero is the first native suffix octet; its following octet is the second.
 
-A ByteBuffer reservation hint is not actual wire size. AC's string append
-already writes NUL; ignoring that helper misses one octet. The extra explicit
-zero is consumed by native as the first (sickness) octet; the caster-dependent
-octet is consumed as the second (timer) value. This differs from AC's comments
-and must not be resolved from comment labels alone. The extra u32 is selected by
-an AC spell attribute, not named by the Wrath declaration, and is not present in
-the pre-4.x supplemental parser. Do not infer a universally optional arbitrary
-tail or copy later-client spell-ID fields into Wrath.
+## Source and native provenance
 
-## Source comparison
+- wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d`: per-row `.wowm`
+  declarations and matching generated/manual codec candidates are recorded in
+  the [native/source review](native-review.md). No independent message-specific
+  wire-byte tests exist; generated Wireshark parser output mirrors declarations.
+  Its `SMSG_RESURRECT_FAILED` u32 is explicitly ArcEmu-only
+  and does not establish a Wrath body layout.
+- AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`: exact readers,
+  writers, registrations, and source gaps are recorded in the review. Notable
+  byte helpers: `ByteBuffer` raw `ObjectGuid` operators write/read full u64;
+  `PackedGuid` is separate; string append includes NUL.
+- Native client SHA-256
+  `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`:
+  retained instruction paths and literal disambiguation are detailed in the
+  [native endpoint review](native-review.md). Review is static; no captures or
+  client execution are claimed.
 
-- wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`:
-  `wow_message_parser/wowm/world/resurrect/smsg_resurrect_request.wowm`;
-  `wow_world_messages/src/world/shared/smsg_resurrect_request_vanilla_tbc_wrath.rs`,
-  `read_inner`, `write_into_vec`, `size`: sized CString plus one boolean;
-  no attached message tests. Shared version tag alone does not settle Wrath tail.
-- AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`:
-  `src/server/game/Spells/Spell.cpp:5232–5253`, `Spell::SendResurrectRequest`;
-  `src/server/shared/Packets/ByteBuffer.h:212–226`,
-  `operator<<(std::string_view)` and string delegation append NUL. Normal player
-  output is 15 bytes for this fixture; `NO_RES_TIMER` adds four more.
-- Native client `../../../.upstream/native-12340/client-12340.text.disassembly.txt`,
-  SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
-  Binana profile `3.3.5a-windows-386`,
-  `player/func.sym::OnResurrectRequest` at `0x006DBD00`: observed reads are GUID,
-  u32 name-region size, sized in-situ bytes, then two u8 fields. Native
-  `Script_ResurrectHasSickness` (`0x005159C0`) and `Script_ResurrectHasTimer`
-  (`0x00515A00`) test the stored first and second octets as nonzero. This supports
-  the 15-byte minimum over gtker's 14-byte declaration and identifies semantics,
-  but does not settle strict EOF or the AC-only 4-byte branch.
-- Supplemental WowPacketParser
-  `bdb1f22f134a7b324b689aa0462677d7b5125dea`:
-  `WowPacketParser/Parsing/Parsers/MiscellaneousHandler.cs:263–274`,
-  `HandleResurrectRequest`: guid, name length, CString, sickness Bool, timer Bool;
-  spell-ID u32 only from build 13623, not 12340. Parser naming is not native
-  semantic evidence.
+## Tests and limits
 
-Remaining closure: whether extra bytes are accepted or ignored by native
-message dispatch, whether/how `NO_RES_TIMER` output is consumed, plus the
-SPEC-029 applicability/body blockers documented in [native-review.md](native-review.md).
-The three newly added literals establish focused raw-field expectations only;
-they are not production codec tests.
+`tests/spec_029.rs` independently decodes and constructs every admitted shape,
+checks exact lengths, the named selected-zero packed-GUID acceptance/canonicalization,
+every representative truncation point (including every strict prefix of the
+maximum packed-GUID fixture), trailing bytes, zero/maximum
+scalar/GUID boundaries, invalid sized-NUL counts/terminators, rejection of the
+AC-only extension (`S029-015B-SC-AC-NO-RES-TIMER-REJECT`), arbitrary byte
+inputs, and generated nested resurrection requests. Fuzz infrastructure remains
+unavailable; property tests do not claim fuzz assurance.
 
-[Owning plan](../../../.codex/spec-029-implementation-plan.md).
+No test consults reference checkouts or external executables. ORACLE-029's
+millisecond, raw-map, and raw-resurrection-octet corrections have public named
+regression coverage. Native unread-suffix/EOF behavior, client execution,
+packet captures, the unresolved `0x0252` body contract, and AC writer gaps for
+`0x0222` / `0x037A` remain limitations,
+not hidden compatibility claims.

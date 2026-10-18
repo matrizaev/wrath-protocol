@@ -159,6 +159,16 @@ impl WireSizedNul {
         Self::try_from(copy_bytes(bytes)?)
     }
 
+    /// Reads a sized-NUL field while reserving space for a required following
+    /// wire suffix before copying the counted bytes.
+    pub(crate) fn read_u32_nul_with_minimum_remaining(
+        reader: &mut Reader<'_>,
+        minimum_remaining: usize,
+    ) -> Result<Self, PrimitiveError> {
+        let bytes = Self::read_u32_nul_bytes_with_minimum_remaining(reader, minimum_remaining)?;
+        Self::try_from(copy_bytes(bytes)?)
+    }
+
     /// Encodes u32 little-endian count including one required final NUL.
     ///
     /// # Errors
@@ -166,10 +176,15 @@ impl WireSizedNul {
     /// Returns [`PrimitiveError::Write`] if output allocation fails.
     pub fn encode_u32_nul(&self) -> Result<Vec<u8>, PrimitiveError> {
         let mut writer = Writer::with_capacity(self.encoded_len)?;
+        self.write_u32_nul(&mut writer)?;
+        Ok(writer.finish())
+    }
+
+    pub(crate) fn write_u32_nul(&self, writer: &mut Writer) -> Result<(), PrimitiveError> {
         writer.write_u32_le(self.count)?;
         writer.write_bytes(&self.bytes)?;
         writer.write_u8(0)?;
-        Ok(writer.finish())
+        Ok(())
     }
 
     /// Returns the complete encoded length including the four-byte count.
@@ -179,6 +194,13 @@ impl WireSizedNul {
     }
 
     fn read_u32_nul<'a>(reader: &mut Reader<'a>) -> Result<&'a [u8], PrimitiveError> {
+        Self::read_u32_nul_bytes_with_minimum_remaining(reader, 0)
+    }
+
+    fn read_u32_nul_bytes_with_minimum_remaining<'a>(
+        reader: &mut Reader<'a>,
+        minimum_remaining: usize,
+    ) -> Result<&'a [u8], PrimitiveError> {
         let count = reader.read_u32_le()?;
         if count == 0 {
             return Err(PrimitiveError::InvalidSizedNulLength { actual: count });
@@ -186,7 +208,7 @@ impl WireSizedNul {
         let region_length = usize::try_from(count).map_err(|_| PrimitiveError::LengthOverflow {
             field: "sized-NUL declared region",
         })?;
-        let region = reader.take(region_length)?;
+        let region = reader.take_with_minimum_remaining(region_length, minimum_remaining)?;
         let actual = region
             .last()
             .copied()

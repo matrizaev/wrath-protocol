@@ -66,7 +66,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x01E2, "SMSG_SPELL_DELAYED", S2C, LAYOUT),
     OpcodeInfo::native(0x01E3, "CMSG_QUEST_POI_QUERY", C2S, LAYOUT),
     OpcodeInfo::native(0x01E4, "SMSG_QUEST_POI_QUERY_RESPONSE", S2C, LAYOUT),
-    OpcodeInfo::native(0x01E5, "CMSG_GHOST", C2S, CATALOG_ONLY),
+    OpcodeInfo::native(0x01E5, "CMSG_GHOST", C2S, REVIEWED_CATALOG_ONLY),
     OpcodeInfo::native(0x01E6, "CMSG_GM_INVIS", C2S, CATALOG_ONLY),
     OpcodeInfo::implemented(0x01E7, "SMSG_INVALID_PROMOTION_CODE", S2C, CATALOG_ONLY),
     OpcodeInfo::native(0x01E8, "MSG_GM_BIND_OTHER", UNRESOLVED, CATALOG_ONLY),
@@ -200,7 +200,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x024F, "SMSG_SPELLDAMAGESHIELD", S2C, LAYOUT),
     OpcodeInfo::native(0x0250, "SMSG_SPELLNONMELEEDAMAGELOG", S2C, LAYOUT),
     OpcodeInfo::native(0x0251, "CMSG_LEARN_TALENT", C2S, LAYOUT),
-    OpcodeInfo::native(0x0252, "SMSG_RESURRECT_FAILED", S2C, LAYOUT),
+    OpcodeInfo::native(0x0252, "SMSG_RESURRECT_FAILED", S2C, REVIEWED_CATALOG_ONLY),
     OpcodeInfo::native(0x0253, "CMSG_TOGGLE_PVP", C2S, LAYOUT),
     OpcodeInfo::implemented(0x0254, "SMSG_ZONE_UNDER_ATTACK", S2C, LAYOUT),
     OpcodeInfo::native(

@@ -77,9 +77,9 @@ already implemented.
 A strict full-spec migration waits for every earlier spec, including many
 families Rustshire does not explicitly reference. In particular, SPEC-022–024
 sit between used movement messages and the used object-update pair; SPEC-027
-sits before used combat; SPEC-029 before used spell casting; and SPEC-037–039
-before used quests. These are sequencing candidates, not reasons to delete or
-narrow complete-protocol scope.
+sits before used combat; SPEC-029 (now implemented) preceded used spell casting,
+with SPEC-030 now next; and SPEC-037–039 before used quests. These are sequencing
+candidates, not reasons to delete or narrow complete-protocol scope.
 
 SPEC-070 now approves a bounded provisional priority slice for Rustshire's
 current explicit message set plus queued SPEC-090 reputation packets. The audit
