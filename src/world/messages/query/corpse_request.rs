@@ -6,9 +6,9 @@ use crate::codec::reader::Reader;
 /// Empty corpse-location request, independent of the server reply layout.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgCorpseQueryClient;
+pub struct CmsgCorpseQuery;
 
-impl MsgCorpseQueryClient {
+impl CmsgCorpseQuery {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x0216;
 

@@ -32,7 +32,7 @@ mod tests;
 ///
 /// use wrath_protocol::crypto::login::{CanonicalUsername, ServerVerifier};
 /// use wrath_protocol::login::messages::logon_challenge_reply::{
-///     LogonChallengeReply, LogonChallengeSuccess, SecurityChallenge,
+///     SmsgLogonChallengeReply, LogonChallengeSuccess, SecurityChallenge,
 /// };
 ///
 /// # fn main() -> Result<(), Box<dyn Error>> {
@@ -53,7 +53,7 @@ mod tests;
 ///         [0; 16],
 ///         SecurityChallenge::try_new(None, None, None, 0)?,
 ///     )?;
-///     let _packet = LogonChallengeReply::Success(success).encode_packet()?;
+///     let _packet = SmsgLogonChallengeReply::Success(success).encode_packet()?;
 /// }
 /// # Ok(())
 /// # }

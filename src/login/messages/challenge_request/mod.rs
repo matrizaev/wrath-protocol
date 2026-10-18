@@ -91,14 +91,14 @@ impl ChallengeData {
 
 /// One complete client-to-server challenge request, including its opcode.
 #[derive(Clone, Debug, Eq, PartialEq)]
-pub enum ChallengeRequest {
+pub enum CmsgChallengeRequest {
     /// Initial logon challenge, opcode `0x00`.
     Logon(ChallengeData),
     /// Reconnect challenge, opcode `0x02`.
     Reconnect(ChallengeData),
 }
 
-impl ChallengeRequest {
+impl CmsgChallengeRequest {
     /// Constructs a validated initial logon challenge request.
     ///
     /// # Errors

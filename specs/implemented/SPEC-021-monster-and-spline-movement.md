@@ -13,8 +13,8 @@ authorization and application adapters remain caller-owned.
 
 | Opcode | Message | Direction | Local representation / fixture base |
 | --- | --- | --- | --- |
-|00DD|SMSG_MONSTER_MOVE|S→C|MonsterMove; S021-00DD-SC / MM-*|
-|02AE|SMSG_MONSTER_MOVE_TRANSPORT|S→C|MonsterMoveTransport; S021-02AE-SC / MM-TRANSPORT-STOP|
+|00DD|SMSG_MONSTER_MOVE|S→C|SmsgMonsterMove; S021-00DD-SC / MM-*|
+|02AE|SMSG_MONSTER_MOVE_TRANSPORT|S→C|SmsgMonsterMoveTransport; S021-02AE-SC / MM-TRANSPORT-STOP|
 |02C9|CMSG_MOVE_SPLINE_DONE|C→S|CmsgMoveSplineDone; S021-02C9-CS|
 |02FE|SMSG_SPLINE_SET_RUN_SPEED|S→C|SplineRate(Run); S021-02FE-SC|
 |02FF|SMSG_SPLINE_SET_RUN_BACK_SPEED|S→C|SplineRate(RunBack); S021-02FF-SC|

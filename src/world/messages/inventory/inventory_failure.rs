@@ -43,7 +43,7 @@ pub struct InventoryFailureDetails {
 /// Candidate fields for `SMSG_INVENTORY_CHANGE_FAILURE`.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgInventoryChangeFailureFields {
+pub struct InventoryChangeFailureFields {
     /// Raw inventory-result octet.
     pub result: u8,
     /// Absent for success result zero; present for every nonzero result.
@@ -55,12 +55,12 @@ pub struct SmsgInventoryChangeFailureFields {
 /// GUIDs and a raw bag-subclass byte, with native result-selected tails.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgInventoryChangeFailure(SmsgInventoryChangeFailureFields);
+pub struct SmsgInventoryChangeFailure(InventoryChangeFailureFields);
 
-impl TryFrom<SmsgInventoryChangeFailureFields> for SmsgInventoryChangeFailure {
+impl TryFrom<InventoryChangeFailureFields> for SmsgInventoryChangeFailure {
     type Error = InventoryError;
 
-    fn try_from(fields: SmsgInventoryChangeFailureFields) -> Result<Self, Self::Error> {
+    fn try_from(fields: InventoryChangeFailureFields) -> Result<Self, Self::Error> {
         let details_selected = fields.result != 0;
         if details_selected != fields.details.is_some() {
             return Err(InventoryError::ConditionalFieldMismatch {
@@ -113,13 +113,13 @@ impl SmsgInventoryChangeFailure {
     ///
     /// # Errors
     /// Returns `ConditionalFieldMismatch` when result and field branches differ.
-    pub fn try_new(fields: SmsgInventoryChangeFailureFields) -> Result<Self, InventoryError> {
+    pub fn try_new(fields: InventoryChangeFailureFields) -> Result<Self, InventoryError> {
         Self::try_from(fields)
     }
 
     /// Borrows validated message fields.
     #[must_use]
-    pub const fn fields(&self) -> &SmsgInventoryChangeFailureFields {
+    pub const fn fields(&self) -> &InventoryChangeFailureFields {
         &self.0
     }
 
@@ -154,7 +154,7 @@ impl SmsgInventoryChangeFailure {
             })
         };
         reader.finish()?;
-        Self::try_new(SmsgInventoryChangeFailureFields { result, details })
+        Self::try_new(InventoryChangeFailureFields { result, details })
     }
 
     /// Returns exact selector-derived body length.

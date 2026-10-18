@@ -4,8 +4,8 @@
 //! `CMD_REALM_LIST_Server` (S→C, opcode `0x10`).
 
 pub use self::error::RealmListError;
-pub use self::reply::RealmListReply;
-pub use self::request::RealmListRequest;
+pub use self::reply::SmsgRealmListReply;
+pub use self::request::CmsgRealmListRequest;
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 use crate::types::{F32Bits, WireCString};

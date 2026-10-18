@@ -7,12 +7,12 @@ use wrath_protocol::codec::ReadError;
 use wrath_protocol::types::{F32Bits, Guid, PrimitiveError, WireCString};
 use wrath_protocol::world::framing::{PreparedClientFrame, PreparedServerFrame};
 use wrath_protocol::world::messages::query::{
-    CmsgAreaSpiritHealerQuery, CmsgCorpseMapPositionQuery, CmsgCreatureQuery, CmsgGameobjectQuery,
-    CmsgItemNameQuery, CmsgItemQuerySingle, CmsgItemTextQuery, CmsgNameQuery, CmsgNpcTextQuery,
-    CmsgPageTextQuery, CmsgQueryTime, CmsgWorldStateUiTimerUpdate, CreatureTemplate,
-    GameObjectTemplate, ItemDamage, ItemRequirements, ItemSocket, ItemSpell, ItemStat, ItemStats,
-    ItemTemplate, ItemTextLinks, MsgCorpseQueryClient, MsgCorpseQueryServer, NameQueryFields,
-    QueryError, SmsgCorpseMapPositionQueryResponse, SmsgCreatureQueryResponse,
+    CmsgAreaSpiritHealerQuery, CmsgCorpseMapPositionQuery, CmsgCorpseQuery, CmsgCreatureQuery,
+    CmsgGameobjectQuery, CmsgItemNameQuery, CmsgItemQuerySingle, CmsgItemTextQuery, CmsgNameQuery,
+    CmsgNpcTextQuery, CmsgPageTextQuery, CmsgQueryTime, CmsgWorldStateUiTimerUpdate,
+    CreatureTemplate, GameObjectTemplate, ItemDamage, ItemRequirements, ItemSocket, ItemSpell,
+    ItemStat, ItemStats, ItemTemplate, ItemTextLinks, NameQueryFields, QueryError,
+    SmsgCorpseMapPositionQueryResponse, SmsgCorpseQuery, SmsgCreatureQueryResponse,
     SmsgGameobjectQueryResponse, SmsgInstanceLockWarningQuery, SmsgItemNameQueryResponse,
     SmsgItemQuerySingleResponse, SmsgItemTextQueryResponse, SmsgNameQueryResponse,
     SmsgPageTextQueryResponse, SmsgQueryTimeResponse, SmsgWorldStateUiTimerUpdate,
@@ -770,31 +770,29 @@ fn corpse_query_missing_has_no_unconditional_unknown_word() {
         include_str!("fixtures/spec_017/corpse-missing.hex").trim(),
         "00"
     );
-    let request = MsgCorpseQueryClient::new();
-    assert_eq!(MsgCorpseQueryClient::OPCODE, 0x0216);
-    assert_eq!(MsgCorpseQueryServer::OPCODE, 0x0216);
+    let request = CmsgCorpseQuery::new();
+    assert_eq!(CmsgCorpseQuery::OPCODE, 0x0216);
+    assert_eq!(SmsgCorpseQuery::OPCODE, 0x0216);
     assert_eq!(request.encode_body().unwrap(), []);
     assert_eq!(request.encoded_body_len().unwrap(), 0);
-    assert_eq!(MsgCorpseQueryClient::decode_body(&[]).unwrap(), request);
-    assert!(MsgCorpseQueryClient::decode_body(&[0]).is_err());
-    let missing = MsgCorpseQueryServer::decode_body(&[0]).unwrap();
+    assert_eq!(CmsgCorpseQuery::decode_body(&[]).unwrap(), request);
+    assert!(CmsgCorpseQuery::decode_body(&[0]).is_err());
+    let missing = SmsgCorpseQuery::decode_body(&[0]).unwrap();
     assert_eq!(missing.result(), 0);
     assert_eq!(missing.found_fields(), None);
-    assert_eq!(MsgCorpseQueryServer::missing().encode_body().unwrap(), [0]);
+    assert_eq!(SmsgCorpseQuery::missing().encode_body().unwrap(), [0]);
     assert_eq!(missing.encoded_body_len().unwrap(), 1);
-    assert!(MsgCorpseQueryServer::decode_body(&[]).is_err());
+    assert!(SmsgCorpseQuery::decode_body(&[]).is_err());
     assert!(matches!(
-        MsgCorpseQueryServer::decode_body(&[0, 0, 0, 0, 0]),
+        SmsgCorpseQuery::decode_body(&[0, 0, 0, 0, 0]),
         Err(QueryError::Read(ReadError::TrailingBytes {
             offset: 1,
             remaining: 4
         }))
     ));
-    let frame =
-        PreparedClientFrame::new(ClientOpcode::new(MsgCorpseQueryClient::OPCODE), &[]).unwrap();
+    let frame = PreparedClientFrame::new(ClientOpcode::new(CmsgCorpseQuery::OPCODE), &[]).unwrap();
     assert_eq!(frame.as_bytes(), [0, 4, 0x16, 2, 0, 0]);
-    let frame =
-        PreparedServerFrame::new(ServerOpcode::new(MsgCorpseQueryServer::OPCODE), &[0]).unwrap();
+    let frame = PreparedServerFrame::new(ServerOpcode::new(SmsgCorpseQuery::OPCODE), &[0]).unwrap();
     assert_eq!(frame.as_bytes(), [0, 3, 0x16, 2, 0]);
     for info in [
         resolve_client_opcode(ClientOpcode::new(0x216)).unwrap(),
@@ -819,12 +817,12 @@ fn corpse_query_found_retains_all_words_and_nonzero_selectors() {
         F32Bits::from_bits(0x8000_0000),
         F32Bits::from_bits(0x7fc0_0001),
     ];
-    let decoded = MsgCorpseQueryServer::decode_body(&bytes).unwrap();
+    let decoded = SmsgCorpseQuery::decode_body(&bytes).unwrap();
     assert_eq!(
         decoded.found_fields(),
         Some((0x1234_5678, position, 0x89ab_cdef, 0x1020_3040))
     );
-    let independent = MsgCorpseQueryServer::found(
+    let independent = SmsgCorpseQuery::found(
         NonZeroU8::new(1).unwrap(),
         0x1234_5678,
         position,
@@ -835,15 +833,15 @@ fn corpse_query_found_retains_all_words_and_nonzero_selectors() {
     assert_eq!(independent.encoded_body_len().unwrap(), 25);
     for end in 0..bytes.len() {
         assert!(
-            MsgCorpseQueryServer::decode_body(&bytes[..end]).is_err(),
+            SmsgCorpseQuery::decode_body(&bytes[..end]).is_err(),
             "prefix {end}"
         );
     }
-    assert!(MsgCorpseQueryServer::decode_body(&[bytes.as_slice(), &[0]].concat()).is_err());
+    assert!(SmsgCorpseQuery::decode_body(&[bytes.as_slice(), &[0]].concat()).is_err());
     for result in 1..=255 {
         let mut raw = bytes;
         raw[0] = result;
-        let decoded = MsgCorpseQueryServer::decode_body(&raw).unwrap();
+        let decoded = SmsgCorpseQuery::decode_body(&raw).unwrap();
         assert_eq!(decoded.result(), result);
         assert_eq!(decoded.encode_body().unwrap(), raw);
     }
@@ -1598,8 +1596,8 @@ proptest! {
     }
     #[test]
     fn name_and_corpse_responses_arbitrary_bytes(bytes in collection::vec(proptest::prelude::any::<u8>(), 0..512)) {
-        prop_assert_eq!(MsgCorpseQueryClient::decode_body(&bytes).is_ok(), bytes.is_empty());
-        if let Ok(value) = MsgCorpseQueryServer::decode_body(&bytes) {
+        prop_assert_eq!(CmsgCorpseQuery::decode_body(&bytes).is_ok(), bytes.is_empty());
+        if let Ok(value) = SmsgCorpseQuery::decode_body(&bytes) {
             prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
             prop_assert_eq!(value.encode_body().unwrap(), bytes.as_slice());
         }
@@ -1621,10 +1619,10 @@ proptest! {
     }
     #[test]
     fn corpse_response_structured_words(words in proptest::array::uniform6(proptest::prelude::any::<u32>()), selector in 1_u8..=255) {
-        let value = MsgCorpseQueryServer::found(NonZeroU8::new(selector).unwrap(), words[0], [F32Bits::from_bits(words[1]), F32Bits::from_bits(words[2]), F32Bits::from_bits(words[3])], words[4], words[5]);
+        let value = SmsgCorpseQuery::found(NonZeroU8::new(selector).unwrap(), words[0], [F32Bits::from_bits(words[1]), F32Bits::from_bits(words[2]), F32Bits::from_bits(words[3])], words[4], words[5]);
         let bytes = value.encode_body().unwrap();
         prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
-        prop_assert_eq!(MsgCorpseQueryServer::decode_body(&bytes).unwrap(), value);
+        prop_assert_eq!(SmsgCorpseQuery::decode_body(&bytes).unwrap(), value);
     }
     #[test]
     fn additional_fixed_arbitrary_bytes(bytes in collection::vec(proptest::prelude::any::<u8>(), 0..80)) {

@@ -6,15 +6,15 @@
 //! No transfer/session state machine or application coordinate validation.
 //!
 //! ```
-//! use wrath_protocol::world::messages::transfer::{TransferPending, TransferTransport};
-//! let message = TransferPending::new(1, Some(TransferTransport::new(7, 0)));
+//! use wrath_protocol::world::messages::transfer::{SmsgTransferPending, TransferTransport};
+//! let message = SmsgTransferPending::new(1, Some(TransferTransport::new(7, 0)));
 //! let body = message.encode_body()?;
 //! assert_eq!(body.len(), 12); // No presence byte precedes the two transport words.
-//! assert_eq!(TransferPending::decode_body(&body)?, message);
+//! assert_eq!(SmsgTransferPending::decode_body(&body)?, message);
 //! # Ok::<(), wrath_protocol::world::messages::transfer::TeleportError>(())
 //! ```
 
-pub use self::aborted::{TransferAbortReason, TransferAborted};
+pub use self::aborted::{SmsgTransferAborted, TransferAbortReason};
 pub use self::bind_point_update::SmsgBindpointupdate;
 pub use self::bind_zone_reply::SmsgBindzonereply;
 pub use self::binder_activate::CmsgBinderActivate;
@@ -22,16 +22,16 @@ pub use self::binder_confirm::SmsgBinderConfirm;
 pub use self::error::TeleportError;
 pub use self::lfg_teleport::CmsgLfgTeleport;
 pub use self::lfg_teleport_denied::SmsgLfgTeleportDenied;
-pub use self::new_world::NewWorld;
-pub use self::pending::{TransferPending, TransferTransport};
+pub use self::new_world::SmsgNewWorld;
+pub use self::pending::{SmsgTransferPending, TransferTransport};
 pub use self::player_bound::SmsgPlayerbound;
-pub use self::teleport::MsgMoveTeleportServer;
-pub use self::teleport_ack_client::MsgMoveTeleportAckClient;
-pub use self::teleport_ack_server::MsgMoveTeleportAckServer;
-pub use self::teleport_cheat::MsgMoveTeleportCheatClient;
+pub use self::teleport::SmsgMoveTeleport;
+pub use self::teleport_ack_client::CmsgMoveTeleportAck;
+pub use self::teleport_ack_server::SmsgMoveTeleportAck;
+pub use self::teleport_cheat::CmsgMoveTeleportCheat;
 pub use self::teleport_to_unit::CmsgTeleportToUnit;
 pub use self::world_teleport::CmsgWorldTeleport;
-pub use self::worldport_ack::MsgMoveWorldportAck;
+pub use self::worldport_ack::CmsgMoveWorldportAck;
 
 mod aborted;
 mod bind_point_update;

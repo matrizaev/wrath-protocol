@@ -6,9 +6,9 @@ use proptest::prop_assert_eq;
 use proptest::proptest;
 use wrath_protocol::types::{F32Bits, Guid, Vector3, Vector4};
 use wrath_protocol::world::messages::object_update::{
-    CreateSpline, CreateSplineFacing, CreateSplineFields, DestroyObject, LivingMovement,
-    MovementBlock, MovementBlockBody, MovementBlockFields, MovementRates, ObjectUpdateError,
-    UpdateFlags, UpdateObject, UpdateRecord, VehicleUpdate,
+    CreateSpline, CreateSplineFacing, CreateSplineFields, LivingMovement, MovementBlock,
+    MovementBlockBody, MovementBlockFields, MovementRates, ObjectUpdateError, SmsgDestroyObject,
+    SmsgUpdateObject, UpdateFlags, UpdateRecord, VehicleUpdate,
 };
 use wrath_protocol::world::movement::info::{
     ExtraMovementFlags, JumpMovement, MovementFlags, MovementInfo, MovementInfoFields,
@@ -193,7 +193,7 @@ fn effect_time_records() -> Result<Vec<UpdateRecord>, Box<dyn std::error::Error>
 #[test]
 fn values_no_type_and_partial_guid_regressions_are_raw_and_exact() -> TestResult {
     let no_type = fixture(include_str!("fixtures/spec_026/values-health.hex"))?;
-    let decoded = UpdateObject::decode_body(&no_type)?;
+    let decoded = SmsgUpdateObject::decode_body(&no_type)?;
     let [UpdateRecord::Values { guid, fields }] = decoded.records() else {
         return Err("expected one VALUES record".into());
     };
@@ -203,7 +203,7 @@ fn values_no_type_and_partial_guid_regressions_are_raw_and_exact() -> TestResult
 
     let mut independent_fields = UpdateFields::new();
     independent_fields.set(FieldIndex::new(24)?, 0x1122_3344)?;
-    let independent = UpdateObject::try_new(vec![UpdateRecord::Values {
+    let independent = SmsgUpdateObject::try_new(vec![UpdateRecord::Values {
         guid: Guid::new(0x0100_0000_0000_0002),
         fields: independent_fields,
     }])?;
@@ -211,7 +211,7 @@ fn values_no_type_and_partial_guid_regressions_are_raw_and_exact() -> TestResult
     assert_eq!(independent.encode_body()?, no_type);
 
     let partial = fixture(include_str!("fixtures/spec_026/values-partial-guid.hex"))?;
-    let decoded = UpdateObject::decode_body(&partial)?;
+    let decoded = SmsgUpdateObject::decode_body(&partial)?;
     let [UpdateRecord::Values { guid, fields }] = decoded.records() else {
         return Err("expected one partial VALUES record".into());
     };
@@ -225,7 +225,7 @@ fn values_no_type_and_partial_guid_regressions_are_raw_and_exact() -> TestResult
     let mut partial_fields = UpdateFields::new();
     partial_fields.set(FieldIndex::new(0)?, 0x1122_3344)?;
     partial_fields.set(FieldIndex::new(2)?, 3)?;
-    let independent = UpdateObject::try_new(vec![UpdateRecord::Values {
+    let independent = SmsgUpdateObject::try_new(vec![UpdateRecord::Values {
         guid: Guid::new(0x0100_0000_0000_0002),
         fields: partial_fields,
     }])?;
@@ -237,7 +237,7 @@ fn values_no_type_and_partial_guid_regressions_are_raw_and_exact() -> TestResult
 #[test]
 fn out_of_range_prefix_counts_as_first_record_and_preserves_packed_guids() -> TestResult {
     let bytes = fixture(include_str!("fixtures/spec_026/out-of-range-prefix.hex"))?;
-    let decoded = UpdateObject::decode_body(&bytes)?;
+    let decoded = SmsgUpdateObject::decode_body(&bytes)?;
     let [UpdateRecord::OutOfRangeObjects { guids }] = decoded.records() else {
         return Err("expected first-only out-of-range record".into());
     };
@@ -248,7 +248,7 @@ fn out_of_range_prefix_counts_as_first_record_and_preserves_packed_guids() -> Te
             Guid::new(0x0100_0000_0000_0004),
         ]
     );
-    let independent = UpdateObject::try_new(vec![UpdateRecord::OutOfRangeObjects {
+    let independent = SmsgUpdateObject::try_new(vec![UpdateRecord::OutOfRangeObjects {
         guids: vec![
             Guid::new(0x0100_0000_0000_0002),
             Guid::new(0x0100_0000_0000_0004),
@@ -257,7 +257,7 @@ fn out_of_range_prefix_counts_as_first_record_and_preserves_packed_guids() -> Te
     assert_eq!(independent.encoded_body_len()?, 15);
     assert_eq!(independent.encode_body()?, bytes);
     assert!(matches!(
-        UpdateObject::try_new(vec![
+        SmsgUpdateObject::try_new(vec![
             UpdateRecord::NearObjects { guids: Vec::new() },
             UpdateRecord::OutOfRangeObjects { guids: Vec::new() },
         ]),
@@ -269,7 +269,7 @@ fn out_of_range_prefix_counts_as_first_record_and_preserves_packed_guids() -> Te
 #[test]
 fn movement_selector_has_no_update_flag_and_uses_nine_rate_words() -> TestResult {
     let bytes = fixture(include_str!("fixtures/spec_026/movement-status.hex"))?;
-    let decoded = UpdateObject::decode_body(&bytes)?;
+    let decoded = SmsgUpdateObject::decode_body(&bytes)?;
     let [UpdateRecord::Movement { guid, movement }] = decoded.records() else {
         return Err("expected selector-1 MOVEMENT record".into());
     };
@@ -305,7 +305,7 @@ fn movement_selector_has_no_update_flag_and_uses_nine_rate_words() -> TestResult
         ]),
         None,
     )?;
-    let independent = UpdateObject::try_new(vec![UpdateRecord::Movement {
+    let independent = SmsgUpdateObject::try_new(vec![UpdateRecord::Movement {
         guid: Guid::new(0x0100_0000_0000_0002),
         movement: independent_movement,
     }])?;
@@ -319,7 +319,7 @@ fn create_spline_effect_start_time_retains_integer_words() -> TestResult {
     let bytes = fixture(include_str!(
         "fixtures/spec_026/create-spline-effect-time.hex"
     ))?;
-    let decoded = UpdateObject::decode_body(&bytes)?;
+    let decoded = SmsgUpdateObject::decode_body(&bytes)?;
     assert_eq!(decoded.records().len(), 2);
     for (record, expected_time) in decoded.records().iter().zip([0x1122_3344, 0xf123_4567]) {
         let (UpdateRecord::CreateObject {
@@ -347,7 +347,7 @@ fn create_spline_effect_start_time_retains_integer_words() -> TestResult {
         assert_eq!(spline.fields().nodes.len(), 1);
         assert_eq!(spline.fields().mode, 0x7e);
     }
-    let independent = UpdateObject::try_new(effect_time_records()?)?;
+    let independent = SmsgUpdateObject::try_new(effect_time_records()?)?;
     assert_eq!(independent.encoded_body_len()?, 298);
     assert_eq!(independent.encode_body()?, bytes);
     Ok(())
@@ -356,23 +356,23 @@ fn create_spline_effect_start_time_retains_integer_words() -> TestResult {
 #[test]
 fn destroy_object_full_guid_and_nonzero_boolean_semantics() -> TestResult {
     let alive = fixture(include_str!("fixtures/spec_026/destroy-alive.hex"))?;
-    let alive_value = DestroyObject::decode_body(&alive)?;
+    let alive_value = SmsgDestroyObject::decode_body(&alive)?;
     assert_eq!(alive_value.guid(), Guid::new(0x1122_3344_5566_7788));
     assert!(!alive_value.target_died());
-    let independent_alive = DestroyObject::new(Guid::new(0x1122_3344_5566_7788), false);
+    let independent_alive = SmsgDestroyObject::new(Guid::new(0x1122_3344_5566_7788), false);
     assert_eq!(independent_alive.encoded_body_len(), 9);
     assert_eq!(independent_alive.encode_body()?, alive);
 
     let death = fixture(include_str!("fixtures/spec_026/destroy-death.hex"))?;
-    let death_value = DestroyObject::decode_body(&death)?;
+    let death_value = SmsgDestroyObject::decode_body(&death)?;
     assert_eq!(death_value.guid(), Guid::new(0x1122_3344_5566_7788));
     assert!(death_value.target_died());
     assert_eq!(
-        DestroyObject::new(Guid::new(0x1122_3344_5566_7788), true).encode_body()?,
+        SmsgDestroyObject::new(Guid::new(0x1122_3344_5566_7788), true).encode_body()?,
         death
     );
     let noncanonical = [0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0xfe];
-    let interpreted = DestroyObject::decode_body(&noncanonical)?;
+    let interpreted = SmsgDestroyObject::decode_body(&noncanonical)?;
     assert!(interpreted.target_died());
     assert_eq!(
         interpreted.encode_body()?,
@@ -384,7 +384,7 @@ fn destroy_object_full_guid_and_nonzero_boolean_semantics() -> TestResult {
 #[test]
 fn all_object_types_and_unknown_catalog_byte_round_trip() -> TestResult {
     let bytes = fixture(include_str!("fixtures/spec_026/create-object-types.hex"))?;
-    let decoded = UpdateObject::decode_body(&bytes)?;
+    let decoded = SmsgUpdateObject::decode_body(&bytes)?;
     assert_eq!(decoded.records().len(), 8);
     for (index, record) in decoded.records().iter().enumerate() {
         let UpdateRecord::CreateObject {
@@ -412,12 +412,12 @@ fn all_object_types_and_unknown_catalog_byte_round_trip() -> TestResult {
             })
         })
         .collect::<Result<Vec<_>, ObjectUpdateError>>()?;
-    let independent = UpdateObject::try_new(independent_records)?;
+    let independent = SmsgUpdateObject::try_new(independent_records)?;
     assert_eq!(independent.encoded_body_len()?, 52);
     assert_eq!(independent.encode_body()?, bytes);
 
     let unknown_type = fixture(include_str!("fixtures/spec_026/create-position-tails.hex"))?;
-    let decoded = UpdateObject::decode_body(&unknown_type)?;
+    let decoded = SmsgUpdateObject::decode_body(&unknown_type)?;
     assert!(matches!(
         decoded.records().first(),
         Some(UpdateRecord::CreateObject {
@@ -431,7 +431,7 @@ fn all_object_types_and_unknown_catalog_byte_round_trip() -> TestResult {
 #[test]
 fn create_position_precedence_and_independent_optional_tails_are_exact() -> TestResult {
     let bytes = fixture(include_str!("fixtures/spec_026/create-position-tails.hex"))?;
-    let decoded = UpdateObject::decode_body(&bytes)?;
+    let decoded = SmsgUpdateObject::decode_body(&bytes)?;
     let [
         UpdateRecord::CreateObject {
             guid,
@@ -504,7 +504,7 @@ fn create_position_precedence_and_independent_optional_tails_are_exact() -> Test
         }),
         rotation: Some(0xf1e2_d3c4_b5a6_9788),
     })?;
-    let independent = UpdateObject::try_new(vec![UpdateRecord::CreateObject {
+    let independent = SmsgUpdateObject::try_new(vec![UpdateRecord::CreateObject {
         guid: Guid::new(0x0102_0304_0506_0708),
         object_type: 0xfe,
         movement: independent_movement,
@@ -520,7 +520,7 @@ fn independently_selected_raw_create_tails_and_unknown_flags_are_exact() -> Test
     let bytes = fixture(include_str!(
         "fixtures/spec_026/create-conditional-raw-tails.hex"
     ))?;
-    let decoded = UpdateObject::decode_body(&bytes)?;
+    let decoded = SmsgUpdateObject::decode_body(&bytes)?;
     let [
         UpdateRecord::CreateObject {
             movement: first, ..
@@ -612,7 +612,7 @@ fn independently_selected_raw_create_tails_and_unknown_flags_are_exact() -> Test
             fields: UpdateFields::new(),
         },
     ];
-    let independent = UpdateObject::try_new(records)?;
+    let independent = SmsgUpdateObject::try_new(records)?;
     assert_eq!(independent.encoded_body_len()?, 44);
     assert_eq!(independent.encode_body()?, bytes);
     Ok(())
@@ -623,7 +623,7 @@ fn living_body_precedes_position_flags_and_spline_facing_precedence_is_exact() -
     let bytes = fixture(include_str!(
         "fixtures/spec_026/create-living-precedence.hex"
     ))?;
-    let decoded = UpdateObject::decode_body(&bytes)?;
+    let decoded = SmsgUpdateObject::decode_body(&bytes)?;
     let [UpdateRecord::CreateObject { movement, .. }] = decoded.records() else {
         return Err("expected living body with overlapping position flags".into());
     };
@@ -648,7 +648,7 @@ fn living_body_precedes_position_flags_and_spline_facing_precedence_is_exact() -
         ]),
         None,
     )?;
-    let independent = UpdateObject::try_new(vec![UpdateRecord::CreateObject {
+    let independent = SmsgUpdateObject::try_new(vec![UpdateRecord::CreateObject {
         guid: Guid::new(0),
         object_type: 0,
         movement: MovementBlock::try_new(MovementBlockFields {
@@ -672,7 +672,7 @@ fn spline_facing_selector_priority_and_constructor_invariants_are_exact() -> Tes
     let priority_bytes = fixture(include_str!(
         "fixtures/spec_026/create-spline-facing-priority.hex"
     ))?;
-    let priority = UpdateObject::decode_body(&priority_bytes)?;
+    let priority = SmsgUpdateObject::decode_body(&priority_bytes)?;
     let [UpdateRecord::CreateObject { movement, .. }] = priority.records() else {
         return Err("expected combined spline-facing selectors".into());
     };
@@ -705,7 +705,7 @@ fn spline_facing_selector_priority_and_constructor_invariants_are_exact() -> Tes
             Vec::new(),
         )?),
     )?;
-    let priority_message = UpdateObject::try_new(vec![UpdateRecord::CreateObject {
+    let priority_message = SmsgUpdateObject::try_new(vec![UpdateRecord::CreateObject {
         guid: Guid::new(0),
         object_type: 7,
         movement: MovementBlock::try_new(MovementBlockFields {
@@ -754,7 +754,7 @@ fn spline_facing_selector_priority_and_constructor_invariants_are_exact() -> Tes
 #[test]
 fn mixed_record_stream_preserves_each_selector_boundary() -> TestResult {
     let bytes = fixture(include_str!("fixtures/spec_026/mixed-records.hex"))?;
-    let decoded = UpdateObject::decode_body(&bytes)?;
+    let decoded = SmsgUpdateObject::decode_body(&bytes)?;
     assert_eq!(decoded.records().len(), 6);
     assert!(matches!(
         decoded.records().first(),
@@ -794,7 +794,7 @@ fn mixed_record_stream_preserves_each_selector_boundary() -> TestResult {
     })?;
     let movement =
         LivingMovement::try_new(movement_info, rates([1, 2, 3, 4, 5, 6, 7, 8, 9]), None)?;
-    let independent = UpdateObject::try_new(vec![
+    let independent = SmsgUpdateObject::try_new(vec![
         UpdateRecord::OutOfRangeObjects {
             guids: vec![Guid::new(0)],
         },
@@ -830,7 +830,7 @@ fn mixed_record_stream_preserves_each_selector_boundary() -> TestResult {
 #[test]
 fn create_stationary_branch_and_spline_facing_variants_are_exact() -> TestResult {
     let stationary = fixture(include_str!("fixtures/spec_026/create-stationary.hex"))?;
-    let decoded = UpdateObject::decode_body(&stationary)?;
+    let decoded = SmsgUpdateObject::decode_body(&stationary)?;
     let [
         UpdateRecord::CreateObject2 {
             guid,
@@ -857,7 +857,7 @@ fn create_stationary_branch_and_spline_facing_variants_are_exact() -> TestResult
             f(0x00ff_eedd),
         ]
     );
-    let stationary_message = UpdateObject::try_new(vec![UpdateRecord::CreateObject2 {
+    let stationary_message = SmsgUpdateObject::try_new(vec![UpdateRecord::CreateObject2 {
         guid: Guid::new(0x8877_6655_4433_2211),
         object_type: 6,
         movement: MovementBlock::try_new(MovementBlockFields {
@@ -885,7 +885,7 @@ fn create_stationary_branch_and_spline_facing_variants_are_exact() -> TestResult
 #[test]
 fn create_spline_target_and_point_facing_bodies_are_exact() -> TestResult {
     let facing_bytes = fixture(include_str!("fixtures/spec_026/spline-facing-variants.hex"))?;
-    let facing = UpdateObject::decode_body(&facing_bytes)?;
+    let facing = SmsgUpdateObject::decode_body(&facing_bytes)?;
     let [
         UpdateRecord::CreateObject {
             movement: target_block,
@@ -956,7 +956,7 @@ fn create_spline_target_and_point_facing_bodies_are_exact() -> TestResult {
             rotation: None,
         })
     };
-    let facing_message = UpdateObject::try_new(vec![
+    let facing_message = SmsgUpdateObject::try_new(vec![
         UpdateRecord::CreateObject {
             guid: Guid::new(0x102),
             object_type: 5,
@@ -978,7 +978,7 @@ fn create_spline_target_and_point_facing_bodies_are_exact() -> TestResult {
 #[test]
 fn movement_info_conditionals_flow_through_selector_one() -> TestResult {
     let bytes = fixture(include_str!("fixtures/spec_026/movement-conditionals.hex"))?;
-    let decoded = UpdateObject::decode_body(&bytes)?;
+    let decoded = SmsgUpdateObject::decode_body(&bytes)?;
     let [UpdateRecord::Movement { guid, movement }] = decoded.records() else {
         return Err("expected selector-1 conditional movement".into());
     };
@@ -1048,7 +1048,7 @@ fn movement_info_conditionals_flow_through_selector_one() -> TestResult {
         ]),
         Some(fixture_spline(0, None, 0x89ab_cdef, Vec::new())?),
     )?;
-    let update = UpdateObject::try_new(vec![UpdateRecord::Movement {
+    let update = SmsgUpdateObject::try_new(vec![UpdateRecord::Movement {
         guid: Guid::new(0x0102_0304_0506_0708),
         movement: expected_movement,
     }])?;
@@ -1068,29 +1068,29 @@ fn selector_unknown_count_conflict_second_out_of_range_and_trailing_are_typed() 
         Err(ObjectUpdateError::ConditionalField { .. })
     ));
     assert!(matches!(
-        UpdateObject::decode_body(&[1, 0, 0, 0, 6]),
+        SmsgUpdateObject::decode_body(&[1, 0, 0, 0, 6]),
         Err(ObjectUpdateError::UnknownUpdateType { value: 6 })
     ));
     assert!(matches!(
-        UpdateObject::decode_body(&[2, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0]),
+        SmsgUpdateObject::decode_body(&[2, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0]),
         Err(ObjectUpdateError::OutOfRangeNotFirst { index: 1 })
     ));
     assert!(matches!(
-        UpdateObject::decode_body(&[0xff, 0xff, 0xff, 0xff]),
+        SmsgUpdateObject::decode_body(&[0xff, 0xff, 0xff, 0xff]),
         Err(ObjectUpdateError::Read(_))
     ));
     assert!(matches!(
-        UpdateObject::decode_body(&[1, 0, 0, 0, 4, 0xff, 0xff, 0xff, 0xff]),
+        SmsgUpdateObject::decode_body(&[1, 0, 0, 0, 4, 0xff, 0xff, 0xff, 0xff]),
         Err(ObjectUpdateError::Read(_))
     ));
     assert!(matches!(
-        UpdateObject::decode_body(&[0, 0, 0, 0, 1]),
+        SmsgUpdateObject::decode_body(&[0, 0, 0, 0, 1]),
         Err(ObjectUpdateError::Read(_))
     ));
-    let empty = UpdateObject::decode_body(&[0, 0, 0, 0])?;
+    let empty = SmsgUpdateObject::decode_body(&[0, 0, 0, 0])?;
     assert_eq!(empty.encoded_body_len()?, 4);
     assert_eq!(empty.encode_body()?, [0, 0, 0, 0]);
-    assert!(DestroyObject::decode_body(&[0; 10]).is_err());
+    assert!(SmsgDestroyObject::decode_body(&[0; 10]).is_err());
     Ok(())
 }
 
@@ -1105,7 +1105,7 @@ fn maximum_nested_spline_node_count_truncates_before_allocation() -> TestResult 
         .ok()
         .and_then(|count| count.checked_mul(Vector3::ENCODED_LEN))
         .and_then(|node_bytes| node_bytes.checked_add(13));
-    let result = UpdateObject::decode_body(&body);
+    let result = SmsgUpdateObject::decode_body(&body);
     match expected_needed {
         Some(expected_needed) => assert!(
             matches!(
@@ -1160,14 +1160,14 @@ fn every_strict_fixture_prefix_truncates_and_every_append_is_trailing() -> TestR
         for end in 0..body.len() {
             let prefix = body.get(..end).ok_or("fixture prefix boundary")?;
             assert!(
-                UpdateObject::decode_body(prefix).is_err(),
+                SmsgUpdateObject::decode_body(prefix).is_err(),
                 "prefix length {end}"
             );
         }
         let mut trailing = body.clone();
         trailing.push(0xff);
         assert!(matches!(
-            UpdateObject::decode_body(&trailing),
+            SmsgUpdateObject::decode_body(&trailing),
             Err(ObjectUpdateError::Read(_))
         ));
     }
@@ -1176,12 +1176,14 @@ fn every_strict_fixture_prefix_truncates_and_every_append_is_trailing() -> TestR
         fixture(include_str!("fixtures/spec_026/destroy-death.hex"))?,
     ] {
         for end in 0..bytes.len() {
-            assert!(DestroyObject::decode_body(bytes.get(..end).ok_or("destroy prefix")?).is_err());
+            assert!(
+                SmsgDestroyObject::decode_body(bytes.get(..end).ok_or("destroy prefix")?).is_err()
+            );
         }
         let mut trailing = bytes;
         trailing.push(0xff);
         assert!(matches!(
-            DestroyObject::decode_body(&trailing),
+            SmsgDestroyObject::decode_body(&trailing),
             Err(ObjectUpdateError::Read(_))
         ));
     }
@@ -1191,8 +1193,8 @@ fn every_strict_fixture_prefix_truncates_and_every_append_is_trailing() -> TestR
 proptest! {
     #[test]
     fn arbitrary_update_and_destroy_bodies_never_panic(input in collection::vec(any::<u8>(), 0..512)) {
-        let _update_result = UpdateObject::decode_body(&input);
-        let _destroy_result = DestroyObject::decode_body(&input);
+        let _update_result = SmsgUpdateObject::decode_body(&input);
+        let _destroy_result = SmsgDestroyObject::decode_body(&input);
     }
 
     #[test]
@@ -1200,18 +1202,18 @@ proptest! {
         let records = vec![UpdateRecord::NearObjects {
             guids: guid_values.iter().copied().map(Guid::new).collect(),
         }];
-        let message = UpdateObject::try_new(records).expect("valid near-object fixture");
+        let message = SmsgUpdateObject::try_new(records).expect("valid near-object fixture");
         let encoded = message.encode_body().expect("near-object encoding succeeds");
-        let decoded = UpdateObject::decode_body(&encoded).expect("near-object decoding succeeds");
+        let decoded = SmsgUpdateObject::decode_body(&encoded).expect("near-object decoding succeeds");
         prop_assert_eq!(&decoded, &message);
         prop_assert_eq!(message.encoded_body_len().expect("length fits"), encoded.len());
     }
 
     #[test]
     fn destroy_object_round_trips_arbitrary_guid_and_boolean(guid in any::<u64>(), died in any::<bool>()) {
-        let message = DestroyObject::new(Guid::new(guid), died);
+        let message = SmsgDestroyObject::new(Guid::new(guid), died);
         let encoded = message.encode_body().expect("destroy encoding succeeds");
-        let decoded = DestroyObject::decode_body(&encoded).expect("destroy decoding succeeds");
+        let decoded = SmsgDestroyObject::decode_body(&encoded).expect("destroy decoding succeeds");
         prop_assert_eq!(decoded, message);
         prop_assert_eq!(message.encoded_body_len(), encoded.len());
     }

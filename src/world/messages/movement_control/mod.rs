@@ -27,18 +27,18 @@
 //! # Ok::<(), wrath_protocol::world::messages::movement_control::MovementControlError>(())
 //! ```
 
-pub use self::acknowledgements::{ClientCounterAck, ClientScalarAck};
+pub use self::acknowledgements::{CmsgCounterAck, CmsgScalarAck};
 pub use self::active_mover::CmsgSetActiveMover;
 pub use self::auction_remove::CmsgAuctionRemoveItem;
 pub use self::charm_port::CmsgMoveCharmPortCheat;
 pub use self::client_kinds::{ClientCounterAckKind, ClientMovementKind, ClientScalarAckKind};
-pub use self::collision_update::MsgMoveSetCollisionHgt;
-pub use self::commands::{ServerCounterCommand, ServerRateCommand, SmsgForceRunSpeedChange};
+pub use self::collision_update::SmsgMoveSetCollisionHgt;
+pub use self::commands::{SmsgCounterCommand, SmsgForceRunSpeedChange, SmsgRateCommand};
 pub use self::error::MovementControlError;
 pub use self::glyph_remove::CmsgRemoveGlyph;
-pub use self::knockback::{MsgMoveKnockBack, SmsgMoveKnockBack};
+pub use self::knockback::{SmsgMoveKnockBack, SmsgMoveKnockBackBroadcast};
 pub use self::metadata::{
-    CmsgMoveSetRawPosition, CmsgMoveTimeSkipped, MsgMoveTimeSkipped, SmsgClientControlUpdate,
+    CmsgMoveSetRawPosition, CmsgMoveTimeSkipped, SmsgClientControlUpdate, SmsgMoveTimeSkipped,
 };
 pub use self::pitch_ack::CmsgForcePitchRateChangeAck;
 pub use self::quest_remove::CmsgQuestlogRemoveQuest;
@@ -48,7 +48,7 @@ pub use self::server_kinds::{
 pub use self::transition::{
     SmsgMoveSetCanTransitionBetweenSwimAndFly, SmsgMoveUnsetCanTransitionBetweenSwimAndFly,
 };
-pub use self::updates::{ClientMovementEvent, ServerMovementUpdate, ServerRateUpdate};
+pub use self::updates::{CmsgMovementEvent, SmsgMovementUpdate, SmsgRateUpdate};
 
 mod acknowledgements;
 mod active_mover;

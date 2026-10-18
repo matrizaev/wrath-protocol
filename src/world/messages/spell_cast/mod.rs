@@ -9,17 +9,15 @@ pub use self::ammo::SpellAmmo;
 pub use self::cancel_channeling::CmsgCancelChanneling;
 pub use self::cancel_request::CmsgCancelCast;
 pub use self::cast_failure::{CastFailureTail, SmsgCastFailed};
-pub use self::cast_go::{MissileAdjustment, SmsgSpellGo, SmsgSpellGoFields, SpellMiss};
+pub use self::cast_go::{MissileAdjustment, SmsgSpellGo, SpellGoFields, SpellMiss};
 pub use self::cast_request::{CastMovementUpdate, CastTrajectory, CmsgCastSpell};
-pub use self::cast_start::{SmsgSpellStart, SmsgSpellStartFields};
+pub use self::cast_start::{SmsgSpellStart, SpellStartFields};
 pub use self::chain_targets::SmsgSpellUpdateChainTargets;
-pub use self::channel_start::MsgChannelStart;
-pub use self::channel_update::MsgChannelUpdate;
+pub use self::channel_start::SmsgChannelStart;
+pub use self::channel_update::SmsgChannelUpdate;
 pub use self::error::SpellCastError;
 pub use self::ids::SpellId;
-pub use self::missile_trajectory::{
-    CmsgUpdateMissileTrajectory, CmsgUpdateMissileTrajectoryFields,
-};
+pub use self::missile_trajectory::{CmsgUpdateMissileTrajectory, UpdateMissileTrajectoryFields};
 pub use self::notify_dest_loc_spell_cast::SmsgNotifyDestLocSpellCast;
 pub use self::other_spell_failure::SmsgSpellFailedOther;
 pub use self::pet_cast_failure::SmsgPetCastFailed;

@@ -9,11 +9,11 @@ use wrath_protocol::world::messages::combat_log::{
     DispelledSpellRecord, SmsgCombatEventFailed, SmsgCombatLogMultiple, SmsgDamageCalcLog,
     SmsgDispelFailed, SmsgEnchantmentLog, SmsgHighestThreatUpdate, SmsgPartyKillLog,
     SmsgPeriodicAuraLog, SmsgSpellDamageShield, SmsgSpellDispelLog, SmsgSpellEnergizeLog,
-    SmsgSpellHealLog, SmsgSpellHealLogFields, SmsgSpellInstakillLog, SmsgSpellLogExecute,
-    SmsgSpellLogMiss, SmsgSpellLogMissFields, SmsgSpellNonMeleeDamageLog,
-    SmsgSpellNonMeleeDamageLogFields, SmsgSpellOrDamageImmune, SmsgSpellStealLog, SmsgThreatClear,
-    SmsgThreatRemove, SmsgThreatUpdate, SpellExecuteLog, SpellExecuteValue, SpellLogMissTarget,
-    SpellStealRecord, ThreatUpdateUnit,
+    SmsgSpellHealLog, SmsgSpellInstakillLog, SmsgSpellLogExecute, SmsgSpellLogMiss,
+    SmsgSpellNonMeleeDamageLog, SmsgSpellOrDamageImmune, SmsgSpellStealLog, SmsgThreatClear,
+    SmsgThreatRemove, SmsgThreatUpdate, SpellExecuteLog, SpellExecuteValue, SpellHealLogFields,
+    SpellLogMissFields, SpellLogMissTarget, SpellNonMeleeDamageLogFields, SpellStealRecord,
+    ThreatUpdateUnit,
 };
 
 #[expect(
@@ -59,8 +59,8 @@ fn expected_fields(
     hit_info: u32,
     extend_flag: u8,
     debug: Option<DamageLogDebug>,
-) -> SmsgSpellNonMeleeDamageLogFields {
-    SmsgSpellNonMeleeDamageLogFields {
+) -> SpellNonMeleeDamageLogFields {
+    SpellNonMeleeDamageLogFields {
         target: Guid::new(0x0100_0000_0000_0000),
         attacker: Guid::new(0x0000_0000_0000_AA00),
         spell_id: 0x1122_3344,
@@ -244,7 +244,7 @@ fn heal_energize_and_enchantment_logs_match_literal_fixtures() {
     assert_eq!(heal.encoded_body_len().unwrap(), heal_bytes.len());
     assert_eq!(heal.encode_body().unwrap(), heal_bytes);
     assert_eq!(
-        SmsgSpellHealLog::new(SmsgSpellHealLogFields {
+        SmsgSpellHealLog::new(SpellHealLogFields {
             victim: killer,
             caster: victim,
             spell_id: 0x1122_3344,
@@ -387,7 +387,7 @@ fn spell_log_miss_multiple_targets_match_literal_fixture() {
     assert_eq!(message.fields().targets[1].miss_info(), 7);
     assert_eq!(message.encoded_body_len().unwrap(), bytes.len());
     assert_eq!(message.encode_body().unwrap(), bytes);
-    let constructed = SmsgSpellLogMiss::try_new(SmsgSpellLogMissFields {
+    let constructed = SmsgSpellLogMiss::try_new(SpellLogMissFields {
         spell_id: 0x1122_3344,
         caster,
         unknown1: 0,
@@ -417,7 +417,7 @@ fn spell_log_miss_debug_selector_adds_two_raw_floats_per_target() {
     assert_eq!(message.fields().targets[0].debug_values(), Some(debug));
     assert_eq!(message.encoded_body_len().unwrap(), bytes.len());
     assert_eq!(message.encode_body().unwrap(), bytes);
-    let constructed = SmsgSpellLogMiss::try_new(SmsgSpellLogMissFields {
+    let constructed = SmsgSpellLogMiss::try_new(SpellLogMissFields {
         spell_id: 0x1122_3344,
         caster: Guid::new(0xAB00_0000_0000_0100),
         unknown1: 1,
@@ -428,7 +428,7 @@ fn spell_log_miss_debug_selector_adds_two_raw_floats_per_target() {
     assert_message_boundaries(&bytes, SmsgSpellLogMiss::decode_body);
 
     assert!(matches!(
-        SmsgSpellLogMiss::try_new(SmsgSpellLogMissFields {
+        SmsgSpellLogMiss::try_new(SpellLogMissFields {
             spell_id: 0,
             caster: Guid::new(0),
             unknown1: 1,
@@ -448,7 +448,7 @@ fn spell_log_miss_count_is_bounded_before_allocation() {
         Err(CombatLogError::Read(ReadError::Truncated { .. }))
     ));
 
-    let empty = SmsgSpellLogMiss::try_new(SmsgSpellLogMissFields {
+    let empty = SmsgSpellLogMiss::try_new(SpellLogMissFields {
         spell_id: 0,
         caster: Guid::new(0),
         unknown1: 0,
@@ -1212,7 +1212,7 @@ fn counted_log_decoders_accept_zero_count_literals() {
     assert_message_boundaries(&bytes, CombatLog14f::decode_body);
 
     let bytes = fixture(include_str!("fixtures/spec_032/spell-log-miss-empty.hex"));
-    let expected = SmsgSpellLogMiss::try_new(SmsgSpellLogMissFields {
+    let expected = SmsgSpellLogMiss::try_new(SpellLogMissFields {
         spell_id: 0x1122_3344,
         caster: Guid::new(0x0102_0304_0506_0708),
         unknown1: 0xFE,

@@ -7,8 +7,8 @@ pub use self::buy_failure::SmsgBuyFailed;
 pub use self::destroy_item::CmsgDestroyItem;
 pub use self::error::InventoryError;
 pub use self::inventory_failure::{
-    InventoryFailureDetails, InventoryFailureExtra, SmsgInventoryChangeFailure,
-    SmsgInventoryChangeFailureFields,
+    InventoryChangeFailureFields, InventoryFailureDetails, InventoryFailureExtra,
+    SmsgInventoryChangeFailure,
 };
 pub use self::item_push_result::SmsgItemPushResult;
 pub use self::split_item::CmsgSplitItem;

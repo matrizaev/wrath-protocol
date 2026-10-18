@@ -4,14 +4,14 @@ use super::LivenessError;
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 
-/// Pong sequence, exactly one little-endian u32 (4 body bytes).
+/// `SmsgPong` sequence, exactly one little-endian u32 (4 body bytes).
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct Pong {
+pub struct SmsgPong {
     sequence: u32,
 }
 
-impl Pong {
+impl SmsgPong {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x01DD;
     /// Constructs a pong without checking outstanding ping state.

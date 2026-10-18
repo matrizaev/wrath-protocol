@@ -14,7 +14,7 @@ use crate::types::F32Bits;
 /// map existence and character state are caller policy.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgCorpseQueryServer {
+pub struct SmsgCorpseQuery {
     body: CorpseBody,
 }
 
@@ -30,7 +30,7 @@ enum CorpseBody {
     },
 }
 
-impl MsgCorpseQueryServer {
+impl SmsgCorpseQuery {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x0216;
 

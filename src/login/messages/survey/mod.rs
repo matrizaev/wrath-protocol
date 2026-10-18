@@ -20,7 +20,7 @@ const SURVEY_RESULT_HEADER_LENGTH: usize = 8;
 /// contents and generation remain caller-owned.
 #[derive(Clone, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SurveyResult {
+pub struct CmsgSurveyResult {
     survey_id: u32,
     error: u8,
     report: Vec<u8>,
@@ -28,7 +28,7 @@ pub struct SurveyResult {
     encoded_packet_len: usize,
 }
 
-impl SurveyResult {
+impl CmsgSurveyResult {
     /// Constructs a counted binary report without inspecting its contents.
     ///
     /// # Errors
@@ -132,10 +132,10 @@ impl SurveyResult {
     }
 }
 
-impl fmt::Debug for SurveyResult {
+impl fmt::Debug for CmsgSurveyResult {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
-            .debug_struct("SurveyResult")
+            .debug_struct("CmsgSurveyResult")
             .field("survey_id", &self.survey_id)
             .field("error", &self.error)
             .field("report_length", &self.report_length)

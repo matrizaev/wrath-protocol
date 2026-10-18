@@ -10,7 +10,7 @@ use crate::world::movement::info::MovementInfo;
 /// Constructor fields for `CMSG_UPDATE_MISSILE_TRAJECTORY`.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct CmsgUpdateMissileTrajectoryFields {
+pub struct UpdateMissileTrajectoryFields {
     /// Full caster GUID.
     pub caster: Guid,
     /// Raw spell identifier.
@@ -57,8 +57,8 @@ impl CmsgUpdateMissileTrajectory {
     /// # Errors
     /// Returns `ConditionalFieldMismatch` when selector zero/nonzero disagrees
     /// with movement-payload absence/presence.
-    pub fn try_new(fields: CmsgUpdateMissileTrajectoryFields) -> Result<Self, SpellCastError> {
-        let CmsgUpdateMissileTrajectoryFields {
+    pub fn try_new(fields: UpdateMissileTrajectoryFields) -> Result<Self, SpellCastError> {
+        let UpdateMissileTrajectoryFields {
             caster,
             spell_id,
             elevation,
@@ -155,7 +155,7 @@ impl CmsgUpdateMissileTrajectory {
             ))
         };
         reader.finish()?;
-        Self::try_new(CmsgUpdateMissileTrajectoryFields {
+        Self::try_new(UpdateMissileTrajectoryFields {
             caster,
             spell_id,
             elevation,

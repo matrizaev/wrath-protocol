@@ -9,8 +9,8 @@ use wrath_protocol::world::framing::{
     PreparedClientFrame, PreparedServerFrame, decode_client_frame, decode_server_frame,
 };
 use wrath_protocol::world::messages::movement_control::{
-    CmsgForcePitchRateChangeAck, MovementControlError, MsgMoveSetCollisionHgt,
-    SmsgMoveSetCanTransitionBetweenSwimAndFly, SmsgMoveUnsetCanTransitionBetweenSwimAndFly,
+    CmsgForcePitchRateChangeAck, MovementControlError, SmsgMoveSetCanTransitionBetweenSwimAndFly,
+    SmsgMoveSetCollisionHgt, SmsgMoveUnsetCanTransitionBetweenSwimAndFly,
 };
 use wrath_protocol::world::movement::info::{
     ExtraMovementFlags, JumpMovement, MovementFlags, MovementInfo, MovementInfoError,
@@ -227,25 +227,25 @@ fn collision_height_update_native_has_movement_and_float_but_no_counter_regressi
         "fixtures/spec_020/collision-height-update.hex"
     ));
     let info = MovementInfo::decode(&[0; 30]).unwrap();
-    let built = MsgMoveSetCollisionHgt::try_new(
+    let built = SmsgMoveSetCollisionHgt::try_new(
         Guid::new(0xa100_0000_0000_0023),
         info,
         F32Bits::from_bits(0x7fc1_2345),
     )
     .unwrap();
-    let read = MsgMoveSetCollisionHgt::decode_body(&bytes).unwrap();
+    let read = SmsgMoveSetCollisionHgt::decode_body(&bytes).unwrap();
     assert_eq!(read.guid(), built.guid());
     assert_eq!(*read.info(), info);
     assert_eq!(read.height().bits(), 0x7fc1_2345);
     assert_eq!(built.encode_body().unwrap(), bytes);
     assert_eq!(built.encoded_body_len().unwrap(), 37);
-    assert_eq!(MsgMoveSetCollisionHgt::OPCODE, 0x0518);
-    boundaries(&bytes, MsgMoveSetCollisionHgt::decode_body);
+    assert_eq!(SmsgMoveSetCollisionHgt::OPCODE, 0x0518);
+    boundaries(&bytes, SmsgMoveSetCollisionHgt::decode_body);
     server_frame(0x0518, &bytes);
     let mut guessed_counter = bytes[..3].to_vec();
     guessed_counter.extend([0x21, 0x43, 0x65, 0x87]);
     guessed_counter.extend(&bytes[3..]);
-    assert!(MsgMoveSetCollisionHgt::decode_body(&guessed_counter).is_err());
+    assert!(SmsgMoveSetCollisionHgt::decode_body(&guessed_counter).is_err());
 }
 
 #[test]
@@ -284,14 +284,14 @@ fn native_nested_controls_all_130_independent_movement_shapes_and_raw_scalars() 
             let mut update_bytes = hex("81 23 a1");
             update_bytes.extend(hex(columns[10]));
             update_bytes.extend(scalar.to_le_bytes());
-            let update = MsgMoveSetCollisionHgt::try_new(mover, info, scalar_bits).unwrap();
-            let read = MsgMoveSetCollisionHgt::decode_body(&update_bytes).unwrap();
+            let update = SmsgMoveSetCollisionHgt::try_new(mover, info, scalar_bits).unwrap();
+            let read = SmsgMoveSetCollisionHgt::decode_body(&update_bytes).unwrap();
             assert_eq!(read.guid(), mover);
             assert_eq!(*read.info(), info);
             assert_eq!(read.height(), scalar_bits);
             assert_eq!(update.encode_body().unwrap(), update_bytes);
             assert_eq!(update.encoded_body_len().unwrap(), update_bytes.len());
-            boundaries(&update_bytes, MsgMoveSetCollisionHgt::decode_body);
+            boundaries(&update_bytes, SmsgMoveSetCollisionHgt::decode_body);
             server_frame(0x0518, &update_bytes);
         }
         count += 1;
@@ -336,7 +336,7 @@ fn nested_controls_guid_and_counter_extremes_maximum_lengths_and_canonicalizatio
         let mut expected = prefix;
         expected.extend(hex(columns[10]));
         expected.extend([0xff; 4]);
-        let update = MsgMoveSetCollisionHgt::try_new(
+        let update = SmsgMoveSetCollisionHgt::try_new(
             Guid::new(guid),
             full_info,
             F32Bits::from_bits(u32::MAX),
@@ -346,10 +346,10 @@ fn nested_controls_guid_and_counter_extremes_maximum_lengths_and_canonicalizatio
         assert_eq!(update.encoded_body_len().unwrap(), expected.len());
         assert_eq!(expected.len(), if guid == 0 { 93 } else { 101 });
         assert_eq!(
-            MsgMoveSetCollisionHgt::decode_body(&expected).unwrap(),
+            SmsgMoveSetCollisionHgt::decode_body(&expected).unwrap(),
             update
         );
-        boundaries(&expected, MsgMoveSetCollisionHgt::decode_body);
+        boundaries(&expected, SmsgMoveSetCollisionHgt::decode_body);
     }
     let mut noncanonical = hex("ff 00 00 00 00 00 00 00 00");
     noncanonical.extend([0; 38]);
@@ -357,7 +357,7 @@ fn nested_controls_guid_and_counter_extremes_maximum_lengths_and_canonicalizatio
     assert_eq!(ack.encoded_body_len().unwrap(), 39);
     assert_eq!(ack.encode_body().unwrap(), vec![0; 39]);
     noncanonical.truncate(43);
-    let update = MsgMoveSetCollisionHgt::decode_body(&noncanonical).unwrap();
+    let update = SmsgMoveSetCollisionHgt::decode_body(&noncanonical).unwrap();
     assert_eq!(update.encoded_body_len().unwrap(), 35);
     assert_eq!(update.encode_body().unwrap(), vec![0; 35]);
 }
@@ -371,7 +371,7 @@ fn nested_control_errors_preserve_enclosing_opcode_and_sources() {
         ),
         (
             0x0518,
-            MsgMoveSetCollisionHgt::decode_body(&[0]).unwrap_err(),
+            SmsgMoveSetCollisionHgt::decode_body(&[0]).unwrap_err(),
         ),
     ] {
         assert!(matches!(error, MovementControlError::Movement {
@@ -423,10 +423,10 @@ proptest! {
             prop_assert_eq!(encoded.len(), value.encoded_body_len().unwrap());
             prop_assert_eq!(CmsgForcePitchRateChangeAck::decode_body(&encoded).unwrap(), value);
         }
-        if let Ok(value) = MsgMoveSetCollisionHgt::decode_body(&bytes) {
+        if let Ok(value) = SmsgMoveSetCollisionHgt::decode_body(&bytes) {
             let encoded = value.encode_body().unwrap();
             prop_assert_eq!(encoded.len(), value.encoded_body_len().unwrap());
-            prop_assert_eq!(MsgMoveSetCollisionHgt::decode_body(&encoded).unwrap(), value);
+            prop_assert_eq!(SmsgMoveSetCollisionHgt::decode_body(&encoded).unwrap(), value);
         }
     }
 
@@ -463,8 +463,8 @@ proptest! {
         let mut update_bytes = prefix;
         update_bytes.extend(hex(columns[10]));
         update_bytes.extend(scalar.to_le_bytes());
-        let update = MsgMoveSetCollisionHgt::try_new(Guid::new(guid), info, F32Bits::from_bits(scalar)).unwrap();
+        let update = SmsgMoveSetCollisionHgt::try_new(Guid::new(guid), info, F32Bits::from_bits(scalar)).unwrap();
         prop_assert_eq!(&update.encode_body().unwrap(), &update_bytes);
-        prop_assert_eq!(MsgMoveSetCollisionHgt::decode_body(&update_bytes).unwrap(), update);
+        prop_assert_eq!(SmsgMoveSetCollisionHgt::decode_body(&update_bytes).unwrap(), update);
     }
 }

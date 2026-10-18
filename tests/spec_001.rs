@@ -7,7 +7,7 @@ use proptest::prelude::any;
 use proptest::{prop_assert, prop_assert_eq, proptest};
 use wrath_protocol::codec::ReadError;
 use wrath_protocol::login::messages::challenge_request::{
-    ChallengeData, ChallengeError, ChallengeMetadata, ChallengeRequest,
+    ChallengeData, ChallengeError, ChallengeMetadata, CmsgChallengeRequest,
 };
 
 fn parse_hex_fixture(text: &str) -> Result<Vec<u8>, std::num::ParseIntError> {
@@ -53,7 +53,7 @@ fn reconnect_metadata() -> ChallengeMetadata {
 }
 
 fn assert_request_data(
-    request: &ChallengeRequest,
+    request: &CmsgChallengeRequest,
     expected_metadata: &ChallengeMetadata,
     expected_name: &str,
     expected_len: usize,
@@ -70,13 +70,13 @@ fn assert_request_data(
 #[test]
 fn logon_fixture_read_write_and_length_are_independent_exact_bytes() {
     let fixture = logon_fixture();
-    let decoded = ChallengeRequest::decode_packet(&fixture).unwrap();
-    assert!(matches!(decoded, ChallengeRequest::Logon(_)));
+    let decoded = CmsgChallengeRequest::decode_packet(&fixture).unwrap();
+    assert!(matches!(decoded, CmsgChallengeRequest::Logon(_)));
     assert_eq!(decoded.opcode(), 0x00);
     assert_request_data(&decoded, &logon_metadata(), "TEST", 38);
 
-    let constructed = ChallengeRequest::logon(logon_metadata(), "TEST".to_owned()).unwrap();
-    assert!(matches!(constructed, ChallengeRequest::Logon(_)));
+    let constructed = CmsgChallengeRequest::logon(logon_metadata(), "TEST".to_owned()).unwrap();
+    assert!(matches!(constructed, CmsgChallengeRequest::Logon(_)));
     assert_eq!(fixture.len(), 38);
     assert_eq!(constructed.encoded_packet_len(), 38);
     assert_eq!(constructed.encode_packet().unwrap(), fixture);
@@ -85,13 +85,14 @@ fn logon_fixture_read_write_and_length_are_independent_exact_bytes() {
 #[test]
 fn reconnect_fixture_read_write_and_length_are_independent_exact_bytes() {
     let fixture = reconnect_fixture();
-    let decoded = ChallengeRequest::decode_packet(&fixture).unwrap();
-    assert!(matches!(decoded, ChallengeRequest::Reconnect(_)));
+    let decoded = CmsgChallengeRequest::decode_packet(&fixture).unwrap();
+    assert!(matches!(decoded, CmsgChallengeRequest::Reconnect(_)));
     assert_eq!(decoded.opcode(), 0x02);
     assert_request_data(&decoded, &reconnect_metadata(), "ÉA", 37);
 
-    let constructed = ChallengeRequest::reconnect(reconnect_metadata(), "ÉA".to_owned()).unwrap();
-    assert!(matches!(constructed, ChallengeRequest::Reconnect(_)));
+    let constructed =
+        CmsgChallengeRequest::reconnect(reconnect_metadata(), "ÉA".to_owned()).unwrap();
+    assert!(matches!(constructed, CmsgChallengeRequest::Reconnect(_)));
     assert_eq!(fixture.len(), 37);
     assert_eq!(constructed.encoded_packet_len(), 37);
     assert_eq!(constructed.encode_packet().unwrap(), fixture);
@@ -101,8 +102,8 @@ fn reconnect_fixture_read_write_and_length_are_independent_exact_bytes() {
 fn logon_fixture_opcode_alone_selects_reconnect_variant() {
     let mut expected = logon_fixture();
     expected[0] = 0x02;
-    let decoded = ChallengeRequest::decode_packet(&expected).unwrap();
-    assert!(matches!(decoded, ChallengeRequest::Reconnect(_)));
+    let decoded = CmsgChallengeRequest::decode_packet(&expected).unwrap();
+    assert!(matches!(decoded, CmsgChallengeRequest::Reconnect(_)));
     assert_eq!(decoded.data().metadata(), &logon_metadata());
     assert_eq!(decoded.data().account_name(), "TEST");
     assert_eq!(decoded.encoded_packet_len(), expected.len());
@@ -116,7 +117,7 @@ fn every_strict_fixture_prefix_is_truncated() {
         ("S001-RECONNECT-B", reconnect_fixture()),
     ] {
         for prefix_length in 0..bytes.len() {
-            let result = ChallengeRequest::decode_packet(&bytes[..prefix_length]);
+            let result = CmsgChallengeRequest::decode_packet(&bytes[..prefix_length]);
             assert!(
                 matches!(
                     result,
@@ -126,8 +127,8 @@ fn every_strict_fixture_prefix_is_truncated() {
             );
         }
     }
-    assert!(ChallengeRequest::decode_packet(&logon_fixture()).is_ok());
-    assert!(ChallengeRequest::decode_packet(&reconnect_fixture()).is_ok());
+    assert!(CmsgChallengeRequest::decode_packet(&logon_fixture()).is_ok());
+    assert!(CmsgChallengeRequest::decode_packet(&reconnect_fixture()).is_ok());
 }
 
 #[test]
@@ -135,14 +136,14 @@ fn saved_error_fixtures_keep_typed_values_and_absolute_offsets() {
     let bad_protocol =
         parse_hex_fixture(include_str!("fixtures/spec_001/bad-protocol.hex")).unwrap();
     assert!(matches!(
-        ChallengeRequest::decode_packet(&bad_protocol),
+        CmsgChallengeRequest::decode_packet(&bad_protocol),
         Err(ChallengeError::UnsupportedProtocol { actual: 7 })
     ));
 
     let bad_name_length =
         parse_hex_fixture(include_str!("fixtures/spec_001/bad-name-length.hex")).unwrap();
     assert!(matches!(
-        ChallengeRequest::decode_packet(&bad_name_length),
+        CmsgChallengeRequest::decode_packet(&bad_name_length),
         Err(ChallengeError::InconsistentNameLength {
             body_length: 34,
             name_bytes: 3
@@ -150,7 +151,7 @@ fn saved_error_fixtures_keep_typed_values_and_absolute_offsets() {
     ));
 
     let bad_utf8 = parse_hex_fixture(include_str!("fixtures/spec_001/bad-utf8.hex")).unwrap();
-    let utf8_error = ChallengeRequest::decode_packet(&bad_utf8).unwrap_err();
+    let utf8_error = CmsgChallengeRequest::decode_packet(&bad_utf8).unwrap_err();
     assert!(matches!(
         utf8_error,
         ChallengeError::InvalidAccountUtf8 { offset: 34, .. }
@@ -162,7 +163,7 @@ fn saved_error_fixtures_keep_typed_values_and_absolute_offsets() {
     );
 
     let trailing = parse_hex_fixture(include_str!("fixtures/spec_001/trailing.hex")).unwrap();
-    let trailing_error = ChallengeRequest::decode_packet(&trailing).unwrap_err();
+    let trailing_error = CmsgChallengeRequest::decode_packet(&trailing).unwrap_err();
     assert!(matches!(
         Error::source(&trailing_error).and_then(|source| source.downcast_ref::<ReadError>()),
         Some(ReadError::TrailingBytes {
@@ -183,9 +184,9 @@ fn both_variants_cover_account_byte_length_boundaries() {
         let account_name = "A".repeat(expected_name_len);
         for reconnect in [false, true] {
             let request = if reconnect {
-                ChallengeRequest::reconnect(logon_metadata(), account_name.clone()).unwrap()
+                CmsgChallengeRequest::reconnect(logon_metadata(), account_name.clone()).unwrap()
             } else {
-                ChallengeRequest::logon(logon_metadata(), account_name.clone()).unwrap()
+                CmsgChallengeRequest::logon(logon_metadata(), account_name.clone()).unwrap()
             };
             let packet = request.encode_packet().unwrap();
             let expected_body = 30 + expected_name_len;
@@ -207,7 +208,7 @@ fn both_variants_cover_account_byte_length_boundaries() {
                 u8::try_from(expected_name_len).unwrap(),
                 "{name}"
             );
-            let decoded = ChallengeRequest::decode_packet(&packet).unwrap();
+            let decoded = CmsgChallengeRequest::decode_packet(&packet).unwrap();
             assert_eq!(decoded.data().account_name(), account_name, "{name}");
             assert_eq!(decoded.opcode(), if reconnect { 0x02 } else { 0x00 });
         }
@@ -215,10 +216,11 @@ fn both_variants_cover_account_byte_length_boundaries() {
 
     let long_unicode = "é".repeat(9);
     assert!(long_unicode.len() > 16);
-    let unicode_request = ChallengeRequest::logon(logon_metadata(), long_unicode.clone()).unwrap();
+    let unicode_request =
+        CmsgChallengeRequest::logon(logon_metadata(), long_unicode.clone()).unwrap();
     assert_eq!(unicode_request.data().account_byte_len(), 18);
     assert_eq!(
-        ChallengeRequest::decode_packet(&unicode_request.encode_packet().unwrap())
+        CmsgChallengeRequest::decode_packet(&unicode_request.encode_packet().unwrap())
             .unwrap()
             .data()
             .account_name(),
@@ -227,9 +229,9 @@ fn both_variants_cover_account_byte_length_boundaries() {
 
     for reconnect in [false, true] {
         let error = if reconnect {
-            ChallengeRequest::reconnect(logon_metadata(), "A".repeat(256)).unwrap_err()
+            CmsgChallengeRequest::reconnect(logon_metadata(), "A".repeat(256)).unwrap_err()
         } else {
-            ChallengeRequest::logon(logon_metadata(), "A".repeat(256)).unwrap_err()
+            CmsgChallengeRequest::logon(logon_metadata(), "A".repeat(256)).unwrap_err()
         };
         assert!(matches!(
             error,
@@ -269,7 +271,7 @@ fn saved_literal_empty_embedded_nul_and_maximum_name_cases_read_and_write() {
     for (fixture_id, fixture_text, account_name, reconnect, expected_len) in cases {
         let packet = parse_hex_fixture(fixture_text).unwrap();
         assert_eq!(packet.len(), expected_len, "{fixture_id}");
-        let decoded = ChallengeRequest::decode_packet(&packet).unwrap();
+        let decoded = CmsgChallengeRequest::decode_packet(&packet).unwrap();
         assert_eq!(
             decoded.opcode(),
             if reconnect { 0x02 } else { 0x00 },
@@ -278,9 +280,9 @@ fn saved_literal_empty_embedded_nul_and_maximum_name_cases_read_and_write() {
         assert_eq!(decoded.data().metadata(), &logon_metadata(), "{fixture_id}");
         assert_eq!(decoded.data().account_name(), account_name, "{fixture_id}");
         let constructed = if reconnect {
-            ChallengeRequest::reconnect(logon_metadata(), account_name)
+            CmsgChallengeRequest::reconnect(logon_metadata(), account_name)
         } else {
-            ChallengeRequest::logon(logon_metadata(), account_name)
+            CmsgChallengeRequest::logon(logon_metadata(), account_name)
         }
         .unwrap();
         assert_eq!(constructed.encode_packet().unwrap(), packet, "{fixture_id}");
@@ -308,7 +310,7 @@ fn invalid_declared_body_lengths_fail_before_body_reads() {
         ];
         assert!(
             matches!(
-                ChallengeRequest::decode_packet(&packet),
+                CmsgChallengeRequest::decode_packet(&packet),
                 Err(ChallengeError::InvalidBodyLength { actual, .. }) if actual == body_length
             ),
             "{label}"
@@ -330,7 +332,7 @@ fn off_by_one_and_contradictory_name_lengths_are_rejected() {
         packet[2..4].copy_from_slice(&declared_body.to_le_bytes());
         assert!(
             matches!(
-                ChallengeRequest::decode_packet(&packet),
+                CmsgChallengeRequest::decode_packet(&packet),
                 Err(ChallengeError::InconsistentNameLength {
                     body_length,
                     name_bytes: 4
@@ -344,7 +346,7 @@ fn off_by_one_and_contradictory_name_lengths_are_rejected() {
         let mut packet = logon_fixture();
         packet[33] = name_bytes;
         assert!(matches!(
-            ChallengeRequest::decode_packet(&packet),
+            CmsgChallengeRequest::decode_packet(&packet),
             Err(ChallengeError::InconsistentNameLength {
                 body_length: 34,
                 name_bytes: actual
@@ -355,7 +357,7 @@ fn off_by_one_and_contradictory_name_lengths_are_rejected() {
     let mut minimum_body = logon_fixture();
     minimum_body[2..4].copy_from_slice(&30_u16.to_le_bytes());
     assert!(matches!(
-        ChallengeRequest::decode_packet(&minimum_body),
+        CmsgChallengeRequest::decode_packet(&minimum_body),
         Err(ChallengeError::InconsistentNameLength {
             body_length: 30,
             name_bytes: 4
@@ -369,7 +371,7 @@ fn opcode_protocol_client_tuple_and_game_tag_mutations_are_typed() {
         let mut packet = logon_fixture();
         packet[0] = opcode;
         assert!(matches!(
-            ChallengeRequest::decode_packet(&packet),
+            CmsgChallengeRequest::decode_packet(&packet),
             Err(ChallengeError::UnexpectedOpcode { actual }) if actual == opcode
         ));
     }
@@ -377,7 +379,7 @@ fn opcode_protocol_client_tuple_and_game_tag_mutations_are_typed() {
     let mut unsupported_protocol = logon_fixture();
     unsupported_protocol[1] = 7;
     assert!(matches!(
-        ChallengeRequest::decode_packet(&unsupported_protocol),
+        CmsgChallengeRequest::decode_packet(&unsupported_protocol),
         Err(ChallengeError::UnsupportedProtocol { actual: 7 })
     ));
 
@@ -387,7 +389,7 @@ fn opcode_protocol_client_tuple_and_game_tag_mutations_are_typed() {
         let mut packet = logon_fixture();
         packet[version_offset] = expected_version[version_offset - 8];
         assert!(matches!(
-            ChallengeRequest::decode_packet(&packet),
+            CmsgChallengeRequest::decode_packet(&packet),
             Err(ChallengeError::UnsupportedClient {
                 version,
                 build: 12_340
@@ -398,7 +400,7 @@ fn opcode_protocol_client_tuple_and_game_tag_mutations_are_typed() {
     let mut unsupported_build = logon_fixture();
     unsupported_build[11..13].copy_from_slice(&12_341_u16.to_le_bytes());
     assert!(matches!(
-        ChallengeRequest::decode_packet(&unsupported_build),
+        CmsgChallengeRequest::decode_packet(&unsupported_build),
         Err(ChallengeError::UnsupportedClient {
             version: [3, 3, 5],
             build: 12_341
@@ -411,7 +413,7 @@ fn opcode_protocol_client_tuple_and_game_tag_mutations_are_typed() {
         let mut expected_tag = *b"WoW\0";
         expected_tag[game_offset - 4] ^= 0x01;
         assert!(matches!(
-            ChallengeRequest::decode_packet(&packet),
+            CmsgChallengeRequest::decode_packet(&packet),
             Err(ChallengeError::InvalidGameTag { actual }) if actual == expected_tag
         ));
     }
@@ -421,9 +423,9 @@ fn opcode_protocol_client_tuple_and_game_tag_mutations_are_typed() {
 fn names_preserve_case_unicode_and_embedded_nul_without_normalization() {
     for account_name in ["lower", "MiXeD", "é界", "A\0B"] {
         let request =
-            ChallengeRequest::reconnect(logon_metadata(), account_name.to_owned()).unwrap();
+            CmsgChallengeRequest::reconnect(logon_metadata(), account_name.to_owned()).unwrap();
         let packet = request.encode_packet().unwrap();
-        let decoded = ChallengeRequest::decode_packet(&packet).unwrap();
+        let decoded = CmsgChallengeRequest::decode_packet(&packet).unwrap();
         assert_eq!(decoded.data().account_name(), account_name);
         assert_eq!(
             decoded.data().account_byte_len(),
@@ -438,7 +440,7 @@ fn invalid_utf8_is_rejected_with_precise_account_byte_offset() {
     let mut packet = logon_fixture();
     packet[34] = 0xff;
     assert!(matches!(
-        ChallengeRequest::decode_packet(&packet),
+        CmsgChallengeRequest::decode_packet(&packet),
         Err(ChallengeError::InvalidAccountUtf8 { offset: 34, .. })
     ));
 }
@@ -459,12 +461,12 @@ fn signed_timezone_and_network_order_ipv4_bytes_are_exact() {
             utc_offset_minutes,
             claimed_ip: Ipv4Addr::new(203, 0, 113, 7),
         };
-        let request = ChallengeRequest::logon(metadata, "Z".to_owned()).unwrap();
+        let request = CmsgChallengeRequest::logon(metadata, "Z".to_owned()).unwrap();
         let packet = request.encode_packet().unwrap();
         assert_eq!(&packet[25..29], &expected_timezone);
         assert_eq!(&packet[29..33], &[203, 0, 113, 7]);
         assert_eq!(
-            ChallengeRequest::decode_packet(&packet)
+            CmsgChallengeRequest::decode_packet(&packet)
                 .unwrap()
                 .data()
                 .metadata(),
@@ -489,10 +491,10 @@ fn unknown_platform_os_and_locale_tags_round_trip_without_loss() {
             "locale" => metadata.locale = unknown,
             _ => unreachable!(),
         }
-        let request = ChallengeRequest::logon(metadata, "Tag".to_owned()).unwrap();
+        let request = CmsgChallengeRequest::logon(metadata, "Tag".to_owned()).unwrap();
         let packet = request.encode_packet().unwrap();
         assert_eq!(&packet[offset], &unknown, "{tag_field}");
-        let decoded = ChallengeRequest::decode_packet(&packet).unwrap();
+        let decoded = CmsgChallengeRequest::decode_packet(&packet).unwrap();
         assert_eq!(decoded.data().metadata(), &metadata, "{tag_field}");
         assert_eq!(decoded.encode_packet().unwrap(), packet, "{tag_field}");
     }
@@ -501,7 +503,7 @@ fn unknown_platform_os_and_locale_tags_round_trip_without_loss() {
 #[test]
 fn arbitrary_bytes_never_panic_and_successful_packets_reencode_exactly() {
     proptest!(|(input in proptest::collection::vec(any::<u8>(), 0..=320))| {
-        if let Ok(decoded) = ChallengeRequest::decode_packet(&input) {
+        if let Ok(decoded) = CmsgChallengeRequest::decode_packet(&input) {
             let encoded = decoded.encode_packet().unwrap();
             prop_assert_eq!(&encoded, &input);
             prop_assert_eq!(decoded.encoded_packet_len(), encoded.len());
@@ -528,9 +530,9 @@ fn structured_metadata_and_utf8_names_preserve_all_representable_values() {
             };
             if account_name.len() > usize::from(u8::MAX) {
                 let result = if reconnect {
-                    ChallengeRequest::reconnect(metadata, account_name.clone())
+                    CmsgChallengeRequest::reconnect(metadata, account_name.clone())
                 } else {
-                    ChallengeRequest::logon(metadata, account_name.clone())
+                    CmsgChallengeRequest::logon(metadata, account_name.clone())
                 };
                 let Err(ChallengeError::AccountNameTooLong { actual, maximum }) = result else {
                     prop_assert!(false);
@@ -540,9 +542,9 @@ fn structured_metadata_and_utf8_names_preserve_all_representable_values() {
                 prop_assert_eq!(maximum, 255);
             } else {
                 let request = if reconnect {
-                    ChallengeRequest::reconnect(metadata, account_name.clone())
+                    CmsgChallengeRequest::reconnect(metadata, account_name.clone())
                 } else {
-                    ChallengeRequest::logon(metadata, account_name.clone())
+                    CmsgChallengeRequest::logon(metadata, account_name.clone())
                 }.unwrap();
                 let packet = request.encode_packet().unwrap();
                 prop_assert_eq!(request.data().metadata(), &metadata);
@@ -555,7 +557,7 @@ fn structured_metadata_and_utf8_names_preserve_all_representable_values() {
                     request.encoded_packet_len(),
                     34_usize.saturating_add(account_name.len())
                 );
-                let decoded = ChallengeRequest::decode_packet(&packet).unwrap();
+                let decoded = CmsgChallengeRequest::decode_packet(&packet).unwrap();
                 prop_assert_eq!(&decoded, &request);
                 prop_assert_eq!(decoded.encode_packet().unwrap(), packet);
             }
@@ -571,7 +573,7 @@ fn structured_all_u8_name_lengths_produce_exact_complete_packets() {
         packet.resize(expected_packet_len, 0);
         let body_length = 30_u16.saturating_add(u16::from(name_bytes));
         packet[2..4].copy_from_slice(&body_length.to_le_bytes());
-        let decoded = ChallengeRequest::decode_packet(&packet).unwrap();
+        let decoded = CmsgChallengeRequest::decode_packet(&packet).unwrap();
         prop_assert_eq!(decoded.data().account_byte_len(), name_bytes);
         prop_assert_eq!(decoded.encoded_packet_len(), expected_packet_len);
         prop_assert_eq!(decoded.encode_packet().unwrap(), packet);
@@ -582,7 +584,7 @@ fn structured_all_u8_name_lengths_produce_exact_complete_packets() {
 fn shared_errors_remain_accessible_through_public_error_sources() {
     let mut trailing = logon_fixture();
     trailing.push(0);
-    let error = ChallengeRequest::decode_packet(&trailing).unwrap_err();
+    let error = CmsgChallengeRequest::decode_packet(&trailing).unwrap_err();
     let source = Error::source(&error).unwrap();
     assert!(source.downcast_ref::<ReadError>().is_some());
     assert!(!error.to_string().contains("TEST"));
@@ -591,6 +593,6 @@ fn shared_errors_remain_accessible_through_public_error_sources() {
 #[test]
 fn public_challenge_data_has_no_unchecked_constructor_surface() {
     fn assert_data_type(_: &ChallengeData) {}
-    let request = ChallengeRequest::logon(logon_metadata(), "safe".to_owned()).unwrap();
+    let request = CmsgChallengeRequest::logon(logon_metadata(), "safe".to_owned()).unwrap();
     assert_data_type(request.data());
 }

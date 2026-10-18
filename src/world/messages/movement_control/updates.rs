@@ -13,12 +13,12 @@ use crate::world::movement::info::MovementInfo;
 /// other independently reviewed kinds, not its reference's full-GUID layout.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct ClientMovementEvent {
+pub struct CmsgMovementEvent {
     kind: ClientMovementKind,
     guid: Guid,
     info: MovementInfo,
 }
-impl ClientMovementEvent {
+impl CmsgMovementEvent {
     /// Constructs with validated movement; flags need not match opcode names.
     pub const fn new(kind: ClientMovementKind, guid: Guid, info: MovementInfo) -> Self {
         Self { kind, guid, info }
@@ -72,12 +72,12 @@ impl ClientMovementEvent {
 /// event kind; similar MSG names do not imply opposite-direction codecs.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct ServerMovementUpdate {
+pub struct SmsgMovementUpdate {
     kind: ServerMovementKind,
     guid: Guid,
     info: MovementInfo,
 }
-impl ServerMovementUpdate {
+impl SmsgMovementUpdate {
     /// Constructs from independent metadata and already validated movement.
     pub const fn new(kind: ServerMovementKind, guid: Guid, info: MovementInfo) -> Self {
         Self { kind, guid, info }
@@ -131,13 +131,13 @@ impl ServerMovementUpdate {
 /// All rate bits survive without physical-plausibility checks or normalization.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct ServerRateUpdate {
+pub struct SmsgRateUpdate {
     kind: ServerRateUpdateKind,
     guid: Guid,
     info: MovementInfo,
     parameter: F32Bits,
 }
-impl ServerRateUpdate {
+impl SmsgRateUpdate {
     /// Constructs from independent metadata and validated movement.
     pub const fn new(
         kind: ServerRateUpdateKind,

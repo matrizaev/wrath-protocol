@@ -6,9 +6,9 @@ use wrath_protocol::compression::{CompressionError, ZlibCompressionLevel, decomp
 use wrath_protocol::types::WireCString;
 use wrath_protocol::world::envelope::EnvelopeError;
 use wrath_protocol::world::messages::authentication::{
-    AddonInfo, AddonKeyData, AddonRecord, AuthAddon, AuthChallenge, AuthResponse, AuthResponseBody,
-    AuthSession, AuthSessionFields, AuthSuccess, AuthSystemErrorExtension, AuthenticationError,
-    BannedAddon,
+    AddonKeyData, AddonRecord, AuthAddon, AuthResponseBody, AuthSessionFields, AuthSuccess,
+    AuthSystemErrorExtension, AuthenticationError, BannedAddon, CmsgAuthSession, SmsgAddonInfo,
+    SmsgAuthChallenge, SmsgAuthResponse,
 };
 use wrath_protocol::world::opcode::{
     ClientOpcode, CodecStatus, ServerOpcode, resolve_client_opcode, resolve_server_opcode,
@@ -42,15 +42,15 @@ fn prefix(bytes: &[u8], length: usize) -> &[u8] {
 
 #[test]
 fn auth_challenge_matches_independent_literal_and_fixed_40_byte_contract() {
-    assert_eq!(AuthChallenge::OPCODE, 0x01EC);
+    assert_eq!(SmsgAuthChallenge::OPCODE, 0x01EC);
     assert_eq!(
-        resolve_server_opcode(ServerOpcode::new(AuthChallenge::OPCODE))
+        resolve_server_opcode(ServerOpcode::new(SmsgAuthChallenge::OPCODE))
             .unwrap()
             .codec_status(),
         CodecStatus::Implemented
     );
     let fixture = parse_hex_fixture(include_str!("fixtures/spec_014/auth-challenge-40.hex"));
-    let decoded = AuthChallenge::decode_body(&fixture).unwrap();
+    let decoded = SmsgAuthChallenge::decode_body(&fixture).unwrap();
     assert_eq!(decoded.unknown1(), 1);
     assert_eq!(decoded.server_seed(), 0x1122_3344);
     assert_eq!(decoded.seed().first(), Some(&0xA0));
@@ -58,7 +58,7 @@ fn auth_challenge_matches_independent_literal_and_fixed_40_byte_contract() {
     assert_eq!(decoded.encoded_body_len(), 40);
     assert_eq!(decoded.encode_body().unwrap(), fixture);
 
-    let independently_built = AuthChallenge::new(
+    let independently_built = SmsgAuthChallenge::new(
         1,
         0x1122_3344,
         [
@@ -69,21 +69,21 @@ fn auth_challenge_matches_independent_literal_and_fixed_40_byte_contract() {
     );
     assert_eq!(independently_built.encode_body().unwrap(), fixture);
     for length in 0..fixture.len() {
-        assert!(AuthChallenge::decode_body(prefix(&fixture, length)).is_err());
+        assert!(SmsgAuthChallenge::decode_body(prefix(&fixture, length)).is_err());
     }
     let mut trailing = fixture;
     trailing.push(0xEE);
     assert!(matches!(
-        AuthChallenge::decode_body(&trailing),
+        SmsgAuthChallenge::decode_body(&trailing),
         Err(AuthenticationError::Read(ReadError::TrailingBytes { .. }))
     ));
 }
 
 #[test]
 fn auth_session_zero_addon_request_preserves_prefix_and_expanded_bytes() {
-    assert_eq!(AuthSession::OPCODE, 0x01ED);
+    assert_eq!(CmsgAuthSession::OPCODE, 0x01ED);
     assert_eq!(
-        resolve_client_opcode(ClientOpcode::new(AuthSession::OPCODE))
+        resolve_client_opcode(ClientOpcode::new(CmsgAuthSession::OPCODE))
             .unwrap()
             .codec_status(),
         CodecStatus::Implemented
@@ -91,7 +91,7 @@ fn auth_session_zero_addon_request_preserves_prefix_and_expanded_bytes() {
     let fixture = parse_hex_fixture(include_str!(
         "fixtures/spec_014/auth-session-zero-addons.hex"
     ));
-    let decoded = AuthSession::decode_body(&fixture, 32).unwrap();
+    let decoded = CmsgAuthSession::decode_body(&fixture, 32).unwrap();
     assert_eq!(decoded.client_build(), 12_340);
     assert_eq!(decoded.login_server_id(), 0x1112_1314);
     assert_eq!(decoded.account().as_bytes(), b"TestUser");
@@ -114,7 +114,7 @@ fn auth_session_zero_addon_request_preserves_prefix_and_expanded_bytes() {
     let expanded = decompress_zlib(prepared.as_bytes().get(69..).unwrap(), 32).unwrap();
     assert_eq!(expanded, [0, 0, 0, 0, 0xDD, 0xCC, 0xBB, 0xAA]);
 
-    let constructed = AuthSession::try_from(AuthSessionFields {
+    let constructed = CmsgAuthSession::try_from(AuthSessionFields {
         client_build: 12_340,
         login_server_id: 0x1112_1314,
         account: wire_string(b"TestUser"),
@@ -143,7 +143,7 @@ fn auth_session_zero_addon_request_preserves_prefix_and_expanded_bytes() {
 
     for length in 0..fixture.len() {
         assert!(
-            AuthSession::decode_body(prefix(&fixture, length), 32).is_err(),
+            CmsgAuthSession::decode_body(prefix(&fixture, length), 32).is_err(),
             "auth-session prefix {length}"
         );
     }
@@ -156,7 +156,7 @@ fn auth_session_conditional_no_suffix_candidate_is_not_decoded() {
     ));
     assert_eq!(fixture.len(), 65);
     assert!(matches!(
-        AuthSession::decode_body(&fixture, 0),
+        CmsgAuthSession::decode_body(&fixture, 0),
         Err(AuthenticationError::Read(ReadError::Truncated {
             needed: 4,
             remaining: 0,
@@ -165,7 +165,7 @@ fn auth_session_conditional_no_suffix_candidate_is_not_decoded() {
     ));
     for length in 0..fixture.len() {
         assert!(
-            AuthSession::decode_body(prefix(&fixture, length), 32).is_err(),
+            CmsgAuthSession::decode_body(prefix(&fixture, length), 32).is_err(),
             "conditional no-suffix candidate prefix {length}"
         );
     }
@@ -176,7 +176,7 @@ fn auth_session_multiple_raw_byte_addons_are_typed_and_prepared_once() {
     let fixture = parse_hex_fixture(include_str!(
         "fixtures/spec_014/auth-session-two-addons-raw-account.hex"
     ));
-    let decoded = AuthSession::decode_body(&fixture, 64).unwrap();
+    let decoded = CmsgAuthSession::decode_body(&fixture, 64).unwrap();
     assert_eq!(decoded.account().as_bytes(), [b'T', b'e', 0xFF, b's', b't']);
     assert_eq!(decoded.addons().len(), 2);
     let first = decoded.addons().first().unwrap();
@@ -200,7 +200,7 @@ fn auth_session_multiple_raw_byte_addons_are_typed_and_prepared_once() {
     ];
     assert_eq!(expanded, expected_expanded);
 
-    let constructed = AuthSession::try_from(AuthSessionFields {
+    let constructed = CmsgAuthSession::try_from(AuthSessionFields {
         client_build: 12_340,
         login_server_id: 0x1112_1314,
         account: wire_string(&[b'T', b'e', 0xFF, b's', b't']),
@@ -230,7 +230,7 @@ fn auth_session_multiple_raw_byte_addons_are_typed_and_prepared_once() {
     );
     for length in 0..fixture.len() {
         assert!(
-            AuthSession::decode_body(prefix(&fixture, length), 64).is_err(),
+            CmsgAuthSession::decode_body(prefix(&fixture, length), 64).is_err(),
             "two-addon auth-session prefix {length}"
         );
     }
@@ -242,10 +242,10 @@ fn auth_session_rejects_wrong_build_bad_counts_sizes_and_compressed_boundaries()
         "fixtures/spec_014/auth-session-wrong-build.hex"
     ));
     assert!(matches!(
-        AuthSession::decode_body(&wrong_build, 32),
+        CmsgAuthSession::decode_body(&wrong_build, 32),
         Err(AuthenticationError::UnsupportedBuild { actual: 12_341 })
     ));
-    let constructor = AuthSession::try_from(AuthSessionFields {
+    let constructor = CmsgAuthSession::try_from(AuthSessionFields {
         client_build: 12_341,
         login_server_id: 0,
         account: wire_string(b"x"),
@@ -268,7 +268,7 @@ fn auth_session_rejects_wrong_build_bad_counts_sizes_and_compressed_boundaries()
         "fixtures/spec_014/auth-session-zlib-truncated.hex"
     ));
     assert!(matches!(
-        AuthSession::decode_body(&truncated, 64),
+        CmsgAuthSession::decode_body(&truncated, 64),
         Err(AuthenticationError::Envelope(EnvelopeError::Compression(
             CompressionError::IncompleteStream
         )))
@@ -277,7 +277,7 @@ fn auth_session_rejects_wrong_build_bad_counts_sizes_and_compressed_boundaries()
         "fixtures/spec_014/auth-session-zlib-trailing.hex"
     ));
     assert!(matches!(
-        AuthSession::decode_body(&trailing, 64),
+        CmsgAuthSession::decode_body(&trailing, 64),
         Err(AuthenticationError::Envelope(EnvelopeError::Compression(
             CompressionError::TrailingInput { .. }
         )))
@@ -286,7 +286,7 @@ fn auth_session_rejects_wrong_build_bad_counts_sizes_and_compressed_boundaries()
         "fixtures/spec_014/auth-session-addon-size-mismatch.hex"
     ));
     assert!(matches!(
-        AuthSession::decode_body(&mismatch, 64),
+        CmsgAuthSession::decode_body(&mismatch, 64),
         Err(AuthenticationError::ExpandedAddonSizeMismatch {
             declared: 9,
             actual: 8
@@ -296,7 +296,7 @@ fn auth_session_rejects_wrong_build_bad_counts_sizes_and_compressed_boundaries()
         "fixtures/spec_014/auth-session-addon-count-infeasible.hex"
     ));
     assert!(matches!(
-        AuthSession::decode_body(&infeasible, 64),
+        CmsgAuthSession::decode_body(&infeasible, 64),
         Err(AuthenticationError::AuthAddonCountInfeasible {
             count: u32::MAX,
             ..
@@ -306,7 +306,7 @@ fn auth_session_rejects_wrong_build_bad_counts_sizes_and_compressed_boundaries()
         "fixtures/spec_014/auth-session-addon-name-unterminated.hex"
     ));
     assert!(matches!(
-        AuthSession::decode_body(&unterminated, 64),
+        CmsgAuthSession::decode_body(&unterminated, 64),
         Err(AuthenticationError::Read(
             ReadError::MissingTerminator { .. }
         ))
@@ -316,12 +316,12 @@ fn auth_session_rejects_wrong_build_bad_counts_sizes_and_compressed_boundaries()
         "fixtures/spec_014/auth-session-zero-addons.hex"
     ));
     assert!(matches!(
-        AuthSession::decode_body(&valid, 7),
+        CmsgAuthSession::decode_body(&valid, 7),
         Err(AuthenticationError::Envelope(EnvelopeError::Compression(
             CompressionError::OutputLimitExceeded { limit: 7 }
         )))
     ));
-    assert!(AuthSession::decode_body(&valid, 32).is_ok());
+    assert!(CmsgAuthSession::decode_body(&valid, 32).is_ok());
 }
 
 #[test]
@@ -334,7 +334,7 @@ fn auth_session_explicit_zero_size_is_source_backed_and_requires_exact_body() {
         .get_mut(65..69)
         .unwrap()
         .copy_from_slice(&0_u32.to_le_bytes());
-    let decoded = AuthSession::decode_body(&zero_without_stream, 32).unwrap();
+    let decoded = CmsgAuthSession::decode_body(&zero_without_stream, 32).unwrap();
     assert_eq!(decoded.addons(), []);
     assert_eq!(decoded.current_time(), 0);
     assert_eq!(
@@ -351,16 +351,16 @@ fn auth_session_explicit_zero_size_is_source_backed_and_requires_exact_body() {
         .unwrap()
         .copy_from_slice(&0_u32.to_le_bytes());
     assert!(matches!(
-        AuthSession::decode_body(&zero_with_tail, 32),
+        CmsgAuthSession::decode_body(&zero_with_tail, 32),
         Err(AuthenticationError::Read(ReadError::TrailingBytes { .. }))
     ));
 }
 
 #[test]
 fn auth_response_result_and_success_shapes_preserve_exact_bytes() {
-    assert_eq!(AuthResponse::OPCODE, 0x01EE);
+    assert_eq!(SmsgAuthResponse::OPCODE, 0x01EE);
     assert_eq!(
-        resolve_server_opcode(ServerOpcode::new(AuthResponse::OPCODE))
+        resolve_server_opcode(ServerOpcode::new(SmsgAuthResponse::OPCODE))
             .unwrap()
             .codec_status(),
         CodecStatus::Implemented
@@ -368,13 +368,13 @@ fn auth_response_result_and_success_shapes_preserve_exact_bytes() {
     let ok_result = parse_hex_fixture(include_str!(
         "fixtures/spec_014/auth-response-ok-result-only.hex"
     ));
-    let decoded_ok_result = AuthResponse::decode_body(&ok_result).unwrap();
+    let decoded_ok_result = SmsgAuthResponse::decode_body(&ok_result).unwrap();
     assert_eq!(decoded_ok_result.result(), 0x0C);
     assert_eq!(decoded_ok_result.body(), AuthResponseBody::ResultOnly);
     assert_eq!(decoded_ok_result.encoded_body_len(), 1);
     assert_eq!(decoded_ok_result.encode_body().unwrap(), ok_result);
     assert_eq!(
-        AuthResponse::result_only(0x0C)
+        SmsgAuthResponse::result_only(0x0C)
             .unwrap()
             .encode_body()
             .unwrap(),
@@ -385,11 +385,11 @@ fn auth_response_result_and_success_shapes_preserve_exact_bytes() {
         "fixtures/spec_014/auth-response-ok-full-tail.hex"
     ));
     let success = AuthSuccess::new(0x0102_0304, 0xA5, 0x1122_3344, 0xE7);
-    let decoded_ok_tail = AuthResponse::decode_body(&ok_tail).unwrap();
+    let decoded_ok_tail = SmsgAuthResponse::decode_body(&ok_tail).unwrap();
     assert_eq!(decoded_ok_tail.body(), AuthResponseBody::Success(success));
     assert_eq!(decoded_ok_tail.encoded_body_len(), 11);
     let constructed_ok_tail =
-        AuthResponse::try_new(0x0C, AuthResponseBody::Success(success)).unwrap();
+        SmsgAuthResponse::try_new(0x0C, AuthResponseBody::Success(success)).unwrap();
     assert_eq!(constructed_ok_tail.encode_body().unwrap(), ok_tail);
 }
 
@@ -399,7 +399,7 @@ fn auth_response_queue_shapes_preserve_raw_fields_and_exact_bytes() {
     let queue_short = parse_hex_fixture(include_str!(
         "fixtures/spec_014/auth-response-wait-queue-short.hex"
     ));
-    let decoded_queue_short = AuthResponse::decode_body(&queue_short).unwrap();
+    let decoded_queue_short = SmsgAuthResponse::decode_body(&queue_short).unwrap();
     assert_eq!(decoded_queue_short.result(), 0x1B);
     assert_eq!(
         decoded_queue_short.body(),
@@ -411,7 +411,7 @@ fn auth_response_queue_shapes_preserve_raw_fields_and_exact_bytes() {
     );
     assert_eq!(decoded_queue_short.encoded_body_len(), 6);
     assert_eq!(decoded_queue_short.encode_body().unwrap(), queue_short);
-    let constructed_queue_short = AuthResponse::try_new(
+    let constructed_queue_short = SmsgAuthResponse::try_new(
         0x1B,
         AuthResponseBody::Queue {
             success: None,
@@ -425,7 +425,7 @@ fn auth_response_queue_shapes_preserve_raw_fields_and_exact_bytes() {
     let queue_full = parse_hex_fixture(include_str!(
         "fixtures/spec_014/auth-response-wait-queue-full-tail.hex"
     ));
-    let decoded_queue_full = AuthResponse::decode_body(&queue_full).unwrap();
+    let decoded_queue_full = SmsgAuthResponse::decode_body(&queue_full).unwrap();
     assert_eq!(
         decoded_queue_full.body(),
         AuthResponseBody::Queue {
@@ -435,7 +435,7 @@ fn auth_response_queue_shapes_preserve_raw_fields_and_exact_bytes() {
         }
     );
     assert_eq!(decoded_queue_full.encoded_body_len(), 16);
-    let constructed_queue_full = AuthResponse::try_new(
+    let constructed_queue_full = SmsgAuthResponse::try_new(
         0x1B,
         AuthResponseBody::Queue {
             success: Some(success),
@@ -452,12 +452,12 @@ fn auth_response_result_only_and_system_extension_shapes_match_literals() {
     let auth_failed = parse_hex_fixture(include_str!(
         "fixtures/spec_014/auth-response-auth-failed-result-only.hex"
     ));
-    let decoded_auth_failed = AuthResponse::decode_body(&auth_failed).unwrap();
+    let decoded_auth_failed = SmsgAuthResponse::decode_body(&auth_failed).unwrap();
     assert_eq!(decoded_auth_failed.result(), 0x0D);
     assert_eq!(decoded_auth_failed.body(), AuthResponseBody::ResultOnly);
     assert_eq!(decoded_auth_failed.encode_body().unwrap(), auth_failed);
     assert_eq!(
-        AuthResponse::result_only(0x0D)
+        SmsgAuthResponse::result_only(0x0D)
             .unwrap()
             .encode_body()
             .unwrap(),
@@ -467,12 +467,12 @@ fn auth_response_result_only_and_system_extension_shapes_match_literals() {
     let system_result = parse_hex_fixture(include_str!(
         "fixtures/spec_014/auth-response-system-error-result-only.hex"
     ));
-    let decoded_system_result = AuthResponse::decode_body(&system_result).unwrap();
+    let decoded_system_result = SmsgAuthResponse::decode_body(&system_result).unwrap();
     assert_eq!(decoded_system_result.result(), 0x11);
     assert_eq!(decoded_system_result.body(), AuthResponseBody::ResultOnly);
     assert_eq!(decoded_system_result.encode_body().unwrap(), system_result);
     assert_eq!(
-        AuthResponse::result_only(0x11)
+        SmsgAuthResponse::result_only(0x11)
             .unwrap()
             .encode_body()
             .unwrap(),
@@ -487,14 +487,14 @@ fn auth_response_result_only_and_system_extension_shapes_match_literals() {
         0xE1E2_E3E4,
         0xF7,
     );
-    let decoded_extension = AuthResponse::decode_body(&system_extension).unwrap();
+    let decoded_extension = SmsgAuthResponse::decode_body(&system_extension).unwrap();
     assert_eq!(
         decoded_extension.body(),
         AuthResponseBody::SystemErrorExtension(extension)
     );
     assert_eq!(decoded_extension.encoded_body_len(), 16);
     let constructed_extension =
-        AuthResponse::try_new(0x11, AuthResponseBody::SystemErrorExtension(extension)).unwrap();
+        SmsgAuthResponse::try_new(0x11, AuthResponseBody::SystemErrorExtension(extension)).unwrap();
     assert_eq!(
         constructed_extension.encode_body().unwrap(),
         system_extension
@@ -503,11 +503,11 @@ fn auth_response_result_only_and_system_extension_shapes_match_literals() {
     let unknown = parse_hex_fixture(include_str!(
         "fixtures/spec_014/auth-response-unknown-result-only.hex"
     ));
-    let decoded_unknown = AuthResponse::decode_body(&unknown).unwrap();
+    let decoded_unknown = SmsgAuthResponse::decode_body(&unknown).unwrap();
     assert_eq!(decoded_unknown.result(), 0xFE);
     assert_eq!(decoded_unknown.body(), AuthResponseBody::ResultOnly);
     assert_eq!(
-        AuthResponse::result_only(0xFE)
+        SmsgAuthResponse::result_only(0xFE)
             .unwrap()
             .encode_body()
             .unwrap(),
@@ -520,9 +520,9 @@ fn auth_response_prefixes_and_unreviewed_shapes_are_typed_errors() {
     let ok_tail = parse_hex_fixture(include_str!(
         "fixtures/spec_014/auth-response-ok-full-tail.hex"
     ));
-    assert!(AuthResponse::decode_body(&ok_tail[..1]).is_ok());
+    assert!(SmsgAuthResponse::decode_body(&ok_tail[..1]).is_ok());
     for length in 2..ok_tail.len() {
-        assert!(AuthResponse::decode_body(prefix(&ok_tail, length)).is_err());
+        assert!(SmsgAuthResponse::decode_body(prefix(&ok_tail, length)).is_err());
     }
 
     let queue_full = parse_hex_fixture(include_str!(
@@ -530,14 +530,14 @@ fn auth_response_prefixes_and_unreviewed_shapes_are_typed_errors() {
     ));
     for length in [0, 1, 2, 3, 4, 5, 11, 12, 13, 14, 15] {
         assert!(
-            AuthResponse::decode_body(prefix(&queue_full, length)).is_err(),
+            SmsgAuthResponse::decode_body(prefix(&queue_full, length)).is_err(),
             "WAIT_QUEUE prefix {length}"
         );
     }
-    assert!(AuthResponse::decode_body(prefix(&queue_full, 6)).is_ok());
+    assert!(SmsgAuthResponse::decode_body(prefix(&queue_full, 6)).is_ok());
     for length in 7..=10 {
         assert!(matches!(
-            AuthResponse::decode_body(prefix(&queue_full, length)),
+            SmsgAuthResponse::decode_body(prefix(&queue_full, length)),
             Err(AuthenticationError::Read(ReadError::TrailingBytes { .. }))
         ));
     }
@@ -545,24 +545,24 @@ fn auth_response_prefixes_and_unreviewed_shapes_are_typed_errors() {
     let system_extension = parse_hex_fixture(include_str!(
         "fixtures/spec_014/auth-response-system-error-extension.hex"
     ));
-    assert!(AuthResponse::decode_body(&system_extension[..1]).is_ok());
+    assert!(SmsgAuthResponse::decode_body(&system_extension[..1]).is_ok());
     for length in 2..system_extension.len() {
-        assert!(AuthResponse::decode_body(prefix(&system_extension, length)).is_err());
+        assert!(SmsgAuthResponse::decode_body(prefix(&system_extension, length)).is_err());
     }
 
     assert!(matches!(
-        AuthResponse::result_only(0x1B),
+        SmsgAuthResponse::result_only(0x1B),
         Err(AuthenticationError::InvalidAuthResponseShape { .. })
     ));
     assert!(matches!(
-        AuthResponse::try_new(
+        SmsgAuthResponse::try_new(
             0xFE,
             AuthResponseBody::Success(AuthSuccess::new(0, 0, 0, 0))
         ),
         Err(AuthenticationError::InvalidAuthResponseShape { result: 0xFE, .. })
     ));
     assert!(matches!(
-        AuthResponse::try_new(
+        SmsgAuthResponse::try_new(
             0x0D,
             AuthResponseBody::SystemErrorExtension(AuthSystemErrorExtension::new(
                 AuthSuccess::new(0, 0, 0, 0),
@@ -575,30 +575,30 @@ fn auth_response_prefixes_and_unreviewed_shapes_are_typed_errors() {
 
     let mut unknown_tail = vec![0xFE, 0xAA];
     assert!(matches!(
-        AuthResponse::decode_body(&unknown_tail),
+        SmsgAuthResponse::decode_body(&unknown_tail),
         Err(AuthenticationError::Read(ReadError::TrailingBytes { .. }))
     ));
     unknown_tail.truncate(1);
-    assert!(AuthResponse::decode_body(&unknown_tail).is_ok());
+    assert!(SmsgAuthResponse::decode_body(&unknown_tail).is_ok());
 }
 
 #[test]
 fn addon_info_empty_and_contextual_records_match_literals() {
-    assert_eq!(AddonInfo::OPCODE, 0x02EF);
+    assert_eq!(SmsgAddonInfo::OPCODE, 0x02EF);
     assert_eq!(
-        resolve_server_opcode(ServerOpcode::new(AddonInfo::OPCODE))
+        resolve_server_opcode(ServerOpcode::new(SmsgAddonInfo::OPCODE))
             .unwrap()
             .codec_status(),
         CodecStatus::Implemented
     );
     let empty = parse_hex_fixture(include_str!("fixtures/spec_014/addon-info-no-addons.hex"));
-    let decoded_empty = AddonInfo::decode_body(&empty, 0).unwrap();
+    let decoded_empty = SmsgAddonInfo::decode_body(&empty, 0).unwrap();
     assert_eq!(decoded_empty.addons(), []);
     assert_eq!(decoded_empty.banned_addons(), []);
     assert_eq!(decoded_empty.encoded_body_len().unwrap(), 4);
     assert_eq!(decoded_empty.encode_body().unwrap(), empty);
     assert_eq!(
-        AddonInfo::new(Vec::new(), Vec::new())
+        SmsgAddonInfo::new(Vec::new(), Vec::new())
             .encode_body()
             .unwrap(),
         empty
@@ -607,13 +607,13 @@ fn addon_info_empty_and_contextual_records_match_literals() {
     let multiple = parse_hex_fixture(include_str!(
         "fixtures/spec_014/addon-info-contextual-two.hex"
     ));
-    let decoded_multiple = AddonInfo::decode_body(&multiple, 2).unwrap();
+    let decoded_multiple = SmsgAddonInfo::decode_body(&multiple, 2).unwrap();
     assert_eq!(decoded_multiple.addons().len(), 2);
     assert_eq!(decoded_multiple.addons().first().unwrap().state(), 0x10);
     assert_eq!(decoded_multiple.addons().get(1).unwrap().state(), 0x20);
     assert_eq!(decoded_multiple.banned_addons(), []);
     assert_eq!(decoded_multiple.encode_body().unwrap(), multiple);
-    let constructed_multiple = AddonInfo::new(
+    let constructed_multiple = SmsgAddonInfo::new(
         vec![
             AddonRecord::try_new(0x10, 0, None, 0, None).unwrap(),
             AddonRecord::try_new(0x20, 0, None, 0, None).unwrap(),
@@ -628,7 +628,7 @@ fn addon_info_key_selector_branches_match_literals() {
     let selectors = parse_hex_fixture(include_str!(
         "fixtures/spec_014/addon-info-selector-branches.hex"
     ));
-    let decoded_selectors = AddonInfo::decode_body(&selectors, 3).unwrap();
+    let decoded_selectors = SmsgAddonInfo::decode_body(&selectors, 3).unwrap();
     assert_eq!(decoded_selectors.addons().len(), 3);
     assert_eq!(
         decoded_selectors.addons().get(1).unwrap().uses_key_or_crc(),
@@ -664,7 +664,7 @@ fn addon_info_key_selector_branches_match_literals() {
     for (index, byte) in key.iter_mut().enumerate() {
         *byte = u8::try_from(index).unwrap();
     }
-    let independently_built = AddonInfo::new(
+    let independently_built = SmsgAddonInfo::new(
         vec![
             AddonRecord::try_new(0x10, 0, None, 0, None).unwrap(),
             AddonRecord::try_new(
@@ -696,7 +696,7 @@ fn addon_info_key_selector_branches_match_literals() {
 #[test]
 fn addon_info_empty_and_long_url_branches_match_literals() {
     let empty_url = parse_hex_fixture(include_str!("fixtures/spec_014/addon-info-empty-url.hex"));
-    let decoded_empty_url = AddonInfo::decode_body(&empty_url, 1).unwrap();
+    let decoded_empty_url = SmsgAddonInfo::decode_body(&empty_url, 1).unwrap();
     assert_eq!(decoded_empty_url.addons().first().unwrap().state(), 0x42);
     assert_eq!(
         decoded_empty_url
@@ -709,14 +709,14 @@ fn addon_info_empty_and_long_url_branches_match_literals() {
         b""
     );
     assert_eq!(decoded_empty_url.encode_body().unwrap(), empty_url);
-    let constructed_empty_url = AddonInfo::new(
+    let constructed_empty_url = SmsgAddonInfo::new(
         vec![AddonRecord::try_new(0x42, 0, None, 1, Some(wire_string(b""))).unwrap()],
         Vec::new(),
     );
     assert_eq!(constructed_empty_url.encode_body().unwrap(), empty_url);
 
     let url_255 = parse_hex_fixture(include_str!("fixtures/spec_014/addon-info-url-255.hex"));
-    let decoded_url_255 = AddonInfo::decode_body(&url_255, 1).unwrap();
+    let decoded_url_255 = SmsgAddonInfo::decode_body(&url_255, 1).unwrap();
     assert_eq!(
         decoded_url_255
             .addons()
@@ -729,14 +729,14 @@ fn addon_info_empty_and_long_url_branches_match_literals() {
         255
     );
     assert_eq!(decoded_url_255.encode_body().unwrap(), url_255);
-    let constructed_url_255 = AddonInfo::new(
+    let constructed_url_255 = SmsgAddonInfo::new(
         vec![AddonRecord::try_new(0xFE, 0, None, 0x80, Some(wire_string(&[0x41; 255]))).unwrap()],
         Vec::new(),
     );
     assert_eq!(constructed_url_255.encode_body().unwrap(), url_255);
     for length in 0..url_255.len() {
         assert!(
-            AddonInfo::decode_body(prefix(&url_255, length), 1).is_err(),
+            SmsgAddonInfo::decode_body(prefix(&url_255, length), 1).is_err(),
             "255-byte URL fixture prefix {length}"
         );
     }
@@ -745,7 +745,7 @@ fn addon_info_empty_and_long_url_branches_match_literals() {
 #[test]
 fn addon_info_banned_records_match_literal() {
     let banned = parse_hex_fixture(include_str!("fixtures/spec_014/addon-info-banned-one.hex"));
-    let decoded_banned = AddonInfo::decode_body(&banned, 0).unwrap();
+    let decoded_banned = SmsgAddonInfo::decode_body(&banned, 0).unwrap();
     assert_eq!(decoded_banned.banned_addons().len(), 1);
     let record = decoded_banned.banned_addons().first().unwrap();
     assert_eq!(record.id(), 0x0102_0304);
@@ -756,7 +756,7 @@ fn addon_info_banned_records_match_literal() {
     assert_eq!(record.timestamp(), 0x5566_7788);
     assert_eq!(record.status(), 0xAABB_CCDD);
     assert_eq!(decoded_banned.encode_body().unwrap(), banned);
-    let independently_banned = AddonInfo::new(
+    let independently_banned = SmsgAddonInfo::new(
         Vec::new(),
         vec![BannedAddon::new(
             0x0102_0304,
@@ -772,7 +772,7 @@ fn addon_info_banned_records_match_literal() {
     assert_eq!(independently_banned.encode_body().unwrap(), banned);
     for length in 0..banned.len() {
         assert!(
-            AddonInfo::decode_body(prefix(&banned, length), 0).is_err(),
+            SmsgAddonInfo::decode_body(prefix(&banned, length), 0).is_err(),
             "banned-addon fixture prefix {length}"
         );
     }
@@ -784,7 +784,7 @@ fn addon_info_count_feasibility_context_mismatch_truncation_and_selector_errors(
         "fixtures/spec_014/addon-info-context-count-infeasible.hex"
     ));
     assert!(matches!(
-        AddonInfo::decode_body(&context_infeasible, 1),
+        SmsgAddonInfo::decode_body(&context_infeasible, 1),
         Err(AuthenticationError::ContextualAddonCountInfeasible {
             expected_addon_count: 1,
             ..
@@ -794,14 +794,14 @@ fn addon_info_count_feasibility_context_mismatch_truncation_and_selector_errors(
         "fixtures/spec_014/addon-info-banned-count-infeasible.hex"
     ));
     assert!(matches!(
-        AddonInfo::decode_body(&banned_infeasible, 0),
+        SmsgAddonInfo::decode_body(&banned_infeasible, 0),
         Err(AuthenticationError::BannedAddonCountInfeasible {
             count: 2,
             remaining: 0,
         })
     ));
     assert!(matches!(
-        AddonInfo::decode_body(&[0xFF, 0xFF, 0xFF, 0xFF], 0),
+        SmsgAddonInfo::decode_body(&[0xFF, 0xFF, 0xFF, 0xFF], 0),
         Err(AuthenticationError::BannedAddonCountInfeasible {
             count: u32::MAX,
             remaining: 0,
@@ -810,11 +810,11 @@ fn addon_info_count_feasibility_context_mismatch_truncation_and_selector_errors(
     let multiple = parse_hex_fixture(include_str!(
         "fixtures/spec_014/addon-info-contextual-two.hex"
     ));
-    assert!(AddonInfo::decode_body(&multiple, 1).is_err());
-    assert!(AddonInfo::decode_body(&multiple, 2).is_ok());
+    assert!(SmsgAddonInfo::decode_body(&multiple, 1).is_err());
+    assert!(SmsgAddonInfo::decode_body(&multiple, 2).is_ok());
     for length in 0..multiple.len() {
         assert!(
-            AddonInfo::decode_body(prefix(&multiple, length), 2).is_err(),
+            SmsgAddonInfo::decode_body(prefix(&multiple, length), 2).is_err(),
             "addon-info prefix {length}"
         );
     }
@@ -823,14 +823,14 @@ fn addon_info_count_feasibility_context_mismatch_truncation_and_selector_errors(
     ));
     for length in 0..selectors.len() {
         assert!(
-            AddonInfo::decode_body(prefix(&selectors, length), 3).is_err(),
+            SmsgAddonInfo::decode_body(prefix(&selectors, length), 3).is_err(),
             "conditional addon-info prefix {length}"
         );
     }
     let mut trailing = multiple;
     trailing.push(0xAA);
     assert!(matches!(
-        AddonInfo::decode_body(&trailing, 2),
+        SmsgAddonInfo::decode_body(&trailing, 2),
         Err(AuthenticationError::Read(ReadError::TrailingBytes { .. }))
     ));
     assert!(matches!(
@@ -856,12 +856,12 @@ fn addon_info_count_feasibility_context_mismatch_truncation_and_selector_errors(
 #[test]
 fn addon_urls_have_no_unreviewed_local_limit_and_raw_selectors_survive() {
     let url = vec![0xA5; 256];
-    let message = AddonInfo::new(
+    let message = SmsgAddonInfo::new(
         vec![AddonRecord::try_new(0xFE, 0, None, 0x80, Some(wire_string(&url))).unwrap()],
         Vec::new(),
     );
     let encoded = message.encode_body().unwrap();
-    let decoded = AddonInfo::decode_body(&encoded, 1).unwrap();
+    let decoded = SmsgAddonInfo::decode_body(&encoded, 1).unwrap();
     assert_eq!(decoded.addons().first().unwrap().url_selector(), 0x80);
     assert_eq!(
         decoded.addons().first().unwrap().url().unwrap().as_bytes(),
@@ -877,10 +877,10 @@ proptest! {
         addon_count in 0_usize..40,
         output_limit in 0_usize..400,
     ) {
-        let _challenge_result = AuthChallenge::decode_body(&bytes);
-        let _session_result = AuthSession::decode_body(&bytes, output_limit);
-        let _response_result = AuthResponse::decode_body(&bytes);
-        let _addon_result = AddonInfo::decode_body(&bytes, addon_count);
+        let _challenge_result = SmsgAuthChallenge::decode_body(&bytes);
+        let _session_result = CmsgAuthSession::decode_body(&bytes, output_limit);
+        let _response_result = SmsgAuthResponse::decode_body(&bytes);
+        let _addon_result = SmsgAddonInfo::decode_body(&bytes, addon_count);
     }
 
     #[test]
@@ -889,10 +889,10 @@ proptest! {
         server_seed in any::<u32>(),
         seed in prop::array::uniform32(any::<u8>()),
     ) {
-        let value = AuthChallenge::new(unknown1, server_seed, seed);
+        let value = SmsgAuthChallenge::new(unknown1, server_seed, seed);
         let bytes = value.encode_body().unwrap();
         prop_assert_eq!(bytes.len(), 40);
-        prop_assert_eq!(AuthChallenge::decode_body(&bytes).unwrap(), value);
+        prop_assert_eq!(SmsgAuthChallenge::decode_body(&bytes).unwrap(), value);
     }
 
     #[test]
@@ -922,7 +922,7 @@ proptest! {
                 AuthAddon::new(wire_string(&name), flags, first, second)
             })
             .collect();
-        let value = AuthSession::try_from(AuthSessionFields {
+        let value = CmsgAuthSession::try_from(AuthSessionFields {
             client_build: 12_340,
             login_server_id,
             account: wire_string(b"PropertyAccount"),
@@ -939,7 +939,7 @@ proptest! {
         .unwrap();
         let prepared = value.prepare_body(ZlibCompressionLevel::Default).unwrap();
         prop_assert_eq!(
-            AuthSession::decode_body(prepared.as_bytes(), 128).unwrap(),
+            CmsgAuthSession::decode_body(prepared.as_bytes(), 128).unwrap(),
             value
         );
     }

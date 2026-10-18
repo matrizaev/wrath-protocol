@@ -15,7 +15,7 @@ use crate::login::messages::result::{LoginFailure, LoginResult};
 /// Every nonzero result, including unknown values, ends after its result byte.
 #[derive(Clone, Eq, Hash, PartialEq)]
 #[must_use]
-pub enum ReconnectChallengeReply {
+pub enum SmsgReconnectChallengeReply {
     /// Successful challenge and checksum salt.
     Success {
         /// Raw 16-byte reconnect challenge.
@@ -27,7 +27,7 @@ pub enum ReconnectChallengeReply {
     Failure(LoginFailure),
 }
 
-impl ReconnectChallengeReply {
+impl SmsgReconnectChallengeReply {
     /// Returns raw result selector without interpreting unknown values.
     pub const fn result(&self) -> LoginResult {
         match self {
@@ -106,16 +106,16 @@ impl ReconnectChallengeReply {
     }
 }
 
-impl fmt::Debug for ReconnectChallengeReply {
+impl fmt::Debug for SmsgReconnectChallengeReply {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Success { .. } => formatter
-                .debug_struct("ReconnectChallengeReply::Success")
+                .debug_struct("SmsgReconnectChallengeReply::Success")
                 .field("challenge", &"[REDACTED]")
                 .field("checksum_salt", &"[REDACTED]")
                 .finish(),
             Self::Failure(failure) => formatter
-                .debug_tuple("ReconnectChallengeReply::Failure")
+                .debug_tuple("SmsgReconnectChallengeReply::Failure")
                 .field(failure)
                 .finish(),
         }

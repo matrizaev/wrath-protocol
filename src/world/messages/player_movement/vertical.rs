@@ -316,8 +316,8 @@ impl MsgMoveStartDescend {
 /// Extra movement mask bit 0x4000 carries state; there is no separate boolean.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgMoveUpdateCanTransitionBetweenSwimAndFly(Body);
-impl MsgMoveUpdateCanTransitionBetweenSwimAndFly {
+pub struct SmsgMoveUpdateCanTransitionBetweenSwimAndFly(Body);
+impl SmsgMoveUpdateCanTransitionBetweenSwimAndFly {
     /// Server-originated opcode. No client-originated contract is admitted.
     pub const OPCODE: u16 = 0x034A;
     /// Constructs GUID plus validated movement without changing extra mask bits.

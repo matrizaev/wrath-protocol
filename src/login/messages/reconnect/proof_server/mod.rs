@@ -15,7 +15,7 @@ use crate::login::messages::result::{LoginFailure, LoginResult};
 /// result `0x04` does not select flags for this reconnect message.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub enum ReconnectProofReply {
+pub enum SmsgReconnectProofReply {
     /// Successful reconnect with preserved raw flags.
     Success {
         /// All bits from the server's flags word.
@@ -25,7 +25,7 @@ pub enum ReconnectProofReply {
     Failure(LoginFailure),
 }
 
-impl ReconnectProofReply {
+impl SmsgReconnectProofReply {
     /// Returns raw result selector without interpreting unknown values.
     pub const fn result(&self) -> LoginResult {
         match self {

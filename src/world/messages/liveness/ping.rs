@@ -4,15 +4,15 @@ use super::LivenessError;
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 
-/// Ping sequence and independently reported latency, exactly 8 body bytes.
+/// `CmsgPing` sequence and independently reported latency, exactly 8 body bytes.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct Ping {
+pub struct CmsgPing {
     sequence: u32,
     latency_ms: u32,
 }
 
-impl Ping {
+impl CmsgPing {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x01DC;
 

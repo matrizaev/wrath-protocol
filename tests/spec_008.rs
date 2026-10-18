@@ -5,7 +5,7 @@ use std::net::Ipv4Addr;
 use wrath_protocol::crypto::login::{
     CredentialErrorKind, CredentialField, LoginCryptoError, ServerVerifier,
 };
-use wrath_protocol::login::messages::challenge_request::{ChallengeMetadata, ChallengeRequest};
+use wrath_protocol::login::messages::challenge_request::{ChallengeMetadata, CmsgChallengeRequest};
 
 fn parse_hex_fixture(text: &str) -> Result<Vec<u8>, std::num::ParseIntError> {
     text.split_whitespace()
@@ -38,7 +38,7 @@ fn crypto_rejected_names_remain_valid_unchanged_login_wire_names() {
 
     for (fixture_id, packet_text, expected_name, expected_kind) in cases {
         let packet = parse_hex_fixture(packet_text).unwrap();
-        let request = ChallengeRequest::decode_packet(&packet).unwrap();
+        let request = CmsgChallengeRequest::decode_packet(&packet).unwrap();
         assert_eq!(request.data().account_name(), expected_name, "{fixture_id}");
         assert_eq!(request.encode_packet().unwrap(), packet, "{fixture_id}");
         assert!(
@@ -54,7 +54,7 @@ fn crypto_rejected_names_remain_valid_unchanged_login_wire_names() {
     }
 
     let packet = parse_hex_fixture(include_str!("fixtures/spec_001/logon-max.hex")).unwrap();
-    let request = ChallengeRequest::decode_packet(&packet).unwrap();
+    let request = CmsgChallengeRequest::decode_packet(&packet).unwrap();
     assert_eq!(request.data().account_name().len(), usize::from(u8::MAX));
     assert!(
         request
@@ -82,9 +82,9 @@ fn wire_account_spelling_is_not_crypto_normalized() {
         utc_offset_minutes: 0,
         claimed_ip: Ipv4Addr::UNSPECIFIED,
     };
-    let request = ChallengeRequest::logon(metadata, "tEsT".to_owned()).unwrap();
+    let request = CmsgChallengeRequest::logon(metadata, "tEsT".to_owned()).unwrap();
     let packet = request.encode_packet().unwrap();
-    let decoded = ChallengeRequest::decode_packet(&packet).unwrap();
+    let decoded = CmsgChallengeRequest::decode_packet(&packet).unwrap();
 
     assert_eq!(decoded.data().account_name(), "tEsT");
     assert!(ServerVerifier::from_database("tEsT", [0; 32], [0; 32]).is_ok());

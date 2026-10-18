@@ -12,12 +12,12 @@ use crate::types::{F32Bits, Guid};
 /// Every GUID/counter is valid syntax; authorization and ACK matching are external.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct ServerCounterCommand {
+pub struct SmsgCounterCommand {
     kind: ServerCounterKind,
     guid: Guid,
     counter: u32,
 }
-impl ServerCounterCommand {
+impl SmsgCounterCommand {
     /// Constructs independent raw metadata without gameplay checks.
     pub const fn new(kind: ServerCounterKind, guid: Guid, counter: u32) -> Self {
         Self {
@@ -74,13 +74,13 @@ impl ServerCounterCommand {
 /// an additional metadata octet and cannot be represented by this type.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct ServerRateCommand {
+pub struct SmsgRateCommand {
     kind: ServerRateKind,
     guid: Guid,
     counter: u32,
     parameter: F32Bits,
 }
-impl ServerRateCommand {
+impl SmsgRateCommand {
     /// Constructs without physical-plausibility or authorization policy.
     pub const fn new(kind: ServerRateKind, guid: Guid, counter: u32, parameter: F32Bits) -> Self {
         Self {

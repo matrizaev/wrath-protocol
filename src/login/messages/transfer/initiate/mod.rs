@@ -16,7 +16,7 @@ use crate::codec::writer::Writer;
 /// filenames contain 0–254 bytes; bytes need not be UTF-8 and may contain NUL.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct TransferInitiate {
+pub struct SmsgTransferInitiate {
     filename: Vec<u8>,
     filename_length: u8,
     file_size: u64,
@@ -24,7 +24,7 @@ pub struct TransferInitiate {
     encoded_packet_len: usize,
 }
 
-impl TransferInitiate {
+impl SmsgTransferInitiate {
     /// Constructs transfer metadata from raw filename and digest bytes.
     ///
     /// # Errors

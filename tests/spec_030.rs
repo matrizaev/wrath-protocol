@@ -6,12 +6,12 @@ use wrath_protocol::types::{F32Bits, Guid, PrimitiveError, Vector3, Vector4};
 use wrath_protocol::world::messages::spell_cast::{
     CastFailureTail, CastMovementUpdate, CastTrajectory, CmsgCancelCast, CmsgCancelChanneling,
     CmsgCastSpell, CmsgPetCastSpell, CmsgSpellClick, CmsgUpdateMissileTrajectory,
-    CmsgUpdateMissileTrajectoryFields, CmsgUpdateProjectilePosition, MissileAdjustment,
-    MsgChannelStart, MsgChannelUpdate, RuneCooldowns, SmsgCastFailed, SmsgNotifyDestLocSpellCast,
-    SmsgPetCastFailed, SmsgResumeCastBar, SmsgSetProjectilePosition, SmsgSpellDelayed,
-    SmsgSpellFailedOther, SmsgSpellFailure, SmsgSpellGo, SmsgSpellGoFields, SmsgSpellStart,
-    SmsgSpellStartFields, SmsgSpellUpdateChainTargets, SpellAmmo, SpellCastError, SpellCastTargets,
-    SpellId, SpellMiss, SpellTargetFlags, SpellTargetString, TargetLocation,
+    CmsgUpdateProjectilePosition, MissileAdjustment, RuneCooldowns, SmsgCastFailed,
+    SmsgChannelStart, SmsgChannelUpdate, SmsgNotifyDestLocSpellCast, SmsgPetCastFailed,
+    SmsgResumeCastBar, SmsgSetProjectilePosition, SmsgSpellDelayed, SmsgSpellFailedOther,
+    SmsgSpellFailure, SmsgSpellGo, SmsgSpellStart, SmsgSpellUpdateChainTargets, SpellAmmo,
+    SpellCastError, SpellCastTargets, SpellGoFields, SpellId, SpellMiss, SpellStartFields,
+    SpellTargetFlags, SpellTargetString, TargetLocation, UpdateMissileTrajectoryFields,
 };
 use wrath_protocol::world::movement::info::{
     ExtraMovementFlags, MovementFlags, MovementInfo, MovementInfoError, MovementInfoFields,
@@ -110,8 +110,8 @@ fn selected_spell_opcodes_keep_directional_wire_values() {
     let _: u16 = SmsgSpellGo::OPCODE;
     let _: u16 = SmsgSpellFailure::OPCODE;
     let _: u16 = SmsgPetCastFailed::OPCODE;
-    let _: u16 = MsgChannelStart::OPCODE;
-    let _: u16 = MsgChannelUpdate::OPCODE;
+    let _: u16 = SmsgChannelStart::OPCODE;
+    let _: u16 = SmsgChannelUpdate::OPCODE;
     let _: u16 = SmsgResumeCastBar::OPCODE;
     let _: u16 = SmsgSpellDelayed::OPCODE;
     let _: u16 = SmsgSpellFailedOther::OPCODE;
@@ -125,8 +125,8 @@ fn selected_spell_opcodes_keep_directional_wire_values() {
     assert_eq!(SmsgSpellStart::OPCODE, 0x0131);
     assert_eq!(SmsgSpellGo::OPCODE, 0x0132);
     assert_eq!(SmsgSpellFailure::OPCODE, 0x0133);
-    assert_eq!(MsgChannelStart::OPCODE, 0x0139);
-    assert_eq!(MsgChannelUpdate::OPCODE, 0x013A);
+    assert_eq!(SmsgChannelStart::OPCODE, 0x0139);
+    assert_eq!(SmsgChannelUpdate::OPCODE, 0x013A);
     assert_eq!(SmsgSpellFailedOther::OPCODE, 0x02A6);
     assert_eq!(SmsgPetCastFailed::OPCODE, 0x0138);
     assert_eq!(CmsgCancelChanneling::OPCODE, 0x013B);
@@ -199,19 +199,19 @@ fn spell_failed_other_accepts_sparse_packed_guid_and_unknown_octets() {
 #[test]
 fn channel_start_preserves_order_and_independent_words() {
     let bytes = fixture(include_str!("fixtures/spec_030/channel-start.hex"));
-    let value = MsgChannelStart::try_new(
+    let value = SmsgChannelStart::try_new(
         Guid::new(0x0102_0304_0506_0708),
         SpellId::new(0x1122_3344),
         0x5566_7788,
     )
     .unwrap();
-    let decoded = MsgChannelStart::decode_body(&bytes).unwrap();
+    let decoded = SmsgChannelStart::decode_body(&bytes).unwrap();
     assert_eq!(decoded, value);
     assert_eq!(decoded.spell_id().value(), 0x1122_3344);
     assert_eq!(decoded.duration_ms(), 0x5566_7788);
     assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len());
     assert_eq!(decoded.encode_body().unwrap(), bytes);
-    assert_boundaries(&bytes, MsgChannelStart::decode_body);
+    assert_boundaries(&bytes, SmsgChannelStart::decode_body);
 }
 
 #[test]
@@ -305,14 +305,14 @@ fn cast_failed_preserves_raw_results_and_remainder_selected_tail_shapes() {
 #[test]
 fn channel_update_preserves_sparse_guid_and_raw_time() {
     let bytes = fixture(include_str!("fixtures/spec_030/channel-update.hex"));
-    let value = MsgChannelUpdate::try_new(Guid::new(0x0000_0000_0000_AA00), 0xFEDC_BA98).unwrap();
-    let decoded = MsgChannelUpdate::decode_body(&bytes).unwrap();
+    let value = SmsgChannelUpdate::try_new(Guid::new(0x0000_0000_0000_AA00), 0xFEDC_BA98).unwrap();
+    let decoded = SmsgChannelUpdate::decode_body(&bytes).unwrap();
     assert_eq!(decoded, value);
     assert_eq!(decoded.caster().value(), 0x0000_0000_0000_AA00);
     assert_eq!(decoded.remaining_ms(), 0xFEDC_BA98);
     assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len());
     assert_eq!(decoded.encode_body().unwrap(), bytes);
-    assert_boundaries(&bytes, MsgChannelUpdate::decode_body);
+    assert_boundaries(&bytes, SmsgChannelUpdate::decode_body);
 }
 
 #[expect(
@@ -424,8 +424,8 @@ fn minimal_targets() -> SpellCastTargets {
     clippy::unwrap_used,
     reason = "test fixture fields satisfy rune-transition selector invariants"
 )]
-fn start_all_fields() -> SmsgSpellStartFields {
-    SmsgSpellStartFields {
+fn start_all_fields() -> SpellStartFields {
+    SpellStartFields {
         cast_item: Guid::new(0x0102_0304_0506_0708),
         caster: Guid::new(0xA0B0_C0D0_E0F0_1020),
         cast_count: 0xFE,
@@ -444,8 +444,8 @@ fn start_all_fields() -> SmsgSpellStartFields {
     clippy::unwrap_used,
     reason = "test fixture fields satisfy miss and rune selector invariants"
 )]
-fn go_all_fields() -> SmsgSpellGoFields {
-    SmsgSpellGoFields {
+fn go_all_fields() -> SpellGoFields {
+    SpellGoFields {
         cast_item: Guid::new(0),
         caster: Guid::new(0x0102_0304_0506_0708),
         extra_casts: 0xFE,
@@ -473,8 +473,8 @@ fn go_all_fields() -> SmsgSpellGoFields {
     }
 }
 
-fn minimal_go_fields() -> SmsgSpellGoFields {
-    SmsgSpellGoFields {
+fn minimal_go_fields() -> SpellGoFields {
+    SpellGoFields {
         cast_item: Guid::new(0),
         caster: Guid::new(0),
         extra_casts: 0,
@@ -1154,8 +1154,8 @@ fn missile_trajectory_fields(
     caster: Guid,
     movement_selector: u8,
     movement: Option<CastMovementUpdate>,
-) -> CmsgUpdateMissileTrajectoryFields {
-    CmsgUpdateMissileTrajectoryFields {
+) -> UpdateMissileTrajectoryFields {
+    UpdateMissileTrajectoryFields {
         caster,
         spell_id: SpellId::new(0x1122_3344),
         elevation: F32Bits::from_bits(0x3F80_0000),
@@ -1352,15 +1352,15 @@ proptest! {
             prop_assert_eq!(value.encoded_body_len().unwrap(), encoded.len());
             prop_assert_eq!(SmsgSpellGo::decode_body(&encoded).unwrap(), value);
         }
-        if let Ok(value) = MsgChannelStart::decode_body(&bytes) {
+        if let Ok(value) = SmsgChannelStart::decode_body(&bytes) {
             let encoded = value.encode_body().unwrap();
             prop_assert_eq!(value.encoded_body_len().unwrap(), encoded.len());
-            prop_assert_eq!(MsgChannelStart::decode_body(&encoded).unwrap(), value);
+            prop_assert_eq!(SmsgChannelStart::decode_body(&encoded).unwrap(), value);
         }
-        if let Ok(value) = MsgChannelUpdate::decode_body(&bytes) {
+        if let Ok(value) = SmsgChannelUpdate::decode_body(&bytes) {
             let encoded = value.encode_body().unwrap();
             prop_assert_eq!(value.encoded_body_len().unwrap(), encoded.len());
-            prop_assert_eq!(MsgChannelUpdate::decode_body(&encoded).unwrap(), value);
+            prop_assert_eq!(SmsgChannelUpdate::decode_body(&encoded).unwrap(), value);
         }
         if let Ok(value) = CmsgCancelChanneling::decode_body(&bytes) {
             let encoded = value.encode_body().unwrap();

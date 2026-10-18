@@ -11,12 +11,12 @@ use crate::types::Guid;
 /// Length is 5–13 bytes; no client-to-server direction is inferred.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgChannelUpdate {
+pub struct SmsgChannelUpdate {
     caster: Guid,
     remaining_ms: u32,
 }
 
-impl MsgChannelUpdate {
+impl SmsgChannelUpdate {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x013A;
 

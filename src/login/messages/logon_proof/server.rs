@@ -3,13 +3,13 @@
 //! Wire message: `CMD_AUTH_LOGON_PROOF_Server` (S→C, opcode `0x01`).
 
 use super::{
-    LoginProofFailure, LogonProofError, LogonProofReply, LogonProofSuccess, SERVER_PROOF_OPCODE,
+    LoginProofFailure, LogonProofError, LogonProofSuccess, SERVER_PROOF_OPCODE, SmsgLogonProofReply,
 };
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 use crate::login::messages::result::LoginResult;
 
-impl LogonProofReply {
+impl SmsgLogonProofReply {
     /// Decodes exactly one complete server-to-client proof result packet.
     ///
     /// Result `00` carries M2, account flags, survey ID, and logon flags

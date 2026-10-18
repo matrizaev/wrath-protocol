@@ -103,7 +103,7 @@ impl AuthSystemErrorExtension {
 ///
 /// `ResultOnly` preserves any raw result code without claiming that the native
 /// client admits it. `Success`, `Queue`, and `SystemErrorExtension` are accepted
-/// only with their evidenced result selectors by [`AuthResponse::try_new`].
+/// only with their evidenced result selectors by [`SmsgAuthResponse::try_new`].
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub enum AuthResponseBody {
@@ -132,12 +132,12 @@ pub enum AuthResponseBody {
 /// as result-only bodies. Complete decoding rejects all trailing bytes.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct AuthResponse {
+pub struct SmsgAuthResponse {
     result: u8,
     body: AuthResponseBody,
 }
 
-impl AuthResponse {
+impl SmsgAuthResponse {
     /// Server-to-client world opcode.
     pub const OPCODE: u16 = 0x01EE;
 

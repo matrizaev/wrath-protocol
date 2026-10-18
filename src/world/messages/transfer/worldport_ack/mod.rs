@@ -6,8 +6,8 @@ use crate::codec::reader::Reader;
 /// `MSG_MOVE_WORLDPORT_ACK` (00DC, C→S): empty body, not a zeroed teleport.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgMoveWorldportAck;
-impl MsgMoveWorldportAck {
+pub struct CmsgMoveWorldportAck;
+impl CmsgMoveWorldportAck {
     /// Client opcode. No native server direction is admitted.
     pub const OPCODE: u32 = 0x00DC;
     /// Constructs the zero-field acknowledgment.

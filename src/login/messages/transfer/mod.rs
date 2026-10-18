@@ -4,12 +4,12 @@
 //! `0x30` and `0x31`), plus `CMD_XFER_ACCEPT`, `CMD_XFER_RESUME`, and
 //! `CMD_XFER_CANCEL` (C→S, opcodes `0x32`–`0x34`).
 
-pub use self::accept::TransferAccept;
-pub use self::cancel::TransferCancel;
-pub use self::data::TransferData;
+pub use self::accept::CmsgTransferAccept;
+pub use self::cancel::CmsgTransferCancel;
+pub use self::data::SmsgTransferData;
 pub use self::error::TransferError;
-pub use self::initiate::TransferInitiate;
-pub use self::resume::TransferResume;
+pub use self::initiate::SmsgTransferInitiate;
+pub use self::resume::CmsgTransferResume;
 
 mod accept;
 mod cancel;

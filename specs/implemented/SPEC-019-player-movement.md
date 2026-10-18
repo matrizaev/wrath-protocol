@@ -42,7 +42,7 @@ are retained, not provisional research locators.
 | 00DA | MSG_MOVE_SET_FACING | C↔S | MsgMoveSetFacing |
 | 00DB | MSG_MOVE_SET_PITCH | C↔S | MsgMoveSetPitch |
 | 00EE | MSG_MOVE_HEARTBEAT | C↔S | MsgMoveHeartbeat |
-| 034A | MSG_MOVE_UPDATE_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY | S→C | MsgMoveUpdateCanTransitionBetweenSwimAndFly |
+| 034A | MSG_MOVE_UPDATE_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY | S→C | SmsgMoveUpdateCanTransitionBetweenSwimAndFly |
 | 0359 | MSG_MOVE_START_ASCEND | C↔S | MsgMoveStartAscend |
 | 035A | MSG_MOVE_STOP_ASCEND | C↔S | MsgMoveStopAscend |
 | 03A7 | MSG_MOVE_START_DESCEND | C↔S | MsgMoveStartDescend |

@@ -14,13 +14,13 @@ use crate::world::movement::info::MovementInfo;
 /// appears. All height bits survive; physical plausibility is caller policy.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgMoveSetCollisionHgt {
+pub struct SmsgMoveSetCollisionHgt {
     guid: Guid,
     info: MovementInfo,
     height: F32Bits,
 }
 
-impl MsgMoveSetCollisionHgt {
+impl SmsgMoveSetCollisionHgt {
     /// Server-originated opcode; no client direction is admitted.
     pub const OPCODE: u16 = 0x0518;
 

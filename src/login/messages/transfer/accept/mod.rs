@@ -7,9 +7,9 @@ use crate::codec::writer::Writer;
 /// Client acceptance of a server transfer, encoded as opcode only.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct TransferAccept;
+pub struct CmsgTransferAccept;
 
-impl TransferAccept {
+impl CmsgTransferAccept {
     /// Constructs an opcode-only transfer acceptance.
     pub const fn new() -> Self {
         Self

@@ -119,7 +119,7 @@ impl MissileAdjustment {
 /// Validated field set for `SMSG_SPELL_GO`.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgSpellGoFields {
+pub struct SpellGoFields {
     /// Packed cast-item GUID.
     pub cast_item: Guid,
     /// Packed caster GUID.
@@ -160,12 +160,12 @@ pub struct SmsgSpellGoFields {
 /// present once for each low-six-bit rune transitioning from set to clear.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgSpellGo(SmsgSpellGoFields);
+pub struct SmsgSpellGo(SpellGoFields);
 
-impl TryFrom<SmsgSpellGoFields> for SmsgSpellGo {
+impl TryFrom<SpellGoFields> for SmsgSpellGo {
     type Error = SpellCastError;
 
-    fn try_from(fields: SmsgSpellGoFields) -> Result<Self, Self::Error> {
+    fn try_from(fields: SpellGoFields) -> Result<Self, Self::Error> {
         check_count("spell hit targets", fields.hits.len())?;
         check_count("spell miss targets", fields.misses.len())?;
         let checks = [
@@ -215,13 +215,13 @@ impl SmsgSpellGo {
     /// # Errors
     /// Returns a count or conditional-field error when fields disagree with
     /// their native u8 counts or flag selectors.
-    pub fn try_new(fields: SmsgSpellGoFields) -> Result<Self, SpellCastError> {
+    pub fn try_new(fields: SpellGoFields) -> Result<Self, SpellCastError> {
         Self::try_from(fields)
     }
 
     /// Borrows validated message fields.
     #[must_use]
-    pub const fn fields(&self) -> &SmsgSpellGoFields {
+    pub const fn fields(&self) -> &SpellGoFields {
         &self.0
     }
 
@@ -300,7 +300,7 @@ impl SmsgSpellGo {
             None
         };
         reader.finish()?;
-        Self::try_new(SmsgSpellGoFields {
+        Self::try_new(SpellGoFields {
             cast_item,
             caster,
             extra_casts,

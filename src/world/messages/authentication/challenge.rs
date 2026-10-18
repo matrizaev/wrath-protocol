@@ -10,13 +10,13 @@ use crate::codec::writer::Writer;
 /// unknown word is preserved; its general native acceptance range is not known.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct AuthChallenge {
+pub struct SmsgAuthChallenge {
     unknown1: u32,
     server_seed: u32,
     seed: [u8; 32],
 }
 
-impl AuthChallenge {
+impl SmsgAuthChallenge {
     /// Server-to-client world opcode.
     pub const OPCODE: u16 = 0x01EC;
 

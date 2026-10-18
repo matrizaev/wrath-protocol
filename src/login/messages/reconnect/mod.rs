@@ -4,10 +4,10 @@
 //! `CMD_AUTH_RECONNECT_PROOF_Client` (C→S, opcode `0x03`), and
 //! `CMD_AUTH_RECONNECT_PROOF_Server` (S→C, opcode `0x03`).
 
-pub use self::challenge_server::ReconnectChallengeReply;
+pub use self::challenge_server::SmsgReconnectChallengeReply;
 pub use self::error::ReconnectError;
-pub use self::proof_client::ReconnectProof;
-pub use self::proof_server::ReconnectProofReply;
+pub use self::proof_client::CmsgReconnectProof;
+pub use self::proof_server::SmsgReconnectProofReply;
 
 mod challenge_server;
 mod error;

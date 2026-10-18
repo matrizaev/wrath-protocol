@@ -31,7 +31,7 @@ mod movement_block;
 ///
 /// The record selector is carried by the enum variant. Create selectors remain
 /// distinct even though their body layouts match. Out-of-range records are
-/// constrained to position zero by [`UpdateObject::try_new`].
+/// constrained to position zero by [`SmsgUpdateObject::try_new`].
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub enum UpdateRecord {
@@ -268,11 +268,11 @@ impl UpdateRecord {
 /// precedes it. No whole-object cache or mandatory `OBJECT_FIELD_TYPE` is used.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct UpdateObject {
+pub struct SmsgUpdateObject {
     records: Vec<UpdateRecord>,
 }
 
-impl UpdateObject {
+impl SmsgUpdateObject {
     /// Server opcode `SMSG_UPDATE_OBJECT` (`0x00A9`).
     pub const OPCODE: u16 = 0x00A9;
 
@@ -383,12 +383,12 @@ impl UpdateObject {
 /// encoding canonicalizes to `0` or `1`.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct DestroyObject {
+pub struct SmsgDestroyObject {
     guid: Guid,
     target_died: bool,
 }
 
-impl DestroyObject {
+impl SmsgDestroyObject {
     /// Server opcode `SMSG_DESTROY_OBJECT` (`0x00AA`).
     pub const OPCODE: u16 = 0x00AA;
 

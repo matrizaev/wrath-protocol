@@ -106,7 +106,7 @@ impl DamageLogDebug {
 /// Candidate fields for `SMSG_SPELLNONMELEEDAMAGELOG`.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgSpellNonMeleeDamageLogFields {
+pub struct SpellNonMeleeDamageLogFields {
     /// Packed target GUID.
     pub target: Guid,
     /// Packed attacker GUID.
@@ -145,12 +145,12 @@ pub struct SmsgSpellNonMeleeDamageLogFields {
 /// `0x20` (two, two, and six words). All scalar and float words remain raw.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgSpellNonMeleeDamageLog(SmsgSpellNonMeleeDamageLogFields);
+pub struct SmsgSpellNonMeleeDamageLog(SpellNonMeleeDamageLogFields);
 
-impl TryFrom<SmsgSpellNonMeleeDamageLogFields> for SmsgSpellNonMeleeDamageLog {
+impl TryFrom<SpellNonMeleeDamageLogFields> for SmsgSpellNonMeleeDamageLog {
     type Error = CombatLogError;
 
-    fn try_from(fields: SmsgSpellNonMeleeDamageLogFields) -> Result<Self, Self::Error> {
+    fn try_from(fields: SpellNonMeleeDamageLogFields) -> Result<Self, Self::Error> {
         let extension_selected = fields.extend_flag != 0;
         if extension_selected != fields.debug.is_some() {
             return Err(CombatLogError::ConditionalFieldMismatch {
@@ -194,13 +194,13 @@ impl SmsgSpellNonMeleeDamageLog {
     /// # Errors
     /// Returns `ConditionalFieldMismatch` when extension or `HitInfo` selector
     /// bits disagree with supplied debug groups.
-    pub fn try_new(fields: SmsgSpellNonMeleeDamageLogFields) -> Result<Self, CombatLogError> {
+    pub fn try_new(fields: SpellNonMeleeDamageLogFields) -> Result<Self, CombatLogError> {
         Self::try_from(fields)
     }
 
     /// Borrows validated message fields.
     #[must_use]
-    pub const fn fields(&self) -> &SmsgSpellNonMeleeDamageLogFields {
+    pub const fn fields(&self) -> &SpellNonMeleeDamageLogFields {
         &self.0
     }
 
@@ -233,7 +233,7 @@ impl SmsgSpellNonMeleeDamageLog {
             Some(DamageLogDebug::read(&mut reader, hit_info)?)
         };
         reader.finish()?;
-        Self::try_new(SmsgSpellNonMeleeDamageLogFields {
+        Self::try_new(SpellNonMeleeDamageLogFields {
             target,
             attacker,
             spell_id,

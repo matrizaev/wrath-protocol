@@ -5,8 +5,8 @@ use proptest::test_runner::TestCaseError;
 use proptest::{prop_assert, prop_assert_eq, proptest};
 use wrath_protocol::codec::ReadError;
 use wrath_protocol::login::messages::logon_challenge_reply::{
-    LogonChallengeError, LogonChallengeReply, LogonChallengeSuccess, MatrixChallenge, PinChallenge,
-    SecurityChallenge,
+    LogonChallengeError, LogonChallengeSuccess, MatrixChallenge, PinChallenge, SecurityChallenge,
+    SmsgLogonChallengeReply,
 };
 use wrath_protocol::login::messages::{LoginFailure, LoginResult, LoginResultError};
 
@@ -161,19 +161,19 @@ fn all_eight_independent_security_masks_read_write_and_match_exact_lengths() {
         let mask = u8::try_from(mask).unwrap();
         let bytes = fixture(text).unwrap();
         assert_eq!(bytes.len(), expected_length, "{fixture_id}");
-        let decoded = LogonChallengeReply::decode_packet(&bytes).unwrap();
+        let decoded = SmsgLogonChallengeReply::decode_packet(&bytes).unwrap();
         assert_eq!(decoded.opcode(), 0x00, "{fixture_id}");
         assert_eq!(
             decoded.encoded_packet_len(),
             expected_length,
             "{fixture_id}"
         );
-        let LogonChallengeReply::Success(success) = decoded else {
+        let SmsgLogonChallengeReply::Success(success) = decoded else {
             panic!("{fixture_id} must decode as success");
         };
         assert_standard_fields(&success, mask).unwrap();
 
-        let constructed = LogonChallengeReply::Success(standard_success(mask).unwrap());
+        let constructed = SmsgLogonChallengeReply::Success(standard_success(mask).unwrap());
         assert_eq!(
             constructed.encoded_packet_len(),
             expected_length,
@@ -269,10 +269,10 @@ fn failure_results_are_raw_three_byte_packets_and_result_19_is_supported() {
         assert_eq!(bytes[0], 0x00, "{fixture_id} opcode");
         assert_eq!(bytes[1], 0x00, "{fixture_id} reserved");
         assert_eq!(bytes[2], result, "{fixture_id} result");
-        let decoded = LogonChallengeReply::decode_packet(&bytes).unwrap();
+        let decoded = SmsgLogonChallengeReply::decode_packet(&bytes).unwrap();
         assert_eq!(
             decoded,
-            LogonChallengeReply::Failure(
+            SmsgLogonChallengeReply::Failure(
                 LoginFailure::try_from(LoginResult::from(result)).unwrap()
             ),
             "{fixture_id}"
@@ -290,13 +290,13 @@ fn every_nonzero_result_octet_selects_failure_without_tail() {
         }
         let mut bytes = fixture(include_str!("fixtures/spec_002/failure-ff.hex")).unwrap();
         bytes[2] = result;
-        let decoded = LogonChallengeReply::decode_packet(&bytes).unwrap();
-        let LogonChallengeReply::Failure(failure) = decoded else {
+        let decoded = SmsgLogonChallengeReply::decode_packet(&bytes).unwrap();
+        let SmsgLogonChallengeReply::Failure(failure) = decoded else {
             panic!("nonzero result must select failure");
         };
         assert_eq!(failure.value(), result);
         assert_eq!(
-            LogonChallengeReply::Failure(failure)
+            SmsgLogonChallengeReply::Failure(failure)
                 .encode_packet()
                 .unwrap(),
             bytes
@@ -308,20 +308,20 @@ fn every_nonzero_result_octet_selects_failure_without_tail() {
 fn reserved_opcode_and_trailing_bytes_fail_with_typed_errors() {
     let reserved = fixture(include_str!("fixtures/spec_002/reserved-nonzero.hex")).unwrap();
     assert!(matches!(
-        LogonChallengeReply::decode_packet(&reserved),
+        SmsgLogonChallengeReply::decode_packet(&reserved),
         Err(LogonChallengeError::InvalidReserved { actual: 1 })
     ));
 
     let mut wrong_opcode = fixture(include_str!("fixtures/spec_002/fail-busy.hex")).unwrap();
     wrong_opcode[0] = 0x02;
     assert!(matches!(
-        LogonChallengeReply::decode_packet(&wrong_opcode),
+        SmsgLogonChallengeReply::decode_packet(&wrong_opcode),
         Err(LogonChallengeError::UnexpectedOpcode { actual: 0x02 })
     ));
 
     let failure_with_tail = fixture(include_str!("fixtures/spec_002/fail-trailing.hex")).unwrap();
     assert!(matches!(
-        LogonChallengeReply::decode_packet(&failure_with_tail),
+        SmsgLogonChallengeReply::decode_packet(&failure_with_tail),
         Err(LogonChallengeError::Read(ReadError::TrailingBytes {
             offset: 3,
             remaining: 1
@@ -331,7 +331,7 @@ fn reserved_opcode_and_trailing_bytes_fail_with_typed_errors() {
     let mut success_with_tail = fixture(include_str!("fixtures/spec_002/mask-0.hex")).unwrap();
     success_with_tail.push(0xee);
     assert!(matches!(
-        LogonChallengeReply::decode_packet(&success_with_tail),
+        SmsgLogonChallengeReply::decode_packet(&success_with_tail),
         Err(LogonChallengeError::Read(ReadError::TrailingBytes {
             remaining: 1,
             ..
@@ -367,8 +367,8 @@ fn parameter_boundaries_and_unknown_security_bits_preserve_all_bytes() {
     for (fixture_id, text, generator_count, prime_count, expected_length) in cases {
         let bytes = fixture(text).unwrap();
         assert_eq!(bytes.len(), expected_length, "{fixture_id}");
-        let decoded = LogonChallengeReply::decode_packet(&bytes).unwrap();
-        let LogonChallengeReply::Success(success) = &decoded else {
+        let decoded = SmsgLogonChallengeReply::decode_packet(&bytes).unwrap();
+        let SmsgLogonChallengeReply::Success(success) = &decoded else {
             panic!("{fixture_id} must be success");
         };
         assert_eq!(success.generator_count(), generator_count, "{fixture_id}");
@@ -396,7 +396,7 @@ fn parameter_boundaries_and_unknown_security_bits_preserve_all_bytes() {
         } else {
             vec![0x89; usize::from(prime_count)]
         };
-        let constructed = LogonChallengeReply::Success(
+        let constructed = SmsgLogonChallengeReply::Success(
             success_with_parameters(
                 generator,
                 prime,
@@ -433,15 +433,15 @@ fn high_security_bits_and_raw_authenticator_fixture_read_and_write() {
         ),
     ] {
         let bytes = fixture(text).unwrap();
-        let decoded = LogonChallengeReply::decode_packet(&bytes).unwrap();
-        let LogonChallengeReply::Success(success) = &decoded else {
+        let decoded = SmsgLogonChallengeReply::decode_packet(&bytes).unwrap();
+        let SmsgLogonChallengeReply::Success(success) = &decoded else {
             panic!("{fixture_id} must be success");
         };
         assert_eq!(success.security().raw_mask(), expected_mask, "{fixture_id}");
         if fixture_id == "L002-AUTH-RAW" {
             assert_eq!(success.security().authenticator_required(), Some(0xfe));
             let security = SecurityChallenge::try_new(None, None, Some(0xfe), 0).unwrap();
-            let constructed = LogonChallengeReply::Success(
+            let constructed = SmsgLogonChallengeReply::Success(
                 success_with_parameters(
                     vec![0x07],
                     fixture(include_str!("fixtures/spec_008/prime.hex")).unwrap(),
@@ -452,7 +452,7 @@ fn high_security_bits_and_raw_authenticator_fixture_read_and_write() {
             assert_eq!(constructed.encode_packet().unwrap(), bytes, "{fixture_id}");
         } else {
             let constructed =
-                LogonChallengeReply::Success(standard_success(expected_mask).unwrap());
+                SmsgLogonChallengeReply::Success(standard_success(expected_mask).unwrap());
             assert_eq!(constructed.encode_packet().unwrap(), bytes, "{fixture_id}");
         }
         assert_eq!(decoded.encode_packet().unwrap(), bytes, "{fixture_id}");
@@ -482,8 +482,8 @@ fn matrix_count_boundary_is_native_wire_validation_not_application_policy() {
         ),
     ] {
         let bytes = fixture(text).unwrap();
-        let decoded = LogonChallengeReply::decode_packet(&bytes).unwrap();
-        let LogonChallengeReply::Success(success) = &decoded else {
+        let decoded = SmsgLogonChallengeReply::decode_packet(&bytes).unwrap();
+        let SmsgLogonChallengeReply::Success(success) = &decoded else {
             panic!("{fixture_id} must be success");
         };
         let matrix = success.security().matrix().unwrap();
@@ -497,7 +497,7 @@ fn matrix_count_boundary_is_native_wire_validation_not_application_policy() {
         let constructed_matrix =
             MatrixChallenge::try_new(width, height, digits, count, seed).unwrap();
         let security = SecurityChallenge::try_new(None, Some(constructed_matrix), None, 0).unwrap();
-        let constructed = LogonChallengeReply::Success(
+        let constructed = SmsgLogonChallengeReply::Success(
             success_with_parameters(
                 vec![0x07],
                 fixture(include_str!("fixtures/spec_008/prime.hex")).unwrap(),
@@ -510,7 +510,7 @@ fn matrix_count_boundary_is_native_wire_validation_not_application_policy() {
 
     let zero_count = fixture(include_str!("fixtures/spec_002/matrix-zero-count.hex")).unwrap();
     assert!(matches!(
-        LogonChallengeReply::decode_packet(&zero_count),
+        SmsgLogonChallengeReply::decode_packet(&zero_count),
         Err(LogonChallengeError::InvalidMatrixChallengeCount { actual: 0 })
     ));
     assert!(matches!(
@@ -607,21 +607,21 @@ fn every_strict_prefix_of_valid_fixtures_is_truncated() {
         for prefix_length in 0..bytes.len() {
             assert!(
                 matches!(
-                    LogonChallengeReply::decode_packet(&bytes[..prefix_length]),
+                    SmsgLogonChallengeReply::decode_packet(&bytes[..prefix_length]),
                     Err(LogonChallengeError::Read(ReadError::Truncated { .. }))
                 ),
                 "{fixture_id} prefix {prefix_length}"
             );
         }
         assert!(
-            LogonChallengeReply::decode_packet(&bytes).is_ok(),
+            SmsgLogonChallengeReply::decode_packet(&bytes).is_ok(),
             "{fixture_id}"
         );
         let mut trailing_packet = bytes;
         trailing_packet.push(0xee);
         assert!(
             matches!(
-                LogonChallengeReply::decode_packet(&trailing_packet),
+                SmsgLogonChallengeReply::decode_packet(&trailing_packet),
                 Err(LogonChallengeError::Read(ReadError::TrailingBytes {
                     remaining: 1,
                     ..
@@ -633,7 +633,7 @@ fn every_strict_prefix_of_valid_fixtures_is_truncated() {
 
     let short_authenticator = fixture(include_str!("fixtures/spec_002/auth-short.hex")).unwrap();
     assert!(matches!(
-        LogonChallengeReply::decode_packet(&short_authenticator),
+        SmsgLogonChallengeReply::decode_packet(&short_authenticator),
         Err(LogonChallengeError::Read(ReadError::Truncated { .. }))
     ));
 }
@@ -644,7 +644,7 @@ fn counted_parameter_regions_must_leave_mandatory_suffix_before_copying() {
         fixture(include_str!("fixtures/spec_002/mask-0.hex")).unwrap();
     generator_overlong_for_input[35] = u8::MAX;
     assert!(matches!(
-        LogonChallengeReply::decode_packet(&generator_overlong_for_input),
+        SmsgLogonChallengeReply::decode_packet(&generator_overlong_for_input),
         Err(LogonChallengeError::Read(ReadError::Truncated {
             offset: 36,
             needed: 305,
@@ -656,7 +656,7 @@ fn counted_parameter_regions_must_leave_mandatory_suffix_before_copying() {
         fixture(include_str!("fixtures/spec_002/mask-0.hex")).unwrap();
     prime_overlong_for_input[37] = u8::MAX;
     assert!(matches!(
-        LogonChallengeReply::decode_packet(&prime_overlong_for_input),
+        SmsgLogonChallengeReply::decode_packet(&prime_overlong_for_input),
         Err(LogonChallengeError::Read(ReadError::Truncated {
             offset: 38,
             needed: 304,
@@ -762,12 +762,12 @@ proptest! {
     fn arbitrary_input_never_panics_and_successful_packets_reencode(
         bytes in proptest::collection::vec(any::<u8>(), 0..700)
     ) {
-        if let Ok(reply) = LogonChallengeReply::decode_packet(&bytes) {
+        if let Ok(reply) = SmsgLogonChallengeReply::decode_packet(&bytes) {
             let encoded = reply
                 .encode_packet()
                 .map_err(|error| TestCaseError::fail(error.to_string()))?;
             prop_assert_eq!(encoded.len(), reply.encoded_packet_len());
-            let decoded_again = LogonChallengeReply::decode_packet(&encoded)
+            let decoded_again = SmsgLogonChallengeReply::decode_packet(&encoded)
                 .map_err(|error| TestCaseError::fail(error.to_string()))?;
             prop_assert_eq!(decoded_again, reply);
         }
@@ -787,17 +787,17 @@ proptest! {
             [0x73; 16],
             standard_security(mask).unwrap(),
         ).unwrap();
-        let packet = LogonChallengeReply::Success(success);
+        let packet = SmsgLogonChallengeReply::Success(success);
         let bytes = packet.encode_packet().unwrap();
         prop_assert_eq!(packet.encoded_packet_len(), bytes.len());
-        let decoded = LogonChallengeReply::decode_packet(&bytes).unwrap();
-        let LogonChallengeReply::Success(decoded_success) = decoded else {
+        let decoded = SmsgLogonChallengeReply::decode_packet(&bytes).unwrap();
+        let SmsgLogonChallengeReply::Success(decoded_success) = decoded else {
             prop_assert!(false, "success packet decoded as failure");
             return Ok(());
         };
         prop_assert_eq!(decoded_success.generator(), generator.as_slice());
         prop_assert_eq!(decoded_success.large_safe_prime(), prime.as_slice());
         prop_assert_eq!(decoded_success.security().raw_mask(), mask);
-        prop_assert_eq!(LogonChallengeReply::Success(decoded_success).encode_packet().unwrap(), bytes);
+        prop_assert_eq!(SmsgLogonChallengeReply::Success(decoded_success).encode_packet().unwrap(), bytes);
     }
 }

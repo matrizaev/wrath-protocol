@@ -211,12 +211,12 @@ impl BannedAddon {
 /// fixed 44-byte banned records.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct AddonInfo {
+pub struct SmsgAddonInfo {
     addons: Vec<AddonRecord>,
     banned_addons: Vec<BannedAddon>,
 }
 
-impl AddonInfo {
+impl SmsgAddonInfo {
     /// Server-to-client world opcode.
     pub const OPCODE: u16 = 0x02EF;
 

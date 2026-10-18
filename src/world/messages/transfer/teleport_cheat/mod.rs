@@ -8,10 +8,10 @@ use crate::types::Vector4;
 /// Native `port` computes this opcode; pinned reference incorrectly claims S→C.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgMoveTeleportCheatClient {
+pub struct CmsgMoveTeleportCheat {
     position: Vector4,
 }
-impl MsgMoveTeleportCheatClient {
+impl CmsgMoveTeleportCheat {
     /// Client opcode, not a guessed server echo.
     pub const OPCODE: u32 = 0x00C6;
     /// Constructs lossless coordinate metadata; no permissions/coordinate checks.

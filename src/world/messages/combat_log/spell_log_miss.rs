@@ -45,7 +45,7 @@ impl SpellLogMissTarget {
 /// Construction fields for `SMSG_SPELLLOGMISS`.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgSpellLogMissFields {
+pub struct SpellLogMissFields {
     /// Raw spell identifier.
     pub spell_id: u32,
     /// Caster full GUID.
@@ -63,7 +63,7 @@ pub struct SmsgSpellLogMissFields {
 /// every target record. The count is derived from the owned target list.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgSpellLogMiss(SmsgSpellLogMissFields);
+pub struct SmsgSpellLogMiss(SpellLogMissFields);
 
 impl SmsgSpellLogMiss {
     /// Server-to-client opcode.
@@ -74,7 +74,7 @@ impl SmsgSpellLogMiss {
     /// # Errors
     /// Returns `ConditionalFieldMismatch` when a target's debug words disagree
     /// with whether `unknown1` is zero.
-    pub fn try_new(fields: SmsgSpellLogMissFields) -> Result<Self, CombatLogError> {
+    pub fn try_new(fields: SpellLogMissFields) -> Result<Self, CombatLogError> {
         let expected = fields.unknown1 != 0;
         for target in &fields.targets {
             if expected != target.debug_values.is_some() {
@@ -92,7 +92,7 @@ impl SmsgSpellLogMiss {
 
     /// Borrows validated message fields.
     #[must_use]
-    pub const fn fields(&self) -> &SmsgSpellLogMissFields {
+    pub const fn fields(&self) -> &SpellLogMissFields {
         &self.0
     }
 
@@ -139,7 +139,7 @@ impl SmsgSpellLogMiss {
             targets.push(SpellLogMissTarget::new(target, miss_info, debug_values));
         }
         reader.finish()?;
-        Self::try_new(SmsgSpellLogMissFields {
+        Self::try_new(SpellLogMissFields {
             spell_id,
             caster,
             unknown1,

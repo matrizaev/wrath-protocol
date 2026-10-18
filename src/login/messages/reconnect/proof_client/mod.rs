@@ -18,7 +18,7 @@ use crate::login::messages::logon_proof::TelemetryKey;
 /// account or session.
 #[derive(Clone, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct ReconnectProof {
+pub struct CmsgReconnectProof {
     challenge: [u8; 16],
     proof: [u8; 20],
     checksum: [u8; 20],
@@ -27,7 +27,7 @@ pub struct ReconnectProof {
     encoded_packet_len: usize,
 }
 
-impl ReconnectProof {
+impl CmsgReconnectProof {
     /// Constructs reconnect proof fields and derives checked count and length.
     ///
     /// # Errors
@@ -180,10 +180,10 @@ impl ReconnectProof {
     }
 }
 
-impl fmt::Debug for ReconnectProof {
+impl fmt::Debug for CmsgReconnectProof {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
-            .debug_struct("ReconnectProof")
+            .debug_struct("CmsgReconnectProof")
             .field("challenge", &"[REDACTED]")
             .field("proof", &"[REDACTED]")
             .field("checksum", &"[REDACTED]")

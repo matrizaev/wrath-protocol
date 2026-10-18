@@ -5,8 +5,8 @@ use wrath_protocol::codec::ReadError;
 use wrath_protocol::types::{Guid, PrimitiveError};
 use wrath_protocol::world::messages::inventory::{
     CmsgAutoEquipItem, CmsgAutoEquipItemSlot, CmsgAutoStoreBagItem, CmsgDestroyItem, CmsgSplitItem,
-    CmsgSwapInvItem, CmsgSwapItem, InventoryError, InventoryFailureDetails, InventoryFailureExtra,
-    SmsgBuyFailed, SmsgInventoryChangeFailure, SmsgInventoryChangeFailureFields,
+    CmsgSwapInvItem, CmsgSwapItem, InventoryChangeFailureFields, InventoryError,
+    InventoryFailureDetails, InventoryFailureExtra, SmsgBuyFailed, SmsgInventoryChangeFailure,
     SmsgItemPushResult,
 };
 
@@ -196,7 +196,7 @@ fn server_item_notifications_preserve_raw_values() {
 fn inventory_failure_fields(
     result: u8,
     extra: InventoryFailureExtra,
-) -> SmsgInventoryChangeFailureFields {
+) -> InventoryChangeFailureFields {
     let details = if result == 0 {
         None
     } else {
@@ -207,7 +207,7 @@ fn inventory_failure_fields(
             extra,
         })
     };
-    SmsgInventoryChangeFailureFields { result, details }
+    InventoryChangeFailureFields { result, details }
 }
 
 #[test]
@@ -281,7 +281,7 @@ fn inventory_failure_literals_cover_all_native_result_tails() {
 #[test]
 fn inventory_failure_constructor_rejects_selector_mismatches() {
     assert!(matches!(
-        SmsgInventoryChangeFailure::try_new(SmsgInventoryChangeFailureFields {
+        SmsgInventoryChangeFailure::try_new(InventoryChangeFailureFields {
             result: 0,
             details: Some(InventoryFailureDetails {
                 item1: Guid::new(0),

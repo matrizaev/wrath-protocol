@@ -1,6 +1,6 @@
 //! Build-12340 world login/logout and liveness bodies.
 //!
-//! All scalar words are little-endian. Ping and time-sync response contain two
+//! All scalar words are little-endian. CmsgPing and time-sync response contain two
 //! independent u32 words (8 bytes); pong, time-sync request and trigger-movie
 //! contain one (4 bytes). Login time/speed contains packed time, raw float bits
 //! and a holiday-offset word (12 bytes). Logout response always contains a raw
@@ -16,12 +16,12 @@
 //! to callers. Framing and encryption remain separate.
 //!
 //! ```
-//! use wrath_protocol::world::messages::liveness::Ping;
+//! use wrath_protocol::world::messages::liveness::CmsgPing;
 //!
-//! let request = Ping::try_new(0x1122_3344, 0x5566_7788)?;
+//! let request = CmsgPing::try_new(0x1122_3344, 0x5566_7788)?;
 //! let body = request.encode_body()?;
 //! assert_eq!(body, [0x44, 0x33, 0x22, 0x11, 0x88, 0x77, 0x66, 0x55]);
-//! assert_eq!(Ping::decode_body(&body)?, request);
+//! assert_eq!(CmsgPing::decode_body(&body)?, request);
 //! # Ok::<(), wrath_protocol::world::messages::liveness::LivenessError>(())
 //! ```
 
@@ -35,11 +35,11 @@ pub use self::logout_request::CmsgLogoutRequest;
 pub use self::logout_response::SmsgLogoutResponse;
 pub use self::logout_result::LogoutResult;
 pub use self::movie_complete::CmsgCompleteMovie;
-pub use self::ping::Ping;
+pub use self::ping::CmsgPing;
 pub use self::player_logout::CmsgPlayerLogout;
-pub use self::pong::Pong;
-pub use self::time_sync_request::TimeSyncRequest;
-pub use self::time_sync_response::TimeSyncResponse;
+pub use self::pong::SmsgPong;
+pub use self::time_sync_request::SmsgTimeSyncRequest;
+pub use self::time_sync_response::CmsgTimeSyncResponse;
 pub use self::trigger_movie::SmsgTriggerMovie;
 
 mod error;

@@ -14,13 +14,13 @@ use crate::codec::writer::Writer;
 /// that many raw bytes. The native wire range is 0–65535 bytes.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct TransferData {
+pub struct SmsgTransferData {
     data: Vec<u8>,
     data_length: u16,
     encoded_packet_len: usize,
 }
 
-impl TransferData {
+impl SmsgTransferData {
     /// Constructs a chunk and derives its checked wire count and packet length.
     ///
     /// # Errors

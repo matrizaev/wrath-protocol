@@ -11,12 +11,12 @@ use wrath_protocol::world::framing::{
     PreparedClientFrame, PreparedServerFrame, decode_client_frame, decode_server_frame,
 };
 use wrath_protocol::world::messages::movement_control::{
-    ClientCounterAck, ClientCounterAckKind, ClientMovementEvent, ClientMovementKind,
-    ClientScalarAck, ClientScalarAckKind, CmsgMoveCharmPortCheat, CmsgMoveSetRawPosition,
-    CmsgMoveTimeSkipped, MovementControlError, MsgMoveKnockBack, MsgMoveTimeSkipped,
-    ServerCounterCommand, ServerCounterKind, ServerMovementKind, ServerMovementUpdate,
-    ServerRateCommand, ServerRateKind, ServerRateUpdate, ServerRateUpdateKind,
-    SmsgClientControlUpdate, SmsgForceRunSpeedChange, SmsgMoveKnockBack,
+    ClientCounterAckKind, ClientMovementKind, ClientScalarAckKind, CmsgCounterAck,
+    CmsgMoveCharmPortCheat, CmsgMoveSetRawPosition, CmsgMoveTimeSkipped, CmsgMovementEvent,
+    CmsgScalarAck, MovementControlError, ServerCounterKind, ServerMovementKind, ServerRateKind,
+    ServerRateUpdateKind, SmsgClientControlUpdate, SmsgCounterCommand, SmsgForceRunSpeedChange,
+    SmsgMoveKnockBack, SmsgMoveKnockBackBroadcast, SmsgMoveTimeSkipped, SmsgMovementUpdate,
+    SmsgRateCommand, SmsgRateUpdate,
 };
 use wrath_protocol::world::movement::info::{
     ExtraMovementFlags, JumpMovement, MovementFlags, MovementInfo, MovementInfoError,
@@ -252,7 +252,7 @@ fn every_counter_command_has_literal_bytes_distinct_opcode_and_no_tail() {
     let bytes = hex(include_str!("fixtures/spec_020/transition-control.hex"));
     for (op, kind) in COUNTERS {
         assert_eq!(kind.opcode(), op);
-        let value = ServerCounterCommand::new(kind, Guid::new(0xa100_0000_0000_0023), 0x8765_4321);
+        let value = SmsgCounterCommand::new(kind, Guid::new(0xa100_0000_0000_0023), 0x8765_4321);
         assert_eq!(value.kind(), kind);
         assert_eq!(value.guid().value(), 0xa100_0000_0000_0023);
         assert_eq!(value.counter(), 0x8765_4321);
@@ -261,27 +261,27 @@ fn every_counter_command_has_literal_bytes_distinct_opcode_and_no_tail() {
             &bytes,
             value.encode_body(),
             value.encoded_body_len(),
-            |b| ServerCounterCommand::decode_body(kind, b),
+            |b| SmsgCounterCommand::decode_body(kind, b),
             (op, false),
         )
         .unwrap();
         for (guid, prefix, counter) in [(0, hex("00"), 0), (u64::MAX, vec![0xff; 9], u32::MAX)] {
             let mut expected = prefix;
             expected.extend(counter.to_le_bytes());
-            let value = ServerCounterCommand::new(kind, Guid::new(guid), counter);
+            let value = SmsgCounterCommand::new(kind, Guid::new(guid), counter);
             check(
                 &value,
                 &expected,
                 value.encode_body(),
                 value.encoded_body_len(),
-                |b| ServerCounterCommand::decode_body(kind, b),
+                |b| SmsgCounterCommand::decode_body(kind, b),
                 (op, false),
             )
             .unwrap();
         }
         let noncanonical = hex("81 00 a1 21 43 65 87");
         assert_eq!(
-            ServerCounterCommand::decode_body(kind, &noncanonical)
+            SmsgCounterCommand::decode_body(kind, &noncanonical)
                 .unwrap()
                 .encode_body()
                 .unwrap(),
@@ -295,7 +295,7 @@ fn every_rate_command_and_run_metadata_have_independent_literals_and_float_bits(
     let bytes = hex(include_str!("fixtures/spec_020/rate-command.hex"));
     for (op, kind) in RATES {
         assert_eq!(kind.opcode(), op);
-        let value = ServerRateCommand::new(
+        let value = SmsgRateCommand::new(
             kind,
             Guid::new(0xa100_0000_0000_0023),
             0x8765_4321,
@@ -309,7 +309,7 @@ fn every_rate_command_and_run_metadata_have_independent_literals_and_float_bits(
             &bytes,
             value.encode_body(),
             value.encoded_body_len(),
-            |b| ServerRateCommand::decode_body(kind, b),
+            |b| SmsgRateCommand::decode_body(kind, b),
             (op, false),
         )
         .unwrap();
@@ -324,7 +324,7 @@ fn every_rate_command_and_run_metadata_have_independent_literals_and_float_bits(
         ] {
             let mut expected = vec![0xff; 13];
             expected.extend(scalar.to_le_bytes());
-            let value = ServerRateCommand::new(
+            let value = SmsgRateCommand::new(
                 kind,
                 Guid::new(u64::MAX),
                 u32::MAX,
@@ -335,7 +335,7 @@ fn every_rate_command_and_run_metadata_have_independent_literals_and_float_bits(
                 &expected,
                 value.encode_body(),
                 value.encoded_body_len(),
-                |b| ServerRateCommand::decode_body(kind, b),
+                |b| SmsgRateCommand::decode_body(kind, b),
                 (op, false),
             )
             .unwrap();
@@ -368,26 +368,26 @@ fn every_nested_group_has_independent_zero_record_body_fixture() {
     let movement = hex(include_str!("fixtures/spec_020/movement.hex"));
     for (op, kind) in UPDATES {
         assert_eq!(kind.opcode(), op);
-        let v = ServerMovementUpdate::new(kind, guid, info);
+        let v = SmsgMovementUpdate::new(kind, guid, info);
         check(
             &v,
             &movement,
             v.encode_body(),
             v.encoded_body_len(),
-            |b| ServerMovementUpdate::decode_body(kind, b),
+            |b| SmsgMovementUpdate::decode_body(kind, b),
             (op, false),
         )
         .unwrap();
     }
     for (op, kind) in EVENTS {
         assert_eq!(kind.opcode(), u32::from(op));
-        let v = ClientMovementEvent::new(kind, guid, info);
+        let v = CmsgMovementEvent::new(kind, guid, info);
         check(
             &v,
             &movement,
             v.encode_body(),
             v.encoded_body_len(),
-            |b| ClientMovementEvent::decode_body(kind, b),
+            |b| CmsgMovementEvent::decode_body(kind, b),
             (op, true),
         )
         .unwrap();
@@ -395,13 +395,13 @@ fn every_nested_group_has_independent_zero_record_body_fixture() {
     let counter = hex(include_str!("fixtures/spec_020/counter-ack.hex"));
     for (op, kind) in COUNTER_ACKS {
         assert_eq!(kind.opcode(), u32::from(op));
-        let v = ClientCounterAck::new(kind, guid, 0x8765_4321, info);
+        let v = CmsgCounterAck::new(kind, guid, 0x8765_4321, info);
         check(
             &v,
             &counter,
             v.encode_body(),
             v.encoded_body_len(),
-            |b| ClientCounterAck::decode_body(kind, b),
+            |b| CmsgCounterAck::decode_body(kind, b),
             (op, true),
         )
         .unwrap();
@@ -409,7 +409,7 @@ fn every_nested_group_has_independent_zero_record_body_fixture() {
     let scalar = hex(include_str!("fixtures/spec_020/pitch-rate-ack.hex"));
     for (op, kind) in SCALAR_ACKS {
         assert_eq!(kind.opcode(), u32::from(op));
-        let v = ClientScalarAck::new(
+        let v = CmsgScalarAck::new(
             kind,
             guid,
             0x8765_4321,
@@ -421,7 +421,7 @@ fn every_nested_group_has_independent_zero_record_body_fixture() {
             &scalar,
             v.encode_body(),
             v.encoded_body_len(),
-            |b| ClientScalarAck::decode_body(kind, b),
+            |b| CmsgScalarAck::decode_body(kind, b),
             (op, true),
         )
         .unwrap();
@@ -431,13 +431,13 @@ fn every_nested_group_has_independent_zero_record_body_fixture() {
     ));
     for (op, kind) in RATE_UPDATES {
         assert_eq!(kind.opcode(), op);
-        let v = ServerRateUpdate::new(kind, guid, info, F32Bits::from_bits(0x7fc1_2345));
+        let v = SmsgRateUpdate::new(kind, guid, info, F32Bits::from_bits(0x7fc1_2345));
         check(
             &v,
             &rate,
             v.encode_body(),
             v.encoded_body_len(),
-            |b| ServerRateUpdate::decode_body(kind, b),
+            |b| SmsgRateUpdate::decode_body(kind, b),
             (op, false),
         )
         .unwrap();
@@ -450,7 +450,7 @@ fn check_plain_events(
     movement: &[u8],
 ) -> Result<(), Box<dyn Error>> {
     for (op, kind) in UPDATES {
-        let value = ServerMovementUpdate::new(kind, guid, info);
+        let value = SmsgMovementUpdate::new(kind, guid, info);
         assert_eq!(value.guid(), guid);
         assert_eq!(*value.info(), info);
         assert_eq!(value.kind(), kind);
@@ -459,12 +459,12 @@ fn check_plain_events(
             movement,
             value.encode_body(),
             value.encoded_body_len(),
-            |bytes| ServerMovementUpdate::decode_body(kind, bytes),
+            |bytes| SmsgMovementUpdate::decode_body(kind, bytes),
             (op, false),
         )?;
     }
     for (op, kind) in EVENTS {
-        let value = ClientMovementEvent::new(kind, guid, info);
+        let value = CmsgMovementEvent::new(kind, guid, info);
         assert_eq!(value.guid(), guid);
         assert_eq!(*value.info(), info);
         assert_eq!(value.kind(), kind);
@@ -473,7 +473,7 @@ fn check_plain_events(
             movement,
             value.encode_body(),
             value.encoded_body_len(),
-            |bytes| ClientMovementEvent::decode_body(kind, bytes),
+            |bytes| CmsgMovementEvent::decode_body(kind, bytes),
             (op, true),
         )?;
     }
@@ -482,7 +482,7 @@ fn check_plain_events(
 
 fn check_counter_acks(guid: Guid, info: MovementInfo, bytes: &[u8]) -> Result<(), Box<dyn Error>> {
     for (op, kind) in COUNTER_ACKS {
-        let value = ClientCounterAck::new(kind, guid, 0x8765_4321, info);
+        let value = CmsgCounterAck::new(kind, guid, 0x8765_4321, info);
         assert_eq!(value.guid(), guid);
         assert_eq!(*value.info(), info);
         assert_eq!(value.counter(), 0x8765_4321);
@@ -492,7 +492,7 @@ fn check_counter_acks(guid: Guid, info: MovementInfo, bytes: &[u8]) -> Result<()
             bytes,
             value.encode_body(),
             value.encoded_body_len(),
-            |body| ClientCounterAck::decode_body(kind, body),
+            |body| CmsgCounterAck::decode_body(kind, body),
             (op, true),
         )?;
     }
@@ -524,7 +524,7 @@ fn all_nested_kinds_cover_130_independent_conditional_shapes_and_full_guid_maxim
             let mut scalar = counter;
             scalar.extend([0x45, 0x23, 0xc1, 0x7f]);
             for (op, kind) in SCALAR_ACKS {
-                let v = ClientScalarAck::new(
+                let v = CmsgScalarAck::new(
                     kind,
                     guid,
                     0x8765_4321,
@@ -541,7 +541,7 @@ fn all_nested_kinds_cover_130_independent_conditional_shapes_and_full_guid_maxim
                     &scalar,
                     v.encode_body(),
                     v.encoded_body_len(),
-                    |b| ClientScalarAck::decode_body(kind, b),
+                    |b| CmsgScalarAck::decode_body(kind, b),
                     (op, true),
                 )
                 .unwrap();
@@ -549,7 +549,7 @@ fn all_nested_kinds_cover_130_independent_conditional_shapes_and_full_guid_maxim
             let mut rate = movement.clone();
             rate.extend([0x45, 0x23, 0xc1, 0x7f]);
             for (op, kind) in RATE_UPDATES {
-                let v = ServerRateUpdate::new(kind, guid, info, F32Bits::from_bits(0x7fc1_2345));
+                let v = SmsgRateUpdate::new(kind, guid, info, F32Bits::from_bits(0x7fc1_2345));
                 assert_eq!(v.guid(), guid);
                 assert_eq!(*v.info(), info);
                 assert_eq!(v.kind(), kind);
@@ -559,7 +559,7 @@ fn all_nested_kinds_cover_130_independent_conditional_shapes_and_full_guid_maxim
                     &rate,
                     v.encode_body(),
                     v.encoded_body_len(),
-                    |b| ServerRateUpdate::decode_body(kind, b),
+                    |b| SmsgRateUpdate::decode_body(kind, b),
                     (op, false),
                 )
                 .unwrap();
@@ -568,7 +568,7 @@ fn all_nested_kinds_cover_130_independent_conditional_shapes_and_full_guid_maxim
                 [0x8000_0000, 0x7fc1_2345, 0x3f80_0000, 0xc000_0000].map(F32Bits::from_bits);
             let mut knockback = movement;
             knockback.extend(hex("00 00 00 80 45 23 c1 7f 00 00 80 3f 00 00 00 c0"));
-            let v = MsgMoveKnockBack::new(guid, info, slots);
+            let v = SmsgMoveKnockBackBroadcast::new(guid, info, slots);
             assert_eq!(v.guid(), guid);
             assert_eq!(*v.info(), info);
             assert_eq!(v.parameters(), &slots);
@@ -577,7 +577,7 @@ fn all_nested_kinds_cover_130_independent_conditional_shapes_and_full_guid_maxim
                 &knockback,
                 v.encode_body(),
                 v.encoded_body_len(),
-                MsgMoveKnockBack::decode_body,
+                SmsgMoveKnockBackBroadcast::decode_body,
                 (0xF1, false),
             )
             .unwrap();
@@ -611,19 +611,19 @@ fn knockback_command_and_unconditional_update_suffix_have_distinct_literal_order
         (SmsgMoveKnockBack::OPCODE, false),
     )
     .unwrap();
-    let update = MsgMoveKnockBack::new(guid, info, slots);
+    let update = SmsgMoveKnockBackBroadcast::new(guid, info, slots);
     let bytes = hex(include_str!("fixtures/spec_020/knockback-update.hex"));
     check(
         &update,
         &bytes,
         update.encode_body(),
         update.encoded_body_len(),
-        MsgMoveKnockBack::decode_body,
-        (MsgMoveKnockBack::OPCODE, false),
+        SmsgMoveKnockBackBroadcast::decode_body,
+        (SmsgMoveKnockBackBroadcast::OPCODE, false),
     )
     .unwrap();
     assert!(
-        MsgMoveKnockBack::decode_body(&bytes[..33]).is_err(),
+        SmsgMoveKnockBackBroadcast::decode_body(&bytes[..33]).is_err(),
         "no FALLING still requires suffix"
     );
 }
@@ -668,7 +668,7 @@ fn metadata_bodies_have_raw_noncanonical_control_byte_and_independent_widths() {
         (0x2CE, true),
     )
     .unwrap();
-    let v = MsgMoveTimeSkipped::new(guid, 0x8765_4321);
+    let v = SmsgMoveTimeSkipped::new(guid, 0x8765_4321);
     assert_eq!(v.guid(), guid);
     assert_eq!(v.duration(), 0x8765_4321);
     check(
@@ -676,12 +676,12 @@ fn metadata_bodies_have_raw_noncanonical_control_byte_and_independent_widths() {
         &bytes,
         v.encode_body(),
         v.encoded_body_len(),
-        MsgMoveTimeSkipped::decode_body,
+        SmsgMoveTimeSkipped::decode_body,
         (0x319, false),
     )
     .unwrap();
     assert_eq!(CmsgMoveTimeSkipped::OPCODE, 0x2CE);
-    assert_eq!(MsgMoveTimeSkipped::OPCODE, 0x319);
+    assert_eq!(SmsgMoveTimeSkipped::OPCODE, 0x319);
     let position =
         Vector4::new([0x8000_0000, 0x7fc1_2345, 0x7fa5_4321, 0xff80_0000].map(F32Bits::from_bits));
     let v = CmsgMoveSetRawPosition::new(position);
@@ -789,7 +789,7 @@ fn flag_ack_float_one_is_not_integer_bool32_and_guid_prefix_regressions() {
     ] {
         let mut bytes = hex(include_str!("fixtures/spec_020/counter-ack.hex"));
         bytes.extend([0, 0, 0x80, 0x3f]);
-        let v = ClientScalarAck::new(
+        let v = CmsgScalarAck::new(
             kind,
             guid,
             0x8765_4321,
@@ -801,12 +801,12 @@ fn flag_ack_float_one_is_not_integer_bool32_and_guid_prefix_regressions() {
             &bytes,
             v.encode_body(),
             v.encoded_body_len(),
-            |b| ClientScalarAck::decode_body(kind, b),
+            |b| CmsgScalarAck::decode_body(kind, b),
             (u16::try_from(kind.opcode()).unwrap(), true),
         )
         .unwrap();
         assert_eq!(
-            ClientScalarAck::decode_body(kind, &bytes)
+            CmsgScalarAck::decode_body(kind, &bytes)
                 .unwrap()
                 .parameter()
                 .bits(),
@@ -820,7 +820,7 @@ fn flag_ack_float_one_is_not_integer_bool32_and_guid_prefix_regressions() {
         ClientMovementKind::ChangeTransport,
     ] {
         assert_eq!(
-            ClientMovementEvent::new(kind, Guid::new(0), info)
+            CmsgMovementEvent::new(kind, Guid::new(0), info)
                 .encode_body()
                 .unwrap(),
             [0; 31]
@@ -828,7 +828,7 @@ fn flag_ack_float_one_is_not_integer_bool32_and_guid_prefix_regressions() {
     }
     for kind in [ServerMovementKind::Root, ServerMovementKind::Unroot] {
         assert_eq!(
-            ServerMovementUpdate::new(kind, Guid::new(0), info)
+            SmsgMovementUpdate::new(kind, Guid::new(0), info)
                 .encode_body()
                 .unwrap(),
             [0; 31]
@@ -920,13 +920,13 @@ fn zero_maximum_scalar_counter_guid_and_noncanonical_nested_prefix_boundaries() 
         ack.extend(counter.to_le_bytes());
         ack.extend([0; 30]);
         for (op, kind) in COUNTER_ACKS {
-            let value = ClientCounterAck::new(kind, Guid::new(guid), counter, info);
+            let value = CmsgCounterAck::new(kind, Guid::new(guid), counter, info);
             check(
                 &value,
                 &ack,
                 value.encode_body(),
                 value.encoded_body_len(),
-                |body| ClientCounterAck::decode_body(kind, body),
+                |body| CmsgCounterAck::decode_body(kind, body),
                 (op, true),
             )
             .unwrap();
@@ -943,13 +943,13 @@ fn zero_maximum_scalar_counter_guid_and_noncanonical_nested_prefix_boundaries() 
             let mut scalar_ack = ack.clone();
             scalar_ack.extend(bits.to_le_bytes());
             for (op, kind) in SCALAR_ACKS {
-                let value = ClientScalarAck::new(kind, Guid::new(guid), counter, info, scalar);
+                let value = CmsgScalarAck::new(kind, Guid::new(guid), counter, info, scalar);
                 check(
                     &value,
                     &scalar_ack,
                     value.encode_body(),
                     value.encoded_body_len(),
-                    |body| ClientScalarAck::decode_body(kind, body),
+                    |body| CmsgScalarAck::decode_body(kind, body),
                     (op, true),
                 )
                 .unwrap();
@@ -957,13 +957,13 @@ fn zero_maximum_scalar_counter_guid_and_noncanonical_nested_prefix_boundaries() 
             let mut rate = plain.clone();
             rate.extend(bits.to_le_bytes());
             for (op, kind) in RATE_UPDATES {
-                let value = ServerRateUpdate::new(kind, Guid::new(guid), info, scalar);
+                let value = SmsgRateUpdate::new(kind, Guid::new(guid), info, scalar);
                 check(
                     &value,
                     &rate,
                     value.encode_body(),
                     value.encoded_body_len(),
-                    |body| ServerRateUpdate::decode_body(kind, body),
+                    |body| SmsgRateUpdate::decode_body(kind, body),
                     (op, false),
                 )
                 .unwrap();
@@ -987,23 +987,23 @@ fn zero_maximum_scalar_counter_guid_and_noncanonical_nested_prefix_boundaries() 
     let mut noncanonical = vec![0xff];
     noncanonical.extend([0; 46]);
     for (_, kind) in EVENTS {
-        let value = ClientMovementEvent::decode_body(kind, &noncanonical[..39]).unwrap();
+        let value = CmsgMovementEvent::decode_body(kind, &noncanonical[..39]).unwrap();
         assert_eq!(value.encode_body().unwrap(), vec![0; 31]);
     }
     for (_, kind) in UPDATES {
-        let value = ServerMovementUpdate::decode_body(kind, &noncanonical[..39]).unwrap();
+        let value = SmsgMovementUpdate::decode_body(kind, &noncanonical[..39]).unwrap();
         assert_eq!(value.encode_body().unwrap(), vec![0; 31]);
     }
     for (_, kind) in COUNTER_ACKS {
-        let value = ClientCounterAck::decode_body(kind, &noncanonical[..43]).unwrap();
+        let value = CmsgCounterAck::decode_body(kind, &noncanonical[..43]).unwrap();
         assert_eq!(value.encode_body().unwrap(), vec![0; 35]);
     }
     for (_, kind) in SCALAR_ACKS {
-        let value = ClientScalarAck::decode_body(kind, &noncanonical).unwrap();
+        let value = CmsgScalarAck::decode_body(kind, &noncanonical).unwrap();
         assert_eq!(value.encode_body().unwrap(), vec![0; 39]);
     }
     for (_, kind) in RATE_UPDATES {
-        let value = ServerRateUpdate::decode_body(kind, &noncanonical[..43]).unwrap();
+        let value = SmsgRateUpdate::decode_body(kind, &noncanonical[..43]).unwrap();
         assert_eq!(value.encode_body().unwrap(), vec![0; 35]);
     }
 }
@@ -1025,13 +1025,13 @@ fn check_metadata_bounds(
         CmsgMoveTimeSkipped::decode_body,
         (0x2CE, true),
     )?;
-    let server = MsgMoveTimeSkipped::new(guid, duration);
+    let server = SmsgMoveTimeSkipped::new(guid, duration);
     check(
         &server,
         &counter,
         server.encode_body(),
         server.encoded_body_len(),
-        MsgMoveTimeSkipped::decode_body,
+        SmsgMoveTimeSkipped::decode_body,
         (0x319, false),
     )?;
     let mut control = prefix.to_vec();
@@ -1074,13 +1074,13 @@ fn special_bodies_zero_and_maximum_packed_guid_boundaries() {
         let mut update = prefix;
         update.extend([0; 30]);
         update.extend(word.to_le_bytes().repeat(4));
-        let value = MsgMoveKnockBack::new(Guid::new(guid), info, slots);
+        let value = SmsgMoveKnockBackBroadcast::new(Guid::new(guid), info, slots);
         check(
             &value,
             &update,
             value.encode_body(),
             value.encoded_body_len(),
-            MsgMoveKnockBack::decode_body,
+            SmsgMoveKnockBackBroadcast::decode_body,
             (0xF1, false),
         )
         .unwrap();
@@ -1096,13 +1096,13 @@ fn special_bodies_zero_and_maximum_packed_guid_boundaries() {
         .unwrap();
     }
     for (op, kind) in RATES {
-        let value = ServerRateCommand::new(kind, Guid::new(0), 0, F32Bits::from_bits(0));
+        let value = SmsgRateCommand::new(kind, Guid::new(0), 0, F32Bits::from_bits(0));
         check(
             &value,
             &[0; 9],
             value.encode_body(),
             value.encoded_body_len(),
-            |body| ServerRateCommand::decode_body(kind, body),
+            |body| SmsgRateCommand::decode_body(kind, body),
             (op, false),
         )
         .unwrap();
@@ -1115,7 +1115,7 @@ fn special_body_noncanonical_guid_masks_encode_canonically_regression() {
     zero.extend([0; 54]);
     for (_, kind) in RATES {
         assert_eq!(
-            ServerRateCommand::decode_body(kind, &zero[..17])
+            SmsgRateCommand::decode_body(kind, &zero[..17])
                 .unwrap()
                 .encode_body()
                 .unwrap(),
@@ -1137,7 +1137,7 @@ fn special_body_noncanonical_guid_masks_encode_canonically_regression() {
         vec![0; 21]
     );
     assert_eq!(
-        MsgMoveKnockBack::decode_body(&zero)
+        SmsgMoveKnockBackBroadcast::decode_body(&zero)
             .unwrap()
             .encode_body()
             .unwrap(),
@@ -1158,7 +1158,7 @@ fn special_body_noncanonical_guid_masks_encode_canonically_regression() {
         vec![0; 5]
     );
     assert_eq!(
-        MsgMoveTimeSkipped::decode_body(&zero[..13])
+        SmsgMoveTimeSkipped::decode_body(&zero[..13])
             .unwrap()
             .encode_body()
             .unwrap(),
@@ -1180,19 +1180,19 @@ macro_rules! arbitrary_decode {
 proptest! {
     #[test]
     fn arbitrary_complete_decoder_surfaces_are_checked(bytes in collection::vec(proptest::num::u8::ANY,0..150)) {
-        for (_,kind) in COUNTERS { arbitrary_decode!(ServerCounterCommand, |b: &[u8]| ServerCounterCommand::decode_body(kind,b), &bytes); }
-        for (_,kind) in RATES { arbitrary_decode!(ServerRateCommand, |b: &[u8]| ServerRateCommand::decode_body(kind,b), &bytes); }
-        for (_,kind) in EVENTS { arbitrary_decode!(ClientMovementEvent, |b: &[u8]| ClientMovementEvent::decode_body(kind,b), &bytes); }
-        for (_,kind) in UPDATES { arbitrary_decode!(ServerMovementUpdate, |b: &[u8]| ServerMovementUpdate::decode_body(kind,b), &bytes); }
-        for (_,kind) in RATE_UPDATES { arbitrary_decode!(ServerRateUpdate, |b: &[u8]| ServerRateUpdate::decode_body(kind,b), &bytes); }
-        for (_,kind) in COUNTER_ACKS { arbitrary_decode!(ClientCounterAck, |b: &[u8]| ClientCounterAck::decode_body(kind,b), &bytes); }
-        for (_,kind) in SCALAR_ACKS { arbitrary_decode!(ClientScalarAck, |b: &[u8]| ClientScalarAck::decode_body(kind,b), &bytes); }
+        for (_,kind) in COUNTERS { arbitrary_decode!(SmsgCounterCommand, |b: &[u8]| SmsgCounterCommand::decode_body(kind,b), &bytes); }
+        for (_,kind) in RATES { arbitrary_decode!(SmsgRateCommand, |b: &[u8]| SmsgRateCommand::decode_body(kind,b), &bytes); }
+        for (_,kind) in EVENTS { arbitrary_decode!(CmsgMovementEvent, |b: &[u8]| CmsgMovementEvent::decode_body(kind,b), &bytes); }
+        for (_,kind) in UPDATES { arbitrary_decode!(SmsgMovementUpdate, |b: &[u8]| SmsgMovementUpdate::decode_body(kind,b), &bytes); }
+        for (_,kind) in RATE_UPDATES { arbitrary_decode!(SmsgRateUpdate, |b: &[u8]| SmsgRateUpdate::decode_body(kind,b), &bytes); }
+        for (_,kind) in COUNTER_ACKS { arbitrary_decode!(CmsgCounterAck, |b: &[u8]| CmsgCounterAck::decode_body(kind,b), &bytes); }
+        for (_,kind) in SCALAR_ACKS { arbitrary_decode!(CmsgScalarAck, |b: &[u8]| CmsgScalarAck::decode_body(kind,b), &bytes); }
         arbitrary_decode!(SmsgForceRunSpeedChange, SmsgForceRunSpeedChange::decode_body, &bytes);
         arbitrary_decode!(SmsgMoveKnockBack, SmsgMoveKnockBack::decode_body, &bytes);
-        arbitrary_decode!(MsgMoveKnockBack, MsgMoveKnockBack::decode_body, &bytes);
+        arbitrary_decode!(SmsgMoveKnockBackBroadcast, SmsgMoveKnockBackBroadcast::decode_body, &bytes);
         arbitrary_decode!(SmsgClientControlUpdate, SmsgClientControlUpdate::decode_body, &bytes);
         arbitrary_decode!(CmsgMoveTimeSkipped, CmsgMoveTimeSkipped::decode_body, &bytes);
-        arbitrary_decode!(MsgMoveTimeSkipped, MsgMoveTimeSkipped::decode_body, &bytes);
+        arbitrary_decode!(SmsgMoveTimeSkipped, SmsgMoveTimeSkipped::decode_body, &bytes);
         arbitrary_decode!(CmsgMoveSetRawPosition, CmsgMoveSetRawPosition::decode_body, &bytes);
         prop_assert_eq!(CmsgMoveCharmPortCheat::decode_body(&bytes).is_ok(), bytes.len() == 16);
         arbitrary_decode!(CmsgMoveCharmPortCheat, CmsgMoveCharmPortCheat::decode_body, &bytes);
@@ -1204,17 +1204,17 @@ proptest! {
         let mut p=vec![0_u8];for (index,b) in guid.to_le_bytes().into_iter().enumerate() {if b!=0 {p[0]|=1<<index;p.push(b);}}
         let mut c=p.clone();c.extend(counter.to_le_bytes());let mut m=p.clone();m.extend(hex(cols[10]));
         let mut a=c.clone();a.extend(hex(cols[10]));let mut s=a.clone();s.extend(scalar.to_le_bytes());let mut r=m.clone();r.extend(scalar.to_le_bytes());
-        for (_,kind) in COUNTERS {let v=ServerCounterCommand::new(kind,Guid::new(guid),counter);prop_assert_eq!(v.encode_body().unwrap(),c.clone());prop_assert_eq!(ServerCounterCommand::decode_body(kind,&c).unwrap(),v);}
-        for (_,kind) in RATES {let v=ServerRateCommand::new(kind,Guid::new(guid),counter,F32Bits::from_bits(scalar));let mut expected=c.clone();expected.extend(scalar.to_le_bytes());prop_assert_eq!(v.encode_body().unwrap(),expected.clone());prop_assert_eq!(ServerRateCommand::decode_body(kind,&expected).unwrap(),v);}
-        for (_,kind) in EVENTS {let v=ClientMovementEvent::new(kind,Guid::new(guid),info);prop_assert_eq!(v.encode_body().unwrap(),m.clone());prop_assert_eq!(ClientMovementEvent::decode_body(kind,&m).unwrap(),v);}
-        for (_,kind) in UPDATES {let v=ServerMovementUpdate::new(kind,Guid::new(guid),info);prop_assert_eq!(v.encode_body().unwrap(),m.clone());prop_assert_eq!(ServerMovementUpdate::decode_body(kind,&m).unwrap(),v);}
-        for (_,kind) in RATE_UPDATES {let v=ServerRateUpdate::new(kind,Guid::new(guid),info,F32Bits::from_bits(scalar));prop_assert_eq!(v.encode_body().unwrap(),r.clone());prop_assert_eq!(ServerRateUpdate::decode_body(kind,&r).unwrap(),v);}
-        for (_,kind) in COUNTER_ACKS {let v=ClientCounterAck::new(kind,Guid::new(guid),counter,info);prop_assert_eq!(v.encode_body().unwrap(),a.clone());prop_assert_eq!(ClientCounterAck::decode_body(kind,&a).unwrap(),v);}
-        for (_,kind) in SCALAR_ACKS {let v=ClientScalarAck::new(kind,Guid::new(guid),counter,info,F32Bits::from_bits(scalar));prop_assert_eq!(v.encode_body().unwrap(),s.clone());prop_assert_eq!(ClientScalarAck::decode_body(kind,&s).unwrap(),v);}
+        for (_,kind) in COUNTERS {let v=SmsgCounterCommand::new(kind,Guid::new(guid),counter);prop_assert_eq!(v.encode_body().unwrap(),c.clone());prop_assert_eq!(SmsgCounterCommand::decode_body(kind,&c).unwrap(),v);}
+        for (_,kind) in RATES {let v=SmsgRateCommand::new(kind,Guid::new(guid),counter,F32Bits::from_bits(scalar));let mut expected=c.clone();expected.extend(scalar.to_le_bytes());prop_assert_eq!(v.encode_body().unwrap(),expected.clone());prop_assert_eq!(SmsgRateCommand::decode_body(kind,&expected).unwrap(),v);}
+        for (_,kind) in EVENTS {let v=CmsgMovementEvent::new(kind,Guid::new(guid),info);prop_assert_eq!(v.encode_body().unwrap(),m.clone());prop_assert_eq!(CmsgMovementEvent::decode_body(kind,&m).unwrap(),v);}
+        for (_,kind) in UPDATES {let v=SmsgMovementUpdate::new(kind,Guid::new(guid),info);prop_assert_eq!(v.encode_body().unwrap(),m.clone());prop_assert_eq!(SmsgMovementUpdate::decode_body(kind,&m).unwrap(),v);}
+        for (_,kind) in RATE_UPDATES {let v=SmsgRateUpdate::new(kind,Guid::new(guid),info,F32Bits::from_bits(scalar));prop_assert_eq!(v.encode_body().unwrap(),r.clone());prop_assert_eq!(SmsgRateUpdate::decode_body(kind,&r).unwrap(),v);}
+        for (_,kind) in COUNTER_ACKS {let v=CmsgCounterAck::new(kind,Guid::new(guid),counter,info);prop_assert_eq!(v.encode_body().unwrap(),a.clone());prop_assert_eq!(CmsgCounterAck::decode_body(kind,&a).unwrap(),v);}
+        for (_,kind) in SCALAR_ACKS {let v=CmsgScalarAck::new(kind,Guid::new(guid),counter,info,F32Bits::from_bits(scalar));prop_assert_eq!(v.encode_body().unwrap(),s.clone());prop_assert_eq!(CmsgScalarAck::decode_body(kind,&s).unwrap(),v);}
         let mut run=c.clone();run.push(metadata);run.extend(scalar.to_le_bytes());let v=SmsgForceRunSpeedChange::new(Guid::new(guid),counter,metadata,F32Bits::from_bits(scalar));prop_assert_eq!(v.encode_body().unwrap(),run.clone());prop_assert_eq!(SmsgForceRunSpeedChange::decode_body(&run).unwrap(),v);
         let mut control=p;control.push(metadata);let v=SmsgClientControlUpdate::new(Guid::new(guid),metadata);prop_assert_eq!(v.encode_body().unwrap(),control.clone());prop_assert_eq!(SmsgClientControlUpdate::decode_body(&control).unwrap(),v);
         let v=CmsgMoveTimeSkipped::new(Guid::new(guid),counter);prop_assert_eq!(v.encode_body().unwrap(),c.clone());prop_assert_eq!(CmsgMoveTimeSkipped::decode_body(&c).unwrap(),v);
-        let v=MsgMoveTimeSkipped::new(Guid::new(guid),counter);prop_assert_eq!(v.encode_body().unwrap(),c.clone());prop_assert_eq!(MsgMoveTimeSkipped::decode_body(&c).unwrap(),v);
+        let v=SmsgMoveTimeSkipped::new(Guid::new(guid),counter);prop_assert_eq!(v.encode_body().unwrap(),c.clone());prop_assert_eq!(SmsgMoveTimeSkipped::decode_body(&c).unwrap(),v);
         let words = [scalar, counter, u32::from(metadata), !scalar];
         let slots = words.map(F32Bits::from_bits);
         let suffix: Vec<_> = words.into_iter().flat_map(u32::to_le_bytes).collect();
@@ -1223,9 +1223,9 @@ proptest! {
         prop_assert_eq!(value.encode_body().unwrap(), expected.clone());
         prop_assert_eq!(SmsgMoveKnockBack::decode_body(&expected).unwrap(), value);
         let mut expected = m; expected.extend(&suffix);
-        let value = MsgMoveKnockBack::new(Guid::new(guid), info, slots);
+        let value = SmsgMoveKnockBackBroadcast::new(Guid::new(guid), info, slots);
         prop_assert_eq!(value.encode_body().unwrap(), expected.clone());
-        prop_assert_eq!(MsgMoveKnockBack::decode_body(&expected).unwrap(), value);
+        prop_assert_eq!(SmsgMoveKnockBackBroadcast::decode_body(&expected).unwrap(), value);
         let value = CmsgMoveSetRawPosition::new(Vector4::new(slots));
         prop_assert_eq!(value.encode_body().unwrap(), suffix.clone());
         prop_assert_eq!(CmsgMoveSetRawPosition::decode_body(&suffix).unwrap(), value);

@@ -6,16 +6,19 @@
 pub use self::error::{LoginDirection, LoginFrameError};
 use crate::codec::ReadError;
 use crate::codec::reader::Reader;
-use crate::login::messages::challenge_request::{ChallengeError, ChallengeRequest};
-use crate::login::messages::logon_challenge_reply::{LogonChallengeError, LogonChallengeReply};
-use crate::login::messages::logon_proof::{LogonProof, LogonProofReply};
-use crate::login::messages::realm_list::{RealmListError, RealmListReply, RealmListRequest};
-use crate::login::messages::reconnect::{
-    ReconnectChallengeReply, ReconnectProof, ReconnectProofReply,
+use crate::login::messages::challenge_request::{ChallengeError, CmsgChallengeRequest};
+use crate::login::messages::logon_challenge_reply::{LogonChallengeError, SmsgLogonChallengeReply};
+use crate::login::messages::logon_proof::{CmsgLogonProof, SmsgLogonProofReply};
+use crate::login::messages::realm_list::{
+    CmsgRealmListRequest, RealmListError, SmsgRealmListReply,
 };
-use crate::login::messages::survey::SurveyResult;
+use crate::login::messages::reconnect::{
+    CmsgReconnectProof, SmsgReconnectChallengeReply, SmsgReconnectProofReply,
+};
+use crate::login::messages::survey::CmsgSurveyResult;
 use crate::login::messages::transfer::{
-    TransferAccept, TransferCancel, TransferData, TransferError, TransferInitiate, TransferResume,
+    CmsgTransferAccept, CmsgTransferCancel, CmsgTransferResume, SmsgTransferData,
+    SmsgTransferInitiate, TransferError,
 };
 
 mod error;
@@ -54,21 +57,21 @@ pub enum LoginPrefix<T> {
 #[must_use]
 pub enum ClientLoginMessage {
     /// Logon or reconnect challenge request, opcode `0x00` or `0x02`.
-    Challenge(ChallengeRequest),
+    Challenge(CmsgChallengeRequest),
     /// Client logon proof, opcode `0x01`.
-    LogonProof(LogonProof),
+    CmsgLogonProof(CmsgLogonProof),
     /// Client reconnect proof, opcode `0x03`.
-    ReconnectProof(ReconnectProof),
+    CmsgReconnectProof(CmsgReconnectProof),
     /// Client survey report, opcode `0x04`.
-    SurveyResult(SurveyResult),
+    CmsgSurveyResult(CmsgSurveyResult),
     /// Client realm-list request, opcode `0x10`.
-    RealmListRequest(RealmListRequest),
+    CmsgRealmListRequest(CmsgRealmListRequest),
     /// Client transfer acceptance, opcode `0x32`.
-    TransferAccept(TransferAccept),
+    CmsgTransferAccept(CmsgTransferAccept),
     /// Client transfer resume request, opcode `0x33`.
-    TransferResume(TransferResume),
+    CmsgTransferResume(CmsgTransferResume),
     /// Client transfer cancellation, opcode `0x34`.
-    TransferCancel(TransferCancel),
+    CmsgTransferCancel(CmsgTransferCancel),
 }
 
 impl ClientLoginMessage {
@@ -83,23 +86,25 @@ impl ClientLoginMessage {
     pub fn encode_packet(&self) -> Result<Vec<u8>, LoginFrameError> {
         match self {
             Self::Challenge(message) => message.encode_packet().map_err(LoginFrameError::Challenge),
-            Self::LogonProof(message) => {
+            Self::CmsgLogonProof(message) => {
                 message.encode_packet().map_err(LoginFrameError::LogonProof)
             }
-            Self::ReconnectProof(message) => {
+            Self::CmsgReconnectProof(message) => {
                 message.encode_packet().map_err(LoginFrameError::Reconnect)
             }
-            Self::SurveyResult(message) => message.encode_packet().map_err(LoginFrameError::Survey),
-            Self::RealmListRequest(message) => {
+            Self::CmsgSurveyResult(message) => {
+                message.encode_packet().map_err(LoginFrameError::Survey)
+            }
+            Self::CmsgRealmListRequest(message) => {
                 message.encode_packet().map_err(LoginFrameError::Realm)
             }
-            Self::TransferAccept(message) => {
+            Self::CmsgTransferAccept(message) => {
                 message.encode_packet().map_err(LoginFrameError::Transfer)
             }
-            Self::TransferResume(message) => {
+            Self::CmsgTransferResume(message) => {
                 message.encode_packet().map_err(LoginFrameError::Transfer)
             }
-            Self::TransferCancel(message) => {
+            Self::CmsgTransferCancel(message) => {
                 message.encode_packet().map_err(LoginFrameError::Transfer)
             }
         }
@@ -110,13 +115,13 @@ impl ClientLoginMessage {
     pub const fn encoded_packet_len(&self) -> usize {
         match self {
             Self::Challenge(message) => message.encoded_packet_len(),
-            Self::LogonProof(message) => message.encoded_packet_len(),
-            Self::ReconnectProof(message) => message.encoded_packet_len(),
-            Self::SurveyResult(message) => message.encoded_packet_len(),
-            Self::RealmListRequest(message) => message.encoded_packet_len(),
-            Self::TransferAccept(message) => message.encoded_packet_len(),
-            Self::TransferResume(message) => message.encoded_packet_len(),
-            Self::TransferCancel(message) => message.encoded_packet_len(),
+            Self::CmsgLogonProof(message) => message.encoded_packet_len(),
+            Self::CmsgReconnectProof(message) => message.encoded_packet_len(),
+            Self::CmsgSurveyResult(message) => message.encoded_packet_len(),
+            Self::CmsgRealmListRequest(message) => message.encoded_packet_len(),
+            Self::CmsgTransferAccept(message) => message.encoded_packet_len(),
+            Self::CmsgTransferResume(message) => message.encoded_packet_len(),
+            Self::CmsgTransferCancel(message) => message.encoded_packet_len(),
         }
     }
 }
@@ -126,19 +131,19 @@ impl ClientLoginMessage {
 #[must_use]
 pub enum ServerLoginMessage {
     /// Server logon challenge reply, opcode `0x00`.
-    LogonChallenge(LogonChallengeReply),
+    LogonChallenge(SmsgLogonChallengeReply),
     /// Server logon proof result, opcode `0x01`.
-    LogonProof(LogonProofReply),
+    SmsgLogonProof(SmsgLogonProofReply),
     /// Server reconnect challenge reply, opcode `0x02`.
-    ReconnectChallenge(ReconnectChallengeReply),
+    ReconnectChallenge(SmsgReconnectChallengeReply),
     /// Server reconnect proof result, opcode `0x03`.
-    ReconnectProof(ReconnectProofReply),
+    SmsgReconnectProof(SmsgReconnectProofReply),
     /// Server realm-list reply, opcode `0x10`.
-    RealmList(RealmListReply),
+    RealmList(SmsgRealmListReply),
     /// Server transfer initiation, opcode `0x30`.
-    TransferInitiate(TransferInitiate),
+    SmsgTransferInitiate(SmsgTransferInitiate),
     /// Server transfer-data chunk, opcode `0x31`.
-    TransferData(TransferData),
+    SmsgTransferData(SmsgTransferData),
 }
 
 impl ServerLoginMessage {
@@ -155,20 +160,20 @@ impl ServerLoginMessage {
             Self::LogonChallenge(message) => message
                 .encode_packet()
                 .map_err(LoginFrameError::LogonChallenge),
-            Self::LogonProof(message) => {
+            Self::SmsgLogonProof(message) => {
                 message.encode_packet().map_err(LoginFrameError::LogonProof)
             }
             Self::ReconnectChallenge(message) => {
                 message.encode_packet().map_err(LoginFrameError::Reconnect)
             }
-            Self::ReconnectProof(message) => {
+            Self::SmsgReconnectProof(message) => {
                 message.encode_packet().map_err(LoginFrameError::Reconnect)
             }
             Self::RealmList(message) => message.encode_packet().map_err(LoginFrameError::Realm),
-            Self::TransferInitiate(message) => {
+            Self::SmsgTransferInitiate(message) => {
                 message.encode_packet().map_err(LoginFrameError::Transfer)
             }
-            Self::TransferData(message) => {
+            Self::SmsgTransferData(message) => {
                 message.encode_packet().map_err(LoginFrameError::Transfer)
             }
         }
@@ -179,12 +184,12 @@ impl ServerLoginMessage {
     pub const fn encoded_packet_len(&self) -> usize {
         match self {
             Self::LogonChallenge(message) => message.encoded_packet_len(),
-            Self::LogonProof(message) => message.encoded_packet_len(),
+            Self::SmsgLogonProof(message) => message.encoded_packet_len(),
             Self::ReconnectChallenge(message) => message.encoded_packet_len(),
-            Self::ReconnectProof(message) => message.encoded_packet_len(),
+            Self::SmsgReconnectProof(message) => message.encoded_packet_len(),
             Self::RealmList(message) => message.encoded_packet_len(),
-            Self::TransferInitiate(message) => message.encoded_packet_len(),
-            Self::TransferData(message) => message.encoded_packet_len(),
+            Self::SmsgTransferInitiate(message) => message.encoded_packet_len(),
+            Self::SmsgTransferData(message) => message.encoded_packet_len(),
         }
     }
 }
@@ -208,28 +213,30 @@ pub fn decode_client_prefix(
             let packet = bounded_packet(input, length)?;
             let message = match kind {
                 ClientKind::Challenge => ClientLoginMessage::Challenge(
-                    ChallengeRequest::decode_packet(packet).map_err(LoginFrameError::Challenge)?,
+                    CmsgChallengeRequest::decode_packet(packet)
+                        .map_err(LoginFrameError::Challenge)?,
                 ),
-                ClientKind::LogonProof => ClientLoginMessage::LogonProof(
-                    LogonProof::decode_packet(packet).map_err(LoginFrameError::LogonProof)?,
+                ClientKind::LogonProof => ClientLoginMessage::CmsgLogonProof(
+                    CmsgLogonProof::decode_packet(packet).map_err(LoginFrameError::LogonProof)?,
                 ),
-                ClientKind::ReconnectProof => ClientLoginMessage::ReconnectProof(
-                    ReconnectProof::decode_packet(packet).map_err(LoginFrameError::Reconnect)?,
+                ClientKind::ReconnectProof => ClientLoginMessage::CmsgReconnectProof(
+                    CmsgReconnectProof::decode_packet(packet)
+                        .map_err(LoginFrameError::Reconnect)?,
                 ),
-                ClientKind::SurveyResult => ClientLoginMessage::SurveyResult(
-                    SurveyResult::decode_packet(packet).map_err(LoginFrameError::Survey)?,
+                ClientKind::SurveyResult => ClientLoginMessage::CmsgSurveyResult(
+                    CmsgSurveyResult::decode_packet(packet).map_err(LoginFrameError::Survey)?,
                 ),
-                ClientKind::RealmListRequest => ClientLoginMessage::RealmListRequest(
-                    RealmListRequest::decode_packet(packet).map_err(LoginFrameError::Realm)?,
+                ClientKind::RealmListRequest => ClientLoginMessage::CmsgRealmListRequest(
+                    CmsgRealmListRequest::decode_packet(packet).map_err(LoginFrameError::Realm)?,
                 ),
-                ClientKind::TransferAccept => ClientLoginMessage::TransferAccept(
-                    TransferAccept::decode_packet(packet).map_err(LoginFrameError::Transfer)?,
+                ClientKind::TransferAccept => ClientLoginMessage::CmsgTransferAccept(
+                    CmsgTransferAccept::decode_packet(packet).map_err(LoginFrameError::Transfer)?,
                 ),
-                ClientKind::TransferResume => ClientLoginMessage::TransferResume(
-                    TransferResume::decode_packet(packet).map_err(LoginFrameError::Transfer)?,
+                ClientKind::TransferResume => ClientLoginMessage::CmsgTransferResume(
+                    CmsgTransferResume::decode_packet(packet).map_err(LoginFrameError::Transfer)?,
                 ),
-                ClientKind::TransferCancel => ClientLoginMessage::TransferCancel(
-                    TransferCancel::decode_packet(packet).map_err(LoginFrameError::Transfer)?,
+                ClientKind::TransferCancel => ClientLoginMessage::CmsgTransferCancel(
+                    CmsgTransferCancel::decode_packet(packet).map_err(LoginFrameError::Transfer)?,
                 ),
             };
             Ok(LoginPrefix::Complete {
@@ -259,28 +266,30 @@ pub fn decode_server_prefix(
             let packet = bounded_packet(input, length)?;
             let message = match kind {
                 ServerKind::LogonChallenge => ServerLoginMessage::LogonChallenge(
-                    LogonChallengeReply::decode_packet(packet)
+                    SmsgLogonChallengeReply::decode_packet(packet)
                         .map_err(LoginFrameError::LogonChallenge)?,
                 ),
-                ServerKind::LogonProof => ServerLoginMessage::LogonProof(
-                    LogonProofReply::decode_packet(packet).map_err(LoginFrameError::LogonProof)?,
+                ServerKind::LogonProof => ServerLoginMessage::SmsgLogonProof(
+                    SmsgLogonProofReply::decode_packet(packet)
+                        .map_err(LoginFrameError::LogonProof)?,
                 ),
                 ServerKind::ReconnectChallenge => ServerLoginMessage::ReconnectChallenge(
-                    ReconnectChallengeReply::decode_packet(packet)
+                    SmsgReconnectChallengeReply::decode_packet(packet)
                         .map_err(LoginFrameError::Reconnect)?,
                 ),
-                ServerKind::ReconnectProof => ServerLoginMessage::ReconnectProof(
-                    ReconnectProofReply::decode_packet(packet)
+                ServerKind::ReconnectProof => ServerLoginMessage::SmsgReconnectProof(
+                    SmsgReconnectProofReply::decode_packet(packet)
                         .map_err(LoginFrameError::Reconnect)?,
                 ),
                 ServerKind::RealmList => ServerLoginMessage::RealmList(
-                    RealmListReply::decode_packet(packet).map_err(LoginFrameError::Realm)?,
+                    SmsgRealmListReply::decode_packet(packet).map_err(LoginFrameError::Realm)?,
                 ),
-                ServerKind::TransferInitiate => ServerLoginMessage::TransferInitiate(
-                    TransferInitiate::decode_packet(packet).map_err(LoginFrameError::Transfer)?,
+                ServerKind::TransferInitiate => ServerLoginMessage::SmsgTransferInitiate(
+                    SmsgTransferInitiate::decode_packet(packet)
+                        .map_err(LoginFrameError::Transfer)?,
                 ),
-                ServerKind::TransferData => ServerLoginMessage::TransferData(
-                    TransferData::decode_packet(packet).map_err(LoginFrameError::Transfer)?,
+                ServerKind::TransferData => ServerLoginMessage::SmsgTransferData(
+                    SmsgTransferData::decode_packet(packet).map_err(LoginFrameError::Transfer)?,
                 ),
             };
             Ok(LoginPrefix::Complete {
@@ -831,7 +840,7 @@ fn inspect_realm_list_reply(
         .ok_or(LoginFrameError::LengthOverflow {
             field: "realm-list record region",
         })?;
-    RealmListReply::validate_count_feasibility(count, record_bytes)
+    SmsgRealmListReply::validate_count_feasibility(count, record_bytes)
         .map_err(LoginFrameError::Realm)?;
     Ok(finish_at(input, ServerKind::RealmList, length))
 }

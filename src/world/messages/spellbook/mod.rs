@@ -2,7 +2,7 @@
 
 pub use self::error::SpellbookError;
 pub use self::initial_spells::{
-    CooldownSpell, InitialSpell, SmsgInitialSpells, SmsgInitialSpellsFields,
+    CooldownSpell, InitialSpell, InitialSpellsFields, SmsgInitialSpells,
 };
 
 mod error;

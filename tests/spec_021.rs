@@ -7,8 +7,9 @@ use wrath_protocol::world::framing::{
     PreparedClientFrame, PreparedServerFrame, decode_client_frame, decode_server_frame,
 };
 use wrath_protocol::world::messages::monster_movement::{
-    CmsgMoveSplineDone, MonsterMove, MonsterMoveMode, MonsterMoveTransport, MonsterMovementError,
-    SmsgFlightSplineSync, SplineRate, SplineRateKind, SplineState, SplineStateKind,
+    CmsgMoveSplineDone, MonsterMoveMode, MonsterMovementError, SmsgFlightSplineSync,
+    SmsgMonsterMove, SmsgMonsterMoveTransport, SplineRate, SplineRateKind, SplineState,
+    SplineStateKind,
 };
 use wrath_protocol::world::movement::info::{
     ExtraMovementFlags, JumpMovement, MovementFlags, MovementInfo, MovementInfoFields,
@@ -77,8 +78,8 @@ fn nodes() -> (Vector3, Vector3) {
         vector([0xC080_0000, 0x40B0_0000, 0xC0C8_0000]),
     )
 }
-fn common(mode: MonsterMoveMode) -> MonsterMove {
-    MonsterMove::new(Guid::new(0), 0x5a, start(), 0x1122_3344, mode)
+fn common(mode: MonsterMoveMode) -> SmsgMonsterMove {
+    SmsgMonsterMove::new(Guid::new(0), 0x5a, start(), 0x1122_3344, mode)
 }
 #[expect(
     clippy::unwrap_used,
@@ -88,12 +89,12 @@ fn monster_boundaries(bytes: &[u8], transport: bool) {
     for end in 0..bytes.len() {
         if transport {
             assert!(
-                MonsterMoveTransport::decode_body(bytes.get(..end).unwrap()).is_err(),
+                SmsgMonsterMoveTransport::decode_body(bytes.get(..end).unwrap()).is_err(),
                 "02AE prefix {end}"
             );
         } else {
             assert!(
-                MonsterMove::decode_body(bytes.get(..end).unwrap()).is_err(),
+                SmsgMonsterMove::decode_body(bytes.get(..end).unwrap()).is_err(),
                 "00DD prefix {end}"
             );
         }
@@ -101,9 +102,9 @@ fn monster_boundaries(bytes: &[u8], transport: bool) {
     let mut tail = bytes.to_vec();
     tail.push(0xee);
     let result = if transport {
-        MonsterMoveTransport::decode_body(&tail).map(|_| ())
+        SmsgMonsterMoveTransport::decode_body(&tail).map(|_| ())
     } else {
-        MonsterMove::decode_body(&tail).map(|_| ())
+        SmsgMonsterMove::decode_body(&tail).map(|_| ())
     };
     assert!(
         matches!(result,Err(MonsterMovementError::Read(ReadError::TrailingBytes { offset, remaining:1 })) if offset==bytes.len())
@@ -112,7 +113,7 @@ fn monster_boundaries(bytes: &[u8], transport: bool) {
 
 #[test]
 fn stop_ends_at_selector_transport_signed_seat_and_missing_moving_tail_regression() {
-    let stop = MonsterMove::new(
+    let stop = SmsgMonsterMove::new(
         Guid::new(0),
         0x5a,
         vector([0x3f80_0000, 0x4000_0000, 0x4040_0000]),
@@ -120,13 +121,16 @@ fn stop_ends_at_selector_transport_signed_seat_and_missing_moving_tail_regressio
         MonsterMoveMode::Stop,
     );
     let bytes = hex(include_str!("fixtures/spec_021/stop.hex"));
-    assert_eq!(MonsterMove::decode_body(&bytes).unwrap(), stop);
+    assert_eq!(SmsgMonsterMove::decode_body(&bytes).unwrap(), stop);
     assert_eq!(stop.encode_body().unwrap(), bytes);
     assert_eq!(stop.encoded_body_len().unwrap(), 19);
     monster_boundaries(&bytes, false);
-    let transport = MonsterMoveTransport::new(stop, Guid::new(0), -2);
+    let transport = SmsgMonsterMoveTransport::new(stop, Guid::new(0), -2);
     let t = hex(include_str!("fixtures/spec_021/transport-stop.hex"));
-    assert_eq!(MonsterMoveTransport::decode_body(&t).unwrap(), transport);
+    assert_eq!(
+        SmsgMonsterMoveTransport::decode_body(&t).unwrap(),
+        transport
+    );
     assert_eq!(transport.encode_body().unwrap(), t);
     assert_eq!(transport.seat(), -2);
     assert_eq!(transport.encoded_body_len().unwrap(), 21);
@@ -134,21 +138,21 @@ fn stop_ends_at_selector_transport_signed_seat_and_missing_moving_tail_regressio
     for selector in [0, 2, 3, 4] {
         let mut missing = bytes.clone();
         missing[18] = selector;
-        assert!(MonsterMove::decode_body(&missing).is_err());
+        assert!(SmsgMonsterMove::decode_body(&missing).is_err());
         let mut missing = t.clone();
         missing[20] = selector;
-        assert!(MonsterMoveTransport::decode_body(&missing).is_err());
+        assert!(SmsgMonsterMoveTransport::decode_body(&missing).is_err());
     }
     for selector in 5..=255 {
         let mut invalid = bytes.clone();
         invalid[18] = selector;
         assert!(
-            matches!(MonsterMove::decode_body(&invalid),Err(MonsterMovementError::Selector {selector:s}) if s==selector)
+            matches!(SmsgMonsterMove::decode_body(&invalid),Err(MonsterMovementError::Selector {selector:s}) if s==selector)
         );
         let mut invalid_transport = t.clone();
         invalid_transport[20] = selector;
         assert!(
-            matches!(MonsterMoveTransport::decode_body(&invalid_transport),Err(MonsterMovementError::Selector {selector:s}) if s==selector)
+            matches!(SmsgMonsterMoveTransport::decode_body(&invalid_transport),Err(MonsterMovementError::Selector {selector:s}) if s==selector)
         );
     }
 }
@@ -194,7 +198,7 @@ fn independent_known_bug_literals_have_separate_write_expectations() {
         let built = common(MonsterMoveMode::Normal(movement));
         let bytes = hex(text);
         assert_eq!(
-            MonsterMove::decode_body(&bytes).unwrap(),
+            SmsgMonsterMove::decode_body(&bytes).unwrap(),
             built,
             "{id} READ"
         );
@@ -217,7 +221,7 @@ fn independent_known_bug_literals_have_separate_write_expectations() {
     .unwrap();
     let built = common(MonsterMoveMode::Normal(movement));
     let bytes = hex(include_str!("fixtures/spec_021/full.hex"));
-    assert_eq!(MonsterMove::decode_body(&bytes).unwrap(), built);
+    assert_eq!(SmsgMonsterMove::decode_body(&bytes).unwrap(), built);
     assert_eq!(built.encode_body().unwrap(), bytes);
     assert_eq!(built.encoded_body_len().unwrap(), 55);
     monster_boundaries(&bytes, false);
@@ -236,7 +240,7 @@ fn both_zero_count_modes_keep_mandatory_vector_and_count_one_boundaries() {
         ),
     ] {
         let bytes = hex(text);
-        let decoded = MonsterMove::decode_body(&bytes).unwrap();
+        let decoded = SmsgMonsterMove::decode_body(&bytes).unwrap();
         let MonsterMoveMode::Normal(movement) = decoded.mode() else {
             panic!("normal fixture");
         };
@@ -250,7 +254,7 @@ fn both_zero_count_modes_keep_mandatory_vector_and_count_one_boundaries() {
         } else {
             SplinePath::packed_zero(zero)
         };
-        let built = MonsterMove::new(
+        let built = SmsgMonsterMove::new(
             Guid::new(0),
             0x5a,
             vector([0x3f80_0000, 0x4000_0000, 0x4040_0000]),
@@ -271,9 +275,9 @@ fn both_zero_count_modes_keep_mandatory_vector_and_count_one_boundaries() {
         monster_boundaries(&bytes, false);
         let mut transported_bytes = bytes.clone();
         transported_bytes.splice(1..1, [0, 0xfe]);
-        let transported = MonsterMoveTransport::new(built, Guid::new(0), -2);
+        let transported = SmsgMonsterMoveTransport::new(built, Guid::new(0), -2);
         assert_eq!(
-            MonsterMoveTransport::decode_body(&transported_bytes).unwrap(),
+            SmsgMonsterMoveTransport::decode_body(&transported_bytes).unwrap(),
             transported
         );
         assert_eq!(transported.encode_body().unwrap(), transported_bytes);
@@ -292,7 +296,7 @@ fn both_zero_count_modes_keep_mandatory_vector_and_count_one_boundaries() {
             } else {
                 SplinePath::packed(zero, vec![]).unwrap()
             };
-            let built = MonsterMove::new(
+            let built = SmsgMonsterMove::new(
                 Guid::new(0),
                 0x5a,
                 vector([0x3f80_0000, 0x4000_0000, 0x4040_0000]),
@@ -301,7 +305,7 @@ fn both_zero_count_modes_keep_mandatory_vector_and_count_one_boundaries() {
                     MovingSpline::try_new(flags, None, 0x0102_0304, None, path).unwrap(),
                 ),
             );
-            assert_eq!(MonsterMove::decode_body(&one).unwrap(), built);
+            assert_eq!(SmsgMonsterMove::decode_body(&one).unwrap(), built);
             assert_eq!(built.encode_body().unwrap(), one);
             assert_eq!(built.encoded_body_len().unwrap(), 43);
             monster_boundaries(&one, false);
@@ -322,7 +326,7 @@ fn cyclic_fake_point_orders_have_independent_read_and_write_expectations() {
         ),
     ] {
         let bytes = hex(text);
-        let decoded = MonsterMove::decode_body(&bytes).unwrap();
+        let decoded = SmsgMonsterMove::decode_body(&bytes).unwrap();
         let MonsterMoveMode::Normal(movement) = decoded.mode() else {
             panic!("normal fixture");
         };
@@ -339,7 +343,7 @@ fn cyclic_fake_point_orders_have_independent_read_and_write_expectations() {
         } else {
             SplinePath::full(a, vec![b, vector([0, 0, 0])]).unwrap()
         };
-        let built = MonsterMove::new(
+        let built = SmsgMonsterMove::new(
             Guid::new(0),
             0x5a,
             vector([0x3f80_0000, 0x4000_0000, 0x4040_0000]),
@@ -430,7 +434,7 @@ fn facing_animation_parabolic_smooth_bits_and_transport_complete_branch_matrix()
                 }
                 expected.extend(hex(if smooth==0 { "03 00 00 00 00 00 60 41 00 00 70 41 00 00 80 41 ff 37 00 80 ff 03 e0 7f" }
                     else { "02 00 00 00 00 00 a0 3f 00 00 20 c0 00 00 70 40 00 00 80 c0 00 00 b0 40 00 00 c8 c0" }));
-                let built = MonsterMove::new(
+                let built = SmsgMonsterMove::new(
                     Guid::new(0x8800_0000_0000_0011),
                     0x5a,
                     start(),
@@ -438,7 +442,7 @@ fn facing_animation_parabolic_smooth_bits_and_transport_complete_branch_matrix()
                     mode,
                 );
                 assert_eq!(
-                    MonsterMove::decode_body(&expected).unwrap(),
+                    SmsgMonsterMove::decode_body(&expected).unwrap(),
                     built,
                     "{flags:08x}/{facing} READ"
                 );
@@ -452,8 +456,11 @@ fn facing_animation_parabolic_smooth_bits_and_transport_complete_branch_matrix()
                 let mut t = expected.clone();
                 t.splice(3..3, hex("42 22 77 80"));
                 let transported =
-                    MonsterMoveTransport::new(built, Guid::new(0x0077_0000_0000_2200), i8::MIN);
-                assert_eq!(MonsterMoveTransport::decode_body(&t).unwrap(), transported);
+                    SmsgMonsterMoveTransport::new(built, Guid::new(0x0077_0000_0000_2200), i8::MIN);
+                assert_eq!(
+                    SmsgMonsterMoveTransport::decode_body(&t).unwrap(),
+                    transported
+                );
                 assert_eq!(transported.encode_body().unwrap(), t);
                 assert_eq!(transported.encoded_body_len().unwrap(), t.len());
                 assert_eq!(transported.seat(), i8::MIN);
@@ -548,7 +555,7 @@ fn constructor_couplings_and_host_width_count_errors_before_allocation_regressio
         .is_err()
     );
     assert!(
-        MonsterMove::decode_body(&hex(include_str!(
+        SmsgMonsterMove::decode_body(&hex(include_str!(
             "fixtures/spec_021/unresolved/catmull-zero-count-no-nodes.hex"
         )))
         .is_err()
@@ -564,7 +571,7 @@ fn constructor_couplings_and_host_width_count_errors_before_allocation_regressio
                 .ok()
                 .and_then(|rest| rest.checked_mul(if flags == 0 { 4 } else { 12 }))
                 .and_then(|rest_bytes| rest_bytes.checked_add(16));
-            let result = MonsterMove::decode_body(&bytes);
+            let result = SmsgMonsterMove::decode_body(&bytes);
             match path_len {
                 Some(length) => assert!(
                     matches!(
@@ -675,12 +682,12 @@ fn root_is_packed_pitch_native_admitted_and_sync_float_precedes_guid() {
     assert!(SmsgFlightSplineSync::decode_body(&bytes).is_err());
     server_frame(SmsgFlightSplineSync::OPCODE, &sync.encode_body().unwrap());
     server_frame(
-        MonsterMove::OPCODE,
+        SmsgMonsterMove::OPCODE,
         &common(MonsterMoveMode::Stop).encode_body().unwrap(),
     );
     server_frame(
-        MonsterMoveTransport::OPCODE,
-        &MonsterMoveTransport::new(common(MonsterMoveMode::Stop), Guid::new(0), -1)
+        SmsgMonsterMoveTransport::OPCODE,
+        &SmsgMonsterMoveTransport::new(common(MonsterMoveMode::Stop), Guid::new(0), -1)
             .encode_body()
             .unwrap(),
     );
@@ -774,8 +781,8 @@ fn nonminimal_guid_masks_canonicalize_without_dropping_meaning() {
         assert_eq!(value.rate().bits(), 0x8000_0000);
     }
     for byte in [0, 1, 0x80, 0xff] {
-        let value = MonsterMoveTransport::new(
-            MonsterMove::new(
+        let value = SmsgMonsterMoveTransport::new(
+            SmsgMonsterMove::new(
                 Guid::new(u64::MAX),
                 byte,
                 start(),
@@ -787,7 +794,10 @@ fn nonminimal_guid_masks_canonicalize_without_dropping_meaning() {
         );
         let bytes = value.encode_body().unwrap();
         assert_eq!(bytes.len(), 37);
-        assert_eq!(MonsterMoveTransport::decode_body(&bytes).unwrap(), value);
+        assert_eq!(
+            SmsgMonsterMoveTransport::decode_body(&bytes).unwrap(),
+            value
+        );
     }
 }
 
@@ -813,8 +823,8 @@ proptest! {
     }
     #[test]
     fn arbitrary_input_all_decoder_surfaces(bytes in collection::vec(proptest::num::u8::ANY,0..600)) {
-        if let Ok(value)=MonsterMove::decode_body(&bytes) { prop_assert_eq!(value.encode_body().unwrap().len(),value.encoded_body_len().unwrap()); }
-        if let Ok(value)=MonsterMoveTransport::decode_body(&bytes) { prop_assert_eq!(value.encode_body().unwrap().len(),value.encoded_body_len().unwrap()); }
+        if let Ok(value)=SmsgMonsterMove::decode_body(&bytes) { prop_assert_eq!(value.encode_body().unwrap().len(),value.encoded_body_len().unwrap()); }
+        if let Ok(value)=SmsgMonsterMoveTransport::decode_body(&bytes) { prop_assert_eq!(value.encode_body().unwrap().len(),value.encoded_body_len().unwrap()); }
         if let Ok(value)=CmsgMoveSplineDone::decode_body(&bytes) { prop_assert_eq!(value.encode_body().unwrap().len(),value.encoded_body_len().unwrap()); }
         if let Ok(value)=SmsgFlightSplineSync::decode_body(&bytes) { prop_assert_eq!(value.encode_body().unwrap().len(),value.encoded_body_len().unwrap()); }
         for (_,kind) in RATES { if let Ok(value)=SplineRate::decode_body(kind,&bytes) { prop_assert_eq!(value.encode_body().unwrap().len(),value.encoded_body_len().unwrap()); } }
@@ -827,10 +837,10 @@ proptest! {
         let path=if full { SplinePath::full(first,words.iter().map(|w|vector([*w,w.rotate_left(7),w.rotate_right(9)])).collect()).unwrap() }
         else { SplinePath::packed(first,words.iter().copied().map(PackedOffset::from_bits).collect()).unwrap() };
         let movement=MovingSpline::try_new(flags,(flags&0x0020_0000!=0).then_some(SplineAnimation{id:0xfe,start_time_bits:u32::MAX}),u32::MAX,(flags&0x800!=0).then_some(SplineParabolic{acceleration:F32Bits::from_bits(xyz[0]),start_time_bits:0x8000_0000}),path).unwrap();
-        let value=MonsterMoveTransport::new(MonsterMove::new(Guid::new(guid),0xfe,first,0x1122_3344,MonsterMoveMode::FacingTarget{target:Guid::new(!guid),movement}),Guid::new(!guid),seat);
+        let value=SmsgMonsterMoveTransport::new(SmsgMonsterMove::new(Guid::new(guid),0xfe,first,0x1122_3344,MonsterMoveMode::FacingTarget{target:Guid::new(!guid),movement}),Guid::new(!guid),seat);
         let bytes=value.encode_body().unwrap();
         prop_assert_eq!(bytes.len(),value.encoded_body_len().unwrap());
-        prop_assert_eq!(MonsterMoveTransport::decode_body(&bytes).unwrap(),value);
+        prop_assert_eq!(SmsgMonsterMoveTransport::decode_body(&bytes).unwrap(),value);
         for word in words { let value=PackedOffset::from_bits(word); prop_assert_eq!(PackedOffset::from_quantized(value.quantized_components()).unwrap(),value); }
     }
 }

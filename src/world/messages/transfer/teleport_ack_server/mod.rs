@@ -11,12 +11,12 @@ use crate::world::movement::info::MovementInfo;
 /// Canonical35..101 bytes; counter precedes every nested movement field.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgMoveTeleportAckServer {
+pub struct SmsgMoveTeleportAck {
     guid: Guid,
     counter: u32,
     info: MovementInfo,
 }
-impl MsgMoveTeleportAckServer {
+impl SmsgMoveTeleportAck {
     /// Server opcode.
     pub const OPCODE: u16 = 0x00C7;
     /// Moves validated nested movement and independent raw metadata.

@@ -217,7 +217,7 @@ impl fmt::Debug for SecurityProof {
 /// Validated client-to-server logon proof packet, including opcode `0x01`.
 #[derive(Clone, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct LogonProof {
+pub struct CmsgLogonProof {
     client_public_key: [u8; 32],
     client_proof: [u8; 20],
     integrity_hash: [u8; 20],
@@ -227,7 +227,7 @@ pub struct LogonProof {
     encoded_packet_len: usize,
 }
 
-impl LogonProof {
+impl CmsgLogonProof {
     /// Constructs a proof packet and derives checked count and encoded length.
     ///
     /// This validates wire representation only; it does not verify SRP,
@@ -338,10 +338,10 @@ impl LogonProof {
     }
 }
 
-impl fmt::Debug for LogonProof {
+impl fmt::Debug for CmsgLogonProof {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
-            .debug_struct("LogonProof")
+            .debug_struct("CmsgLogonProof")
             .field("client_public_key", &"[REDACTED]")
             .field("client_proof", &"[REDACTED]")
             .field("integrity_hash", &"[REDACTED]")
@@ -444,7 +444,7 @@ impl TryFrom<LoginResult> for LoginProofFailure {
 /// Server-to-client logon proof result with result-specific native tail.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub enum LogonProofReply {
+pub enum SmsgLogonProofReply {
     /// Successful result with server proof and raw metadata.
     Success(LogonProofSuccess),
     /// Special result `0x04`, followed by raw flags.
@@ -456,7 +456,7 @@ pub enum LogonProofReply {
     Failure(LoginProofFailure),
 }
 
-impl LogonProofReply {
+impl SmsgLogonProofReply {
     /// Returns result selector without interpreting unknown values.
     pub const fn result(&self) -> LoginResult {
         match self {

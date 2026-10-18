@@ -115,11 +115,11 @@ impl CmsgMoveTimeSkipped {
 /// Packed mover GUID then raw u32 duration, not a client02CE opcode alias.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgMoveTimeSkipped {
+pub struct SmsgMoveTimeSkipped {
     guid: Guid,
     duration: u32,
 }
-impl MsgMoveTimeSkipped {
+impl SmsgMoveTimeSkipped {
     /// Server-originated opcode.
     pub const OPCODE: u16 = 0x0319;
     /// Constructs independent raw metadata.

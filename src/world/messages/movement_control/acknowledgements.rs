@@ -13,13 +13,13 @@ use crate::world::movement::info::MovementInfo;
 /// a float tail. Counter matching and movement eligibility are caller policy.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct ClientCounterAck {
+pub struct CmsgCounterAck {
     kind: ClientCounterAckKind,
     guid: Guid,
     counter: u32,
     info: MovementInfo,
 }
-impl ClientCounterAck {
+impl CmsgCounterAck {
     /// Constructs from independent raw metadata and validated movement.
     pub const fn new(
         kind: ClientCounterAckKind,
@@ -92,14 +92,14 @@ impl ClientCounterAck {
 /// Pitch ACK045D has a dedicated type with the same reviewed wire shape.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct ClientScalarAck {
+pub struct CmsgScalarAck {
     kind: ClientScalarAckKind,
     guid: Guid,
     counter: u32,
     info: MovementInfo,
     parameter: F32Bits,
 }
-impl ClientScalarAck {
+impl CmsgScalarAck {
     /// Constructs from validated movement and lossless independent scalar words.
     pub const fn new(
         kind: ClientScalarAckKind,

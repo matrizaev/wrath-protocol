@@ -7,11 +7,11 @@ use crate::codec::writer::Writer;
 /// Client request to resume transfer at a raw u64 byte offset.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct TransferResume {
+pub struct CmsgTransferResume {
     offset: u64,
 }
 
-impl TransferResume {
+impl CmsgTransferResume {
     /// Constructs a resume request without applying file-transfer policy.
     pub const fn new(offset: u64) -> Self {
         Self { offset }

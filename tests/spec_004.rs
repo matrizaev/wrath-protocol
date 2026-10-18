@@ -6,7 +6,7 @@ use proptest::{prop_assert_eq, proptest};
 use wrath_protocol::codec::ReadError;
 use wrath_protocol::login::messages::logon_proof::TelemetryKey;
 use wrath_protocol::login::messages::reconnect::{
-    ReconnectChallengeReply, ReconnectError, ReconnectProof, ReconnectProofReply,
+    CmsgReconnectProof, ReconnectError, SmsgReconnectChallengeReply, SmsgReconnectProofReply,
 };
 use wrath_protocol::login::messages::{LoginFailure, LoginResult};
 
@@ -41,8 +41,8 @@ fn telemetry_keys() -> Vec<TelemetryKey> {
     ]
 }
 
-fn proof_with_keys(keys: Vec<TelemetryKey>) -> Result<ReconnectProof, ReconnectError> {
-    ReconnectProof::try_new(sequence(0x10), sequence(0x20), sequence(0x40), keys)
+fn proof_with_keys(keys: Vec<TelemetryKey>) -> Result<CmsgReconnectProof, ReconnectError> {
+    CmsgReconnectProof::try_new(sequence(0x10), sequence(0x20), sequence(0x40), keys)
 }
 
 fn assert_every_prefix_fails<T>(
@@ -63,22 +63,22 @@ fn assert_every_prefix_fails<T>(
 fn reconnect_challenge_success_matches_literal_and_all_prefixes()
 -> Result<(), Box<dyn std::error::Error>> {
     let bytes = fixture(include_str!("fixtures/spec_004/challenge-success.hex"))?;
-    let expected = ReconnectChallengeReply::Success {
+    let expected = SmsgReconnectChallengeReply::Success {
         challenge: sequence(0x10),
         checksum_salt: sequence(0x30),
     };
-    let decoded = ReconnectChallengeReply::decode_packet(&bytes)?;
+    let decoded = SmsgReconnectChallengeReply::decode_packet(&bytes)?;
     assert_eq!(decoded, expected);
     assert_eq!(decoded.result(), LoginResult::SUCCESS);
     assert_eq!(decoded.opcode(), 0x02);
     assert_eq!(decoded.encoded_packet_len(), 34);
     assert_eq!(expected.encode_packet()?, bytes);
-    assert_every_prefix_fails(&bytes, ReconnectChallengeReply::decode_packet);
+    assert_every_prefix_fails(&bytes, SmsgReconnectChallengeReply::decode_packet);
 
     let mut trailing = bytes;
     trailing.push(0);
     assert!(matches!(
-        ReconnectChallengeReply::decode_packet(&trailing),
+        SmsgReconnectChallengeReply::decode_packet(&trailing),
         Err(ReconnectError::Read(ReadError::TrailingBytes {
             offset: 34,
             remaining: 1,
@@ -112,18 +112,18 @@ fn reconnect_challenge_failures_preserve_all_raw_nonzero_results()
         let bytes = fixture(text)?;
         let result = u8::from_str_radix(label, 16)?;
         let expected =
-            ReconnectChallengeReply::Failure(LoginFailure::try_from(LoginResult::new(result))?);
-        let decoded = ReconnectChallengeReply::decode_packet(&bytes)?;
+            SmsgReconnectChallengeReply::Failure(LoginFailure::try_from(LoginResult::new(result))?);
+        let decoded = SmsgReconnectChallengeReply::decode_packet(&bytes)?;
         assert_eq!(decoded, expected, "result {label}");
         assert_eq!(decoded.result().value(), result, "result {label}");
         assert_eq!(decoded.encoded_packet_len(), 2, "result {label}");
         assert_eq!(decoded.encode_packet()?, bytes, "result {label}");
-        assert_every_prefix_fails(&bytes, ReconnectChallengeReply::decode_packet);
+        assert_every_prefix_fails(&bytes, SmsgReconnectChallengeReply::decode_packet);
     }
     let mut extra = fixture(include_str!("fixtures/spec_004/challenge-fail-ff.hex"))?;
     extra.push(0);
     assert!(matches!(
-        ReconnectChallengeReply::decode_packet(&extra),
+        SmsgReconnectChallengeReply::decode_packet(&extra),
         Err(ReconnectError::Read(ReadError::TrailingBytes {
             offset: 2,
             remaining: 1,
@@ -152,7 +152,7 @@ fn reconnect_client_proof_zero_and_two_keys_match_independent_packets()
     for (label, text, keys, packet_length) in cases {
         let bytes = fixture(text)?;
         let expected = proof_with_keys(keys)?;
-        let decoded = ReconnectProof::decode_packet(&bytes)?;
+        let decoded = CmsgReconnectProof::decode_packet(&bytes)?;
         assert_eq!(decoded, expected, "{label}");
         assert_eq!(decoded.challenge(), &sequence::<16>(0x10), "{label}");
         assert_eq!(decoded.proof(), &sequence::<20>(0x20), "{label}");
@@ -160,17 +160,18 @@ fn reconnect_client_proof_zero_and_two_keys_match_independent_packets()
         assert_eq!(decoded.opcode(), 0x03, "{label}");
         assert_eq!(decoded.encoded_packet_len(), packet_length, "{label}");
         assert_eq!(decoded.encode_packet()?, bytes, "{label}");
-        assert_every_prefix_fails(&bytes, ReconnectProof::decode_packet);
+        assert_every_prefix_fails(&bytes, CmsgReconnectProof::decode_packet);
     }
-    let two =
-        ReconnectProof::decode_packet(&fixture(include_str!("fixtures/spec_004/proof-two.hex"))?)?;
+    let two = CmsgReconnectProof::decode_packet(&fixture(include_str!(
+        "fixtures/spec_004/proof-two.hex"
+    ))?)?;
     assert_eq!(two.telemetry_count(), 2);
     assert_eq!(two.telemetry_keys(), telemetry_keys());
 
     let mut trailing = fixture(include_str!("fixtures/spec_004/proof-zero.hex"))?;
     trailing.push(0);
     assert!(matches!(
-        ReconnectProof::decode_packet(&trailing),
+        CmsgReconnectProof::decode_packet(&trailing),
         Err(ReconnectError::Read(ReadError::TrailingBytes {
             offset: 58,
             remaining: 1,
@@ -185,13 +186,13 @@ fn reconnect_client_proof_maximum_key_count_matches_literal()
     let bytes = fixture(include_str!("fixtures/spec_004/proof-max.hex"))?;
     let key = telemetry_keys()[0];
     let expected = proof_with_keys(vec![key; usize::from(u8::MAX)])?;
-    let decoded = ReconnectProof::decode_packet(&bytes)?;
+    let decoded = CmsgReconnectProof::decode_packet(&bytes)?;
     assert_eq!(decoded, expected);
     assert_eq!(decoded.telemetry_count(), u8::MAX);
     assert_eq!(decoded.telemetry_keys().len(), usize::from(u8::MAX));
     assert_eq!(decoded.encoded_packet_len(), 7708);
     assert_eq!(decoded.encode_packet()?, bytes);
-    assert_every_prefix_fails(&bytes, ReconnectProof::decode_packet);
+    assert_every_prefix_fails(&bytes, CmsgReconnectProof::decode_packet);
     Ok(())
 }
 
@@ -209,7 +210,7 @@ fn reconnect_client_proof_rejects_256_keys_and_short_counted_records()
 
     let short = fixture(include_str!("fixtures/spec_004/proof-keys-short.hex"))?;
     assert!(matches!(
-        ReconnectProof::decode_packet(&short),
+        CmsgReconnectProof::decode_packet(&short),
         Err(ReconnectError::Read(ReadError::Truncated {
             offset: 58,
             needed: 60,
@@ -221,7 +222,7 @@ fn reconnect_client_proof_rejects_256_keys_and_short_counted_records()
         *count = u8::MAX;
     }
     assert!(matches!(
-        ReconnectProof::decode_packet(&count_overflow),
+        CmsgReconnectProof::decode_packet(&count_overflow),
         Err(ReconnectError::Read(ReadError::Truncated {
             offset: 58,
             needed: 7650,
@@ -235,18 +236,18 @@ fn reconnect_client_proof_rejects_256_keys_and_short_counted_records()
 fn reconnect_server_proof_success_and_failures_have_distinct_native_shapes()
 -> Result<(), Box<dyn std::error::Error>> {
     let success_bytes = fixture(include_str!("fixtures/spec_004/server-success.hex"))?;
-    let success = ReconnectProofReply::Success { flags: 0xabcd };
-    let decoded_success = ReconnectProofReply::decode_packet(&success_bytes)?;
+    let success = SmsgReconnectProofReply::Success { flags: 0xabcd };
+    let decoded_success = SmsgReconnectProofReply::decode_packet(&success_bytes)?;
     assert_eq!(decoded_success, success);
     assert_eq!(decoded_success.result(), LoginResult::SUCCESS);
     assert_eq!(decoded_success.opcode(), 0x03);
     assert_eq!(decoded_success.encoded_packet_len(), 4);
     assert_eq!(success.encode_packet()?, success_bytes);
-    assert_every_prefix_fails(&success_bytes, ReconnectProofReply::decode_packet);
+    assert_every_prefix_fails(&success_bytes, SmsgReconnectProofReply::decode_packet);
     let mut success_trailing = success_bytes;
     success_trailing.push(0);
     assert!(matches!(
-        ReconnectProofReply::decode_packet(&success_trailing),
+        SmsgReconnectProofReply::decode_packet(&success_trailing),
         Err(ReconnectError::Read(ReadError::TrailingBytes {
             offset: 4,
             remaining: 1,
@@ -264,18 +265,18 @@ fn reconnect_server_proof_success_and_failures_have_distinct_native_shapes()
         let bytes = fixture(text)?;
         let result = u8::from_str_radix(label, 16)?;
         let expected =
-            ReconnectProofReply::Failure(LoginFailure::try_from(LoginResult::new(result))?);
-        let decoded = ReconnectProofReply::decode_packet(&bytes)?;
+            SmsgReconnectProofReply::Failure(LoginFailure::try_from(LoginResult::new(result))?);
+        let decoded = SmsgReconnectProofReply::decode_packet(&bytes)?;
         assert_eq!(decoded, expected, "result {label}");
         assert_eq!(decoded.result().value(), result, "result {label}");
         assert_eq!(decoded.encoded_packet_len(), 2, "result {label}");
         assert_eq!(decoded.encode_packet()?, bytes, "result {label}");
-        assert_every_prefix_fails(&bytes, ReconnectProofReply::decode_packet);
+        assert_every_prefix_fails(&bytes, SmsgReconnectProofReply::decode_packet);
     }
 
     let success_short = fixture(include_str!("fixtures/spec_004/server-success-short.hex"))?;
     assert!(matches!(
-        ReconnectProofReply::decode_packet(&success_short),
+        SmsgReconnectProofReply::decode_packet(&success_short),
         Err(ReconnectError::Read(ReadError::Truncated {
             offset: 2,
             needed: 2,
@@ -289,14 +290,14 @@ fn reconnect_server_proof_success_and_failures_have_distinct_native_shapes()
 fn native_unpadded_version_failure_is_complete_and_legacy_padding_trails()
 -> Result<(), Box<dyn std::error::Error>> {
     let native = fixture(include_str!("fixtures/spec_004/version-fail-native.hex"))?;
-    let reply = ReconnectProofReply::decode_packet(&native)?;
+    let reply = SmsgReconnectProofReply::decode_packet(&native)?;
     assert_eq!(reply.result().value(), 0x09);
     assert_eq!(reply.encoded_packet_len(), 2);
     assert_eq!(reply.encode_packet()?, native);
 
     let padded = fixture(include_str!("fixtures/spec_004/version-fail-padded.hex"))?;
     assert!(matches!(
-        ReconnectProofReply::decode_packet(&padded),
+        SmsgReconnectProofReply::decode_packet(&padded),
         Err(ReconnectError::Read(ReadError::TrailingBytes {
             offset: 2,
             remaining: 2,
@@ -309,21 +310,21 @@ fn native_unpadded_version_failure_is_complete_and_legacy_padding_trails()
 fn reconnect_codecs_reject_wrong_opcode_and_opposite_layout()
 -> Result<(), Box<dyn std::error::Error>> {
     assert!(matches!(
-        ReconnectChallengeReply::decode_packet(&[0x03, 0x00]),
+        SmsgReconnectChallengeReply::decode_packet(&[0x03, 0x00]),
         Err(ReconnectError::UnexpectedOpcode { actual: 0x03 })
     ));
     assert!(matches!(
-        ReconnectProof::decode_packet(&[0x02]),
+        CmsgReconnectProof::decode_packet(&[0x02]),
         Err(ReconnectError::UnexpectedOpcode { actual: 0x02 })
     ));
     let server_success = fixture(include_str!("fixtures/spec_004/server-success.hex"))?;
     assert!(matches!(
-        ReconnectProof::decode_packet(&server_success),
+        CmsgReconnectProof::decode_packet(&server_success),
         Err(ReconnectError::Read(ReadError::Truncated { .. }))
     ));
     let client_proof = fixture(include_str!("fixtures/spec_004/proof-zero.hex"))?;
     assert!(matches!(
-        ReconnectProofReply::decode_packet(&client_proof),
+        SmsgReconnectProofReply::decode_packet(&client_proof),
         Err(ReconnectError::Read(ReadError::TrailingBytes { .. }))
     ));
     Ok(())
@@ -339,7 +340,7 @@ fn reconnect_debug_output_redacts_proof_material() -> Result<(), Box<dyn std::er
     assert!(!formatted.contains("160, 161, 162"));
     assert!(formatted.contains("REDACTED"));
 
-    let challenge = ReconnectChallengeReply::Success {
+    let challenge = SmsgReconnectChallengeReply::Success {
         challenge: sequence(0x10),
         checksum_salt: sequence(0x30),
     };
@@ -351,19 +352,19 @@ fn reconnect_debug_output_redacts_proof_material() -> Result<(), Box<dyn std::er
 proptest! {
     #[test]
     fn arbitrary_reconnect_packets_never_panic_and_successes_reencode(input in proptest::collection::vec(any::<u8>(), 0..10000)) {
-        if let Ok(decoded) = ReconnectChallengeReply::decode_packet(&input) {
+        if let Ok(decoded) = SmsgReconnectChallengeReply::decode_packet(&input) {
             let encoded = decoded.encode_packet()
                 .map_err(|error| TestCaseError::fail(error.to_string()))?;
             prop_assert_eq!(encoded.as_slice(), input.as_slice());
             prop_assert_eq!(decoded.encoded_packet_len(), input.len());
         }
-        if let Ok(decoded) = ReconnectProof::decode_packet(&input) {
+        if let Ok(decoded) = CmsgReconnectProof::decode_packet(&input) {
             let encoded = decoded.encode_packet()
                 .map_err(|error| TestCaseError::fail(error.to_string()))?;
             prop_assert_eq!(encoded.as_slice(), input.as_slice());
             prop_assert_eq!(decoded.encoded_packet_len(), input.len());
         }
-        if let Ok(decoded) = ReconnectProofReply::decode_packet(&input) {
+        if let Ok(decoded) = SmsgReconnectProofReply::decode_packet(&input) {
             let encoded = decoded.encode_packet()
                 .map_err(|error| TestCaseError::fail(error.to_string()))?;
             prop_assert_eq!(encoded.as_slice(), input.as_slice());
@@ -380,7 +381,7 @@ proptest! {
             .checked_mul(30)
             .and_then(|length| length.checked_add(58));
         prop_assert_eq!(Some(bytes.len()), expected_len);
-        let decoded = ReconnectProof::decode_packet(&bytes)
+        let decoded = CmsgReconnectProof::decode_packet(&bytes)
             .map_err(|error| TestCaseError::fail(error.to_string()))?;
         prop_assert_eq!(decoded.telemetry_count(), count);
         prop_assert_eq!(decoded, proof);

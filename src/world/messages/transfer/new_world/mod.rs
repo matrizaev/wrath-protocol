@@ -8,11 +8,11 @@ use crate::types::Vector4;
 /// `SMSG_NEW_WORLD` (003E, S→C): map:u32 then XYZO float words,20 bytes.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct NewWorld {
+pub struct SmsgNewWorld {
     map: u32,
     position: Vector4,
 }
-impl NewWorld {
+impl SmsgNewWorld {
     /// Server opcode.
     pub const OPCODE: u16 = 0x003E;
     /// Constructs raw map/coordinate metadata without application validation.

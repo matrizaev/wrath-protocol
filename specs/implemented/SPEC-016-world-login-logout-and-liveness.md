@@ -49,7 +49,7 @@ The [shared contract](../CONTRACT.md) is normative for validation, unknown value
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Logout response is always result u32 plus raw instant u8, exactly five body bytes; result does not select any tail. Preserve both fields, including unknown non-layout result values and noncanonical instant octets. Explicitly reviewed opcode-only messages have empty payloads, not default-valued fields. CMSG_PLAYER_LOGIN and its full GUID belong to SPEC-015, not this family.
-- Ping sequence and latency, pong sequence, and time-sync counter/timestamp retain independent integer values and widths. Do not match counters or calculate latency in codecs.
+- `CmsgPing` sequence and latency, `SmsgPong` sequence, and `SmsgTimeSyncRequest`/`CmsgTimeSyncResponse` counter and timestamp retain independent integer values and widths. Do not match counters or calculate latency in codecs.
 - Initial time/speed packets assigned to this feature retain packed time and floating wire bits. Connection state, idle policy, transfer authorization, and logout timing remain caller-owned.
 - CMSG_BOOTME's empty gtker definition and console-command comment remain source candidates, not admitted wire contracts. Native console registration/dispatch, material sender literals and receiver registration review closes the row as catalog-only / nonblocking; STATUS_NEVER alone is not the rationale.
 - CMSG_KEEP_ALIVE is opcode-only in the observed native client writer at `0x408520`; this establishes an empty body for that emitted message, not server policy or behavior for BOOTME.

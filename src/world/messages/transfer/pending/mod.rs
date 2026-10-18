@@ -31,11 +31,11 @@ impl TransferTransport {
 /// Optional transport presence comes from remaining body bytes; no mask/boolean.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct TransferPending {
+pub struct SmsgTransferPending {
     map: u32,
     transport: Option<TransferTransport>,
 }
-impl TransferPending {
+impl SmsgTransferPending {
     /// Server opcode.
     pub const OPCODE: u16 = 0x003F;
     /// Constructs destination map and optional complete transport metadata.

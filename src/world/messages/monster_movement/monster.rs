@@ -103,14 +103,14 @@ impl MonsterMoveMode {
 /// and counted path. No route feasibility, timing or float plausibility policy.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MonsterMove {
+pub struct SmsgMonsterMove {
     guid: Guid,
     unknown: u8,
     start: Vector3,
     spline_id: u32,
     mode: MonsterMoveMode,
 }
-impl MonsterMove {
+impl SmsgMonsterMove {
     /// Server-originated opcode.
     pub const OPCODE: u16 = 0x00DD;
     /// Constructs independent fields and validated state-specific mode.
@@ -205,16 +205,16 @@ impl MonsterMove {
 /// ordinary unknown octet; neither GUID nor seat is application-validated.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MonsterMoveTransport {
-    movement: MonsterMove,
+pub struct SmsgMonsterMoveTransport {
+    movement: SmsgMonsterMove,
     transport: Guid,
     seat: i8,
 }
-impl MonsterMoveTransport {
+impl SmsgMonsterMoveTransport {
     /// Server-originated opcode.
     pub const OPCODE: u16 = 0x02AE;
     /// Adds transport prefix to a validated ordinary monster record.
-    pub const fn new(movement: MonsterMove, transport: Guid, seat: i8) -> Self {
+    pub const fn new(movement: SmsgMonsterMove, transport: Guid, seat: i8) -> Self {
         Self {
             movement,
             transport,
@@ -223,7 +223,7 @@ impl MonsterMoveTransport {
     }
     /// Common mover/metadata/selector data, excluding transport prefix.
     #[must_use]
-    pub const fn movement(&self) -> &MonsterMove {
+    pub const fn movement(&self) -> &SmsgMonsterMove {
         &self.movement
     }
     /// Transport GUID, not mover GUID.
@@ -243,7 +243,7 @@ impl MonsterMoveTransport {
         let guid = Guid::read_packed(&mut reader)?;
         let transport = Guid::read_packed(&mut reader)?;
         let seat = i8::from_le_bytes(reader.read_array()?);
-        let movement = MonsterMove::read_tail(guid, &mut reader)?;
+        let movement = SmsgMonsterMove::read_tail(guid, &mut reader)?;
         reader.finish()?;
         Ok(Self::new(movement, transport, seat))
     }

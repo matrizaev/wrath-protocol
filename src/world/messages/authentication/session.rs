@@ -127,7 +127,7 @@ impl fmt::Debug for AuthSessionFields {
 /// the exact zero-size form is a source-backed fallback, not native evidence.
 #[derive(Clone, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct AuthSession {
+pub struct CmsgAuthSession {
     client_build: u32,
     login_server_id: u32,
     account: WireCString,
@@ -149,10 +149,10 @@ enum AuthAddonSection {
     Expanded,
 }
 
-impl fmt::Debug for AuthSession {
+impl fmt::Debug for CmsgAuthSession {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         formatter
-            .debug_struct("AuthSession")
+            .debug_struct("CmsgAuthSession")
             .field("client_build", &self.client_build)
             .field("login_server_id", &self.login_server_id)
             .field("account", &self.account)
@@ -170,7 +170,7 @@ impl fmt::Debug for AuthSession {
     }
 }
 
-impl TryFrom<AuthSessionFields> for AuthSession {
+impl TryFrom<AuthSessionFields> for CmsgAuthSession {
     type Error = AuthenticationError;
 
     /// Validates and owns a complete auth-session message.
@@ -208,7 +208,7 @@ impl TryFrom<AuthSessionFields> for AuthSession {
     }
 }
 
-impl AuthSession {
+impl CmsgAuthSession {
     /// Client-to-server world opcode.
     pub const OPCODE: u32 = 0x01ED;
 

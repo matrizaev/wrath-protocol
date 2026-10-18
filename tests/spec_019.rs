@@ -13,7 +13,7 @@ use wrath_protocol::world::messages::player_movement::{
     MsgMoveStartForward, MsgMoveStartPitchDown, MsgMoveStartPitchUp, MsgMoveStartStrafeLeft,
     MsgMoveStartStrafeRight, MsgMoveStartSwim, MsgMoveStartTurnLeft, MsgMoveStartTurnRight,
     MsgMoveStop, MsgMoveStopAscend, MsgMoveStopPitch, MsgMoveStopStrafe, MsgMoveStopSwim,
-    MsgMoveStopTurn, MsgMoveUpdateCanTransitionBetweenSwimAndFly, PlayerMovementError,
+    MsgMoveStopTurn, PlayerMovementError, SmsgMoveUpdateCanTransitionBetweenSwimAndFly,
 };
 use wrath_protocol::world::movement::info::{
     ExtraMovementFlags, JumpMovement, MovementFlags, MovementInfo, MovementInfoError,
@@ -206,9 +206,9 @@ movement_case!(start_descend_both_directions, MsgMoveStartDescend, 0x03A7);
 
 #[test]
 fn transition_native_server_receiver_admission_and_no_guessed_client_direction() {
-    const OP: u16 = MsgMoveUpdateCanTransitionBetweenSwimAndFly::OPCODE;
+    const OP: u16 = SmsgMoveUpdateCanTransitionBetweenSwimAndFly::OPCODE;
     assert_eq!(OP, 0x034A);
-    exercise_body!(MsgMoveUpdateCanTransitionBetweenSwimAndFly, OP, false);
+    exercise_body!(SmsgMoveUpdateCanTransitionBetweenSwimAndFly, OP, false);
     assert!(matches!(
         resolve_client_opcode(ClientOpcode::new(0x034A)),
         Err(OpcodeError::WrongDirection { .. })
@@ -222,7 +222,7 @@ fn transition_native_server_receiver_admission_and_no_guessed_client_direction()
     for extra in [0_u16, 0x4000, 0x8000, 0xc000] {
         let mut bytes = hex(include_str!("fixtures/spec_019/base.hex"));
         bytes[7..9].copy_from_slice(&extra.to_le_bytes());
-        let value = MsgMoveUpdateCanTransitionBetweenSwimAndFly::decode_body(&bytes).unwrap();
+        let value = SmsgMoveUpdateCanTransitionBetweenSwimAndFly::decode_body(&bytes).unwrap();
         assert_eq!(value.info().fields().extra_flags.bits(), extra);
         assert_eq!(value.encode_body().unwrap(), bytes);
     }
@@ -348,7 +348,7 @@ proptest! {
         arbitrary_case!(MsgMoveStartAscend, &bytes);
         arbitrary_case!(MsgMoveStopAscend, &bytes);
         arbitrary_case!(MsgMoveStartDescend, &bytes);
-        arbitrary_case!(MsgMoveUpdateCanTransitionBetweenSwimAndFly, &bytes);
+        arbitrary_case!(SmsgMoveUpdateCanTransitionBetweenSwimAndFly, &bytes);
     }
 
     #[test]

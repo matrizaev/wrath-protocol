@@ -3,7 +3,7 @@
 use proptest::{collection, prop_assert_eq, proptest};
 use wrath_protocol::codec::ReadError;
 use wrath_protocol::world::messages::spellbook::{
-    CooldownSpell, InitialSpell, SmsgInitialSpells, SmsgInitialSpellsFields, SpellbookError,
+    CooldownSpell, InitialSpell, InitialSpellsFields, SmsgInitialSpells, SpellbookError,
 };
 
 #[expect(
@@ -50,7 +50,7 @@ fn independent_literals_cover_empty_single_and_multiple_record_lists() {
         (
             "both lists empty",
             include_str!("fixtures/spec_033/initial-spells-empty.hex"),
-            SmsgInitialSpellsFields {
+            InitialSpellsFields {
                 unknown: 0xFE,
                 initial_spells: vec![],
                 cooldowns: vec![],
@@ -59,7 +59,7 @@ fn independent_literals_cover_empty_single_and_multiple_record_lists() {
         (
             "one spell and one cooldown",
             include_str!("fixtures/spec_033/initial-spells-one-each.hex"),
-            SmsgInitialSpellsFields {
+            InitialSpellsFields {
                 unknown: 0xA5,
                 initial_spells: vec![InitialSpell {
                     spell_id: 0x1122_3344,
@@ -77,7 +77,7 @@ fn independent_literals_cover_empty_single_and_multiple_record_lists() {
         (
             "two spells and no cooldowns",
             include_str!("fixtures/spec_033/initial-spells-two-no-cooldowns.hex"),
-            SmsgInitialSpellsFields {
+            InitialSpellsFields {
                 unknown: 0x7D,
                 initial_spells: vec![
                     InitialSpell {
@@ -95,7 +95,7 @@ fn independent_literals_cover_empty_single_and_multiple_record_lists() {
         (
             "no spells and two cooldowns",
             include_str!("fixtures/spec_033/initial-spells-no-spells-two-cooldowns.hex"),
-            SmsgInitialSpellsFields {
+            InitialSpellsFields {
                 unknown: 0xFE,
                 initial_spells: vec![],
                 cooldowns: vec![
@@ -152,7 +152,7 @@ fn infeasible_wire_counts_fail_before_record_allocation() {
 #[test]
 fn count_width_accepts_u16_max_and_rejects_max_plus_one() {
     let count = usize::from(u16::MAX);
-    let fields = SmsgInitialSpellsFields {
+    let fields = InitialSpellsFields {
         unknown: 0x5A,
         initial_spells: vec![
             InitialSpell {
@@ -186,7 +186,7 @@ fn count_width_accepts_u16_max_and_rejects_max_plus_one() {
     assert_eq!(SmsgInitialSpells::decode_body(&bytes).unwrap(), value);
 
     let over_count = count.checked_add(1).unwrap();
-    let too_many_spells = SmsgInitialSpellsFields {
+    let too_many_spells = InitialSpellsFields {
         unknown: 0,
         initial_spells: vec![
             InitialSpell {
@@ -205,7 +205,7 @@ fn count_width_accepts_u16_max_and_rejects_max_plus_one() {
         }) if count == over_count
     ));
 
-    let too_many_cooldowns = SmsgInitialSpellsFields {
+    let too_many_cooldowns = InitialSpellsFields {
         unknown: 0,
         initial_spells: vec![],
         cooldowns: vec![

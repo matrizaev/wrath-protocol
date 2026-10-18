@@ -36,7 +36,7 @@ pub use self::linear::{
 };
 pub use self::vertical::{
     MsgMoveFallLand, MsgMoveHeartbeat, MsgMoveStartAscend, MsgMoveStartDescend, MsgMoveStartSwim,
-    MsgMoveStopAscend, MsgMoveStopSwim, MsgMoveUpdateCanTransitionBetweenSwimAndFly,
+    MsgMoveStopAscend, MsgMoveStopSwim, SmsgMoveUpdateCanTransitionBetweenSwimAndFly,
 };
 use crate::codec::WriteError;
 use crate::codec::reader::Reader;

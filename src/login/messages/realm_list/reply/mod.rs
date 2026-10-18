@@ -10,7 +10,7 @@ use crate::codec::writer::Writer;
 /// Server-to-client realm list with retained raw header and footer words.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct RealmListReply {
+pub struct SmsgRealmListReply {
     header: u32,
     realms: Vec<Realm>,
     realm_count: u16,
@@ -19,7 +19,7 @@ pub struct RealmListReply {
     encoded_packet_length: usize,
 }
 
-impl RealmListReply {
+impl SmsgRealmListReply {
     /// Constructs a reply and derives its checked count and body length.
     ///
     /// The body comprises a u32 header, u16 count, realm records, and u16

@@ -7,9 +7,9 @@ use crate::codec::writer::Writer;
 /// Client cancellation of a transfer, encoded as opcode only.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct TransferCancel;
+pub struct CmsgTransferCancel;
 
-impl TransferCancel {
+impl CmsgTransferCancel {
     /// Constructs an opcode-only transfer cancellation.
     pub const fn new() -> Self {
         Self

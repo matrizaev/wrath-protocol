@@ -11,7 +11,7 @@ use wrath_protocol::crypto::login::{
     ServerChallenge, ServerVerifier,
 };
 use wrath_protocol::login::messages::logon_challenge_reply::{
-    LogonChallengeReply, LogonChallengeSuccess, SecurityChallenge,
+    LogonChallengeSuccess, SecurityChallenge, SmsgLogonChallengeReply,
 };
 
 fn parse_hex_fixture(text: &str) -> Result<Vec<u8>, std::num::ParseIntError> {
@@ -223,11 +223,11 @@ fn challenge_parameters_match_spec_008_literals_and_build_typed_reply() {
         SecurityChallenge::try_new(None, None, None, 0).unwrap(),
     )
     .unwrap();
-    let packet = LogonChallengeReply::Success(success)
+    let packet = SmsgLogonChallengeReply::Success(success)
         .encode_packet()
         .unwrap();
-    let decoded = LogonChallengeReply::decode_packet(&packet).unwrap();
-    let LogonChallengeReply::Success(decoded) = decoded else {
+    let decoded = SmsgLogonChallengeReply::decode_packet(&packet).unwrap();
+    let SmsgLogonChallengeReply::Success(decoded) = decoded else {
         panic!("constructed success reply decoded as failure");
     };
     assert_eq!(decoded.generator(), generator);

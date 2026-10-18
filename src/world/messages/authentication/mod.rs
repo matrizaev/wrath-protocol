@@ -3,11 +3,13 @@
 //! These codecs validate wire structure only. They do not establish account
 //! existence, identity, authorization, addon trust, or session state.
 
-pub use self::addon_info::{AddonInfo, AddonKeyData, AddonRecord, BannedAddon};
-pub use self::challenge::AuthChallenge;
+pub use self::addon_info::{AddonKeyData, AddonRecord, BannedAddon, SmsgAddonInfo};
+pub use self::challenge::SmsgAuthChallenge;
 pub use self::error::AuthenticationError;
-pub use self::response::{AuthResponse, AuthResponseBody, AuthSuccess, AuthSystemErrorExtension};
-pub use self::session::{AuthAddon, AuthSession, AuthSessionFields, PreparedAuthSessionBody};
+pub use self::response::{
+    AuthResponseBody, AuthSuccess, AuthSystemErrorExtension, SmsgAuthResponse,
+};
+pub use self::session::{AuthAddon, AuthSessionFields, CmsgAuthSession, PreparedAuthSessionBody};
 
 mod addon_info;
 mod challenge;

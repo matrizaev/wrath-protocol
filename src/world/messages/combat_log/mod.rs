@@ -6,21 +6,21 @@ pub use self::dispel_failed::SmsgDispelFailed;
 pub use self::error::CombatLogError;
 pub use self::fixed::{
     SmsgEnchantmentLog, SmsgPartyKillLog, SmsgSpellDamageShield, SmsgSpellEnergizeLog,
-    SmsgSpellHealLog, SmsgSpellHealLogFields, SmsgSpellInstakillLog, SmsgSpellOrDamageImmune,
+    SmsgSpellHealLog, SmsgSpellInstakillLog, SmsgSpellOrDamageImmune, SpellHealLogFields,
 };
 pub use self::multiple::{
     CombatLog14f, CombatLog14fEntry, CombatLogMultiplePayload, CombatLogMultipleRecord,
     SmsgCombatLogMultiple,
 };
 pub use self::non_melee_damage::{
-    DamageLogDebug, SmsgSpellNonMeleeDamageLog, SmsgSpellNonMeleeDamageLogFields,
+    DamageLogDebug, SmsgSpellNonMeleeDamageLog, SpellNonMeleeDamageLogFields,
 };
 pub use self::periodic_aura::{AuraLogEntry, AuraLogPayload, SmsgPeriodicAuraLog};
 pub use self::spell_execute::{SmsgSpellLogExecute, SpellExecuteLog, SpellExecuteValue};
 pub use self::spell_lists::{
     DispelledSpellRecord, SmsgSpellDispelLog, SmsgSpellStealLog, SpellStealRecord,
 };
-pub use self::spell_log_miss::{SmsgSpellLogMiss, SmsgSpellLogMissFields, SpellLogMissTarget};
+pub use self::spell_log_miss::{SmsgSpellLogMiss, SpellLogMissFields, SpellLogMissTarget};
 pub use self::threat::{
     SmsgHighestThreatUpdate, SmsgThreatClear, SmsgThreatRemove, SmsgThreatUpdate, ThreatUpdateUnit,
 };

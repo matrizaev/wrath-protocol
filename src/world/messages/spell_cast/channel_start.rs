@@ -11,13 +11,13 @@ use crate::types::Guid;
 /// bytes; the bidirectional `MSG` name does not establish a client direction.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgChannelStart {
+pub struct SmsgChannelStart {
     caster: Guid,
     spell_id: SpellId,
     duration_ms: u32,
 }
 
-impl MsgChannelStart {
+impl SmsgChannelStart {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x0139;
 

@@ -9,13 +9,13 @@ use crate::types::WireCString;
 #[derive(Clone, Debug, Eq, PartialEq)]
 #[must_use]
 pub struct CmsgCharCreate {
-    fields: CmsgCharCreateFields,
+    fields: CharCreateFields,
 }
 
 /// Input fields for [`CmsgCharCreate`].
 #[derive(Clone, Debug, Eq, PartialEq)]
 #[must_use]
-pub struct CmsgCharCreateFields {
+pub struct CharCreateFields {
     /// Raw NUL-terminated character name.
     pub name: WireCString,
     /// Raw race identifier.
@@ -43,12 +43,12 @@ impl CmsgCharCreate {
     pub const OPCODE: u32 = 0x0036;
 
     /// Constructs a request from validated name bytes and raw appearance values.
-    pub const fn new(fields: CmsgCharCreateFields) -> Self {
+    pub const fn new(fields: CharCreateFields) -> Self {
         Self { fields }
     }
     /// Returns the request's fields.
     #[must_use]
-    pub const fn fields(&self) -> &CmsgCharCreateFields {
+    pub const fn fields(&self) -> &CharCreateFields {
         &self.fields
     }
     /// Decodes one complete body, preserving all appearance and outfit bytes.
@@ -68,7 +68,7 @@ impl CmsgCharCreate {
             let hair_color = reader.read_u8()?;
             let facial_hair = reader.read_u8()?;
             let outfit_id = reader.read_u8()?;
-            Ok(Self::new(CmsgCharCreateFields {
+            Ok(Self::new(CharCreateFields {
                 name,
                 race,
                 class,

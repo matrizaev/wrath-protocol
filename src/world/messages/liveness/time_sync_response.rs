@@ -7,12 +7,12 @@ use crate::codec::writer::Writer;
 /// Independent counter and client millisecond timestamp, exactly 8 body bytes.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct TimeSyncResponse {
+pub struct CmsgTimeSyncResponse {
     counter: u32,
     client_timestamp: u32,
 }
 
-impl TimeSyncResponse {
+impl CmsgTimeSyncResponse {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x0391;
     /// Constructs raw words without counter matching or clock arithmetic.

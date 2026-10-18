@@ -35,7 +35,7 @@ pub struct CooldownSpell {
 /// Candidate fields for `SMSG_INITIAL_SPELLS`.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgInitialSpellsFields {
+pub struct InitialSpellsFields {
     /// Raw leading u8.
     pub unknown: u8,
     /// Counted six-byte initial-spell records.
@@ -52,12 +52,12 @@ pub struct SmsgInitialSpellsFields {
 /// records; all record words, including category-cooldown flags, stay raw.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgInitialSpells(SmsgInitialSpellsFields);
+pub struct SmsgInitialSpells(InitialSpellsFields);
 
-impl TryFrom<SmsgInitialSpellsFields> for SmsgInitialSpells {
+impl TryFrom<InitialSpellsFields> for SmsgInitialSpells {
     type Error = SpellbookError;
 
-    fn try_from(fields: SmsgInitialSpellsFields) -> Result<Self, Self::Error> {
+    fn try_from(fields: InitialSpellsFields) -> Result<Self, Self::Error> {
         count_u16(fields.initial_spells.len(), "initial spells")?;
         count_u16(fields.cooldowns.len(), "cooldowns")?;
         Ok(Self(fields))
@@ -72,13 +72,13 @@ impl SmsgInitialSpells {
     ///
     /// # Errors
     /// Returns `CountOverflow` if either collection exceeds `u16::MAX` records.
-    pub fn try_new(fields: SmsgInitialSpellsFields) -> Result<Self, SpellbookError> {
+    pub fn try_new(fields: InitialSpellsFields) -> Result<Self, SpellbookError> {
         Self::try_from(fields)
     }
 
     /// Borrows validated message fields.
     #[must_use]
-    pub const fn fields(&self) -> &SmsgInitialSpellsFields {
+    pub const fn fields(&self) -> &InitialSpellsFields {
         &self.0
     }
 
@@ -137,7 +137,7 @@ impl SmsgInitialSpells {
         }
         cooldown_reader.finish()?;
         reader.finish()?;
-        Self::try_new(SmsgInitialSpellsFields {
+        Self::try_new(InitialSpellsFields {
             unknown,
             initial_spells,
             cooldowns,

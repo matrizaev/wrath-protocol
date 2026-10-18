@@ -5,12 +5,12 @@
 use std::collections::TryReserveError;
 
 use super::{
-    CLIENT_PROOF_OPCODE, LogonProof, LogonProofError, PinProof, SecurityProof, TelemetryKey,
+    CLIENT_PROOF_OPCODE, CmsgLogonProof, LogonProofError, PinProof, SecurityProof, TelemetryKey,
 };
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 
-impl LogonProof {
+impl CmsgLogonProof {
     /// Decodes exactly one complete client-to-server logon proof packet.
     ///
     /// Layout: opcode `01`; `A[32]`, `M1[20]`, integrity hash `[20]`, `K:u8`,

@@ -7,11 +7,11 @@ use crate::codec::writer::Writer;
 /// Time-sync counter, exactly one little-endian u32 (4 body bytes).
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct TimeSyncRequest {
+pub struct SmsgTimeSyncRequest {
     counter: u32,
 }
 
-impl TimeSyncRequest {
+impl SmsgTimeSyncRequest {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x0390;
     /// Constructs a request; zero and rollover values are independent messages.

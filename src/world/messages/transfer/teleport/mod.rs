@@ -11,11 +11,11 @@ use crate::world::movement::info::MovementInfo;
 /// Canonical31..97 bytes; no counter/speed tail or guessed client echo.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgMoveTeleportServer {
+pub struct SmsgMoveTeleport {
     guid: Guid,
     info: MovementInfo,
 }
-impl MsgMoveTeleportServer {
+impl SmsgMoveTeleport {
     /// Server opcode.
     pub const OPCODE: u16 = 0x00C5;
     /// Moves validated nested movement and independent mover identity.

@@ -10,12 +10,12 @@ use crate::types::Guid;
 /// Canonical9..17 bytes; unlike server direction, contains no `MovementInfo`.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgMoveTeleportAckClient {
+pub struct CmsgMoveTeleportAck {
     guid: Guid,
     counter: u32,
     time: u32,
 }
-impl MsgMoveTeleportAckClient {
+impl CmsgMoveTeleportAck {
     /// Client opcode.
     pub const OPCODE: u32 = 0x00C7;
     /// Constructs independent metadata without ACK matching/session policy.

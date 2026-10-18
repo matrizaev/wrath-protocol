@@ -11,8 +11,8 @@
 pub use self::area_spirit_healer_request::CmsgAreaSpiritHealerQuery;
 pub use self::corpse_map_request::CmsgCorpseMapPositionQuery;
 pub use self::corpse_map_response::SmsgCorpseMapPositionQueryResponse;
-pub use self::corpse_request::MsgCorpseQueryClient;
-pub use self::corpse_response::MsgCorpseQueryServer;
+pub use self::corpse_request::CmsgCorpseQuery;
+pub use self::corpse_response::SmsgCorpseQuery;
 pub use self::creature_request::CmsgCreatureQuery;
 pub use self::creature_response::{CreatureTemplate, SmsgCreatureQueryResponse};
 pub use self::error::QueryError;

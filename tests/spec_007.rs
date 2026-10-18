@@ -62,25 +62,25 @@ fn must_some<T>(value: Option<T>) -> T {
 fn client_shape(message: &ClientLoginMessage) -> ClientShape {
     match message {
         ClientLoginMessage::Challenge(_) => ClientShape::Challenge,
-        ClientLoginMessage::LogonProof(_) => ClientShape::LogonProof,
-        ClientLoginMessage::ReconnectProof(_) => ClientShape::ReconnectProof,
-        ClientLoginMessage::SurveyResult(_) => ClientShape::SurveyResult,
-        ClientLoginMessage::RealmListRequest(_) => ClientShape::RealmListRequest,
-        ClientLoginMessage::TransferAccept(_) => ClientShape::TransferAccept,
-        ClientLoginMessage::TransferResume(_) => ClientShape::TransferResume,
-        ClientLoginMessage::TransferCancel(_) => ClientShape::TransferCancel,
+        ClientLoginMessage::CmsgLogonProof(_) => ClientShape::LogonProof,
+        ClientLoginMessage::CmsgReconnectProof(_) => ClientShape::ReconnectProof,
+        ClientLoginMessage::CmsgSurveyResult(_) => ClientShape::SurveyResult,
+        ClientLoginMessage::CmsgRealmListRequest(_) => ClientShape::RealmListRequest,
+        ClientLoginMessage::CmsgTransferAccept(_) => ClientShape::TransferAccept,
+        ClientLoginMessage::CmsgTransferResume(_) => ClientShape::TransferResume,
+        ClientLoginMessage::CmsgTransferCancel(_) => ClientShape::TransferCancel,
     }
 }
 
 fn server_shape(message: &ServerLoginMessage) -> ServerShape {
     match message {
         ServerLoginMessage::LogonChallenge(_) => ServerShape::LogonChallenge,
-        ServerLoginMessage::LogonProof(_) => ServerShape::LogonProof,
+        ServerLoginMessage::SmsgLogonProof(_) => ServerShape::LogonProof,
         ServerLoginMessage::ReconnectChallenge(_) => ServerShape::ReconnectChallenge,
-        ServerLoginMessage::ReconnectProof(_) => ServerShape::ReconnectProof,
+        ServerLoginMessage::SmsgReconnectProof(_) => ServerShape::ReconnectProof,
         ServerLoginMessage::RealmList(_) => ServerShape::RealmList,
-        ServerLoginMessage::TransferInitiate(_) => ServerShape::TransferInitiate,
-        ServerLoginMessage::TransferData(_) => ServerShape::TransferData,
+        ServerLoginMessage::SmsgTransferInitiate(_) => ServerShape::TransferInitiate,
+        ServerLoginMessage::SmsgTransferData(_) => ServerShape::TransferData,
     }
 }
 
@@ -913,7 +913,7 @@ fn directional_dispatch_exposes_literal_payload_fields() {
     let client_proof = must(decode_client_packet(&client_proof));
     assert!(matches!(
         &client_proof,
-        ClientLoginMessage::LogonProof(message)
+        ClientLoginMessage::CmsgLogonProof(message)
             if message.client_public_key().first() == Some(&0)
                 && message.client_proof().first() == Some(&0x20)
                 && message.telemetry_count() == 0
@@ -924,7 +924,7 @@ fn directional_dispatch_exposes_literal_payload_fields() {
     let reconnect_proof = must(decode_client_packet(&reconnect_proof));
     assert!(matches!(
         &reconnect_proof,
-        ClientLoginMessage::ReconnectProof(message)
+        ClientLoginMessage::CmsgReconnectProof(message)
             if message.challenge().first() == Some(&0x10)
                 && message.proof().first() == Some(&0x20)
                 && message.checksum().first() == Some(&0x40)
@@ -935,7 +935,7 @@ fn directional_dispatch_exposes_literal_payload_fields() {
     let survey = must(decode_client_packet(&survey));
     assert!(matches!(
         &survey,
-        ClientLoginMessage::SurveyResult(message)
+        ClientLoginMessage::CmsgSurveyResult(message)
             if message.survey_id() == 0x1122_3344
                 && message.error() == 0
                 && message.report() == [0x00, 0xff, 0x41, 0x00]
@@ -945,14 +945,14 @@ fn directional_dispatch_exposes_literal_payload_fields() {
     let realm_request = must(decode_client_packet(&realm_request));
     assert!(matches!(
         realm_request,
-        ClientLoginMessage::RealmListRequest(message) if message.reserved() == 0x1122_3344
+        ClientLoginMessage::CmsgRealmListRequest(message) if message.reserved() == 0x1122_3344
     ));
 
     let resume = parse_fixture(include_str!("fixtures/spec_006/resume.hex"));
     let resume = must(decode_client_packet(&resume));
     assert!(matches!(
         resume,
-        ClientLoginMessage::TransferResume(message)
+        ClientLoginMessage::CmsgTransferResume(message)
             if message.offset() == 0x0102_0304_0506_0708
     ));
 
@@ -961,7 +961,7 @@ fn directional_dispatch_exposes_literal_payload_fields() {
     assert!(matches!(
         logon_challenge,
         ServerLoginMessage::LogonChallenge(
-            wrath_protocol::login::messages::logon_challenge_reply::LogonChallengeReply::Success(ref message)
+            wrath_protocol::login::messages::logon_challenge_reply::SmsgLogonChallengeReply::Success(ref message)
         ) if message.generator() == [0x07]
             && message.security().raw_mask() == 0
     ));
@@ -970,8 +970,8 @@ fn directional_dispatch_exposes_literal_payload_fields() {
     let logon_result = must(decode_server_packet(&logon_result));
     assert!(matches!(
         logon_result,
-        ServerLoginMessage::LogonProof(
-            wrath_protocol::login::messages::logon_proof::LogonProofReply::Success(ref message)
+        ServerLoginMessage::SmsgLogonProof(
+            wrath_protocol::login::messages::logon_proof::SmsgLogonProofReply::Success(ref message)
         ) if message.account_flags() == 0x1122_3344
             && message.survey_id() == 0x5566_7788
             && message.logon_flags() == 0x99aa
@@ -983,7 +983,7 @@ fn directional_dispatch_exposes_literal_payload_fields() {
     assert!(matches!(
         reconnect_challenge,
         ServerLoginMessage::ReconnectChallenge(
-            wrath_protocol::login::messages::reconnect::ReconnectChallengeReply::Success {
+            wrath_protocol::login::messages::reconnect::SmsgReconnectChallengeReply::Success {
                 challenge,
                 checksum_salt,
             }
@@ -994,8 +994,8 @@ fn directional_dispatch_exposes_literal_payload_fields() {
     let reconnect_result = must(decode_server_packet(&reconnect_result));
     assert!(matches!(
         reconnect_result,
-        ServerLoginMessage::ReconnectProof(
-            wrath_protocol::login::messages::reconnect::ReconnectProofReply::Success {
+        ServerLoginMessage::SmsgReconnectProof(
+            wrath_protocol::login::messages::reconnect::SmsgReconnectProofReply::Success {
                 flags: 0xabcd
             }
         )
@@ -1019,7 +1019,7 @@ fn directional_dispatch_exposes_literal_payload_fields() {
     let transfer_initiate = must(decode_server_packet(&transfer_initiate));
     assert!(matches!(
         transfer_initiate,
-        ServerLoginMessage::TransferInitiate(ref message)
+        ServerLoginMessage::SmsgTransferInitiate(ref message)
             if message.filename() == [0x41, 0x00, 0xff]
                 && message.file_size() == 0x0102_0304_0506_0708
     ));
@@ -1028,7 +1028,7 @@ fn directional_dispatch_exposes_literal_payload_fields() {
     let transfer_data = must(decode_server_packet(&transfer_data));
     assert!(matches!(
         transfer_data,
-        ServerLoginMessage::TransferData(ref message)
+        ServerLoginMessage::SmsgTransferData(ref message)
             if message.data() == [0x00, 0xff, 0x41, 0x00]
     ));
 }
@@ -1672,12 +1672,12 @@ fn reviewed_native_proof_boundaries_do_not_guess_padding_or_origin() {
     assert!(matches!(
         &survey,
         LoginPrefix::Complete {
-            message: ClientLoginMessage::SurveyResult(_),
+            message: ClientLoginMessage::CmsgSurveyResult(_),
             consumed: 10
         }
     ));
     if let LoginPrefix::Complete {
-        message: ClientLoginMessage::SurveyResult(report),
+        message: ClientLoginMessage::CmsgSurveyResult(report),
         ..
     } = survey
     {
@@ -1688,7 +1688,7 @@ fn reviewed_native_proof_boundaries_do_not_guess_padding_or_origin() {
     assert!(matches!(
         decode_client_prefix(next),
         Ok(LoginPrefix::Complete {
-            message: ClientLoginMessage::TransferAccept(_),
+            message: ClientLoginMessage::CmsgTransferAccept(_),
             consumed: 1
         })
     ));
@@ -1714,7 +1714,7 @@ fn exact_mode_rejects_one_byte_trailing_and_prefix_mode_reports_remaining_packet
     assert!(matches!(
         decode_client_prefix(&concatenated),
         Ok(LoginPrefix::Complete {
-            message: ClientLoginMessage::TransferAccept(_),
+            message: ClientLoginMessage::CmsgTransferAccept(_),
             consumed: 1
         })
     ));

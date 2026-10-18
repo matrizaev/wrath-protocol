@@ -8,7 +8,7 @@ use crate::types::Guid;
 /// Construction fields for `SMSG_SPELLHEALLOG`.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgSpellHealLogFields {
+pub struct SpellHealLogFields {
     /// Victim packed GUID.
     pub victim: Guid,
     /// Caster packed GUID.
@@ -46,7 +46,7 @@ impl SmsgSpellHealLog {
     pub const OPCODE: u16 = 0x0150;
 
     /// Creates one heal-log notification from raw wire fields.
-    pub const fn new(fields: SmsgSpellHealLogFields) -> Self {
+    pub const fn new(fields: SpellHealLogFields) -> Self {
         Self {
             victim: fields.victim,
             caster: fields.caster,
@@ -120,7 +120,7 @@ impl SmsgSpellHealLog {
         let critical = reader.read_u8()?;
         let unknown = reader.read_u8()?;
         reader.finish()?;
-        Ok(Self::new(SmsgSpellHealLogFields {
+        Ok(Self::new(SpellHealLogFields {
             victim,
             caster,
             spell_id,

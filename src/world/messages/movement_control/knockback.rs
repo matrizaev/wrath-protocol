@@ -88,12 +88,12 @@ impl SmsgMoveKnockBack {
 /// absence of FALLING never removes this16-byte suffix. No counter appears.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct MsgMoveKnockBack {
+pub struct SmsgMoveKnockBackBroadcast {
     guid: Guid,
     info: MovementInfo,
     parameters: [F32Bits; 4],
 }
-impl MsgMoveKnockBack {
+impl SmsgMoveKnockBackBroadcast {
     /// Server-originated opcode.
     pub const OPCODE: u16 = 0x00F1;
     /// Constructs validated movement with independently preserved suffix slots.

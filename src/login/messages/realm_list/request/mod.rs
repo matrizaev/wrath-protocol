@@ -7,11 +7,11 @@ use crate::codec::writer::Writer;
 /// Client-to-server request containing one preserved reserved u32 word.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct RealmListRequest {
+pub struct CmsgRealmListRequest {
     reserved: u32,
 }
 
-impl RealmListRequest {
+impl CmsgRealmListRequest {
     /// Creates a request while preserving its raw reserved word.
     pub const fn new(reserved: u32) -> Self {
         Self { reserved }

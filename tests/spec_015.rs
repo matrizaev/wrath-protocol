@@ -6,11 +6,11 @@ use wrath_protocol::world::framing::{
     PreparedClientFrame, PreparedServerFrame, decode_client_frame, decode_server_frame,
 };
 use wrath_protocol::world::messages::character::{
-    CHARACTER_EQUIPMENT_SLOTS, CharacterAppearanceRequestFields, CharacterCustomizeData,
-    CharacterCustomizeDataFields, CharacterEquipment, CharacterError, CharacterFactionChangeData,
-    CharacterFactionChangeDataFields, CharacterFactionChangeFields, CharacterRecord,
-    CharacterRecordFields, CharacterRenameData, CharacterServiceResult, CmsgAlterAppearance,
-    CmsgCharCreate, CmsgCharCreateFields, CmsgCharCustomize, CmsgCharDelete, CmsgCharEnum,
+    CHARACTER_EQUIPMENT_SLOTS, CharCreateFields, CharacterAppearanceRequestFields,
+    CharacterCustomizeData, CharacterCustomizeDataFields, CharacterEquipment, CharacterError,
+    CharacterFactionChangeData, CharacterFactionChangeDataFields, CharacterFactionChangeFields,
+    CharacterRecord, CharacterRecordFields, CharacterRenameData, CharacterServiceResult,
+    CmsgAlterAppearance, CmsgCharCreate, CmsgCharCustomize, CmsgCharDelete, CmsgCharEnum,
     CmsgCharFactionChange, CmsgCharRaceChange, CmsgCharRename, CmsgPlayerLogin, CmsgRealmSplit,
     SmsgBarberShopResult, SmsgCharCreate, SmsgCharCustomize, SmsgCharDelete, SmsgCharEnum,
     SmsgCharFactionChange, SmsgCharRename, SmsgCharacterLoginFailed, SmsgEnableBarberShop,
@@ -95,7 +95,7 @@ fn client_character_requests_match_independent_bytes_and_reject_prefixes() {
     assert_eq!(create.fields().outfit_id, 0);
     assert_eq!(create.encoded_body_len().unwrap(), 11);
     assert_eq!(create.encode_body().unwrap(), create_bytes);
-    let built = CmsgCharCreate::new(CmsgCharCreateFields {
+    let built = CmsgCharCreate::new(CharCreateFields {
         name: wire_string(b"X"),
         race: 0xFE,
         class: 0xFD,
@@ -915,7 +915,7 @@ fn char_create_preserves_nonzero_outfit_instead_of_treating_it_as_reserved() {
     let bytes = fixture(include_str!(
         "fixtures/spec_015/cmsg-char-create-raw-outfit.hex"
     ));
-    let fields = CmsgCharCreateFields {
+    let fields = CharCreateFields {
         name: wire_string(b"X"),
         race: 0xFE,
         class: 0xFD,
@@ -1090,7 +1090,7 @@ proptest! {
         name in proptest::collection::vec(1_u8..=u8::MAX, 0..64),
         identifiers in any::<[u8; 9]>(),
     ) {
-        let message = CmsgCharCreate::new(CmsgCharCreateFields {
+        let message = CmsgCharCreate::new(CharCreateFields {
             name: WireCString::try_from(name.clone()).unwrap(),
             race: identifiers[0], class: identifiers[1], gender: identifiers[2],
             skin_color: identifiers[3], face: identifiers[4], hair_style: identifiers[5],

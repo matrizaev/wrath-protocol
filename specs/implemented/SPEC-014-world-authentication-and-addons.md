@@ -22,10 +22,10 @@ AC `WorldSocket` selects response header encryption based on crypto initializati
 
 Public payload APIs live under `world::messages::authentication`:
 
-- `AuthChallenge`: exact 40-byte body decoder/encoder and length.
-- `AuthSession`: validated build, raw account/proof and typed addons; decode takes an explicit output limit. `prepare_body` compresses once and returns `PreparedAuthSessionBody` with exact owned bytes/length. Proof bytes are redacted from `Debug`.
-- `AuthResponse`: validated result-specific body enum and raw-preserving fields.
-- `AddonInfo`: contextual count decoder, selector-coupled records, fixed banned records, and checked exact body length including the banned-count u32 width.
+- `SmsgAuthChallenge`: exact 40-byte body decoder/encoder and length.
+- `CmsgAuthSession`: validated build, raw account/proof and typed addons; decode takes an explicit output limit. `prepare_body` compresses once and returns `PreparedAuthSessionBody` with exact owned bytes/length. Proof bytes are redacted from `Debug`.
+- `SmsgAuthResponse`: validated result-specific body enum and raw-preserving fields.
+- `SmsgAddonInfo`: contextual count decoder, selector-coupled records, fixed banned records, and checked exact body length including the banned-count u32 width.
 - `AuthenticationError`: typed shared read/write/primitive errors and compression failures composed through `world::envelope`, plus raw offending values/count context and fallible allocation errors. Diagnostics do not include proof material.
 
 The static opcode catalog marks all four slots implemented, and their independent literals are exercised through public codecs in [`tests/spec_014.rs`](../../tests/spec_014.rs). All 26 synthetic dossier files are selected explicitly; none is represented as a native capture. Tests cover independent read/write values, exact lengths, response shape branches, rejection of a synthetic conditional no-suffix candidate because decoder still requires the size word, malformed prefixes, output-limit exhaustion, compressed truncation/trailing/size mismatch, synthetic AC/wow_messages-backed zero-size acceptance and tail rejection, raw invalid UTF-8 bytes, contextual and banned count feasibility, selector mismatches, 255-byte URLs, and arbitrary-input/structured properties. No test claims native emission or receiver acceptance for auth zero-word/tail cases. Encrypted framing cases remain separate under SPEC-012.

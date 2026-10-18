@@ -34,14 +34,14 @@ omitted when encoding; nested transport GUID is distinct from outer mover.
 | --- | --- | --- | --- | ---: |
 |0008|C→S|`CmsgWorldTeleport`|time:u32,map:u32,unknown:u64,XYZO:f32×4|32|
 |0009|C→S|`CmsgTeleportToUnit`|raw NUL-terminated name|1+name octets|
-|003E|S→C|`NewWorld`|map:u32,XYZO:f32×4|20|
-|003F|S→C|`TransferPending`|map:u32, optional entry:u32 + source-map:u32|4 or12|
-|0040|S→C|`TransferAborted`|map:u32,reason:u8, selected argument:u8|5 or6|
-|00C5|S→C|`MsgMoveTeleportServer`|P,M|31..97|
-|00C6|C→S|`MsgMoveTeleportCheatClient`|XYZO:f32×4|16|
-|00C7|C→S|`MsgMoveTeleportAckClient`|P,counter:u32,time:u32|9..17|
-|00C7|S→C|`MsgMoveTeleportAckServer`|P,counter:u32,M|35..101|
-|00DC|C→S|`MsgMoveWorldportAck`|empty|0|
+|003E|S→C|`SmsgNewWorld`|map:u32,XYZO:f32×4|20|
+|003F|S→C|`SmsgTransferPending`|map:u32, optional entry:u32 + source-map:u32|4 or12|
+|0040|S→C|`SmsgTransferAborted`|map:u32,reason:u8, selected argument:u8|5 or6|
+|00C5|S→C|`SmsgMoveTeleport`|P,M|31..97|
+|00C6|C→S|`CmsgMoveTeleportCheat`|XYZO:f32×4|16|
+|00C7|C→S|`CmsgMoveTeleportAck`|P,counter:u32,time:u32|9..17|
+|00C7|S→C|`SmsgMoveTeleportAck`|P,counter:u32,M|35..101|
+|00DC|C→S|`CmsgMoveWorldportAck`|empty|0|
 |0155|S→C|`SmsgBindpointupdate`|XYZ:f32×3,map:u32,area:u32|20|
 |0157|S→C|`SmsgBindzonereply`|first:u32,second:u32 (uninterpreted)|8|
 |0158|S→C|`SmsgPlayerbound`|full GUID:u64,area:u32|12|

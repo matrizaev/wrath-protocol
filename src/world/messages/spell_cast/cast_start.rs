@@ -9,7 +9,7 @@ use crate::types::Guid;
 /// Validated field set for `SMSG_SPELL_START`.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgSpellStartFields {
+pub struct SpellStartFields {
     /// Packed cast-item GUID; zero or repeated caster GUID remains valid wire data.
     pub cast_item: Guid,
     /// Packed caster GUID.
@@ -42,12 +42,12 @@ pub struct SmsgSpellStartFields {
 /// contributes exactly 128 raw bytes before these suffixes.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct SmsgSpellStart(SmsgSpellStartFields);
+pub struct SmsgSpellStart(SpellStartFields);
 
-impl TryFrom<SmsgSpellStartFields> for SmsgSpellStart {
+impl TryFrom<SpellStartFields> for SmsgSpellStart {
     type Error = SpellCastError;
 
-    fn try_from(fields: SmsgSpellStartFields) -> Result<Self, Self::Error> {
+    fn try_from(fields: SpellStartFields) -> Result<Self, Self::Error> {
         let checks = [
             ("power", 0x0000_0800, fields.power.is_some()),
             ("rune_update", 0x0020_0000, fields.rune_update.is_some()),
@@ -78,13 +78,13 @@ impl SmsgSpellStart {
     /// # Errors
     /// Returns `ConditionalFieldMismatch` when supplied optionals disagree
     /// with raw cast flags.
-    pub fn try_new(fields: SmsgSpellStartFields) -> Result<Self, SpellCastError> {
+    pub fn try_new(fields: SpellStartFields) -> Result<Self, SpellCastError> {
         Self::try_from(fields)
     }
 
     /// Borrows validated message fields.
     #[must_use]
-    pub const fn fields(&self) -> &SmsgSpellStartFields {
+    pub const fn fields(&self) -> &SpellStartFields {
         &self.0
     }
 
@@ -123,7 +123,7 @@ impl SmsgSpellStart {
             None
         };
         reader.finish()?;
-        Self::try_new(SmsgSpellStartFields {
+        Self::try_new(SpellStartFields {
             cast_item,
             caster,
             cast_count,

@@ -8,9 +8,10 @@ use wrath_protocol::world::framing::{
     decode_client_prefix, decode_server_frame, decode_server_prefix,
 };
 use wrath_protocol::world::messages::liveness::{
-    CmsgCompleteMovie, CmsgKeepAlive, CmsgLogoutCancel, CmsgLogoutRequest, CmsgPlayerLogout,
-    LivenessError, LogoutResult, Ping, Pong, SmsgLoginSettimespeed, SmsgLogoutCancelAck,
-    SmsgLogoutComplete, SmsgLogoutResponse, SmsgTriggerMovie, TimeSyncRequest, TimeSyncResponse,
+    CmsgCompleteMovie, CmsgKeepAlive, CmsgLogoutCancel, CmsgLogoutRequest, CmsgPing,
+    CmsgPlayerLogout, CmsgTimeSyncResponse, LivenessError, LogoutResult, SmsgLoginSettimespeed,
+    SmsgLogoutCancelAck, SmsgLogoutComplete, SmsgLogoutResponse, SmsgPong, SmsgTimeSyncRequest,
+    SmsgTriggerMovie,
 };
 use wrath_protocol::world::opcode::{
     ClientOpcode, CodecStatus, DirectionClaim, EvidenceStatus, OpcodeError, ServerOpcode,
@@ -65,20 +66,25 @@ macro_rules! body_case {
 #[test]
 fn ping_pong_have_independent_words_and_exact_bodies() {
     let ping = body_case!(
-        Ping,
-        Ping::try_new(0x1122_3344, 0x5566_7788).unwrap(),
+        CmsgPing,
+        CmsgPing::try_new(0x1122_3344, 0x5566_7788).unwrap(),
         "ping",
         8
     );
     assert_eq!(ping.sequence(), 0x1122_3344);
     assert_eq!(ping.latency_ms(), 0x5566_7788);
-    let max = body_case!(Ping, Ping::try_new(u32::MAX, 0).unwrap(), "ping-max", 8);
+    let max = body_case!(
+        CmsgPing,
+        CmsgPing::try_new(u32::MAX, 0).unwrap(),
+        "ping-max",
+        8
+    );
     assert_eq!(max.sequence(), u32::MAX);
     assert_eq!(max.latency_ms(), 0);
-    let reply = body_case!(Pong, Pong::try_new(0x1122_3344).unwrap(), "pong", 4);
+    let reply = body_case!(SmsgPong, SmsgPong::try_new(0x1122_3344).unwrap(), "pong", 4);
     assert_eq!(reply.sequence(), 0x1122_3344);
     assert!(matches!(
-        Ping::decode_body(&fixture(include_str!("fixtures/spec_016/ping-short.hex"))),
+        CmsgPing::decode_body(&fixture(include_str!("fixtures/spec_016/ping-short.hex"))),
         Err(LivenessError::Read(ReadError::Truncated {
             offset: 4,
             needed: 4,
@@ -86,7 +92,7 @@ fn ping_pong_have_independent_words_and_exact_bodies() {
         }))
     ));
     assert!(matches!(
-        Ping::decode_body(&fixture(include_str!(
+        CmsgPing::decode_body(&fixture(include_str!(
             "fixtures/spec_016/ping-trailing.hex"
         ))),
         Err(LivenessError::Read(ReadError::TrailingBytes {
@@ -96,7 +102,7 @@ fn ping_pong_have_independent_words_and_exact_bodies() {
     ));
     // Failed parsing cannot affect later operations or the borrowed input.
     assert_eq!(
-        Ping::decode_body(&ping.encode_body().unwrap()).unwrap(),
+        CmsgPing::decode_body(&ping.encode_body().unwrap()).unwrap(),
         ping
     );
 }
@@ -104,30 +110,30 @@ fn ping_pong_have_independent_words_and_exact_bodies() {
 #[test]
 fn time_sync_preserves_rollover_and_unmatched_timestamp() {
     let max = body_case!(
-        TimeSyncRequest,
-        TimeSyncRequest::try_new(u32::MAX).unwrap(),
+        SmsgTimeSyncRequest,
+        SmsgTimeSyncRequest::try_new(u32::MAX).unwrap(),
         "sync-request",
         4
     );
     assert_eq!(max.counter(), u32::MAX);
     let zero = body_case!(
-        TimeSyncRequest,
-        TimeSyncRequest::try_new(0).unwrap(),
+        SmsgTimeSyncRequest,
+        SmsgTimeSyncRequest::try_new(0).unwrap(),
         "sync-request-zero",
         4
     );
     assert_eq!(zero.counter(), 0);
     let response = body_case!(
-        TimeSyncResponse,
-        TimeSyncResponse::try_new(u32::MAX, 0x0102_0304).unwrap(),
+        CmsgTimeSyncResponse,
+        CmsgTimeSyncResponse::try_new(u32::MAX, 0x0102_0304).unwrap(),
         "sync-response",
         8
     );
     assert_eq!(response.counter(), u32::MAX);
     assert_eq!(response.client_timestamp(), 0x0102_0304);
     let zero_response = body_case!(
-        TimeSyncResponse,
-        TimeSyncResponse::try_new(0, 0).unwrap(),
+        CmsgTimeSyncResponse,
+        CmsgTimeSyncResponse::try_new(0, 0).unwrap(),
         "sync-response-zero",
         8
     );
@@ -403,14 +409,17 @@ fn keep_alive_frame_size_is_big_endian_and_body_is_empty() {
 fn scalar_boundaries_and_nonfinite_speed_words_are_valid() {
     for word in [0_u32, u32::MAX] {
         let bytes = word.to_le_bytes();
-        assert_eq!(Pong::decode_body(&bytes).unwrap().sequence(), word);
-        assert_eq!(Pong::try_new(word).unwrap().encode_body().unwrap(), bytes);
+        assert_eq!(SmsgPong::decode_body(&bytes).unwrap().sequence(), word);
         assert_eq!(
-            TimeSyncRequest::decode_body(&bytes).unwrap().counter(),
+            SmsgPong::try_new(word).unwrap().encode_body().unwrap(),
+            bytes
+        );
+        assert_eq!(
+            SmsgTimeSyncRequest::decode_body(&bytes).unwrap().counter(),
             word
         );
         assert_eq!(
-            TimeSyncRequest::try_new(word)
+            SmsgTimeSyncRequest::try_new(word)
                 .unwrap()
                 .encode_body()
                 .unwrap(),
@@ -420,19 +429,22 @@ fn scalar_boundaries_and_nonfinite_speed_words_are_valid() {
             let mut pair = bytes.to_vec();
             pair.extend_from_slice(&other.to_le_bytes());
             assert_eq!(
-                Ping::try_new(word, other).unwrap().encode_body().unwrap(),
-                pair
-            );
-            let request = Ping::decode_body(&pair).unwrap();
-            assert_eq!((request.sequence(), request.latency_ms()), (word, other));
-            assert_eq!(
-                TimeSyncResponse::try_new(word, other)
+                CmsgPing::try_new(word, other)
                     .unwrap()
                     .encode_body()
                     .unwrap(),
                 pair
             );
-            let response = TimeSyncResponse::decode_body(&pair).unwrap();
+            let request = CmsgPing::decode_body(&pair).unwrap();
+            assert_eq!((request.sequence(), request.latency_ms()), (word, other));
+            assert_eq!(
+                CmsgTimeSyncResponse::try_new(word, other)
+                    .unwrap()
+                    .encode_body()
+                    .unwrap(),
+                pair
+            );
+            let response = CmsgTimeSyncResponse::decode_body(&pair).unwrap();
             assert_eq!(
                 (response.counter(), response.client_timestamp()),
                 (word, other)
@@ -464,16 +476,16 @@ fn scalar_boundaries_and_nonfinite_speed_words_are_valid() {
 #[test]
 fn every_client_opcode_matches_literal_frame_and_direction() {
     client_frame_case(
-        Ping::OPCODE,
-        &Ping::try_new(0x1122_3344, 0x5566_7788)
+        CmsgPing::OPCODE,
+        &CmsgPing::try_new(0x1122_3344, 0x5566_7788)
             .unwrap()
             .encode_body()
             .unwrap(),
         include_str!("fixtures/spec_016/frame-ping.hex"),
     );
     client_frame_case(
-        TimeSyncResponse::OPCODE,
-        &TimeSyncResponse::try_new(u32::MAX, 0x0102_0304)
+        CmsgTimeSyncResponse::OPCODE,
+        &CmsgTimeSyncResponse::try_new(u32::MAX, 0x0102_0304)
             .unwrap()
             .encode_body()
             .unwrap(),
@@ -530,13 +542,16 @@ fn bootme_reviewed_catalog_only_disposition_does_not_claim_codec_support() {
 #[test]
 fn every_server_opcode_matches_literal_frame_and_direction() {
     server_frame_case(
-        Pong::OPCODE,
-        &Pong::try_new(0x1122_3344).unwrap().encode_body().unwrap(),
+        SmsgPong::OPCODE,
+        &SmsgPong::try_new(0x1122_3344)
+            .unwrap()
+            .encode_body()
+            .unwrap(),
         include_str!("fixtures/spec_016/frame-pong.hex"),
     );
     server_frame_case(
-        TimeSyncRequest::OPCODE,
-        &TimeSyncRequest::try_new(u32::MAX)
+        SmsgTimeSyncRequest::OPCODE,
+        &SmsgTimeSyncRequest::try_new(u32::MAX)
             .unwrap()
             .encode_body()
             .unwrap(),
@@ -596,10 +611,10 @@ macro_rules! arbitrary_body {
 proptest! {
     #[test]
     fn arbitrary_input_has_exact_length_acceptance(bytes in collection::vec(proptest::num::u8::ANY, 0..40)) {
-        arbitrary_body!(Ping, &bytes, 8);
-        arbitrary_body!(Pong, &bytes, 4);
-        arbitrary_body!(TimeSyncRequest, &bytes, 4);
-        arbitrary_body!(TimeSyncResponse, &bytes, 8);
+        arbitrary_body!(CmsgPing, &bytes, 8);
+        arbitrary_body!(SmsgPong, &bytes, 4);
+        arbitrary_body!(SmsgTimeSyncRequest, &bytes, 4);
+        arbitrary_body!(CmsgTimeSyncResponse, &bytes, 8);
         arbitrary_body!(SmsgLoginSettimespeed, &bytes, 12);
         arbitrary_body!(SmsgLogoutResponse, &bytes, 5);
         arbitrary_body!(SmsgTriggerMovie, &bytes, 4);
@@ -614,15 +629,15 @@ proptest! {
 
     #[test]
     fn structured_full_width_fields_remain_independent(a in proptest::num::u32::ANY, b in proptest::num::u32::ANY, c in proptest::num::u32::ANY, instant in proptest::num::u8::ANY) {
-        let ping = Ping::try_new(a, b).unwrap();
+        let ping = CmsgPing::try_new(a, b).unwrap();
         let mut pair = a.to_le_bytes().to_vec();
         pair.extend_from_slice(&b.to_le_bytes());
         prop_assert_eq!(&ping.encode_body().unwrap(), &pair);
-        let decoded = Ping::decode_body(&pair).unwrap();
+        let decoded = CmsgPing::decode_body(&pair).unwrap();
         prop_assert_eq!((decoded.sequence(), decoded.latency_ms()), (a, b));
-        prop_assert_eq!(Pong::try_new(a).unwrap().encode_body().unwrap(), a.to_le_bytes());
-        prop_assert_eq!(TimeSyncRequest::try_new(a).unwrap().encode_body().unwrap(), a.to_le_bytes());
-        prop_assert_eq!(&TimeSyncResponse::try_new(a, b).unwrap().encode_body().unwrap(), &pair);
+        prop_assert_eq!(SmsgPong::try_new(a).unwrap().encode_body().unwrap(), a.to_le_bytes());
+        prop_assert_eq!(SmsgTimeSyncRequest::try_new(a).unwrap().encode_body().unwrap(), a.to_le_bytes());
+        prop_assert_eq!(&CmsgTimeSyncResponse::try_new(a, b).unwrap().encode_body().unwrap(), &pair);
         prop_assert_eq!(SmsgTriggerMovie::try_new(a).unwrap().encode_body().unwrap(), a.to_le_bytes());
         let mut logout = a.to_le_bytes().to_vec();
         logout.push(instant);

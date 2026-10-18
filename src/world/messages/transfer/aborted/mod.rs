@@ -41,11 +41,11 @@ impl TransferAbortReason {
 /// Exactly5 bytes for ordinary/unknown reasons;6 for selectors7/8/9.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct TransferAborted {
+pub struct SmsgTransferAborted {
     map: u32,
     reason: TransferAbortReason,
 }
-impl TransferAborted {
+impl SmsgTransferAborted {
     /// Server opcode.
     pub const OPCODE: u16 = 0x0040;
     /// Constructs from independent map metadata and validated reason/tail.

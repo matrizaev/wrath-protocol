@@ -21,20 +21,20 @@ Implemented under `world::messages::movement_control`:
 
 | Public payload | Typed kinds / native opcodes | Direction |
 | --- | --- | --- |
-| ServerCounterCommand | DE DF E8 EA F2 F3 F4 F5 0343 0344 04CE 04D0 |SC|
-| ServerRateCommand | E4 E6 02DA 02DC 02DE 0381 0383 045C 0516 |SC|
+| SmsgCounterCommand | DE DF E8 EA F2 F3 F4 F5 0343 0344 04CE 04D0 |SC|
+| SmsgRateCommand | E4 E6 02DA 02DC 02DE 0381 0383 045C 0516 |SC|
 | SmsgForceRunSpeedChange | E2, including distinct metadata octet |SC|
-| ServerMovementUpdate | B6 D9 EC ED F7 02B0 02B1 0341 0342 03AD 04D2 |SC|
-| ServerRateUpdate | CD CF D1 D3 D5 D8 037E 0380 045B |SC|
-| ClientMovementEvent | B6 02CA 02D1 0346 038D |CS|
-| ClientCounterAck | E9 EB F0 04CF 04D1 |CS|
-| ClientScalarAck | E3 E5 E7 F6 02CF 02D0 02DB 02DD 02DF 0340 0345 0382 0384 0517 |CS|
-| SmsgMoveKnockBack / MsgMoveKnockBack | EF / F1, independent four-float suffix slots |SC|
+| SmsgMovementUpdate | B6 D9 EC ED F7 02B0 02B1 0341 0342 03AD 04D2 |SC|
+| SmsgRateUpdate | CD CF D1 D3 D5 D8 037E 0380 045B |SC|
+| CmsgMovementEvent | B6 02CA 02D1 0346 038D |CS|
+| CmsgCounterAck | E9 EB F0 04CF 04D1 |CS|
+| CmsgScalarAck | E3 E5 E7 F6 02CF 02D0 02DB 02DD 02DF 0340 0345 0382 0384 0517 |CS|
+| SmsgMoveKnockBack / SmsgMoveKnockBackBroadcast | EF / F1, independent four-float suffix slots |SC|
 | SmsgClientControlUpdate | 0159, raw zero/nonzero octet |SC|
-| CmsgMoveTimeSkipped / MsgMoveTimeSkipped | 02CE / 0319 |CS / SC|
+| CmsgMoveTimeSkipped / SmsgMoveTimeSkipped | 02CE / 0319 |CS / SC|
 | CmsgMoveCharmPortCheat / CmsgMoveSetRawPosition | E0 / E1, independently reviewed x/y/z/orientation float words |CS|
 | SmsgMoveSetCanTransitionBetweenSwimAndFly / SmsgMoveUnsetCanTransitionBetweenSwimAndFly | 033E / 033F |SC|
-| CmsgForcePitchRateChangeAck / MsgMoveSetCollisionHgt | 045D / 0518 |CS / SC|
+| CmsgForcePitchRateChangeAck / SmsgMoveSetCollisionHgt | 045D / 0518 |CS / SC|
 | CmsgQuestlogRemoveQuest / CmsgAuctionRemoveItem / CmsgSetActiveMover / CmsgRemoveGlyph | 0194 / 0257 / 026A / 048A |CS|
 
 Catalog-only/nonblocking:000D,000E,00C4,00C8,00CC,00CE,00D0,00D2,00D4,

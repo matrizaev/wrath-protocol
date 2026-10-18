@@ -14,14 +14,14 @@ server-to-client only; no client-to-server body is evidenced or added.
 
 | Opcode | Message | Direction | Implemented body |
 | --- | --- | --- | --- |
-| `0x00A9` | `SMSG_UPDATE_OBJECT` | S→C | [`UpdateObject`](../../src/world/messages/object_update/mod.rs), all selectors 0–5 and nested records |
-| `0x00AA` | `SMSG_DESTROY_OBJECT` | S→C | [`DestroyObject`](../../src/world/messages/object_update/mod.rs), full GUID and death octet |
+| `0x00A9` | `SMSG_UPDATE_OBJECT` | S→C | [`SmsgUpdateObject`](../../src/world/messages/object_update/mod.rs), all selectors 0–5 and nested records |
+| `0x00AA` | `SMSG_DESTROY_OBJECT` | S→C | [`SmsgDestroyObject`](../../src/world/messages/object_update/mod.rs), full GUID and death octet |
 
 The codec owns wire values, byte layouts, typed errors and checked size/count
 behavior. It excludes sockets, world headers, session state, compression,
 application models, object caches, authorization and gameplay policy. SPEC-013
 owns compressed envelopes; callers can pass its inflated A9 body to
-`UpdateObject::decode_body`.
+`SmsgUpdateObject::decode_body`.
 
 ## Wire contract
 
@@ -123,9 +123,9 @@ canonical `0` or `1`.
 
 ## API, errors and failure effects
 
-Public values are in `world::messages::object_update`: `UpdateObject`,
+Public values are in `world::messages::object_update`: `SmsgUpdateObject`,
 `UpdateRecord`, `MovementBlock`, `MovementBlockBody`, `MovementRates`,
-`CreateSpline`, `LivingMovement`, `DestroyObject` and `ObjectUpdateError`.
+`CreateSpline`, `LivingMovement`, `SmsgDestroyObject` and `ObjectUpdateError`.
 Complete body methods expose no reader/writer internals. `encoded_body_len`
 methods report checked exact lengths; record/list counts are derived from owned
 values and checked with `TryFrom` before writing.

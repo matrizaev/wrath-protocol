@@ -29,14 +29,14 @@ const PRIME_SUFFIX_MINIMUM: usize = 49;
 /// parameter suitability or credential policy.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub enum LogonChallengeReply {
+pub enum SmsgLogonChallengeReply {
     /// Successful challenge and its selected independent security extensions.
     Success(LogonChallengeSuccess),
     /// Failure result with no success fields.
     Failure(LoginFailure),
 }
 
-impl LogonChallengeReply {
+impl SmsgLogonChallengeReply {
     /// Decodes exactly one complete server logon challenge packet.
     ///
     /// Packet layout: opcode `00`, reserved `00`, result byte; nonzero results

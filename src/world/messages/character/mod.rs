@@ -45,7 +45,7 @@
 pub use self::alter_appearance::CmsgAlterAppearance;
 pub use self::barber_shop_enable::SmsgEnableBarberShop;
 pub use self::barber_shop_result::SmsgBarberShopResult;
-pub use self::create_request::{CmsgCharCreate, CmsgCharCreateFields};
+pub use self::create_request::{CharCreateFields, CmsgCharCreate};
 pub use self::create_result::SmsgCharCreate;
 pub use self::customize_request::CmsgCharCustomize;
 pub use self::customize_result::{

@@ -1,11 +1,12 @@
 //! Complete typed login message payloads and packet codecs.
 
 pub use self::realm_list::{
-    AdvertisedBuild, Realm, RealmFields, RealmListError, RealmListReply, RealmListRequest,
+    AdvertisedBuild, CmsgRealmListRequest, Realm, RealmFields, RealmListError, SmsgRealmListReply,
 };
 pub use self::result::{LoginFailure, LoginResult, LoginResultError};
 pub use self::transfer::{
-    TransferAccept, TransferCancel, TransferData, TransferError, TransferInitiate, TransferResume,
+    CmsgTransferAccept, CmsgTransferCancel, CmsgTransferResume, SmsgTransferData,
+    SmsgTransferInitiate, TransferError,
 };
 
 /// Client proofs, server proof results, and security-proof values.
