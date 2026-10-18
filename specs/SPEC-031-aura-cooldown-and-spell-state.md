@@ -6,7 +6,7 @@ Status: unimplemented; three SPEC-070 provisional codecs now exist.
 independent body fixtures; remaining owner rows retain explicit blocking
 research obligations. No full SPEC-031 compatibility claim.
 
-Prerequisites: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md). Numeric implementation order still applies.
 
 ## Goal
 

@@ -8,7 +8,7 @@ use crate::codec::{ReadError, WriteError};
 use crate::types::PrimitiveError;
 use crate::world::movement::info::MovementInfoError;
 
-/// Failure decoding or encoding a provisional spell-message body.
+/// Failure decoding or encoding a spell-message body.
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum SpellCastError {

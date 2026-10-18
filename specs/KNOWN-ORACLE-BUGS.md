@@ -840,8 +840,7 @@ infrastructure unavailable; property tests are not fuzz assurance.
 
 ## ORACLE-030: `SMSG_SPELL_FAILED_OTHER` omits cast-count and result
 
-Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md); local codec:
-unimplemented. Pinned wow_messages declares `SMSG_SPELL_FAILED_OTHER` (`0x02A6`)
+Owner: [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md); local codec implemented. Pinned wow_messages declares `SMSG_SPELL_FAILED_OTHER` (`0x02A6`)
 as only `Guid caster; Spell id;`, but both the pinned AzerothCore writer and the
 identity-verified build-12340 client establish a four-field body.
 
@@ -857,15 +856,14 @@ identity-verified build-12340 client establish a four-field body.
   evidence for narrowing `SMSG_SPELL_FAILED_OTHER`.
 
 The native findings and exact code locators are in the
-[SPEC-070 native dossier](../docs/evidence/spec-070-native-review.md). Add an
-independent literal fixture and named public-codec regression before marking the
-owner row complete. No native trailing-byte policy, capture, or local codec
-result is claimed.
+[SPEC-030 fixture dossier](../tests/fixtures/spec_030/README.md) and earlier
+[SPEC-070 native dossier](../docs/evidence/spec-070-native-review.md). Independent
+literal and named public-codec regression are implemented. No native
+trailing-byte policy or capture is claimed.
 
 ## ORACLE-030-CANCEL-CAST: `CMSG_CANCEL_CAST` includes a counter byte
 
-Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md); local codec:
-unimplemented. The pinned wow_messages declaration contains only `Spell id`,
+Owner: [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md); local codec implemented. The pinned wow_messages declaration contains only `Spell id`,
 but both the native build-12340 sender and AzerothCore reader establish a
 leading counter byte.
 
@@ -876,17 +874,17 @@ leading counter byte.
 - AzerothCore `WorldSession::HandleCancelCastOpcode`,
   `SpellHandler.cpp:552–560`, reads and discards a u8 counter, then reads u32
   spell ID.
-- Use `u8 cancel_count + u32 spell_id` provisionally. The wow_messages tests
-  shown in `cmsg_cancel_cast.wowm` are tagged 1.12 and do not establish Wrath
-  bytes; no independent Wrath fixture is claimed.
+- Use `u8 cancel_count + u32 spell_id`. The wow_messages tests shown in
+  `cmsg_cancel_cast.wowm` are tagged 1.12 and do not establish Wrath bytes.
 
-See the [SPEC-070 native dossier](../docs/evidence/spec-070-native-review.md).
-A named exact-byte codec regression remains required.
+See the [SPEC-030 fixture dossier](../tests/fixtures/spec_030/README.md) and
+[SPEC-070 native dossier](../docs/evidence/spec-070-native-review.md). The
+independent exact-byte regression is implemented; native EOF policy/capture are
+not claimed.
 
 ## ORACLE-030-CAST-FAILED: `SMSG_CAST_FAILED` has no multiple-casts byte
 
-Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md); provisional local
-codec `world::messages::spell_cast::SmsgCastFailed`. The pinned wow_messages
+Owner: [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md); local codec `world::messages::spell_cast::SmsgCastFailed` implemented. The pinned wow_messages
 3.3.5 declaration inserts `Bool multiple_casts` after result; the build-12340
 native receiver and pinned AzerothCore writer do not emit/read that extra byte.
 
@@ -899,7 +897,7 @@ native receiver and pinned AzerothCore writer do not emit/read that extra byte.
   count, spell ID and result, followed by result-selected words. Totem words
   are individually omitted when zero; `Spell::SendCastResult` sizes the base
   as `1 + 4 + 1` at `Spell.cpp:4671–4679`.
-- Provisional codec uses six-byte base and raw tail of zero, one, or two u32
+- Codec uses six-byte base and raw tail of zero, one, or two u32
   words. It does not validate tail shape against result code, preserving native
   remainder-selected layout and source writer variability. Complete body
   lengths are 6/10/14; strict trailing rejection is our codec contract, not a
@@ -908,20 +906,81 @@ native receiver and pinned AzerothCore writer do not emit/read that extra byte.
   is `cast_failed_preserves_raw_results_and_remainder_selected_tail_shapes` in
   `tests/spec_030.rs`.
 
-See the [SPEC-070 native dossier](../docs/evidence/spec-070-native-review.md).
+See the [SPEC-030 fixture dossier](../tests/fixtures/spec_030/README.md) and
+[SPEC-070 native dossier](../docs/evidence/spec-070-native-review.md).
 
 ## ORACLE-030-CAST-SPELL-EXTRA-MASK: bit test, not enum equality
 
-Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Pinned wow_messages
-`cmsg_cast_spell.wowm` includes trajectory fields only when
-`cast_flags == EXTRA`. Native `SendCast` (`0x0080AC90..0x0080B5C5`) writes the
-flags byte and tests bit `0x02` at `0x0080B3E7`; AzerothCore
-`HandleClientCastFlags`, `SpellHandler.cpp:35–55`, does the same bit test. Use
-`cast_flags & 0x02 != 0`, preserving other raw bits.
+Owner: [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md). Pinned wow_messages
+`cmsg_cast_spell.wowm` and `cmsg_pet_cast_spell.wowm` include trajectory fields
+only when `cast_flags == EXTRA`. Native `SendCast`
+(`0x0080AC90..0x0080B5C5`) writes flags and tests bit `0x02` at `0x0080B3E7`
+for the client and pet-cast opcode branches; AzerothCore
+`HandleClientCastFlags`, `SpellHandler.cpp:35–55`, does the same bit test for
+both `HandleCastSpellOpcode` and `HandlePetCastSpellOpcode`. Use
+`cast_flags & 0x02 != 0`, preserving other raw bits. Independent literals and
+regressions: `S030-012E-CS-CAST-REQUEST-MOVEMENT` and
+`S030-01F0-CS-PET-CAST-MOVEMENT` in `tests/fixtures/spec_030/README.md`.
+
+## ORACLE-030-CAST-MOVEMENT-SELECTOR: nonzero means present
+
+Pinned wow_messages generated `cmsg_cast_spell.rs::read_inner` and
+`cmsg_pet_cast_spell.rs::read_inner` model the nested movement selector as a
+closed 0/1 enum. AzerothCore `WorldSession::HandleClientCastFlags`
+(`SpellHandler.cpp:35–55`) uses `if (hasMovementData)`, so any nonzero u8 selects
+the opcode + packed GUID + `MovementInfo` trailer in both message readers.
+Native `SendCast` (`0x0080AC90..0x0080B5C5`) calls `0x0071F060` at
+`0x0080B466` with literal selector argument 1; helper writes that u8 through
+`0x0047AFE0` at `0x0071F085..0x0071F089`. This proves canonical sender output,
+not receiver rejection of other nonzero values. Match the AC
+nonzero predicate and preserve raw selector for lossless round trips. Named
+selector-2 regressions: `S030-012E-CS-CAST-MOVEMENT-SELECTOR-2` and
+`S030-01F0-CS-PET-CAST-MOVEMENT-SELECTOR-2`.
+
+## ORACLE-030-PET-CAST-FAILED: no `multiple_casts` byte; tail follows body remainder
+
+Owner: [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md). The pinned
+wow_messages 3.3.5 declaration for `SMSG_PET_CAST_FAILED` (`0x0138`) reads a
+`Bool multiple_casts` after result and selects a result-specific union. Native
+`PetSpellFailedHandler` (`0x00806C30..0x00806DCB`) reads `u8 cast_count`, `u32
+spell_id`, and `u8 result`, then up to two raw u32 words while body bytes
+remain; it does not read a multiple-casts byte. AzerothCore
+`Spell::SendPetCastResult`, `Spell.cpp:4700–4721`, calls `WriteCastResultInfo`
+which writes the same three-byte-independent base and result-selected tail,
+without `multiple_casts`. Use a six-byte base plus zero, one, or two remainder-
+selected raw words. Fixture `S030-0138-SC-PET-CAST-FAILED-RAW-TAILS` records the
+three complete shapes. Complete decoding rejects partial words and bytes beyond
+two words; native EOF policy is not established.
+
+## ORACLE-030-SPELL-DELAYED-PACKED-GUID: source declares full GUID
+
+Owner: [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md). The pinned
+wow_messages `smsg_spell_delayed.wowm` declares a full `Guid`. Native
+`SpellDelayed` (`0x00801B80..0x00801C81`) reads caster with packed-GUID helper
+`0x0076DC20`, then reads delay u32. AzerothCore `Spell::DelayedChannel`,
+`Spell.cpp:7880–7890`, writes `GetPackGUID()` followed by u32 delay. Use packed
+GUID plus four bytes; body length ranges from 5 to 13. Fixture
+`S030-01E2-SC-SPELL-DELAYED-PACKED-GUID` is independent synthetic evidence.
+
+## ORACLE-030-MISSILE-TRAJECTORY-MOVEMENT-TRAILER: sources omit conditional update
+
+Owner: [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md). The pinned wow_messages
+`cmsg_update_missile_trajectory.wowm` ends after two Vector3d values. Native
+`CGUnit_C__SendFinalMissileTrajectoryUpdate` (`0x006FD6B0..0x006FDA1E`) writes
+`moveStop = 1`, movement opcode `MSG_MOVE_STOP` (`0x00B7`), and movement data
+after those fields. AzerothCore `HandleUpdateMissileTrajectory`,
+`MiscHandler.cpp:1724–1750`, reads a raw u8 `moveStop`; any nonzero value adds
+u32 opcode and movement payload. Model the selector as a retained raw byte,
+branch on zero/nonzero, and preserve its exact value. Native sender evidence
+establishes its emitted value `1`; the zero/nonzero selector behavior is
+corroborated by the server reader. The empty and movement fixtures are
+`S030-0462-CS-MISSILE-TRAJECTORY-BASE` and
+`S030-0462-CS-MISSILE-TRAJECTORY-MOVEMENT`; noncanonical selector `2` is covered
+by `S030-0462-CS-MISSILE-TRAJECTORY-RAW-SELECTOR`.
 
 ## ORACLE-030-SPELL-TARGET-STRING-WIDTH: native fixed 128-byte field
 
-Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Native
+Owner: [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md). Native
 `SpellPutCastTargets` (`0x009AB8B0..0x009AB9BF`) writes exactly 128 bytes from
 the string-target buffer when target-mask bit `0x2000` is set; native
 `SpellGetCastTargets` (`0x009AB9C0..0x009ABABE`) requests 128 bytes and does
@@ -945,7 +1004,7 @@ Evidence locators: `docs/evidence/spec-070-native-review.md` and retained
 
 ## ORACLE-030-SPELLCAST-TARGET-LAYOUT: transport GUIDs and destination trailer
 
-Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Pinned wow_messages
+Owner: [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md). Pinned wow_messages
 3.3.5 `SpellCastTargets` declares source/destination positions as three floats
 only. Native `SpellPutCastTargets`/`SpellGetCastTargets`
 (`0x009AB8B0`/`0x009AB9C0`) and AzerothCore `SpellCastTargets::Write`/`Read`,
@@ -958,7 +1017,7 @@ raw target flags and use target-mask condition.
 
 ## ORACLE-030-SPELL-START-RUNE-LIST: omitted conditional group
 
-Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Native
+Owner: [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md). Native
 `SMSG_SPELL_START` body handler `0x00806700..0x00806ACF` checks cast flag
 `0x00200000` after target parsing; if set, reads two u8 rune masks and one u8
 cooldown for each of six rune bits set before but clear after. Pinned
@@ -968,7 +1027,7 @@ layout. Keep separate from `SMSG_SPELL_GO` rune encoding.
 
 ## ORACLE-030-SPELL-GO-RUNE-COOLDOWNS: variable entries, not six bytes
 
-Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Pinned wow_messages
+Owner: [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md). Pinned wow_messages
 `SMSG_SPELL_GO` declares six cooldown bytes when rune-update bit `0x00200000`
 is set. Native `OnSpellGo` (`0x0080E1B0..0x0080FED1`) reads two u8 masks, then
 one u8 per rune bit set before and clear after. AzerothCore

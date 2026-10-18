@@ -23,13 +23,21 @@ impl SmsgSpellFailedOther {
     pub const OPCODE: u16 = 0x02A6;
 
     /// Constructs a notification while preserving all raw scalar values.
-    pub const fn new(caster: Guid, extra_casts: u8, spell_id: SpellId, result: u8) -> Self {
-        Self {
+    ///
+    /// # Errors
+    /// This message has no coupled wire invariants and currently returns no errors.
+    pub fn try_new(
+        caster: Guid,
+        extra_casts: u8,
+        spell_id: SpellId,
+        result: u8,
+    ) -> Result<Self, SpellCastError> {
+        Ok(Self {
             caster,
             extra_casts,
             spell_id,
             result,
-        }
+        })
     }
 
     /// Returns the caster GUID.
@@ -65,7 +73,7 @@ impl SmsgSpellFailedOther {
         let spell_id = SpellId::new(reader.read_u32_le()?);
         let result = reader.read_u8()?;
         reader.finish()?;
-        Ok(Self::new(caster, extra_casts, spell_id, result))
+        Self::try_new(caster, extra_casts, spell_id, result)
     }
 
     /// Returns exact encoded length: packed GUID length plus six bytes.

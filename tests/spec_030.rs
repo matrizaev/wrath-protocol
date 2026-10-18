@@ -1,14 +1,17 @@
-//! SPEC-030 provisional native-direction body regressions.
+//! SPEC-030 body fixtures, native/source regressions, and bounded-input tests.
 
 use proptest::{collection, prop_assert_eq, proptest};
 use wrath_protocol::codec::ReadError;
 use wrath_protocol::types::{F32Bits, Guid, PrimitiveError, Vector3, Vector4};
 use wrath_protocol::world::messages::spell_cast::{
-    CastFailureTail, CastMovementUpdate, CastTrajectory, CmsgCancelCast, CmsgCastSpell,
-    MissileAdjustment, MsgChannelStart, MsgChannelUpdate, RuneCooldowns, SmsgCastFailed,
+    CastFailureTail, CastMovementUpdate, CastTrajectory, CmsgCancelCast, CmsgCancelChanneling,
+    CmsgCastSpell, CmsgPetCastSpell, CmsgSpellClick, CmsgUpdateMissileTrajectory,
+    CmsgUpdateMissileTrajectoryFields, CmsgUpdateProjectilePosition, MissileAdjustment,
+    MsgChannelStart, MsgChannelUpdate, RuneCooldowns, SmsgCastFailed, SmsgNotifyDestLocSpellCast,
+    SmsgPetCastFailed, SmsgResumeCastBar, SmsgSetProjectilePosition, SmsgSpellDelayed,
     SmsgSpellFailedOther, SmsgSpellFailure, SmsgSpellGo, SmsgSpellGoFields, SmsgSpellStart,
-    SmsgSpellStartFields, SpellAmmo, SpellCastError, SpellCastTargets, SpellId, SpellMiss,
-    SpellTargetFlags, SpellTargetString, TargetLocation,
+    SmsgSpellStartFields, SmsgSpellUpdateChainTargets, SpellAmmo, SpellCastError, SpellCastTargets,
+    SpellId, SpellMiss, SpellTargetFlags, SpellTargetString, TargetLocation,
 };
 use wrath_protocol::world::movement::info::{
     ExtraMovementFlags, MovementFlags, MovementInfo, MovementInfoError, MovementInfoFields,
@@ -95,6 +98,27 @@ fn assert_cast_failed_boundaries(bytes: &[u8]) {
 
 #[test]
 fn selected_spell_opcodes_keep_directional_wire_values() {
+    let _: u32 = CmsgCancelCast::OPCODE;
+    let _: u32 = CmsgCastSpell::OPCODE;
+    let _: u32 = CmsgCancelChanneling::OPCODE;
+    let _: u32 = CmsgPetCastSpell::OPCODE;
+    let _: u32 = CmsgSpellClick::OPCODE;
+    let _: u32 = CmsgUpdateMissileTrajectory::OPCODE;
+    let _: u32 = CmsgUpdateProjectilePosition::OPCODE;
+    let _: u16 = SmsgCastFailed::OPCODE;
+    let _: u16 = SmsgSpellStart::OPCODE;
+    let _: u16 = SmsgSpellGo::OPCODE;
+    let _: u16 = SmsgSpellFailure::OPCODE;
+    let _: u16 = SmsgPetCastFailed::OPCODE;
+    let _: u16 = MsgChannelStart::OPCODE;
+    let _: u16 = MsgChannelUpdate::OPCODE;
+    let _: u16 = SmsgResumeCastBar::OPCODE;
+    let _: u16 = SmsgSpellDelayed::OPCODE;
+    let _: u16 = SmsgSpellFailedOther::OPCODE;
+    let _: u16 = SmsgSpellUpdateChainTargets::OPCODE;
+    let _: u16 = SmsgNotifyDestLocSpellCast::OPCODE;
+    let _: u16 = SmsgSetProjectilePosition::OPCODE;
+
     assert_eq!(CmsgCancelCast::OPCODE, 0x012F);
     assert_eq!(CmsgCastSpell::OPCODE, 0x012E);
     assert_eq!(SmsgCastFailed::OPCODE, 0x0130);
@@ -104,12 +128,23 @@ fn selected_spell_opcodes_keep_directional_wire_values() {
     assert_eq!(MsgChannelStart::OPCODE, 0x0139);
     assert_eq!(MsgChannelUpdate::OPCODE, 0x013A);
     assert_eq!(SmsgSpellFailedOther::OPCODE, 0x02A6);
+    assert_eq!(SmsgPetCastFailed::OPCODE, 0x0138);
+    assert_eq!(CmsgCancelChanneling::OPCODE, 0x013B);
+    assert_eq!(SmsgResumeCastBar::OPCODE, 0x014D);
+    assert_eq!(SmsgSpellDelayed::OPCODE, 0x01E2);
+    assert_eq!(CmsgPetCastSpell::OPCODE, 0x01F0);
+    assert_eq!(SmsgSpellUpdateChainTargets::OPCODE, 0x0330);
+    assert_eq!(CmsgSpellClick::OPCODE, 0x03F8);
+    assert_eq!(CmsgUpdateMissileTrajectory::OPCODE, 0x0462);
+    assert_eq!(SmsgNotifyDestLocSpellCast::OPCODE, 0x048E);
+    assert_eq!(CmsgUpdateProjectilePosition::OPCODE, 0x04BE);
+    assert_eq!(SmsgSetProjectilePosition::OPCODE, 0x04BF);
 }
 
 #[test]
 fn cancel_cast_preserves_raw_counter_and_spell_word() {
     let bytes = fixture(include_str!("fixtures/spec_030/cancel-cast.hex"));
-    let value = CmsgCancelCast::new(0xFE, SpellId::new(0x1122_3344));
+    let value = CmsgCancelCast::try_new(0xFE, SpellId::new(0x1122_3344)).unwrap();
     let decoded = CmsgCancelCast::decode_body(&bytes).unwrap();
     assert_eq!(decoded, value);
     assert_eq!(decoded.cancel_count(), 0xFE);
@@ -123,12 +158,13 @@ fn cancel_cast_preserves_raw_counter_and_spell_word() {
 #[test]
 fn spell_failure_uses_packed_guid_and_retains_raw_result() {
     let bytes = fixture(include_str!("fixtures/spec_030/spell-failure.hex"));
-    let value = SmsgSpellFailure::new(
+    let value = SmsgSpellFailure::try_new(
         Guid::new(0x1122_3344_5566_7788),
         0xFE,
         SpellId::new(0xAABB_CCDD),
         0x7F,
-    );
+    )
+    .unwrap();
     let decoded = SmsgSpellFailure::decode_body(&bytes).unwrap();
     assert_eq!(decoded, value);
     assert_eq!(decoded.caster().value(), 0x1122_3344_5566_7788);
@@ -143,12 +179,13 @@ fn spell_failure_uses_packed_guid_and_retains_raw_result() {
 #[test]
 fn spell_failed_other_accepts_sparse_packed_guid_and_unknown_octets() {
     let bytes = fixture(include_str!("fixtures/spec_030/spell-failed-other.hex"));
-    let value = SmsgSpellFailedOther::new(
+    let value = SmsgSpellFailedOther::try_new(
         Guid::new(0x0100_0000_0000_0000),
         0x02,
         SpellId::new(0x1122_3344),
         0xFE,
-    );
+    )
+    .unwrap();
     let decoded = SmsgSpellFailedOther::decode_body(&bytes).unwrap();
     assert_eq!(decoded, value);
     assert_eq!(decoded.caster().value(), 0x0100_0000_0000_0000);
@@ -162,11 +199,12 @@ fn spell_failed_other_accepts_sparse_packed_guid_and_unknown_octets() {
 #[test]
 fn channel_start_preserves_order_and_independent_words() {
     let bytes = fixture(include_str!("fixtures/spec_030/channel-start.hex"));
-    let value = MsgChannelStart::new(
+    let value = MsgChannelStart::try_new(
         Guid::new(0x0102_0304_0506_0708),
         SpellId::new(0x1122_3344),
         0x5566_7788,
-    );
+    )
+    .unwrap();
     let decoded = MsgChannelStart::decode_body(&bytes).unwrap();
     assert_eq!(decoded, value);
     assert_eq!(decoded.spell_id().value(), 0x1122_3344);
@@ -256,7 +294,7 @@ fn cast_failed_preserves_raw_results_and_remainder_selected_tail_shapes() {
     for (index, (result, tail)) in cases.into_iter().enumerate() {
         let bytes = bodies.get(index).unwrap();
         let decoded = SmsgCastFailed::decode_body(bytes).unwrap();
-        let value = SmsgCastFailed::new(0xFE, SpellId::new(0x1122_3344), result, tail);
+        let value = SmsgCastFailed::try_new(0xFE, SpellId::new(0x1122_3344), result, tail).unwrap();
         assert_eq!(decoded, value, "result {result:#04x}");
         assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len());
         assert_eq!(decoded.encode_body().unwrap(), *bytes);
@@ -267,7 +305,7 @@ fn cast_failed_preserves_raw_results_and_remainder_selected_tail_shapes() {
 #[test]
 fn channel_update_preserves_sparse_guid_and_raw_time() {
     let bytes = fixture(include_str!("fixtures/spec_030/channel-update.hex"));
-    let value = MsgChannelUpdate::new(Guid::new(0x0000_0000_0000_AA00), 0xFEDC_BA98);
+    let value = MsgChannelUpdate::try_new(Guid::new(0x0000_0000_0000_AA00), 0xFEDC_BA98).unwrap();
     let decoded = MsgChannelUpdate::decode_body(&bytes).unwrap();
     assert_eq!(decoded, value);
     assert_eq!(decoded.caster().value(), 0x0000_0000_0000_AA00);
@@ -503,6 +541,127 @@ fn cast_spell_preserves_raw_flags_and_fixed_target_buffer() {
     assert_boundaries(&bytes, CmsgCastSpell::decode_body);
 }
 
+#[expect(
+    clippy::unwrap_used,
+    reason = "selector-case target fields match their explicit raw masks"
+)]
+fn selected_targets(
+    flags: u32,
+    object: Option<Guid>,
+    item: Option<Guid>,
+    source: Option<TargetLocation>,
+    destination: Option<TargetLocation>,
+    target_string: Option<SpellTargetString>,
+) -> SpellCastTargets {
+    SpellCastTargets::try_new(
+        SpellTargetFlags::from_bits(flags),
+        object,
+        item,
+        source,
+        destination,
+        target_string,
+    )
+    .unwrap()
+}
+
+struct TargetSelectorCase {
+    label: &'static str,
+    targets: SpellCastTargets,
+    encoded_len: usize,
+}
+
+fn object_selector_case(label: &'static str, flag: u32) -> TargetSelectorCase {
+    TargetSelectorCase {
+        label,
+        targets: selected_targets(flag, Some(Guid::new(0xAA00)), None, None, None, None),
+        encoded_len: 12,
+    }
+}
+
+fn item_selector_case(label: &'static str, flag: u32) -> TargetSelectorCase {
+    TargetSelectorCase {
+        label,
+        targets: selected_targets(flag, None, Some(Guid::new(0xBB00)), None, None, None),
+        encoded_len: 12,
+    }
+}
+
+fn target_selector_cases() -> [TargetSelectorCase; 10] {
+    [
+        object_selector_case("object bit 0x00000002", 0x0000_0002),
+        object_selector_case("object bit 0x00000200", 0x0000_0200),
+        object_selector_case("object bit 0x00000800", 0x0000_0800),
+        object_selector_case("object bit 0x00008000", 0x0000_8000),
+        object_selector_case("object bit 0x00010000", 0x0001_0000),
+        item_selector_case("item bit 0x00000010", 0x0000_0010),
+        item_selector_case("item bit 0x00001000", 0x0000_1000),
+        TargetSelectorCase {
+            label: "source-location bit",
+            targets: selected_targets(
+                SpellTargetFlags::SOURCE_LOCATION,
+                None,
+                None,
+                Some(TargetLocation::new(
+                    Guid::new(0xCC00),
+                    vector3_value(0x3F80_0000, 0xC000_0000, 0x4040_0000),
+                )),
+                None,
+                None,
+            ),
+            encoded_len: 24,
+        },
+        TargetSelectorCase {
+            label: "destination-location bit",
+            targets: selected_targets(
+                SpellTargetFlags::DESTINATION_LOCATION,
+                None,
+                None,
+                None,
+                Some(TargetLocation::new(
+                    Guid::new(0xDD00),
+                    vector3_value(0xBF80_0000, 0x3F00_0000, 0x8000_0000),
+                )),
+                None,
+            ),
+            encoded_len: 24,
+        },
+        TargetSelectorCase {
+            label: "string bit",
+            targets: selected_targets(
+                SpellTargetFlags::STRING,
+                None,
+                None,
+                None,
+                None,
+                Some(target_bytes()),
+            ),
+            encoded_len: 138,
+        },
+    ]
+}
+
+#[test]
+fn cast_target_selector_bits_each_add_only_their_native_field() {
+    let cases = target_selector_cases();
+    let fixture_bodies = include_str!("fixtures/spec_030/cast-target-selector-bits.hex")
+        .lines()
+        .collect::<Vec<_>>();
+    assert_eq!(fixture_bodies.len(), cases.len());
+
+    for (index, case) in cases.into_iter().enumerate() {
+        let bytes = fixture(fixture_bodies.get(index).unwrap());
+        let expected =
+            CmsgCastSpell::try_new(0xFE, SpellId::new(0x1122_3344), 0, case.targets, None).unwrap();
+        let decoded = CmsgCastSpell::decode_body(&bytes).unwrap();
+        assert_eq!(bytes.len(), case.encoded_len, "{}", case.label);
+        assert_eq!(decoded, expected, "{}", case.label);
+        assert_eq!(decoded.targets(), case.targets, "{}", case.label);
+        assert_eq!(decoded.encoded_body_len().unwrap(), case.encoded_len);
+        assert_eq!(decoded.encode_body().unwrap(), bytes);
+        assert_boundaries(&bytes, CmsgCastSpell::decode_body);
+    }
+}
+
 #[test]
 fn spell_start_uses_native_128_byte_string_before_all_suffix_groups() {
     let bytes = fixture(include_str!("fixtures/spec_030/spell-start-all-fields.hex"));
@@ -614,16 +773,6 @@ fn spell_target_and_conditional_constructors_protect_coupled_fields() {
         SmsgSpellGo::try_new(go_fields),
         Err(SpellCastError::ConditionalFieldMismatch { field: "power", .. })
     ));
-    let mut unsupported_movement =
-        fixture(include_str!("fixtures/spec_030/cast-spell-movement.hex"));
-    *unsupported_movement.get_mut(18).unwrap() = 2;
-    assert!(matches!(
-        CmsgCastSpell::decode_body(&unsupported_movement),
-        Err(SpellCastError::UnsupportedLayout {
-            field: "client movement data",
-            value: 2
-        })
-    ));
 }
 
 #[test]
@@ -704,6 +853,467 @@ fn spell_go_checks_count_feasibility_before_iteration_and_accepts_u8_maximum() {
     ));
 }
 
+#[expect(
+    clippy::unwrap_used,
+    reason = "zero movement fixture satisfies all movement flag invariants"
+)]
+fn zero_movement_info() -> MovementInfo {
+    MovementInfo::try_from(MovementInfoFields {
+        flags: MovementFlags::from_bits(0),
+        extra_flags: ExtraMovementFlags::from_bits(0),
+        timestamp: 0,
+        position: Vector4::new([F32Bits::from_bits(0); 4]),
+        transport: None,
+        pitch: None,
+        fall_time: 0,
+        jump: None,
+        spline_elevation: None,
+    })
+    .unwrap()
+}
+
+#[expect(
+    clippy::unwrap_used,
+    reason = "empty spell targets have no conditional fields"
+)]
+fn empty_targets() -> SpellCastTargets {
+    SpellCastTargets::try_new(SpellTargetFlags::from_bits(0), None, None, None, None, None).unwrap()
+}
+
+fn vector3_value(x: u32, y: u32, z: u32) -> Vector3 {
+    Vector3::new([
+        F32Bits::from_bits(x),
+        F32Bits::from_bits(y),
+        F32Bits::from_bits(z),
+    ])
+}
+
+#[test]
+fn native_small_spell_bodies_match_independent_literals() {
+    let cancel_bytes = fixture(include_str!("fixtures/spec_030/cancel-channeling.hex"));
+    let cancel = CmsgCancelChanneling::try_new(SpellId::new(0x1122_3344)).unwrap();
+    assert_eq!(
+        CmsgCancelChanneling::decode_body(&cancel_bytes).unwrap(),
+        cancel
+    );
+    assert_eq!(cancel.encode_body().unwrap(), cancel_bytes);
+    assert_boundaries(&cancel_bytes, CmsgCancelChanneling::decode_body);
+
+    let delayed_bytes = fixture(include_str!("fixtures/spec_030/spell-delayed.hex"));
+    let delayed = SmsgSpellDelayed::try_new(Guid::new(0x0100_0000_0000_0000), 0x5566_7788).unwrap();
+    assert_eq!(
+        SmsgSpellDelayed::decode_body(&delayed_bytes).unwrap(),
+        delayed
+    );
+    assert_eq!(delayed.encoded_body_len().unwrap(), 6);
+    assert_eq!(delayed.encode_body().unwrap(), delayed_bytes);
+    assert_boundaries(&delayed_bytes, SmsgSpellDelayed::decode_body);
+
+    let click_bytes = fixture(include_str!("fixtures/spec_030/spell-click.hex"));
+    let click = CmsgSpellClick::try_new(Guid::new(0x1122_3344_5566_7788)).unwrap();
+    assert_eq!(CmsgSpellClick::decode_body(&click_bytes).unwrap(), click);
+    assert_eq!(click.encode_body().unwrap(), click_bytes);
+    assert_boundaries(&click_bytes, CmsgSpellClick::decode_body);
+
+    let resume_bytes = fixture(include_str!("fixtures/spec_030/resume-cast-bar.hex"));
+    let resume = SmsgResumeCastBar::try_new(
+        Guid::new(0x0000_0000_0000_AA00),
+        Guid::new(0x0100_0000_0000_0000),
+        0x1122_3344,
+        0x5566_7788,
+        0x99AA_BBCC,
+    )
+    .unwrap();
+    assert_eq!(
+        SmsgResumeCastBar::decode_body(&resume_bytes).unwrap(),
+        resume
+    );
+    assert_eq!(resume.encode_body().unwrap(), resume_bytes);
+    assert_boundaries(&resume_bytes, SmsgResumeCastBar::decode_body);
+
+    let notify_bytes = fixture(include_str!(
+        "fixtures/spec_030/notify-dest-loc-spell-cast.hex"
+    ));
+    let raw_middle = std::array::from_fn(|index| u8::try_from(index + 1).unwrap());
+    let notify = SmsgNotifyDestLocSpellCast::try_new(
+        Guid::new(0x1122_3344_5566_7788),
+        raw_middle,
+        0xFE,
+        [0xF0, 0xF1, 0xF2, 0xF3, 0xF4, 0xF5, 0xF6],
+    )
+    .unwrap();
+    let decoded = SmsgNotifyDestLocSpellCast::decode_body(&notify_bytes).unwrap();
+    assert_eq!(decoded, notify);
+    assert_eq!(notify.caster(), Guid::new(0x1122_3344_5566_7788));
+    assert_eq!(notify.selector(), 0xFE);
+    assert_eq!(notify.raw_middle().first(), Some(&1));
+    assert_eq!(notify.raw_middle().last(), Some(&48));
+    assert_eq!(
+        notify.raw_suffix(),
+        &[0xF0, 0xF1, 0xF2, 0xF3, 0xF4, 0xF5, 0xF6]
+    );
+    assert_eq!(notify.encoded_body_len(), 64);
+    assert_eq!(notify.encode_body().unwrap(), notify_bytes);
+    assert_boundaries(&notify_bytes, SmsgNotifyDestLocSpellCast::decode_body);
+}
+
+#[test]
+fn pet_cast_failure_preserves_all_native_remainder_shapes() {
+    let bodies = include_str!("fixtures/spec_030/pet-cast-failed-shapes.hex")
+        .lines()
+        .map(fixture)
+        .collect::<Vec<_>>();
+    let cases = [
+        CastFailureTail::None,
+        CastFailureTail::One(0x5566_7788),
+        CastFailureTail::Two {
+            first: 0x5566_7788,
+            second: 0xA1B2_C3D4,
+        },
+    ];
+    assert_eq!(bodies.len(), cases.len());
+    for (index, tail) in cases.into_iter().enumerate() {
+        let bytes = bodies.get(index).unwrap();
+        let expected =
+            SmsgPetCastFailed::try_new(0xFE, SpellId::new(0x1122_3344), 0x7F, tail).unwrap();
+        let decoded = SmsgPetCastFailed::decode_body(bytes).unwrap();
+        assert_eq!(decoded, expected);
+        assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len());
+        assert_eq!(decoded.encode_body().unwrap(), *bytes);
+        for end in 0..bytes.len() {
+            let prefix = bytes.get(..end).unwrap();
+            if end == 6 || end == 10 {
+                assert!(SmsgPetCastFailed::decode_body(prefix).is_ok());
+            } else {
+                assert!(
+                    SmsgPetCastFailed::decode_body(prefix).is_err_and(|error| is_truncated(&error))
+                );
+            }
+        }
+    }
+    let two_tail_bytes = fixture(include_str!("fixtures/spec_030/pet-cast-failed.hex"));
+    let two_tail = SmsgPetCastFailed::try_new(
+        0xFE,
+        SpellId::new(0x1122_3344),
+        0x7F,
+        CastFailureTail::Two {
+            first: 0x5566_7788,
+            second: 0xA1B2_C3D4,
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        SmsgPetCastFailed::decode_body(&two_tail_bytes).unwrap(),
+        two_tail
+    );
+    assert_eq!(two_tail.encode_body().unwrap(), two_tail_bytes);
+
+    let mut partial = fixture("FE 44 33 22 11 7F");
+    partial.extend_from_slice(&[0xAA, 0xBB, 0xCC]);
+    assert!(SmsgPetCastFailed::decode_body(&partial).is_err_and(|error| is_truncated(&error)));
+}
+
+#[test]
+fn pet_cast_request_matches_plain_and_movement_literals() {
+    let plain_bytes = fixture(include_str!("fixtures/spec_030/pet-cast-request.hex"));
+    let plain = CmsgPetCastSpell::try_new(
+        Guid::new(0x1122_3344_5566_7788),
+        0xFE,
+        SpellId::new(0x1122_3344),
+        0,
+        empty_targets(),
+        None,
+    )
+    .unwrap();
+    assert_eq!(CmsgPetCastSpell::decode_body(&plain_bytes).unwrap(), plain);
+    assert_eq!(plain.encode_body().unwrap(), plain_bytes);
+    assert_boundaries(&plain_bytes, CmsgPetCastSpell::decode_body);
+
+    let movement_bytes = fixture(include_str!(
+        "fixtures/spec_030/pet-cast-request-movement.hex"
+    ));
+    let trajectory = CastTrajectory::new(
+        F32Bits::from_bits(0x3F80_0000),
+        F32Bits::from_bits(0x4040_0000),
+        Some(CastMovementUpdate::new(
+            0xB7,
+            Guid::new(0xAA00),
+            zero_movement_info(),
+        )),
+    );
+    let movement = CmsgPetCastSpell::try_new(
+        Guid::new(0x1122_3344_5566_7788),
+        0xFE,
+        SpellId::new(0x1122_3344),
+        0x82,
+        empty_targets(),
+        Some(trajectory),
+    )
+    .unwrap();
+    assert_eq!(
+        CmsgPetCastSpell::decode_body(&movement_bytes).unwrap(),
+        movement
+    );
+    assert_eq!(movement.encoded_body_len().unwrap(), 63);
+    assert_eq!(movement.encode_body().unwrap(), movement_bytes);
+    assert_boundaries(&movement_bytes, CmsgPetCastSpell::decode_body);
+    assert!(matches!(
+        CmsgPetCastSpell::try_new(
+            Guid::new(0),
+            0,
+            SpellId::new(0),
+            0,
+            empty_targets(),
+            Some(trajectory),
+        ),
+        Err(SpellCastError::ConditionalFieldMismatch { .. })
+    ));
+}
+
+#[test]
+fn chain_targets_checks_u32_count_before_allocation() {
+    let bytes = fixture(include_str!("fixtures/spec_030/chain-targets.hex"));
+    let value = SmsgSpellUpdateChainTargets::try_new(
+        Guid::new(0x0102_0304_0506_0708),
+        SpellId::new(0x1122_3344),
+        vec![
+            Guid::new(0x1112_1314_1516_1718),
+            Guid::new(0x2122_2324_2526_2728),
+        ],
+    )
+    .unwrap();
+    assert_eq!(
+        SmsgSpellUpdateChainTargets::decode_body(&bytes).unwrap(),
+        value
+    );
+    assert_eq!(value.encoded_body_len().unwrap(), 32);
+    assert_eq!(value.encode_body().unwrap(), bytes);
+    assert_boundaries(&bytes, SmsgSpellUpdateChainTargets::decode_body);
+
+    let empty_bytes = fixture(include_str!("fixtures/spec_030/chain-targets-empty.hex"));
+    let empty = SmsgSpellUpdateChainTargets::try_new(
+        Guid::new(0x0102_0304_0506_0708),
+        SpellId::new(0x1122_3344),
+        Vec::new(),
+    )
+    .unwrap();
+    assert_eq!(
+        SmsgSpellUpdateChainTargets::decode_body(&empty_bytes).unwrap(),
+        empty
+    );
+    assert_eq!(empty.encode_body().unwrap(), empty_bytes);
+
+    let mut impossible = empty_bytes;
+    impossible
+        .get_mut(12..16)
+        .unwrap()
+        .copy_from_slice(&u32::MAX.to_le_bytes());
+    assert!(matches!(
+        SmsgSpellUpdateChainTargets::decode_body(&impossible),
+        Err(SpellCastError::Read(ReadError::Truncated { .. }))
+    ));
+}
+
+#[test]
+fn projectile_position_bodies_match_both_direction_literals() {
+    let position = vector3_value(0x3F80_0000, 0xC000_0000, 0x4040_0000);
+    let client_bytes = fixture(include_str!(
+        "fixtures/spec_030/projectile-position-client.hex"
+    ));
+    let client = CmsgUpdateProjectilePosition::try_new(
+        Guid::new(0x1122_3344_5566_7788),
+        SpellId::new(0x1122_3344),
+        0xFE,
+        position,
+    )
+    .unwrap();
+    assert_eq!(
+        CmsgUpdateProjectilePosition::decode_body(&client_bytes).unwrap(),
+        client
+    );
+    assert_eq!(client.encoded_body_len(), 25);
+    assert_eq!(client.encode_body().unwrap(), client_bytes);
+    assert_boundaries(&client_bytes, CmsgUpdateProjectilePosition::decode_body);
+
+    let server_bytes = fixture(include_str!(
+        "fixtures/spec_030/projectile-position-server.hex"
+    ));
+    let server =
+        SmsgSetProjectilePosition::try_new(Guid::new(0x1122_3344_5566_7788), 0x7E, position)
+            .unwrap();
+    assert_eq!(
+        SmsgSetProjectilePosition::decode_body(&server_bytes).unwrap(),
+        server
+    );
+    assert_eq!(server.encoded_body_len(), 21);
+    assert_eq!(server.encode_body().unwrap(), server_bytes);
+    assert_boundaries(&server_bytes, SmsgSetProjectilePosition::decode_body);
+}
+
+fn missile_trajectory_fields(
+    caster: Guid,
+    movement_selector: u8,
+    movement: Option<CastMovementUpdate>,
+) -> CmsgUpdateMissileTrajectoryFields {
+    CmsgUpdateMissileTrajectoryFields {
+        caster,
+        spell_id: SpellId::new(0x1122_3344),
+        elevation: F32Bits::from_bits(0x3F80_0000),
+        speed: F32Bits::from_bits(0x4000_0000),
+        source: vector3_value(0x3F80_0000, 0xC000_0000, 0x4040_0000),
+        destination: vector3_value(0x4080_0000, 0x40A0_0000, 0xC0C0_0000),
+        movement_selector,
+        movement,
+    }
+}
+
+#[test]
+fn cast_and_pet_movement_selector_two_is_valid_and_lossless() {
+    let cast_bytes = fixture(include_str!(
+        "fixtures/spec_030/cast-spell-movement-selector-2.hex"
+    ));
+    let cast_trajectory = CastTrajectory::try_new_with_selector(
+        F32Bits::from_bits(0x3FC0_0000),
+        F32Bits::from_bits(0x4010_0000),
+        2,
+        Some(CastMovementUpdate::new(
+            0x5566_7788,
+            Guid::new(0xAABB),
+            movement_info_value(),
+        )),
+    )
+    .unwrap();
+    let cast = CmsgCastSpell::try_new(
+        0xFF,
+        SpellId::new(0xAABB_CCDD),
+        0x82,
+        minimal_targets(),
+        Some(cast_trajectory),
+    )
+    .unwrap();
+    let decoded_cast = CmsgCastSpell::decode_body(&cast_bytes).unwrap();
+    assert_eq!(decoded_cast, cast);
+    assert_eq!(decoded_cast.trajectory().unwrap().movement_selector(), 2);
+    assert_eq!(decoded_cast.encoded_body_len().unwrap(), cast_bytes.len());
+    assert_eq!(decoded_cast.encode_body().unwrap(), cast_bytes);
+    assert_boundaries(&cast_bytes, CmsgCastSpell::decode_body);
+
+    let pet_bytes = fixture(include_str!(
+        "fixtures/spec_030/pet-cast-request-movement-selector-2.hex"
+    ));
+    let pet_trajectory = CastTrajectory::try_new_with_selector(
+        F32Bits::from_bits(0x3F80_0000),
+        F32Bits::from_bits(0x4040_0000),
+        2,
+        Some(CastMovementUpdate::new(
+            0xB7,
+            Guid::new(0xAA00),
+            zero_movement_info(),
+        )),
+    )
+    .unwrap();
+    let pet = CmsgPetCastSpell::try_new(
+        Guid::new(0x1122_3344_5566_7788),
+        0xFE,
+        SpellId::new(0x1122_3344),
+        0x82,
+        empty_targets(),
+        Some(pet_trajectory),
+    )
+    .unwrap();
+    let decoded_pet = CmsgPetCastSpell::decode_body(&pet_bytes).unwrap();
+    assert_eq!(decoded_pet, pet);
+    assert_eq!(decoded_pet.trajectory().unwrap().movement_selector(), 2);
+    assert_eq!(decoded_pet.encoded_body_len().unwrap(), pet_bytes.len());
+    assert_eq!(decoded_pet.encode_body().unwrap(), pet_bytes);
+    assert_boundaries(&pet_bytes, CmsgPetCastSpell::decode_body);
+    assert!(matches!(
+        CastTrajectory::try_new_with_selector(
+            F32Bits::from_bits(0),
+            F32Bits::from_bits(0),
+            2,
+            None,
+        ),
+        Err(SpellCastError::ConditionalFieldMismatch {
+            field: "cast movement data",
+            selector: 2,
+            expected: true,
+            present: false,
+        })
+    ));
+}
+
+#[test]
+fn missile_trajectory_preserves_raw_vectors_and_conditional_movement() {
+    let plain_bytes = fixture(include_str!("fixtures/spec_030/missile-trajectory.hex"));
+    let plain = CmsgUpdateMissileTrajectory::try_new(missile_trajectory_fields(
+        Guid::new(0x1122_3344_5566_7788),
+        0,
+        None,
+    ))
+    .unwrap();
+    assert_eq!(
+        CmsgUpdateMissileTrajectory::decode_body(&plain_bytes).unwrap(),
+        plain
+    );
+    assert_eq!(plain.spell_id(), SpellId::new(0x1122_3344));
+    assert_eq!(plain.encoded_body_len().unwrap(), 45);
+    assert_eq!(plain.encode_body().unwrap(), plain_bytes);
+    assert_boundaries(&plain_bytes, CmsgUpdateMissileTrajectory::decode_body);
+
+    let movement_bytes = fixture(include_str!(
+        "fixtures/spec_030/missile-trajectory-movement.hex"
+    ));
+    let movement_payload = Some(CastMovementUpdate::new(
+        0xB7,
+        Guid::new(0xAA00),
+        zero_movement_info(),
+    ));
+    let movement = CmsgUpdateMissileTrajectory::try_new(missile_trajectory_fields(
+        Guid::new(0x1122_3344_5566_7788),
+        1,
+        movement_payload,
+    ))
+    .unwrap();
+    assert_eq!(
+        CmsgUpdateMissileTrajectory::decode_body(&movement_bytes).unwrap(),
+        movement
+    );
+    assert_eq!(movement.encoded_body_len().unwrap(), 81);
+    assert_eq!(movement.encode_body().unwrap(), movement_bytes);
+    assert_boundaries(&movement_bytes, CmsgUpdateMissileTrajectory::decode_body);
+
+    let noncanonical_bytes = fixture(include_str!(
+        "fixtures/spec_030/missile-trajectory-noncanonical-move-stop.hex"
+    ));
+    let noncanonical = CmsgUpdateMissileTrajectory::try_new(missile_trajectory_fields(
+        Guid::new(0x1122_3344_5566_7788),
+        2,
+        movement_payload,
+    ))
+    .unwrap();
+    let decoded = CmsgUpdateMissileTrajectory::decode_body(&noncanonical_bytes).unwrap();
+    assert_eq!(decoded, noncanonical);
+    assert_eq!(decoded.movement_selector(), 2);
+    assert_eq!(decoded.encode_body().unwrap(), noncanonical_bytes);
+    assert_boundaries(
+        &noncanonical_bytes,
+        CmsgUpdateMissileTrajectory::decode_body,
+    );
+
+    assert!(matches!(
+        CmsgUpdateMissileTrajectory::try_new(missile_trajectory_fields(
+            Guid::new(0),
+            0,
+            movement_payload,
+        )),
+        Err(SpellCastError::ConditionalFieldMismatch {
+            field: "missile trajectory movement",
+            ..
+        })
+    ));
+}
+
 proptest! {
     #[test]
     fn arbitrary_spell_body_inputs_remain_bounded(bytes in collection::vec(proptest::prelude::any::<u8>(), 0..512)) {
@@ -751,6 +1361,61 @@ proptest! {
             let encoded = value.encode_body().unwrap();
             prop_assert_eq!(value.encoded_body_len().unwrap(), encoded.len());
             prop_assert_eq!(MsgChannelUpdate::decode_body(&encoded).unwrap(), value);
+        }
+        if let Ok(value) = CmsgCancelChanneling::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(value.encoded_body_len(), encoded.len());
+            prop_assert_eq!(CmsgCancelChanneling::decode_body(&encoded).unwrap(), value);
+        }
+        if let Ok(value) = SmsgSpellDelayed::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(value.encoded_body_len().unwrap(), encoded.len());
+            prop_assert_eq!(SmsgSpellDelayed::decode_body(&encoded).unwrap(), value);
+        }
+        if let Ok(value) = CmsgSpellClick::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(value.encoded_body_len(), encoded.len());
+            prop_assert_eq!(CmsgSpellClick::decode_body(&encoded).unwrap(), value);
+        }
+        if let Ok(value) = SmsgPetCastFailed::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(value.encoded_body_len().unwrap(), encoded.len());
+            prop_assert_eq!(SmsgPetCastFailed::decode_body(&encoded).unwrap(), value);
+        }
+        if let Ok(value) = SmsgResumeCastBar::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(value.encoded_body_len().unwrap(), encoded.len());
+            prop_assert_eq!(SmsgResumeCastBar::decode_body(&encoded).unwrap(), value);
+        }
+        if let Ok(value) = SmsgNotifyDestLocSpellCast::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(value.encoded_body_len(), encoded.len());
+            prop_assert_eq!(SmsgNotifyDestLocSpellCast::decode_body(&encoded).unwrap(), value);
+        }
+        if let Ok(value) = CmsgPetCastSpell::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(value.encoded_body_len().unwrap(), encoded.len());
+            prop_assert_eq!(CmsgPetCastSpell::decode_body(&encoded).unwrap(), value);
+        }
+        if let Ok(value) = SmsgSpellUpdateChainTargets::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(value.encoded_body_len().unwrap(), encoded.len());
+            prop_assert_eq!(SmsgSpellUpdateChainTargets::decode_body(&encoded).unwrap(), value);
+        }
+        if let Ok(value) = CmsgUpdateMissileTrajectory::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(value.encoded_body_len().unwrap(), encoded.len());
+            prop_assert_eq!(CmsgUpdateMissileTrajectory::decode_body(&encoded).unwrap(), value);
+        }
+        if let Ok(value) = CmsgUpdateProjectilePosition::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(value.encoded_body_len(), encoded.len());
+            prop_assert_eq!(CmsgUpdateProjectilePosition::decode_body(&encoded).unwrap(), value);
+        }
+        if let Ok(value) = SmsgSetProjectilePosition::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(value.encoded_body_len(), encoded.len());
+            prop_assert_eq!(SmsgSetProjectilePosition::decode_body(&encoded).unwrap(), value);
         }
     }
 }

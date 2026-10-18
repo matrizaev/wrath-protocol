@@ -1,7 +1,7 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-029 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-030 are implemented and archived.
 SPEC-069 is implemented under its explicit approved out-of-order exception.
 SPEC-070's user-approved provisional out-of-order Rustshire slice is delivered locally: 75 selected codecs plus 57 reused, with canonical payload ownership retained by existing owners. Evidence maturity remains provisional.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
@@ -30,10 +30,11 @@ fixtures and source/native corrections are in
 [the dossier](../tests/fixtures/spec_028/README.md). SPEC-029 implements 11
 admitted death/resurrection directions and closes `0x01E5` and `0x0252` as
 reviewed catalog-only/nonblocking; see its [fixture/native dossier](../tests/fixtures/spec_029/README.md).
-SPEC-030–068 remain **unimplemented**. SPEC-070's bounded provisional delivery
-is complete; it does not close canonical owner specs or promote evidence.
-Numeric work resumes at SPEC-030. The complete build-12340 catalog remains the final target; SPEC-070
-does not narrow it.
+SPEC-030 is implemented and archived with 20 admitted body codecs and two
+reviewed catalog-only/nonblocking dispositions. SPEC-070's bounded provisional
+delivery remains historical and did not itself close canonical owners or promote
+evidence. SPEC-031–068 remain **unimplemented**. Numeric work resumes at
+SPEC-031; the complete build-12340 catalog remains the final target.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
 guards and completion/CI configuration.
@@ -94,7 +95,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-027](implemented/SPEC-027-gameobject-interactions.md) | Gameobject interactions and notifications | 11 | 0 | 0 | implemented: ten admitted bodies/directions; one reviewed catalog-only/nonblocking; local gates pass; independent review pending |
 | [SPEC-028](implemented/SPEC-028-combat-control-and-duels.md) | Combat control and duels | 24 | 0 | 0 | implemented: 24 admitted bodies/directions; 33 valid independent literals plus one malformed winner input; 13 public tests; directional opcode widths tested; local gates pass; independent review pending |
 | [SPEC-029](implemented/SPEC-029-death-and-resurrection.md) | Death and resurrection messages | 13 | 0 | 0 | implemented: 11 admitted directions; two reviewed catalog-only/nonblocking; 20 canonical body literals plus one selected-zero packed-GUID witness; eleven public tests; local gates recorded in bootstrap |
-| [SPEC-030](SPEC-030-spell-casting-and-targets.md) | Spell casting, channeling and targets | 22 | 0 | 4 | unimplemented |
+| [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md) | Spell casting, channeling and targets | 22 | 20 | 2 | implemented; two catalog-only/nonblocking; 20 body codecs |
 | [SPEC-031](SPEC-031-aura-cooldown-and-spell-state.md) | Auras, cooldowns and spell state | 49 | 0 | 13 | unimplemented |
 | [SPEC-032](SPEC-032-combat-spell-and-threat-logs.md) | Combat, spell and threat logs | 24 | 0 | 6 | unimplemented |
 | [SPEC-033](SPEC-033-spellbooks-talents-and-skills.md) | Spellbooks, talents, glyphs and skills | 21 | 0 | 6 | unimplemented |

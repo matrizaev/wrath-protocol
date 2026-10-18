@@ -22,12 +22,19 @@ impl MsgChannelStart {
     pub const OPCODE: u16 = 0x0139;
 
     /// Constructs a channel-start body without gameplay validation.
-    pub const fn new(caster: Guid, spell_id: SpellId, duration_ms: u32) -> Self {
-        Self {
+    ///
+    /// # Errors
+    /// This message has no coupled wire invariants and currently returns no errors.
+    pub fn try_new(
+        caster: Guid,
+        spell_id: SpellId,
+        duration_ms: u32,
+    ) -> Result<Self, SpellCastError> {
+        Ok(Self {
             caster,
             spell_id,
             duration_ms,
-        }
+        })
     }
 
     /// Returns the caster GUID.
@@ -56,7 +63,7 @@ impl MsgChannelStart {
         let spell_id = SpellId::new(reader.read_u32_le()?);
         let duration_ms = reader.read_u32_le()?;
         reader.finish()?;
-        Ok(Self::new(caster, spell_id, duration_ms))
+        Self::try_new(caster, spell_id, duration_ms)
     }
 
     /// Returns exact encoded length: packed GUID length plus eight bytes.

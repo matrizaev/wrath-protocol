@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**725 `.hex` files across 42 specs; count includes nine unresolved files. Fixtures are synthetic or research artifacts, not necessarily native captures or codec tests. There are 44 spec directories, 42 with `.hex` fixtures; SPEC-023 contributes 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
+**744 `.hex` files across 42 specs; count includes nine unresolved files. Fixtures are synthetic or research artifacts, not necessarily native captures or codec tests. There are 44 spec directories, 42 with `.hex` fixtures; SPEC-023 contributes 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -76,7 +76,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-027](spec_027/README.md) | 35 independent valid gameobject bodies plus one malformed AzerothCore multiline-writer witness; 21 public tests cover exact bytes, distinct lossless ID newtypes, full/packed GUID boundaries, counted raw bytes, prefixes and properties |
 | [SPEC-028](spec_028/README.md) | 33 independent valid combat/duel bodies plus one malformed winner-name input; 13 public tests cover all 24 rows, exact bytes/lengths, conditionals, prefixes, trailing bytes, arbitrary inputs and directional opcode widths |
 | [SPEC-029](spec_029/README.md) | 20 canonical body literals plus one selected-zero packed-GUID witness; eleven public tests cover 11 admitted directions; `0x01E5` and `0x0252` reviewed catalog-only/nonblocking; native EOF limitations retained |
-| [SPEC-030](spec_030/README.md) | Nine selected provisional message codecs, 30 independent literal bodies, 13 public tests; native STRING target fields use fixed 128-byte raw buffers |
+| [SPEC-030](spec_030/README.md) | 20 admitted body codecs, two reviewed catalog-only/nonblocking rows; 31 files with 60 synthetic body literals and 21 public tests, including selector-2 cast/pet-cast regressions; native STRING target fields use fixed 128-byte raw buffers |
 | [SPEC-031](spec_031/README.md) | Three selected provisional message codecs, four independent literal bodies, eight public tests; native aura removal and caster-selector corrections retained |
 | [SPEC-034](spec_034/README.md) | Ten SPEC-070 provisional item codecs, 17 independent body fixtures and six public tests, plus reviewed item-use prefix/trajectory research cases |
 | [SPEC-035](spec_035/README.md) | Nine SPEC-070 provisional vendor codecs, ten independent body fixtures and six public tests; count-selected empty-list correction is tracked under ORACLE-035 |

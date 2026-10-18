@@ -26,7 +26,7 @@ pub enum CastFailureTail {
 }
 
 impl CastFailureTail {
-    fn encoded_len(self) -> usize {
+    pub(crate) fn encoded_len(self) -> usize {
         match self {
             Self::None => 0,
             Self::One(_) => 4,
@@ -34,7 +34,7 @@ impl CastFailureTail {
         }
     }
 
-    fn write(self, writer: &mut Writer) -> Result<(), SpellCastError> {
+    pub(crate) fn write(self, writer: &mut Writer) -> Result<(), SpellCastError> {
         match self {
             Self::None => Ok(()),
             Self::One(value) => writer.write_u32_le(value).map_err(Into::into),
@@ -67,13 +67,21 @@ impl SmsgCastFailed {
     pub const OPCODE: u16 = 0x0130;
 
     /// Constructs a body while preserving raw result and payload words.
-    pub const fn new(cast_count: u8, spell_id: SpellId, result: u8, tail: CastFailureTail) -> Self {
-        Self {
+    ///
+    /// # Errors
+    /// This message has no coupled wire invariants and currently returns no errors.
+    pub fn try_new(
+        cast_count: u8,
+        spell_id: SpellId,
+        result: u8,
+        tail: CastFailureTail,
+    ) -> Result<Self, SpellCastError> {
+        Ok(Self {
             cast_count,
             spell_id,
             result,
             tail,
-        }
+        })
     }
 
     /// Returns the raw cast counter.
@@ -128,7 +136,7 @@ impl SmsgCastFailed {
             },
         };
         reader.finish()?;
-        Ok(Self::new(cast_count, spell_id, result, tail))
+        Self::try_new(cast_count, spell_id, result, tail)
     }
 
     /// Returns exact encoded length: six-byte base plus optional tail words.

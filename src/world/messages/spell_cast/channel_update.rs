@@ -21,11 +21,14 @@ impl MsgChannelUpdate {
     pub const OPCODE: u16 = 0x013A;
 
     /// Constructs a channel-update body without gameplay validation.
-    pub const fn new(caster: Guid, remaining_ms: u32) -> Self {
-        Self {
+    ///
+    /// # Errors
+    /// This message has no coupled wire invariants and currently returns no errors.
+    pub fn try_new(caster: Guid, remaining_ms: u32) -> Result<Self, SpellCastError> {
+        Ok(Self {
             caster,
             remaining_ms,
-        }
+        })
     }
 
     /// Returns the caster GUID.
@@ -48,7 +51,7 @@ impl MsgChannelUpdate {
         let caster = Guid::read_packed(&mut reader)?;
         let remaining_ms = reader.read_u32_le()?;
         reader.finish()?;
-        Ok(Self::new(caster, remaining_ms))
+        Self::try_new(caster, remaining_ms)
     }
 
     /// Returns exact encoded length: packed GUID length plus four bytes.

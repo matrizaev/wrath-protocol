@@ -19,11 +19,14 @@ impl CmsgCancelCast {
     pub const OPCODE: u32 = 0x012F;
 
     /// Constructs a request without interpreting the counter or spell ID.
-    pub const fn new(cancel_count: u8, spell_id: SpellId) -> Self {
-        Self {
+    ///
+    /// # Errors
+    /// This message has no coupled wire invariants and currently returns no errors.
+    pub fn try_new(cancel_count: u8, spell_id: SpellId) -> Result<Self, SpellCastError> {
+        Ok(Self {
             cancel_count,
             spell_id,
-        }
+        })
     }
 
     /// Returns the raw cast-cancellation counter.
@@ -46,7 +49,7 @@ impl CmsgCancelCast {
         let cancel_count = reader.read_u8()?;
         let spell_id = SpellId::new(reader.read_u32_le()?);
         reader.finish()?;
-        Ok(Self::new(cancel_count, spell_id))
+        Self::try_new(cancel_count, spell_id)
     }
 
     /// Returns the exact body length, five bytes.

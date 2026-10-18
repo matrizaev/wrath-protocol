@@ -13,11 +13,13 @@ use crate::world::movement::info::MovementInfo;
 pub struct CastTrajectory {
     elevation: F32Bits,
     speed: F32Bits,
+    movement_selector: u8,
     movement: Option<CastMovementUpdate>,
 }
 
 impl CastTrajectory {
-    /// Constructs trajectory values without float normalization.
+    /// Constructs trajectory values without float normalization and with
+    /// canonical movement selector `0` or `1`.
     pub const fn new(
         elevation: F32Bits,
         speed: F32Bits,
@@ -26,8 +28,37 @@ impl CastTrajectory {
         Self {
             elevation,
             speed,
+            movement_selector: if movement.is_some() { 1 } else { 0 },
             movement,
         }
+    }
+
+    /// Constructs trajectory values while retaining raw zero/nonzero selector.
+    ///
+    /// # Errors
+    /// Returns `ConditionalFieldMismatch` when selector zero/nonzero disagrees
+    /// with movement-payload absence/presence.
+    pub fn try_new_with_selector(
+        elevation: F32Bits,
+        speed: F32Bits,
+        movement_selector: u8,
+        movement: Option<CastMovementUpdate>,
+    ) -> Result<Self, SpellCastError> {
+        let selected = movement_selector != 0;
+        if selected != movement.is_some() {
+            return Err(SpellCastError::ConditionalFieldMismatch {
+                field: "cast movement data",
+                selector: u32::from(movement_selector),
+                expected: selected,
+                present: movement.is_some(),
+            });
+        }
+        Ok(Self {
+            elevation,
+            speed,
+            movement_selector,
+            movement,
+        })
     }
 
     /// Returns the raw elevation float word.
@@ -38,6 +69,12 @@ impl CastTrajectory {
     /// Returns the raw speed float word.
     pub const fn speed(self) -> F32Bits {
         self.speed
+    }
+
+    /// Returns the raw movement selector octet.
+    #[must_use]
+    pub const fn movement_selector(self) -> u8 {
+        self.movement_selector
     }
 
     /// Returns the optional client movement update.
@@ -87,8 +124,9 @@ impl CastMovementUpdate {
 ///
 /// Body starts with cast count u8, spell ID u32, cast flags u8, then shared
 /// targets. Flag bit `0x02` adds elevation/speed f32 words and a movement-data
-/// selector u8; selector 0 has no tail, selector 1 adds opcode u32, packed GUID,
-/// and `MovementInfo`. Target STRING bit adds a fixed 128-byte raw buffer.
+/// selector u8; zero means no tail, any nonzero value adds opcode u32, packed
+/// GUID, and `MovementInfo`. The selector is retained exactly. Target STRING bit
+/// adds a fixed 128-byte raw buffer.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgCastSpell {
@@ -166,8 +204,8 @@ impl CmsgCastSpell {
     /// Decodes exactly one complete body and rejects trailing bytes.
     ///
     /// # Errors
-    /// Returns typed truncation, unsupported movement-selector, or nested
-    /// movement errors. Failed decoding exposes no partial message.
+    /// Returns typed truncation or nested movement errors. Failed decoding
+    /// exposes no partial message.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellCastError> {
         let mut reader = Reader::new(input);
         let cast_count = reader.read_u8()?;
@@ -177,21 +215,22 @@ impl CmsgCastSpell {
         let trajectory = if cast_flags & Self::EXTRA_FLAG != 0 {
             let elevation = F32Bits::from_bits(reader.read_u32_le()?);
             let speed = F32Bits::from_bits(reader.read_u32_le()?);
-            let movement = match reader.read_u8()? {
-                0 => None,
-                1 => Some(CastMovementUpdate::new(
+            let movement_selector = reader.read_u8()?;
+            let movement = if movement_selector == 0 {
+                None
+            } else {
+                Some(CastMovementUpdate::new(
                     reader.read_u32_le()?,
                     Guid::read_packed(&mut reader)?,
                     MovementInfo::read(&mut reader)?,
-                )),
-                value => {
-                    return Err(SpellCastError::UnsupportedLayout {
-                        field: "client movement data",
-                        value: u32::from(value),
-                    });
-                }
+                ))
             };
-            Some(CastTrajectory::new(elevation, speed, movement))
+            Some(CastTrajectory::try_new_with_selector(
+                elevation,
+                speed,
+                movement_selector,
+                movement,
+            )?)
         } else {
             None
         };
@@ -233,13 +272,11 @@ impl CmsgCastSpell {
         if let Some(trajectory) = self.trajectory {
             writer.write_u32_le(trajectory.elevation.bits())?;
             writer.write_u32_le(trajectory.speed.bits())?;
+            writer.write_u8(trajectory.movement_selector)?;
             if let Some(movement) = trajectory.movement {
-                writer.write_u8(1)?;
                 writer.write_u32_le(movement.opcode)?;
                 movement.mover.write_packed(&mut writer)?;
                 movement.info.write(&mut writer)?;
-            } else {
-                writer.write_u8(0)?;
             }
         }
         Ok(writer.finish())

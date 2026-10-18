@@ -56,28 +56,28 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::LayoutCandidate)
             .count(),
-        833
+        835
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CatalogOnly)
             .count(),
-        345
+        343
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::ReviewedCatalogOnly)
             .count(),
-        41
+        43
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::DirectionReviewRequired)
             .count(),
-        29
+        27
     );
     assert_eq!(
         catalog
@@ -242,8 +242,6 @@ fn native_teleport_server_direction_closes_reviewed_client_candidate() {
 #[test]
 fn one_sided_msg_candidates_keep_opposite_direction_unresolved() {
     let cases = [
-        (0x0139, PacketDirection::ServerToClient),
-        (0x013A, PacketDirection::ServerToClient),
         (0x02E0, PacketDirection::ClientToServer),
         (0x038E, PacketDirection::ClientToServer),
         (0x03C6, PacketDirection::ClientToServer),
@@ -328,6 +326,83 @@ fn sentinels_and_custom_extensions_are_not_native_packets() {
         resolve_server_opcode(ServerOpcode::new(0x0521)),
         Err(OpcodeError::Sentinel { .. })
     ));
+}
+
+#[test]
+fn target_cast_rows_are_reviewed_catalog_only_without_codecs() {
+    for (opcode, name) in [
+        (0x03D0, "CMSG_TARGET_CAST"),
+        (0x03D1, "CMSG_TARGET_SCRIPT_CAST"),
+    ] {
+        let reviewed = opcode_info(opcode).unwrap();
+        assert_eq!(reviewed.canonical_name(), name);
+        assert_eq!(
+            reviewed.evidence_status(),
+            EvidenceStatus::ReviewedCatalogOnly
+        );
+        assert_eq!(reviewed.codec_status(), CodecStatus::Unimplemented);
+    }
+}
+
+#[test]
+fn spell_cast_catalog_rows_match_implemented_codec_directions() {
+    let rows: [(u16, PacketDirection); 20] = [
+        (0x012E, PacketDirection::ClientToServer),
+        (0x012F, PacketDirection::ClientToServer),
+        (0x0130, PacketDirection::ServerToClient),
+        (0x0131, PacketDirection::ServerToClient),
+        (0x0132, PacketDirection::ServerToClient),
+        (0x0133, PacketDirection::ServerToClient),
+        (0x0138, PacketDirection::ServerToClient),
+        (0x0139, PacketDirection::ServerToClient),
+        (0x013A, PacketDirection::ServerToClient),
+        (0x013B, PacketDirection::ClientToServer),
+        (0x014D, PacketDirection::ServerToClient),
+        (0x01E2, PacketDirection::ServerToClient),
+        (0x01F0, PacketDirection::ClientToServer),
+        (0x02A6, PacketDirection::ServerToClient),
+        (0x0330, PacketDirection::ServerToClient),
+        (0x03F8, PacketDirection::ClientToServer),
+        (0x0462, PacketDirection::ClientToServer),
+        (0x048E, PacketDirection::ServerToClient),
+        (0x04BE, PacketDirection::ClientToServer),
+        (0x04BF, PacketDirection::ServerToClient),
+    ];
+
+    for (opcode, direction) in rows {
+        let info = opcode_info(u32::from(opcode)).unwrap();
+        assert_eq!(info.codec_status(), CodecStatus::Implemented);
+        match direction {
+            PacketDirection::ClientToServer => {
+                assert_eq!(
+                    info.direction().client_to_server(),
+                    DirectionClaim::Catalogued
+                );
+                assert_eq!(
+                    info.direction().server_to_client(),
+                    DirectionClaim::NotIndicated
+                );
+                assert_eq!(
+                    resolve_client_opcode(ClientOpcode::new(u32::from(opcode))).unwrap(),
+                    info
+                );
+            }
+            PacketDirection::ServerToClient => {
+                assert_eq!(
+                    info.direction().client_to_server(),
+                    DirectionClaim::NotIndicated
+                );
+                assert_eq!(
+                    info.direction().server_to_client(),
+                    DirectionClaim::Catalogued
+                );
+                assert_eq!(
+                    resolve_server_opcode(ServerOpcode::new(opcode)).unwrap(),
+                    info
+                );
+            }
+        }
+    }
 }
 
 #[test]
