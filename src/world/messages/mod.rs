@@ -40,7 +40,7 @@ pub mod query;
 pub mod quest;
 /// Provisional spell-casting and channel message bodies owned by SPEC-030.
 pub mod spell_cast;
-/// Provisional aura, cooldown, and target-clear bodies owned by SPEC-031.
+/// Aura, cooldown, and target-clear message bodies owned by SPEC-031.
 pub mod spell_state;
 /// Provisional spellbook initialization body owned by SPEC-033.
 pub mod spellbook;

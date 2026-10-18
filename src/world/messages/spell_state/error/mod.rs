@@ -1,4 +1,4 @@
-//! Typed failures for provisional spell-state body codecs.
+//! Typed failures for SPEC-031 spell-state body codecs.
 
 use std::collections::TryReserveError;
 
@@ -7,7 +7,7 @@ use thiserror::Error;
 use crate::codec::{ReadError, WriteError};
 use crate::types::PrimitiveError;
 
-/// Failure decoding or encoding a provisional spell-state message body.
+/// Failure decoding or encoding a SPEC-031 spell-state message body.
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum SpellStateError {

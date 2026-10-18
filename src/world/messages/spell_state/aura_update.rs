@@ -1,4 +1,4 @@
-//! Wire message `SMSG_AURA_UPDATE_ALL` (S→C, opcode `0x0495`).
+//! Shared aura records and `SMSG_AURA_UPDATE_ALL` body codec (opcode `0x0495`).
 
 use std::collections::TryReserveError;
 
@@ -225,7 +225,7 @@ impl AuraUpdate {
         }
     }
 
-    fn encoded_len(self) -> Result<usize, SpellStateError> {
+    pub(crate) fn encoded_len(self) -> Result<usize, SpellStateError> {
         match self.kind {
             AuraUpdateKind::Removed => Ok(5),
             AuraUpdateKind::Active(fields) => {
@@ -241,7 +241,7 @@ impl AuraUpdate {
         }
     }
 
-    fn read(reader: &mut Reader<'_>) -> Result<Self, SpellStateError> {
+    pub(crate) fn read(reader: &mut Reader<'_>) -> Result<Self, SpellStateError> {
         let visual_slot = reader.read_u8()?;
         let spell_id = reader.read_u32_le()?;
         if spell_id == 0 {
@@ -269,7 +269,7 @@ impl AuraUpdate {
         Ok(Self::active(visual_slot, fields))
     }
 
-    fn write(self, writer: &mut Writer) -> Result<(), SpellStateError> {
+    pub(crate) fn write(self, writer: &mut Writer) -> Result<(), SpellStateError> {
         writer.write_u8(self.visual_slot)?;
         match self.kind {
             AuraUpdateKind::Removed => writer.write_u32_le(0)?,
@@ -308,8 +308,12 @@ impl SmsgAuraUpdateAll {
     pub const OPCODE: u16 = 0x0495;
 
     /// Constructs a snapshot from validated records.
-    pub fn new(unit: Guid, updates: Vec<AuraUpdate>) -> Self {
-        Self { unit, updates }
+    ///
+    /// # Errors
+    ///
+    /// This constructor preserves the supplied wire values and has no failure cases.
+    pub fn try_new(unit: Guid, updates: Vec<AuraUpdate>) -> Result<Self, SpellStateError> {
+        Ok(Self { unit, updates })
     }
 
     /// Returns the unit GUID.
@@ -351,7 +355,7 @@ impl SmsgAuraUpdateAll {
             updates.push(update);
         }
         reader.finish()?;
-        Ok(Self::new(unit, updates))
+        Self::try_new(unit, updates)
     }
 
     /// Returns exact encoded body length with checked arithmetic.

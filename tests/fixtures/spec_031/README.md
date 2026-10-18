@@ -1,46 +1,37 @@
-# SPEC-031 provisional SPEC-070 spell-state fixtures
+# SPEC-031 spell-state fixtures
 
-Literals are independently authored from the field tables and source comparison
-below. They are synthetic body representations, not captures. Bodies omit opcode
-and framing headers. The three delivered rows remain provisional under SPEC-070;
-parent SPEC-031 remains unimplemented.
+SPEC-031 has 39 admitted body codecs and 10 reviewed catalog-only/nonblocking
+rows. This dossier indexes 43 independent valid synthetic body literals plus a
+named `0x020D` suffix-rejection input, public test coverage, and per-row
+source/native contracts. Bodies omit opcode and framing headers; none are packet
+captures.
 
-| Fixture ID | File | Message / direction | Bytes | Expected fields |
-| --- | --- | --- | ---: | --- |
-| `S031-0134-SC-COOLDOWN-EMPTY` | `spell-cooldown-empty.hex` | `SMSG_SPELL_COOLDOWN`, S→C | 9 | Full GUID, raw flags `A5`, zero entries |
-| `S031-0134-SC-COOLDOWN-TWO-RAW` | `spell-cooldown-two.hex` | `SMSG_SPELL_COOLDOWN`, S→C | 25 | Full GUID, flags `FD`, two independent raw spell/cooldown pairs |
-| `S031-0495-SC-AURA-UPDATE-ALL-MIXED-RAW` | `aura-update-all-mixed.hex` | `SMSG_AURA_UPDATE_ALL`, S→C | 42 | Packed high unit/caster GUIDs; removal; omitted caster; duration; zero-GUID caster; raw flags and bytes |
-| `S031-03BF-SC-CLEAR-TARGET-FULL-GUID` | `clear-target.hex` | `SMSG_CLEAR_TARGET`, S→C | 8 | Full GUID `0x8877665544332211`, not packed |
+| Fixture set | File | Messages |
+| --- | --- | --- |
+| New spell-state bodies and branches | [`messages.hex`](messages.hex) | 39 valid body literals plus one named `0x020D` trailing-byte rejection input |
+| Cooldown list empty / two-entry | [`spell-cooldown-empty.hex`](spell-cooldown-empty.hex), [`spell-cooldown-two.hex`](spell-cooldown-two.hex) | `SMSG_SPELL_COOLDOWN` |
+| Aura snapshot removal/active mix | [`aura-update-all-mixed.hex`](aura-update-all-mixed.hex) | `SMSG_AURA_UPDATE_ALL` |
+| Full-GUID clear target | [`clear-target.hex`](clear-target.hex) | `SMSG_CLEAR_TARGET` |
 
-## Evidence and contract
+The 39 valid body IDs in `messages.hex` use `S031-OPCODE-DIRECTION-BRANCH-READ`;
+the named `S031-020D-SC-EMPTY-TRAIL` rejection input is separately identified.
+Four SPEC-070 bodies retained in separate `.hex` files have stable IDs recorded
+in the dossier. Per-opcode field tables, exact source revisions/functions, native
+path review, source disagreements, catalog-only decisions, fixture IDs and test
+names are in [`contracts.md`](contracts.md). The full `0x0010` candidate-send
+review is in [`native-0010-send-audit.md`](native-0010-send-audit.md): all 160
+send callsites across 150 functions resolve to other first-word values. The
+`0x020D` row records AzerothCore's commented empty-write/send sequence (the
+constructor argument is reserve capacity), native no-field route, and unknown
+native suffix policy. Native findings
+reference the cached build-12340 image and report artifacts under ignored
+`.upstream/native-12340/spec-031/opcode-queries/`; reproducible extraction
+commands and evidence limits are recorded there. Static analysis does not prove
+captures, frame boundaries, EOF policy or general compatibility.
 
-Pinned references: wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`;
-AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`; native client build
-12340 SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
-
-- `SMSG_SPELL_COOLDOWN`: native `SpellCooldownHandler`
-  (`0x00806DD0..0x00807057`) reads full u64 GUID, u8 flags, then repeated
-  `(u32 spell ID, u32 cooldown)` pairs. Matches wow_messages
-  `smsg_spell_cooldown.wowm:15–21` and AzerothCore
-  `Unit::BuildCooldownPacket`, `Entities/Unit/Unit.cpp:17035–17053`.
-  Native flag-bit tests do not establish a closed allowlist or application cap.
-- `SMSG_AURA_UPDATE_ALL`: native `OnAuraUpdate` and
-  `CGUnit_C__OnAuraUpdate` (`0x007300A0..0x007300FE`,
-  `0x0072F5D0..0x0072FDFF`) read packed unit GUID then records through body end.
-  A record is slot u8 + spell ID u32; ID zero ends removal record. Nonzero ID
-  adds flags/level/stack u8s, packed caster GUID when flag `0x08` is clear, and
-  duration/time u32s when `0x20` is set. Matches AzerothCore
-  `AuraApplication::BuildUpdatePacket`, `Spells/Auras/SpellAuras.cpp:187–222`.
-  Pinned wow_messages reverses the caster selector and omits removal; native
-  evidence controls (`ORACLE-031-AURA-UPDATE`).
-- `SMSG_CLEAR_TARGET`: native `OnUnitCombatEvent`
-  (`0x00756800..0x00756BA3`) reads a full u64 GUID; AzerothCore
-  `Spell::EffectForceDeselect`, `Spells/SpellEffects.cpp:4786–4788`, writes the
-  same eight-byte body; wow_messages Wrath declaration agrees.
-
-Native static review does not prove captures, frame boundaries, or EOF policy.
-Each literal has a separately constructed expected value and production-path
-read/write/length checks. The eight tests in `tests/spec_031.rs` cover valid
-variable-list boundaries, partial-entry truncation, every fixed-body prefix,
-conditional aura fields, raw values, arbitrary bytes, and unprefixed list sizes.
-No fuzz target/smoke command exists; no fuzz assurance is claimed.
+The 16 public tests in `tests/spec_031.rs` exercise all admitted codec layouts,
+exact bytes and lengths, truncation/trailing input, conditional aura fields,
+count feasibility, raw unknown values, and arbitrary input for every decoder. A
+dedicated `0x020D` regression tests the source-intended empty body and named
+suffix rejection without claiming native EOF behavior.
+No fuzz target or smoke command exists; no fuzz assurance is claimed.

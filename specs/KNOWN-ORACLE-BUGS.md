@@ -1317,7 +1317,7 @@ the target, not evidence for a zero-body codec.
 
 ## ORACLE-031-AURA-UPDATE: reversed caster selector and missing removal layout
 
-Owner: [SPEC-031](SPEC-031-aura-cooldown-and-spell-state.md); provisional local
+Owner: [SPEC-031](implemented/SPEC-031-aura-cooldown-and-spell-state.md); archived
 codec `world::messages::spell_state::SmsgAuraUpdateAll`. Pinned wow_messages
 `world/spell/smsg_aura_update_all.wowm:17–36` reads packed caster GUID when flag
 `0x08` is set and declares no zero-spell branch. Build-12340
@@ -1328,9 +1328,11 @@ writes visual slot + u32 zero; normal updates omit caster GUID when AFLAG_CASTER
 (0x08) is set and include packed GUID otherwise. Correct layouts are therefore
 5-byte removal records or nonzero spell records with conditional caster GUID
 and duration fields. Preserve raw flags; do not treat selectors as mutually
-exclusive. Independent literal `S031-0495-SC-AURA-UPDATE-ALL-MIXED-RAW` and
+exclusive. Independent literal `S031-0495-SC-MIXED-READ` and
 public regression `aura_update_mixed_records_match_native_removal_and_flag_contract`
-are in `tests/spec_031.rs`. See [SPEC-070 evidence](../docs/evidence/spec-070-native-review.md).
+are in `tests/spec_031.rs`. Per-row comparisons and fixture inventory are in
+[the SPEC-031 dossier](../tests/fixtures/spec_031/contracts.md). See
+[SPEC-070 evidence](../docs/evidence/spec-070-native-review.md).
 
 ## ORACLE-032-NONMELEE-LOG-EXTENSION: omitted debug float tail
 

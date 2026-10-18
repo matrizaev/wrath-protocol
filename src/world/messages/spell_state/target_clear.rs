@@ -19,8 +19,12 @@ impl SmsgClearTarget {
     pub const OPCODE: u16 = 0x03BF;
 
     /// Constructs a target-clear body.
-    pub const fn new(target: Guid) -> Self {
-        Self { target }
+    ///
+    /// # Errors
+    ///
+    /// This constructor preserves the supplied wire values and has no failure cases.
+    pub fn try_new(target: Guid) -> Result<Self, SpellStateError> {
+        Ok(Self { target })
     }
 
     /// Returns the full target GUID.
@@ -36,13 +40,15 @@ impl SmsgClearTarget {
         let mut reader = Reader::new(input);
         let target = Guid::read_full(&mut reader)?;
         reader.finish()?;
-        Ok(Self::new(target))
+        Self::try_new(target)
     }
 
     /// Returns the fixed body length.
-    #[must_use]
-    pub const fn encoded_body_len(&self) -> usize {
-        8
+    /// # Errors
+    ///
+    /// The fixed wire length is representable; this method currently returns `Ok`.
+    pub fn encoded_body_len(&self) -> Result<usize, SpellStateError> {
+        Ok(8)
     }
 
     /// Encodes the full GUID without opcode or frame header.
@@ -50,7 +56,7 @@ impl SmsgClearTarget {
     /// # Errors
     /// Returns output-allocation or write errors; no partial buffer escapes.
     pub fn encode_body(&self) -> Result<Vec<u8>, SpellStateError> {
-        let mut writer = Writer::with_capacity(self.encoded_body_len())?;
+        let mut writer = Writer::with_capacity(self.encoded_body_len()?)?;
         writer.write_u64_le(self.target.value())?;
         Ok(writer.finish())
     }

@@ -56,12 +56,20 @@ impl SmsgSpellCooldown {
     pub const OPCODE: u16 = 0x0134;
 
     /// Constructs a cooldown body from raw values.
-    pub fn new(guid: Guid, flags: u8, cooldowns: Vec<SpellCooldownEntry>) -> Self {
-        Self {
+    ///
+    /// # Errors
+    ///
+    /// This constructor preserves the supplied wire values and has no failure cases.
+    pub fn try_new(
+        guid: Guid,
+        flags: u8,
+        cooldowns: Vec<SpellCooldownEntry>,
+    ) -> Result<Self, SpellStateError> {
+        Ok(Self {
             guid,
             flags,
             cooldowns,
-        }
+        })
     }
 
     /// Returns the full GUID carried by the packet.
@@ -131,7 +139,7 @@ impl SmsgSpellCooldown {
             ));
         }
         reader.finish()?;
-        Ok(Self::new(guid, flags, cooldowns))
+        Self::try_new(guid, flags, cooldowns)
     }
 
     /// Returns exact body length with checked arithmetic.

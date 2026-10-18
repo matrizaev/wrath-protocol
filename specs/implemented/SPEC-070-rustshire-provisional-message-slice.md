@@ -1,6 +1,6 @@
 # SPEC-070 — Rustshire provisional world-message slice
 
-**Status:** Archived provisional-delivery record. Bounded slice delivered locally: 75 new codecs implemented and tested, with 57 existing codecs reused. User-approved out-of-order implementation exception is closed; SPEC-001–030 are implemented and numeric work resumes at SPEC-031. Canonical owner specs remain incomplete and evidence maturity remains provisional. Archiving does not promote evidence or complete canonical owners; canonical feature specs retain opcode ownership.
+**Status:** Archived provisional-delivery record. Bounded slice delivered locally: 75 new codecs implemented and tested, with 57 existing codecs reused. User-approved out-of-order implementation exception is closed; SPEC-001–031 are implemented and numeric work resumes at SPEC-032. Canonical owner specs beyond SPEC-031 remain incomplete and evidence maturity for this bounded slice remains provisional. Archiving does not promote evidence or complete canonical owners; canonical feature specs retain opcode ownership.
 
 **Delivery class:** Provisional consumer-enablement slice. A delivered codec is usable by an explicitly pinned Rustshire build, but does not establish native-reviewed wire compatibility or complete build-12340 coverage.
 
@@ -20,13 +20,13 @@ Still outstanding beyond provisional delivery:
 - No hosted CI result and no fuzz infrastructure/smoke run. Arbitrary-input
   tests do not equal fuzz assurance.
 - Selected rows still need ordinary canonical-owner evidence review and promotion;
-  provisional one-source contracts do not complete SPEC-031–036, SPEC-040–041,
+  provisional one-source contracts do not complete SPEC-032–036, SPEC-040–041,
   SPEC-050, or SPEC-056.
 - Rustshire provider migration and consumer integration remain Rustshire-owned
   and unverified here. Preserve opcode-first selection, unmatched behavior, and
   no fallback after decode errors.
-- Full protocol coverage remains open. SPEC-001–030 are implemented; numeric
-  work resumes at SPEC-031. The 75-row slice covers only selected operational
+- Full protocol coverage remains open. SPEC-001–031 are implemented; numeric
+  work resumes at SPEC-032. The 75-row slice covers only selected operational
   messages.
 
 ## Goal
@@ -135,7 +135,7 @@ Track two independent facts per selected row:
 1. **Codec delivery:** absent or present (provisional implementation).
 2. **Evidence maturity:** candidate/single-source, then normally reviewed under the canonical owner spec.
 
-SPEC-070's provisional delivery is locally complete: all 75 codecs and owner-specific tests exist, and `make check` passes. This does not complete canonical owner features, discharge their remaining blockers, close full-protocol coverage, or promote rows to reviewed evidence. The archived SPEC-070 record remains visibly provisional while numbered work resumes at SPEC-031. Do not move a parent spec to `implemented/` solely because its Rustshire subset landed.
+SPEC-070's provisional delivery is locally complete: all 75 codecs and owner-specific tests exist, and `make check` passed at that milestone. This does not complete remaining canonical owner features, discharge their blockers, close full-protocol coverage, or promote other selected rows to reviewed evidence. SPEC-031 was later completed and archived after its own source/native review; numbered work resumes at SPEC-032. The SPEC-070 record remains provisional for its other selected rows. Do not move a parent spec to `implemented/` solely because its Rustshire subset landed.
 
 ## Approval record
 
@@ -146,7 +146,7 @@ The user approved this bounded out-of-order, provisional evidence exception. Com
 - `specs/PLAN.md` and `specs/COVERAGE.md`: active status, canonical owner preservation, provisional maturity, and full-protocol target;
 - this spec and the Rustshire audit: pinned revisions and opt-in migration boundary.
 
-Normal two-source and numeric-order gates remain in force outside the exact SPEC-070 slice. All 75 provisional codecs have owner-specific fixtures/tests: 9 SPEC-030, 3 SPEC-031, 1 SPEC-032, 1 SPEC-033, 10 SPEC-034, 9 SPEC-035, 6 SPEC-036, 16 SPEC-040, 2 SPEC-041, 10 SPEC-050 and 8 SPEC-056. The SPEC-050 `0x0313` row relies on native receiver evidence without a matching pinned source body; SPEC-056 account-times high-mask behavior corrects wow_messages under ORACLE-056. `make check` passes on the current worktree. Hosted CI, fuzz assurance, captures, client execution, canonical evidence promotion, Rustshire integration, and full build-12340 coverage remain unestablished or out of scope.
+Normal two-source and numeric-order gates remain in force outside the exact SPEC-070 slice. All 75 selected codecs have owner-specific fixtures/tests: 9 SPEC-030, 3 SPEC-031, 1 SPEC-032, 1 SPEC-033, 10 SPEC-034, 9 SPEC-035, 6 SPEC-036, 16 SPEC-040, 2 SPEC-041, 10 SPEC-050 and 8 SPEC-056. SPEC-031's three selected rows were later reviewed under their canonical owner; other SPEC-070-selected rows remain provisional. The SPEC-050 `0x0313` row relies on native receiver evidence without a matching pinned source body; SPEC-056 account-times high-mask behavior corrects wow_messages under ORACLE-056. `make check` passed locally. Hosted CI, fuzz assurance, captures, client execution, remaining canonical evidence promotion, Rustshire integration, and full build-12340 coverage remain unestablished or out of scope.
 
 ## References
 

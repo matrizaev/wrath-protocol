@@ -205,8 +205,8 @@ entry. This matches wow_messages `smsg_spell_cooldown.wowm:15–21` and
 AzerothCore `Unit::BuildCooldownPacket`, `Unit.cpp:17035–17053`, which writes
 full GUID, u8 flags, then repeated `(u32 spell ID, u32 cooldown)` pairs. Preserve
 all flag bits; do not infer a native list cap from the handler's application
-structures. Independent local fixtures `S031-0134-SC-COOLDOWN-EMPTY` and
-`S031-0134-SC-COOLDOWN-TWO-RAW` plus public test
+structures. Independent local fixtures `S031-0134-SC-EMPTY-READ` and
+`S031-0134-SC-MULTI-READ` plus public test
 `cooldown_empty_and_multiple_entries_match_independent_literals` are in
 `tests/spec_031.rs`; they do not claim native capture behavior.
 
@@ -533,7 +533,7 @@ Pinned wow_messages `smsg_aura_update_all.wowm:17–36` reads caster GUID when
 bit `0x08` is set and does not describe zero-spell removal; both corrections
 are tracked as `ORACLE-031-AURA-UPDATE`. The source `NOT_CASTER` selector's
 meaning is inverted relative to native/AC branch. Preserve raw flag bits.
-Independent literal `S031-0495-SC-AURA-UPDATE-ALL-MIXED-RAW` and public tests
+Independent literal `S031-0495-SC-MIXED-READ` and public tests
 for mixed records/constructor invariants are in `tests/spec_031.rs`.
 
 ## Reviewed non-melee spell-damage log
@@ -587,7 +587,7 @@ same 56-byte layout; matches wow_messages.
 `OnUnitCombatEvent` (`0x00756800..0x00756BA3`), which reads full u64 target GUID
 at `0x00756B02`. AzerothCore `SpellEffects.cpp:4786–4788` writes the full GUID;
 matches wow_messages; body length 8 bytes. Independent literal
-`S031-03BF-SC-CLEAR-TARGET-FULL-GUID` and public test
+`S031-03BF-SC-FULL-GUID-READ` and public test
 `clear_target_uses_exact_full_guid_body` are in `tests/spec_031.rs`.
 
 ## Reviewed inventory error and item-push responses

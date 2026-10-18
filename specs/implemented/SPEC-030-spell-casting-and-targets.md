@@ -9,7 +9,7 @@ build-12340 contracts, not a claim of complete client/server interoperability,
 packet captures, native trailing-byte policy, or application eligibility.
 
 Prerequisites: [SPEC-029](SPEC-029-death-and-resurrection.md).
-Next numeric work: [SPEC-031](../SPEC-031-aura-cooldown-and-spell-state.md).
+Next numeric work: [SPEC-032](../SPEC-032-combat-spell-and-threat-logs.md).
 
 ## Scope and dispositions
 

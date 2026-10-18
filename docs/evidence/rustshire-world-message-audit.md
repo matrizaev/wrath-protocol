@@ -78,7 +78,7 @@ A strict full-spec migration waits for every earlier spec, including many
 families Rustshire does not explicitly reference. In particular, SPEC-022–024
 sit between used movement messages and the used object-update pair; SPEC-027
 sits before used combat; SPEC-029 is complete and SPEC-030 covers used
-spell-casting, while SPEC-031–036 remain before SPEC-037–039 and used quests.
+spell-casting; SPEC-031 is now complete, while SPEC-032–036 remain before SPEC-037–039 and used quests.
 These are sequencing
 candidates, not reasons to delete or narrow complete-protocol scope.
 
