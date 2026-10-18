@@ -144,7 +144,12 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x03A7, "MSG_MOVE_START_DESCEND", BOTH, LAYOUT),
     OpcodeInfo::native(0x03A8, "CMSG_IGNORE_REQUIREMENTS_CHEAT", C2S, CATALOG_ONLY),
     OpcodeInfo::native(0x03A9, "SMSG_IGNORE_REQUIREMENTS_CHEAT", S2C, CATALOG_ONLY),
-    OpcodeInfo::native(0x03AA, "SMSG_SPELL_CHANCE_PROC_LOG", S2C, CATALOG_ONLY),
+    OpcodeInfo::native(
+        0x03AA,
+        "SMSG_SPELL_CHANCE_PROC_LOG",
+        S2C,
+        REVIEWED_CATALOG_ONLY,
+    ),
     OpcodeInfo::native(
         0x03AB,
         "CMSG_MOVE_SET_RUN_SPEED",
@@ -293,7 +298,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
         0x0404,
         "SMSG_SPELL_CHANCE_RESIST_PUSHBACK",
         S2C,
-        CATALOG_ONLY,
+        REVIEWED_CATALOG_ONLY,
     ),
     OpcodeInfo::native(
         0x0405,
@@ -721,7 +726,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x0511, "SMSG_FORCE_SEND_QUEUED_PACKETS", S2C, CATALOG_ONLY),
     OpcodeInfo::native(0x0512, "CMSG_REDIRECTION_AUTH_PROOF", C2S, CATALOG_ONLY),
     OpcodeInfo::native(0x0513, "CMSG_DROP_NEW_CONNECTION", C2S, CATALOG_ONLY),
-    OpcodeInfo::native(0x0514, "SMSG_SEND_ALL_COMBAT_LOG", S2C, CATALOG_ONLY),
+    OpcodeInfo::implemented(0x0514, "SMSG_SEND_ALL_COMBAT_LOG", S2C, CATALOG_ONLY),
     OpcodeInfo::native(0x0515, "SMSG_OPEN_LFG_DUNGEON_FINDER", S2C, CATALOG_ONLY),
     OpcodeInfo::implemented(0x0516, "SMSG_MOVE_SET_COLLISION_HGT", S2C, LAYOUT),
     OpcodeInfo::implemented(0x0517, "CMSG_MOVE_SET_COLLISION_HGT_ACK", C2S, LAYOUT),

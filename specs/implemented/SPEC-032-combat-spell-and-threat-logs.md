@@ -1,10 +1,10 @@
 # SPEC-032: Combat, spell and threat logs
 
-Status: partially implemented by SPEC-070 provisional slice; full SPEC-032 unimplemented.
+Status: implemented and archived; 21 body codecs and three reviewed catalog-only dispositions. `0x0250` retains SPEC-070 provisional status. Local `make check` passes.
 
-**Planning/evidence status:** one native-reviewed body codec is provisional. Remaining rows retain source-backed candidate contracts and explicit blocking research obligations; no full compatibility claim.
+**Planning/evidence status:** All 24 rows have supported wire contracts or reviewed catalog-only dispositions. `0x0514` and `0x027C` are explicitly native-only receive-side contracts; source writer gaps remain recorded and do not claim server production. See [row-by-row evidence dossier](../../docs/evidence/spec-032-review.md).
 
-Prerequisites: [SPEC-031](implemented/SPEC-031-aura-cooldown-and-spell-state.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-031](SPEC-031-aura-cooldown-and-spell-state.md). Numeric implementation order is complete; next is SPEC-033.
 
 ## Goal
 
@@ -19,28 +19,28 @@ Encode and decode every independently admitted direction.
 | --- | --- | --- | --- |
 | `0x0150` | `SMSG_SPELLHEALLOG` | S→C | gt-layout |
 | `0x0151` | `SMSG_SPELLENERGIZELOG` | S→C | gt-layout |
-| `0x01D6` | `SMSG_RESISTLOG` | S→C | catalog-only |
+| `0x01D6` | `SMSG_RESISTLOG` | S→C | reviewed catalog-only; wow_messages definition is Vanilla-only and TODO layout |
 | `0x01D7` | `SMSG_ENCHANTMENTLOG` | S→C | gt-layout |
 | `0x01F5` | `SMSG_PARTYKILLLOG` | S→C | gt-layout |
 | `0x024B` | `SMSG_SPELLLOGMISS` | S→C | gt-layout |
-| `0x024C` | `SMSG_SPELLLOGEXECUTE` | S→C | gt-layout |
-| `0x024E` | `SMSG_PERIODICAURALOG` | S→C | gt-layout |
+| `0x024C` | `SMSG_SPELLLOGEXECUTE` | S→C | native effect union; signed counts; effects 8/62 share power-drain layout; 24/59/157 carry u32; 101 carries feed-pet u32 |
+| `0x024E` | `SMSG_PERIODICAURALOG` | S→C | native nested dispatch; signed aura count and aura-selected layouts |
 | `0x024F` | `SMSG_SPELLDAMAGESHIELD` | S→C | gt-layout |
 | `0x0250` | `SMSG_SPELLNONMELEEDAMAGELOG` | S→C | native body reviewed; conditional extension tail |
-| `0x0261` | `SMSG_COMBAT_EVENT_FAILED` | S→C | catalog-only |
+| `0x0261` | `SMSG_COMBAT_EVENT_FAILED` | S→C | native-only fixed read sequence; raw final u32 |
 | `0x0262` | `SMSG_DISPEL_FAILED` | S→C | gt-layout |
 | `0x0263` | `SMSG_SPELLORDAMAGE_IMMUNE` | S→C | gt-layout |
 | `0x027B` | `SMSG_SPELLDISPELLOG` | S→C | gt-layout |
-| `0x027C` | `SMSG_DAMAGE_CALC_LOG` | S→C | catalog-only |
+| `0x027C` | `SMSG_DAMAGE_CALC_LOG` | S→C | native-only signed-count diagnostics; 30-byte capped text plus preserved raw cap byte |
 | `0x032F` | `SMSG_SPELLINSTAKILLLOG` | S→C | gt-layout |
 | `0x0333` | `SMSG_SPELLSTEALLOG` | S→C | gt-layout |
-| `0x03AA` | `SMSG_SPELL_CHANCE_PROC_LOG` | S→C | catalog-only |
-| `0x0404` | `SMSG_SPELL_CHANCE_RESIST_PUSHBACK` | S→C | catalog-only |
+| `0x03AA` | `SMSG_SPELL_CHANCE_PROC_LOG` | S→C | reviewed catalog-only; no native receiver or matching source body |
+| `0x0404` | `SMSG_SPELL_CHANCE_RESIST_PUSHBACK` | S→C | reviewed catalog-only; no native receiver or matching source body |
 | `0x0482` | `SMSG_HIGHEST_THREAT_UPDATE` | S→C | gt-layout |
 | `0x0483` | `SMSG_THREAT_UPDATE` | S→C | gt-layout |
 | `0x0484` | `SMSG_THREAT_REMOVE` | S→C | gt-layout |
 | `0x0485` | `SMSG_THREAT_CLEAR` | S→C | gt-layout |
-| `0x0514` | `SMSG_SEND_ALL_COMBAT_LOG` | S→C | catalog-only |
+| `0x0514` | `SMSG_SEND_ALL_COMBAT_LOG` | S→C | native-only signed-count batch; raw words, full-width inner opcode, table-selected shared-cursor payloads |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -48,13 +48,15 @@ reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- Log subrecords are selected by exact effect/result/hit flags and include count-controlled target records, GUIDs, amounts, schools, absorb/resist/block and optional debug data. Signed and unsigned amounts are field-specific.
+- Log subrecords are selected by exact effect/result/hit flags and include count-controlled target records, GUIDs, amounts, schools, absorb/resist/block and optional debug data. For `0x024C`, native dispatch selects per-target layouts: effects 8/62 share power-drain fields; effects 24/59/157 carry one u32; effect 101 carries one feed-pet item u32; other admitted selectors retain their exact GUID or GUID-plus-word payloads. Signed and unsigned amounts are field-specific.
 - Threat update/highest-threat/remove/clear forms distinguish full lists and individual targets. Preserve threat values and raw spell IDs without applying combat ordering or aggro rules.
 - Keep periodic aura logs and execution-effect unions fully typed. Safely bounded opaque forwarding does not count as support for a known effect layout.
-- Catalog-only combat/debug log notifications need independent selectors/count evidence rather than a default empty body.
+- Preserve native signed loop-count words for `0x024C`, `0x024E`, `0x027C`, and `0x0514`; nonpositive values select no records where direct control flow proves that behavior. Do not cast these raw counts to unsigned sizes before applying native loop semantics.
+- `0x0514` preserves both raw u32 size-like words without assigning units or deriving byte bounds. Its wrapper dispatches only the reviewed table entries; default selectors consume no payload. Expose consumed length and separate complete-body trailing-byte rejection from native handler EOF behavior.
+- Catalog-only combat/debug notifications need positive receiver and body evidence before codec implementation; a default empty body is not inferred.
 
 ## Protocol boundary
 
@@ -64,7 +66,7 @@ or eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
@@ -78,39 +80,36 @@ Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+[COVERAGE.md](../COVERAGE.md); registration status is not a wire-validity rule.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+Reviewed source locations are indexed row-by-row in the [evidence dossier](../../docs/evidence/spec-032-review.md); this candidate list is not exhaustive:
 
 - `src/server/game/Spells/Spell.cpp`
 - `src/server/game/Entities/Unit/Unit.cpp`
 - `src/server/game/Server/Packets/CombatLogPackets.cpp`
 
-Blocking rows (6):
+Reviewed catalog-only dispositions: `0x01D6` is Vanilla-only with an explicit TODO layout; `0x03AA` and `0x0404` have catalog entries but no build-12340 direct receiver, 0x0514 inner-dispatch route, matching wow_messages body, or AzerothCore sender. See [review dossier](../../docs/evidence/spec-032-review.md).
 
-- `0x01D6` `SMSG_RESISTLOG` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0261` `SMSG_COMBAT_EVENT_FAILED` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x027C` `SMSG_DAMAGE_CALC_LOG` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03AA` `SMSG_SPELL_CHANCE_PROC_LOG` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0404` `SMSG_SPELL_CHANCE_RESIST_PUSHBACK` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0514` `SMSG_SEND_ALL_COMBAT_LOG` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+No unresolved material layout or direction ambiguity remains in the owned rows. Two accepted native-only contracts lack pinned server writer/body sources:
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
-Run all project quality gates, update coverage/fixture statuses, then move only
-this completed active spec to `implemented/`.
+- `0x027C` — native registered reader establishes the receive-side field sequence and capped string cursor behavior. No server-production claim is made.
+- `0x0514` — native registered wrapper establishes signed count, raw fields, exact table dispatch, parser-driven cursor consumption, and return-after-loop behavior. The wrapping difference is not a nested byte bound. No server-production or network EOF claim is made.
 
-## Source-layout candidate appendix
+`0x0250` remains provisional only under SPEC-070's approved evidence exception; do not expand or promote that slice here. Catalog-only rows `0x01D6`, `0x03AA`, and `0x0404` have no inferred bodies. Fixture and row findings are indexed in the [evidence dossier](../../docs/evidence/spec-032-review.md) and [fixture dossier](../../tests/fixtures/spec_032/README.md). Implementation and row review are complete. `make check` passes locally, including nightly formatting, all-target/all-feature Clippy, all-feature tests/doctests, architecture tests, and warning-denied rustdoc. Synthetic fixtures are not captures; decoder fuzz infrastructure, hosted CI, server production for native-only receive contracts, and native network EOF policy remain unestablished.
 
-Field order below is a research baseline, not an unchecked adoption of oracle
-behavior. Scalars are little-endian unless framing/field evidence says
-otherwise. `mask predicate` retains the source selector names; review whether
-it tests any/all bits and its branch precedence. Optional tails and self-size
-coverage require field-specific review. Specialized types and nested records
-are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
-observations, not automatically valid input restrictions.
+## Historical source-layout candidate appendix
+
+The layouts below are the initial source-candidate inventory, retained for
+traceability. They are not current contract where native or reviewed source
+findings differ; the dossier and row-level decisions above control. References
+to locating codecs or reviewing predicates record initial research tasks and
+are superseded by the current implementation/evidence status. Scalars are
+little-endian unless framing/field evidence says otherwise. `mask predicate`
+retains source selector names; any/all-bit semantics and branch precedence
+require row-specific review. Optional tails and self-size coverage require
+field-specific review. Specialized types and nested records are indexed in
+[WIRE-TYPES.md](../WIRE-TYPES.md). Source constants/ranges are observations, not
+automatically valid input restrictions.
 
 ### `SMSG_SPELLHEALLOG` (S→C declaration)
 
@@ -278,10 +277,10 @@ Native shared reader consumes optional f32 debug groups when `extend_flag != 0`:
 wow_messages omits this tail. AzerothCore `Unit::SendSpellNonMeleeDamageLog`,
 `Unit.cpp:6740–6774`, sets flags but leaves float writes commented out.
 Preserve raw flags; see `ORACLE-032-NONMELEE-LOG-EXTENSION` and
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md). The
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md). The
 provisional codec lives in `src/world/messages/combat_log/non_melee_damage.rs`;
 ten independent literal bodies and public tests are indexed in
-[`tests/fixtures/spec_032/README.md`](../tests/fixtures/spec_032/README.md) and
+[`tests/fixtures/spec_032/README.md`](../../tests/fixtures/spec_032/README.md) and
 `tests/spec_032.rs`.
 
 ### `SMSG_DISPEL_FAILED` (S→C declaration)

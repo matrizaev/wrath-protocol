@@ -4,7 +4,7 @@ Status: partially implemented by SPEC-070 provisional slice; full SPEC-033 unimp
 
 **Planning/evidence status:** one native-reviewed body codec is provisional. Remaining rows retain source-backed candidate contracts and explicit blocking research obligations; no full compatibility claim.
 
-Prerequisites: [SPEC-032](SPEC-032-combat-spell-and-threat-logs.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-032](implemented/SPEC-032-combat-spell-and-threat-logs.md). Numeric implementation order still applies.
 
 ## Goal
 

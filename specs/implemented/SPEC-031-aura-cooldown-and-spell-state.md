@@ -5,7 +5,7 @@ slots: 39 admitted body codecs/directions and 10 reviewed catalog-only/nonblocki
 rows. No unresolved row blocks this spec.
 
 Prerequisites: [SPEC-030](SPEC-030-spell-casting-and-targets.md).
-Next numeric feature: [SPEC-032](../SPEC-032-combat-spell-and-threat-logs.md).
+Next numeric feature: [SPEC-032](SPEC-032-combat-spell-and-threat-logs.md).
 
 ## Scope and disposition
 

@@ -3,6 +3,18 @@
 Applies to production Rust files under `src/`, alongside repository-root
 instructions.
 
+## Message type names
+
+Follow [the architecture naming rule](../docs/architecture.md#message-type-names):
+complete client-to-server payloads use `Cmsg`; complete server-to-client
+payloads use `Smsg`; one payload type shared by same-layout C→S and S→C forms
+uses `Msg`. Shared-opcode forms with different layouts get separate `Cmsg` and
+`Smsg` types. Choose prefix from actual wire direction/layout, not native
+`MSG_*` spelling. Apply rule to login and world. Nested records, shared wire
+types, field bundles, and helpers are not messages; name them semantically
+without these prefixes. Preserve native packet name, direction(s), and opcode in
+message rustdoc. No protocol-family or legacy-API exceptions.
+
 ## Cohesive module families
 
 - Keep modules inside fixed root families from `docs/architecture.md`.

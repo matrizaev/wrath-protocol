@@ -468,7 +468,7 @@
 01D3|CMSG_WRAP_ITEM||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 01D4|SMSG_LEVELUP_INFO||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 01D5|MSG_MINIMAP_PING||CandidateUnreviewed|CandidateUnreviewed|DirectionReviewRequired|Unimplemented
-01D6|SMSG_RESISTLOG||NotIndicated|Catalogued|CatalogOnly|Unimplemented
+01D6|SMSG_RESISTLOG||NotIndicated|Catalogued|ReviewedCatalogOnly|Unimplemented
 01D7|SMSG_ENCHANTMENTLOG||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 01D8|CMSG_SET_SKILL_CHEAT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 01D9|SMSG_START_MIRROR_TIMER||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
@@ -607,7 +607,7 @@
 025E|SMSG_AUCTION_BIDDER_NOTIFICATION||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 025F|SMSG_AUCTION_OWNER_NOTIFICATION||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0260|SMSG_PROCRESIST||NotIndicated|Catalogued|LayoutCandidate|Implemented
-0261|SMSG_COMBAT_EVENT_FAILED||NotIndicated|Catalogued|CatalogOnly|Unimplemented
+0261|SMSG_COMBAT_EVENT_FAILED||NotIndicated|Catalogued|CatalogOnly|Implemented
 0262|SMSG_DISPEL_FAILED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0263|SMSG_SPELLORDAMAGE_IMMUNE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0264|CMSG_AUCTION_LIST_BIDDER_ITEMS||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
@@ -634,7 +634,7 @@
 0279|CMSG_REQUEST_PET_INFO||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 027A|CMSG_FAR_SIGHT||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 027B|SMSG_SPELLDISPELLOG||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-027C|SMSG_DAMAGE_CALC_LOG||NotIndicated|Catalogued|CatalogOnly|Unimplemented
+027C|SMSG_DAMAGE_CALC_LOG||NotIndicated|Catalogued|CatalogOnly|Implemented
 027D|CMSG_ENABLE_DAMAGE_LOG||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 027E|CMSG_GROUP_CHANGE_SUB_GROUP||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 027F|CMSG_REQUEST_PARTY_MEMBER_STATS||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
@@ -936,7 +936,7 @@
 03A7|MSG_MOVE_START_DESCEND||Catalogued|Catalogued|LayoutCandidate|Implemented
 03A8|CMSG_IGNORE_REQUIREMENTS_CHEAT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 03A9|SMSG_IGNORE_REQUIREMENTS_CHEAT||NotIndicated|Catalogued|CatalogOnly|Unimplemented
-03AA|SMSG_SPELL_CHANCE_PROC_LOG||NotIndicated|Catalogued|CatalogOnly|Unimplemented
+03AA|SMSG_SPELL_CHANCE_PROC_LOG||NotIndicated|Catalogued|ReviewedCatalogOnly|Unimplemented
 03AB|CMSG_MOVE_SET_RUN_SPEED||Catalogued|NotIndicated|ReviewedCatalogOnly|Unimplemented
 03AC|SMSG_DISMOUNT||NotIndicated|Catalogued|LayoutCandidate|Implemented
 03AD|MSG_MOVE_UPDATE_CAN_FLY||NotIndicated|Catalogued|LayoutCandidate|Implemented
@@ -1026,7 +1026,7 @@
 0401|CMSG_GET_MIRRORIMAGE_DATA||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0402|SMSG_MIRRORIMAGE_DATA||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0403|SMSG_FORCE_DISPLAY_UPDATE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
-0404|SMSG_SPELL_CHANCE_RESIST_PUSHBACK||NotIndicated|Catalogued|CatalogOnly|Unimplemented
+0404|SMSG_SPELL_CHANCE_RESIST_PUSHBACK||NotIndicated|Catalogued|ReviewedCatalogOnly|Unimplemented
 0405|CMSG_IGNORE_DIMINISHING_RETURNS_CHEAT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0406|SMSG_IGNORE_DIMINISHING_RETURNS_CHEAT||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0407|CMSG_KEEP_ALIVE||Catalogued|NotIndicated|LayoutCandidate|Implemented
@@ -1298,7 +1298,7 @@
 0511|SMSG_FORCE_SEND_QUEUED_PACKETS||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0512|CMSG_REDIRECTION_AUTH_PROOF||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0513|CMSG_DROP_NEW_CONNECTION||Catalogued|NotIndicated|CatalogOnly|Unimplemented
-0514|SMSG_SEND_ALL_COMBAT_LOG||NotIndicated|Catalogued|CatalogOnly|Unimplemented
+0514|SMSG_SEND_ALL_COMBAT_LOG||NotIndicated|Catalogued|CatalogOnly|Implemented
 0515|SMSG_OPEN_LFG_DUNGEON_FINDER||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0516|SMSG_MOVE_SET_COLLISION_HGT||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0517|CMSG_MOVE_SET_COLLISION_HGT_ACK||Catalogued|NotIndicated|LayoutCandidate|Implemented

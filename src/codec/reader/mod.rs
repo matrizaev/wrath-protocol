@@ -60,6 +60,24 @@ impl<'a> Reader<'a> {
         })
     }
 
+    /// Borrows exactly `length` remaining bytes without advancing the cursor.
+    pub(crate) fn peek(&self, length: usize) -> Result<&'a [u8], ReadError> {
+        self.checked_region(length).map(|(_, bytes)| bytes)
+    }
+
+    /// Requires at least `length` bytes remain without advancing the cursor.
+    pub(crate) fn require_remaining(&self, length: usize) -> Result<(), ReadError> {
+        let remaining = self.remaining()?;
+        if length > remaining {
+            return Err(ReadError::Truncated {
+                offset: self.offset,
+                needed: length,
+                remaining,
+            });
+        }
+        Ok(())
+    }
+
     /// Returns bytes remaining in this bounded region.
     pub(crate) fn remaining(&self) -> Result<usize, ReadError> {
         self.end
@@ -98,6 +116,49 @@ impl<'a> Reader<'a> {
                 field: "reader string end",
             })?;
         Ok(value)
+    }
+
+    /// Reads a NUL-terminated byte string with a maximum number of content bytes.
+    ///
+    /// If no NUL occurs in the first `maximum` bytes, consumes one additional
+    /// byte as a raw terminator without validating its value. Failure leaves
+    /// the cursor unchanged.
+    pub(crate) fn c_string_with_content_limit(
+        &mut self,
+        maximum: usize,
+    ) -> Result<(&'a [u8], u8), ReadError> {
+        let start = self.offset;
+        let remaining = self.remaining()?;
+        let scan_length = remaining.min(maximum);
+        let scanned = self.peek(scan_length)?;
+        if let Some(terminator) = scanned.iter().position(|byte| *byte == 0) {
+            let value = scanned.get(..terminator).ok_or(ReadError::LengthOverflow {
+                field: "reader capped string value",
+            })?;
+            let consumed = terminator.checked_add(1).ok_or(ReadError::LengthOverflow {
+                field: "reader capped string terminator",
+            })?;
+            self.take(consumed)?;
+            return Ok((value, 0));
+        }
+        if remaining < maximum {
+            return Err(ReadError::MissingTerminator { offset: start });
+        }
+        let wire_length = maximum.checked_add(1).ok_or(ReadError::LengthOverflow {
+            field: "reader capped string wire length",
+        })?;
+        let wire = self.peek(wire_length)?;
+        let value = wire.get(..maximum).ok_or(ReadError::LengthOverflow {
+            field: "reader capped string content",
+        })?;
+        let raw_terminator = wire
+            .get(maximum)
+            .copied()
+            .ok_or(ReadError::LengthOverflow {
+                field: "reader capped string raw terminator",
+            })?;
+        self.take(wire_length)?;
+        Ok((value, raw_terminator))
     }
 
     /// Borrows exactly `length` bytes, leaving the cursor unchanged on failure.

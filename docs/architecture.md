@@ -88,6 +88,25 @@ target metadata; do not scatter alternative target constants through features.
 Use Rust type naming and document native opcode names/values for traceability.
 Do not add redundant `wrath` or `version_8` namespaces for the only supported build.
 
+### Message type names
+
+Name public Rust payload types by their actual wire direction, not merely by the
+native opcode mnemonic:
+
+- A complete client-to-server payload uses the `Cmsg` prefix.
+- A complete server-to-client payload uses the `Smsg` prefix.
+- One payload type intentionally shared by the same-layout client-to-server and
+  server-to-client forms uses the `Msg` prefix. This is for a genuinely
+  bidirectional codec, not a direction inferred from an opcode named `MSG_*`.
+- If directions share an opcode but have different payload layouts, define
+  separate `Cmsg` and `Smsg` payload types.
+
+Apply these cases in both login and world protocol families. Preserve the native
+packet name, direction(s), and opcode in message documentation. Nested wire
+records, shared wire values, field bundles, and other helpers are not complete
+messages; name them for their semantic role without `Cmsg`, `Smsg`, or `Msg`
+prefixes. There are no protocol-family or legacy-API exceptions.
+
 Dependency direction:
 
 - `codec` depends on standard library and its error helper, not protocol families.

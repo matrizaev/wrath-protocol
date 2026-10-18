@@ -68,7 +68,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-021](spec_021/README.md) | Native packed/full count-zero and smooth count-zero reader shapes; AC validated sender excludes smooth zero; native server writer unknown |
 | [SPEC-022](spec_022/README.md) | Native worldport writer and S→C `0x00C5` teleport witness; C→S candidate remains unresolved; AC 24-byte reader divergence retained |
 | [SPEC-023](spec_023/README.md) | Completed:16 admitted bodies, five bounded reviewed catalog-only rows,20 independent literals and10 public codec tests; native EOF/fuzz assurance unavailable |
-| [SPEC-032](spec_032/README.md) | SPEC-070 provisional non-melee damage body; ten independent conditional-tail fixtures; full SPEC-032 remains unimplemented |
+| [SPEC-032](spec_032/README.md) | Complete: 21 codecs across 24 rows; three reviewed catalog-only dispositions; ten SPEC-070 provisional non-melee conditional-tail fixtures; see evidence dossier |
 | [SPEC-033](spec_033/README.md) | SPEC-070 provisional initial-spells body; four independent counted-list fixtures; full SPEC-033 remains unimplemented |
 | [SPEC-024](spec_024/README.md) | Completed:10 vehicle bodies /10 directions, three reviewed catalog-only rows,17 independent literals,ten public tests; native capture/fuzz assurance unavailable |
 | [SPEC-025](spec_025/README.md) | Complete: raw values-mask core and all 324 named field groups reviewed; 17 independent synthetic literals and 12 public tests; native mask/count bounds established, field semantics not claimed |

@@ -63,14 +63,14 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CatalogOnly)
             .count(),
-        343
+        340
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::ReviewedCatalogOnly)
             .count(),
-        43
+        46
     );
     assert_eq!(
         catalog

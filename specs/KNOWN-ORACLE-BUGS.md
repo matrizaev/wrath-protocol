@@ -1334,9 +1334,29 @@ are in `tests/spec_031.rs`. Per-row comparisons and fixture inventory are in
 [the SPEC-031 dossier](../tests/fixtures/spec_031/contracts.md). See
 [SPEC-070 evidence](../docs/evidence/spec-070-native-review.md).
 
+## ORACLE-032-SPELL-EXECUTE-EFFECT-DISPATCH: three effect payload mismatches
+
+Owner: [SPEC-032](implemented/SPEC-032-combat-spell-and-threat-logs.md),
+`SMSG_SPELLLOGEXECUTE` (`0x024C`). Pinned wow_messages
+`world/spell/smsg_spelllogexecute.wowm:606–642` omits a payload for effect 62
+(`POWER_BURN`) and declares effects 59 (`OPEN_LOCK_ITEM`) and 101 (`FEED_PET`)
+as packed-GUID payloads. Build-12340 `SpellLogBody` indexes the dispatch table
+at `0x006D368C` by `effect - 8`: effect 62 selects the same packed-GUID/u32/u32/
+f32 route as effect 8; effects 59 and 157 select the u32 route used by effect
+24; effect 101 selects a distinct u32 route. AzerothCore's active power-burn and
+feed-pet paths agree on these widths (`SpellEffects.cpp:1431–1466,4539–4545`;
+`Spell.cpp:5109–5117,5152–5157`). Its random-item effect has no active execute-log
+writer, so no server layout claim is made for effect 59. Native dispatch
+controls; do not reuse the wow_messages GUID layouts for 59/101 or treat 62 as
+no-payload. Independent synthetic regression
+`S032-024C-SC-SPELL-EXECUTE-NATIVE-PAYLOAD-ROUTES` and public test
+`spell_execute_native_routes_cover_power_burn_open_lock_item_and_feed_pet`
+cover exact bytes, lengths, truncation, constructors, and encode/decode behavior.
+Details: [SPEC-032 evidence dossier](../docs/evidence/spec-032-review.md).
+
 ## ORACLE-032-NONMELEE-LOG-EXTENSION: omitted debug float tail
 
-Owner: [SPEC-032](SPEC-032-combat-spell-and-threat-logs.md). Pinned wow_messages
+Owner: [SPEC-032](implemented/SPEC-032-combat-spell-and-threat-logs.md). Pinned wow_messages
 `world/spell/smsg_spellnonmeleedamagelog.wowm:21–40` stops after u8 extension
 flag. Native build-12340 shared handler `0x006D3840` reads optional f32 groups
 when that flag is nonzero: two floats for HitInfo bit `0x01`, two for `0x04`,

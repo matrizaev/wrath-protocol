@@ -8,7 +8,8 @@ pub mod character;
 pub mod client_settings;
 /// Reviewed combat control and duel message bodies.
 pub mod combat_control;
-/// Provisional combat and spell-log message bodies owned by SPEC-032.
+/// Combat, spell, and threat-log bodies owned by SPEC-032.
+/// `0x0250` remains SPEC-070 provisional.
 pub mod combat_log;
 /// Death, corpse-reclaim, and resurrection message bodies.
 pub mod death;
