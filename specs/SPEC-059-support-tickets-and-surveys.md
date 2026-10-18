@@ -131,21 +131,57 @@ bug_type: SizedCString<review prefix/terminator>
 
 Definition: `wow_message_parser/wowm/world/gamemaster/cmsg_gmticket_create.wowm:19–32`.
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_gmticket_create.rs`.
+Rust codec/re-export: `src/world/messages/gamemaster::CmsgGmTicketCreate`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Independent synthetic byte fixtures and source review:
+[`tests/fixtures/spec_059/README.md`](../tests/fixtures/spec_059/README.md).
+These are not packet captures and do not complete SPEC-059.
 
 ```text
-map: Map<u32; numeric catalog>
-position: Vector3d
-message: CString<NUL>
-needs_response: Bool<u8>
+map: u32
+position: three f32 bit patterns
+message: raw CString<NUL>
+needs_response_value: u32; native sender emits 1 or 17
 needs_more_help: Bool<u8>
-num_of_times: u32; count/length for times
+num_of_times: u32; count for times
 times: u32[num_of_times]
-compressed_data: compressed-region(u8[*payload remainder])
+if num_of_times == 0:
+    declared_expanded_chat_size: 0
+    no compressed chat bytes
+else:
+    declared_expanded_chat_size: nonzero u32
+    compressed_chat: one zlib stream through body boundary
+    expanded_chat: exactly one nonempty CString, including its final NUL
 ```
+
+Native correction: build-12340 `CGGMTicketInfo__CreateTicket`
+(`0x005AC8F0–0x005ACB49`) writes the response field at callsite `0x005AC9DE`
+through `Put(u32)` helper `0x0047B0A0`, with values 1 or 17; it writes
+more-help at callsite `0x005AC9ED` through `Put(u8)` helper `0x0047AFE0`.
+The position's three floats use `Put(f32)` helper `0x0047B160`. These helper
+widths are named by pinned Binana profile revision
+`722143ab4d4d007e05ca7e40b5403ceabd7f2cbf`,
+`binana-profile/symbol/datastore/func.sym`. The first row loop
+(`0x005ACA10–0x005ACA4A`) appends each nonempty chat row and increments count;
+the following loop (`0x005ACA63–0x005ACA8D`) writes timestamps for the same
+nonempty rows. The sender initializes its chat buffer empty, appends those rows,
+and uses `strlen + 1` as expanded size for nonempty output. At `0x005ACA50` it
+writes timestamp count; empty chat writes expanded size zero through `Put(u32)`
+at `0x005ACAA5` and jumps past compression/data at `0x005ACAAA`. Thus count
+zero pairs with zero size/no stream; positive count pairs with timestamps and a
+nonempty NUL-terminated chat log. This establishes sender shape, not arbitrary
+tail acceptance. AzerothCore `TicketHandler.cpp::HandleGMTicketCreateOpcode`
+(`015976f5298ad374c4e6f8a8d22665946cb4ec32`, lines 51–75) reads matching
+`uint32 needResponse` and `bool needMoreHelp`, inflates only when count and size
+are nonzero, then reads chat log as CString. The codec validates those nested
+boundaries. This overrides wow_messages `Bool<u8>` for the first field. Minimum
+body length is 30 bytes. The sender function contains no overall 10,240-byte
+body check; that does not establish client-side limits or server acceptance.
+AzerothCore has no overall body guard; its conditional `< 0xFFFF` check applies
+only to declared decompressed chat size. This is fallback server-source
+evidence, not native-client proof. Decompression output limits remain caller
+resource policy. Disassembly establishes sender writes only, not arbitrary tail
+acceptance, captures, or all valid lengths.
 
 ### `SMSG_GMTICKET_CREATE` (S→C declaration)
 

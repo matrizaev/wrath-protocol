@@ -13,7 +13,8 @@ compressed streams.
 | ID | File | Bytes | Context / expected observation |
 | --- | --- | ---: | --- |
 | `A14-CHALLENGE-40` | `auth-challenge-40.hex` | 40 | `unknown1=1` (AC writer value; native accepted range unknown), server seed `0x11223344`, seed bytes `A0..BF`; fixed challenge body |
-| `A14-AUTHSESSION-ZERO` | `auth-session-zero-addons.hex` | 88 | Build 12340, account `TestUser`, zero-addon expanded stream and timestamp `0xAABBCCDD` |
+| `A14-AUTHSESSION-NO-SUFFIX` | `auth-session-no-addon-suffix.hex` | 65 | Synthetic core-only candidate for helper's conditional early return; decoder rejects it because normal-auth reachability is unproven and size word remains required. Not a packet capture. |
+| `A14-AUTHSESSION-ZERO` | `auth-session-zero-addons.hex` | 88 | Build 12340, account `TestUser`, explicit nonzero expanded size for zero-addon stream and timestamp `0xAABBCCDD`; source-compatible synthetic case, not observed in native disassembly as a zero-size form. |
 | `A14-AUTHSESSION-TWO-RAW` | `auth-session-two-addons-raw-account.hex` | 111 | Raw account contains `FF`; two expanded addon records, second name byte `FE`; verifies byte-preserving names/account |
 | `A14-AUTHSESSION-WRONG-BUILD` | `auth-session-wrong-build.hex` | 88 | Same complete layout, build 12341; expected wrong-build error |
 | `A14-AUTHSESSION-ZLIB-TRUNCATED` | `auth-session-zlib-truncated.hex` | 84 | Valid prefix/declared expanded size, zlib Adler trailer removed; incomplete-stream error |
@@ -41,8 +42,17 @@ compressed streams.
 Opcode/boundary map: challenge `0x01EC` S→C; auth session `0x01ED` C→S;
 auth response `0x01EE` S→C; addon info `0x02EF` S→C. Every file is a complete
 message body without a world header; malformed fixtures retain that outer body
-boundary. CMSG addon zlib is bounded by message end after the expanded-size u32.
-SMSG_ADDON_INFO decoding receives expected addon count as external context.
+boundary. Native `GetAddOnInfoRequest` has a conditional early return before
+addon-suffix writes when global word `0x00C24928` is null/tagged; reachability
+in normal auth state is unproven. The fixture is only a synthetic candidate,
+and the codec still requires the expanded-size u32. When suffix exists, CMSG
+addon zlib is bounded by message end after that word. AC
+`WorldSession::ReadAddonsInfo` returns when the size is zero; wow_messages skips
+inflation. The codec accepts exact zero-size/no-tail suffix only as AC/wow_messages
+fallback, not native sender/receiver evidence. AC ignores remaining tail; local
+complete-body decoder rejects it under exact-boundary policy, without claiming
+native emission or server rejection. `SMSG_ADDON_INFO` decoding
+receives expected addon count as external context.
 
 Evidence pins: wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`;
 AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`; native build-12340
@@ -51,8 +61,12 @@ Source locators: challenge wowm `smsg_auth_challenge.wowm:21–30`, AC
 `WorldSocket::HandleSendAuthSession`, native
 `RealmConnection__HandleAuthChallenge (0x00464830–0x00464A3D)`; auth session
 wowm `cmsg_auth_session.wowm:144–162`, AC `WorldSocket::HandleAuthSession` /
-`WorldSession::ReadAddonsInfo`, native `RealmConnection__HandleAuthChallenge`
-and addon serializer `0x005F5440`; auth response wowm
+`WorldSession::ReadAddonsInfo` (`WorldSession.cpp:1230–1239`), native `RealmConnection__HandleAuthChallenge`
+and `GetAddOnInfoRequest (0x005F5440–0x005F5612)`, whose conditional early
+branch on `0x00C24928` omits addon suffix but has unproven normal-auth
+reachability; disassembly `.upstream/native-12340/client-12340.text.disassembly.txt`, generated
+by LLVM objdump 18.1.3, SHA-256
+`cfb4c98f727135309b699f3a6ac7ffab7e6928a30a3df68b7e3195cf14f23e2a`; auth response wowm
 `smsg_auth_response.wowm:110–124`, AC `SharedDefines.h:3585–3589`, pinned
 `wow_world_messages/src/world/wrath/smsg_auth_response.rs::SMSG_AUTH_RESPONSE::as_int`, AC `WorldSession::SendAuthWaitQueue`,
 `WorldSession::SendAuthResponse`, `WorldSocket::SendAuthResponseError`,
@@ -67,13 +81,16 @@ native execution. Full comparisons and uncertainty are in [SPEC-014](../../../sp
 
 - `auth-challenge-40.hex`: little-endian u32 values `00000001` and `11223344`,
   then the literal 32-byte sequence `A0..BF`.
-- Auth-session fixed prefix uses build `0x3034` (or `0x3035` for wrong-build), login
-  server ID `11121314`, the stated NUL-terminated account bytes, server type
-  `01020304`, client seed `21222324`, region `31323334`, battleground
-  `41424344`, realm `51525354`, DoS response `0102030405060708` as u64, proof
-  bytes `80..93`, then expanded-size u32 and zlib bytes. Zero-addon expanded
-  bytes are count `00000000` plus timestamp `AABBCCDD` (8 bytes). Two-addon
-  expanded bytes encode `Alpha\0/A1/01020304/A0B0C0D0`, then `FE\0/F2/11223344/55667788`,
+- Auth-session core bytes use build `0x3034` (or `0x3035` for wrong-build),
+  login server ID `11121314`, the stated NUL-terminated account bytes, server
+  type `01020304`, client seed `21222324`, region `31323334`, battleground
+  `41424344`, realm `51525354`, DoS response `0102030405060708` as u64, and
+  proof bytes `80..93`. `auth-session-no-addon-suffix.hex` is a synthetic
+  conditional-path candidate; test asserts decoder rejects it while branch
+  reachability in normal auth state is unresolved. Other auth fixtures append
+  an expanded-size u32 and zlib bytes. Zero-addon expanded bytes are count
+  `00000000` plus timestamp `AABBCCDD` (8 bytes). Two-addon expanded bytes
+  encode `Alpha\0/A1/01020304/A0B0C0D0`, then `FE\0/F2/11223344/55667788`,
   then timestamp `DEADBEEF` (34 bytes). Count-infeasible bytes are
   `FFFFFFFF/FFFFFFFF` (8 bytes). Unterminated-name bytes are count 1, ten
   `41` octets, then timestamp `FFFFFFFF` (18 bytes).

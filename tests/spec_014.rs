@@ -150,6 +150,28 @@ fn auth_session_zero_addon_request_preserves_prefix_and_expanded_bytes() {
 }
 
 #[test]
+fn auth_session_conditional_no_suffix_candidate_is_not_decoded() {
+    let fixture = parse_hex_fixture(include_str!(
+        "fixtures/spec_014/auth-session-no-addon-suffix.hex"
+    ));
+    assert_eq!(fixture.len(), 65);
+    assert!(matches!(
+        AuthSession::decode_body(&fixture, 0),
+        Err(AuthenticationError::Read(ReadError::Truncated {
+            needed: 4,
+            remaining: 0,
+            ..
+        }))
+    ));
+    for length in 0..fixture.len() {
+        assert!(
+            AuthSession::decode_body(prefix(&fixture, length), 32).is_err(),
+            "conditional no-suffix candidate prefix {length}"
+        );
+    }
+}
+
+#[test]
 fn auth_session_multiple_raw_byte_addons_are_typed_and_prepared_once() {
     let fixture = parse_hex_fixture(include_str!(
         "fixtures/spec_014/auth-session-two-addons-raw-account.hex"
@@ -300,6 +322,38 @@ fn auth_session_rejects_wrong_build_bad_counts_sizes_and_compressed_boundaries()
         )))
     ));
     assert!(AuthSession::decode_body(&valid, 32).is_ok());
+}
+
+#[test]
+fn auth_session_explicit_zero_size_is_source_backed_and_requires_exact_body() {
+    let valid = parse_hex_fixture(include_str!(
+        "fixtures/spec_014/auth-session-zero-addons.hex"
+    ));
+    let mut zero_without_stream = valid.get(..69).unwrap().to_vec();
+    zero_without_stream
+        .get_mut(65..69)
+        .unwrap()
+        .copy_from_slice(&0_u32.to_le_bytes());
+    let decoded = AuthSession::decode_body(&zero_without_stream, 32).unwrap();
+    assert_eq!(decoded.addons(), []);
+    assert_eq!(decoded.current_time(), 0);
+    assert_eq!(
+        decoded
+            .prepare_body(ZlibCompressionLevel::None)
+            .unwrap()
+            .as_bytes(),
+        zero_without_stream
+    );
+
+    let mut zero_with_tail = valid;
+    zero_with_tail
+        .get_mut(65..69)
+        .unwrap()
+        .copy_from_slice(&0_u32.to_le_bytes());
+    assert!(matches!(
+        AuthSession::decode_body(&zero_with_tail, 32),
+        Err(AuthenticationError::Read(ReadError::TrailingBytes { .. }))
+    ));
 }
 
 #[test]

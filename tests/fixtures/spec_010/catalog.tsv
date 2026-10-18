@@ -515,7 +515,7 @@
 0202|CMSG_UNLEARN_SKILL||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0203|SMSG_REMOVED_SPELL||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0204|CMSG_DECHARGE||Catalogued|NotIndicated|CatalogOnly|Unimplemented
-0205|CMSG_GMTICKET_CREATE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+0205|CMSG_GMTICKET_CREATE||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0206|SMSG_GMTICKET_CREATE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0207|CMSG_GMTICKET_UPDATETEXT||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0208|SMSG_GMTICKET_UPDATETEXT||NotIndicated|Catalogued|LayoutCandidate|Unimplemented

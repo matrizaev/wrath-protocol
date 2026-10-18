@@ -117,10 +117,14 @@ impl fmt::Debug for AuthSessionFields {
 
 /// Validated `CMSG_AUTH_SESSION` fields and expanded addon records.
 ///
-/// The wire body contains a 60-byte fixed region, the account's raw bytes and
-/// NUL, then a u32 expanded-size word and one zlib stream. The expanded stream
-/// is `u32 addon_count`, repeated `(CString, u8, u32, u32)` records, and a final
-/// u32 timestamp. Its size is `8 + Σ(name_octets + 10)`.
+/// The core fields occupy 56 bytes plus the account's raw bytes and NUL, then
+/// the body carries a u32 expanded-size word and, when nonzero, one zlib stream.
+/// The expanded stream is `u32 addon_count`, repeated `(CString, u8, u32, u32)`
+/// records, and a final u32 timestamp. Its size is `8 + Σ(name_octets + 10)`.
+/// Native `GetAddOnInfoRequest` contains a conditional early return before the
+/// suffix, but normal-auth reachability is unproven; this decoder requires the
+/// size word. `AzerothCore` returns when a present suffix declares size zero, so
+/// the exact zero-size form is a source-backed fallback, not native evidence.
 #[derive(Clone, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct AuthSession {
@@ -136,6 +140,13 @@ pub struct AuthSession {
     client_proof: [u8; 20],
     addons: Vec<AuthAddon>,
     current_time: u32,
+    addon_section: AuthAddonSection,
+}
+
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+enum AuthAddonSection {
+    DeclaredEmpty,
+    Expanded,
 }
 
 impl fmt::Debug for AuthSession {
@@ -154,6 +165,7 @@ impl fmt::Debug for AuthSession {
             .field("client_proof", &"<redacted>")
             .field("addons", &self.addons)
             .field("current_time", &self.current_time)
+            .field("addon_section", &self.addon_section)
             .finish()
     }
 }
@@ -191,6 +203,7 @@ impl TryFrom<AuthSessionFields> for AuthSession {
             client_proof: fields.client_proof,
             addons: fields.addons,
             current_time: fields.current_time,
+            addon_section: AuthAddonSection::Expanded,
         })
     }
 }
@@ -201,10 +214,11 @@ impl AuthSession {
 
     /// Decodes one complete body and inflates its addon stream under a caller limit.
     ///
-    /// The compressed region extends to the enclosing body boundary. Declared
-    /// expanded length is checked before allocation, then checked against actual
-    /// zlib output. A returned output-limit error is caller policy, not native
-    /// wire invalidity.
+    /// The addon suffix begins with a u32 expanded length followed by zlib bytes
+    /// through the enclosing body boundary. A zero length is accepted as an
+    /// AzerothCore-backed empty-addon form and requires no tail. Declared length
+    /// is checked before inflation and against actual output. A returned
+    /// output-limit error is caller policy, not native wire invalidity.
     ///
     /// # Errors
     ///
@@ -230,25 +244,30 @@ impl AuthSession {
         let dos_response = reader.read_u64_le()?;
         let client_proof = reader.read_array::<20>()?;
         let declared_expanded_size = reader.read_u32_le()?;
-        let compressed_length = reader.remaining()?;
-        let compressed_addons = reader.take(compressed_length)?;
-        reader.finish()?;
-
-        let declared_length = usize::try_from(declared_expanded_size).map_err(|_| {
-            AuthenticationError::LengthOverflow {
-                field: "auth-session declared expanded size",
+        let (addons, current_time, addon_section) = if declared_expanded_size == 0 {
+            reader.finish()?;
+            (Vec::new(), 0, AuthAddonSection::DeclaredEmpty)
+        } else {
+            let compressed_length = reader.remaining()?;
+            let compressed_addons = reader.take(compressed_length)?;
+            reader.finish()?;
+            let declared_length = usize::try_from(declared_expanded_size).map_err(|_| {
+                AuthenticationError::LengthOverflow {
+                    field: "auth-session declared expanded size",
+                }
+            })?;
+            validate_inflated_output_limit(declared_length, output_limit)?;
+            let expanded_addons = decompress_zlib_stream(compressed_addons, output_limit)?;
+            if expanded_addons.len() != declared_length {
+                return Err(AuthenticationError::ExpandedAddonSizeMismatch {
+                    declared: declared_expanded_size,
+                    actual: expanded_addons.len(),
+                });
             }
-        })?;
-        validate_inflated_output_limit(declared_length, output_limit)?;
-        let expanded_addons = decompress_zlib_stream(compressed_addons, output_limit)?;
-        if expanded_addons.len() != declared_length {
-            return Err(AuthenticationError::ExpandedAddonSizeMismatch {
-                declared: declared_expanded_size,
-                actual: expanded_addons.len(),
-            });
-        }
-        let (addons, current_time) = decode_expanded_addons(&expanded_addons)?;
-        Self::try_from(AuthSessionFields {
+            let (addons, current_time) = decode_expanded_addons(&expanded_addons)?;
+            (addons, current_time, AuthAddonSection::Expanded)
+        };
+        let mut session = Self::try_from(AuthSessionFields {
             client_build,
             login_server_id,
             account,
@@ -261,7 +280,9 @@ impl AuthSession {
             client_proof,
             addons,
             current_time,
-        })
+        })?;
+        session.addon_section = addon_section;
+        Ok(session)
     }
 
     /// Compresses the expanded addon stream once and prepares the complete body.
@@ -279,19 +300,33 @@ impl AuthSession {
         &self,
         level: ZlibCompressionLevel,
     ) -> Result<PreparedAuthSessionBody, AuthenticationError> {
-        let expanded_length = expanded_addon_stream_len(&self.addons)?;
-        let expanded_length_u32 =
-            u32::try_from(expanded_length).map_err(|_| AuthenticationError::LengthOverflow {
-                field: "auth-session expanded addon size u32",
-            })?;
-        let expanded = encode_expanded_addons(&self.addons, self.current_time, expanded_length)?;
-        let compressed = compress_zlib_stream(&expanded, level)?;
-        let fixed_length = auth_session_prefix_length(self.account.as_bytes().len())?;
-        let body_length = fixed_length.checked_add(compressed.len()).ok_or(
+        let (declared_expanded_size, compressed_addons) = match self.addon_section {
+            AuthAddonSection::DeclaredEmpty => (0, Vec::new()),
+            AuthAddonSection::Expanded => {
+                let expanded_length = expanded_addon_stream_len(&self.addons)?;
+                let expanded_length_u32 = u32::try_from(expanded_length).map_err(|_| {
+                    AuthenticationError::LengthOverflow {
+                        field: "auth-session expanded addon size u32",
+                    }
+                })?;
+                let expanded =
+                    encode_expanded_addons(&self.addons, self.current_time, expanded_length)?;
+                let compressed = compress_zlib_stream(&expanded, level)?;
+                (expanded_length_u32, compressed)
+            }
+        };
+        let core_length = auth_session_core_length(self.account.as_bytes().len())?;
+        let suffix_length = 4_usize.checked_add(compressed_addons.len()).ok_or(
             AuthenticationError::LengthOverflow {
-                field: "auth-session complete body length",
+                field: "auth-session addon suffix length",
             },
         )?;
+        let body_length =
+            core_length
+                .checked_add(suffix_length)
+                .ok_or(AuthenticationError::LengthOverflow {
+                    field: "auth-session complete body length",
+                })?;
         let mut writer = Writer::with_capacity(body_length)?;
         writer.write_u32_le(self.client_build)?;
         writer.write_u32_le(self.login_server_id)?;
@@ -303,8 +338,8 @@ impl AuthSession {
         writer.write_u32_le(self.realm_id)?;
         writer.write_u64_le(self.dos_response)?;
         writer.write_bytes(&self.client_proof)?;
-        writer.write_u32_le(expanded_length_u32)?;
-        writer.write_bytes(&compressed)?;
+        writer.write_u32_le(declared_expanded_size)?;
+        writer.write_bytes(&compressed_addons)?;
         Ok(PreparedAuthSessionBody {
             bytes: writer.finish(),
         })
@@ -497,9 +532,9 @@ fn expanded_addon_stream_len(addons: &[AuthAddon]) -> Result<usize, Authenticati
     Ok(length)
 }
 
-fn auth_session_prefix_length(account_length: usize) -> Result<usize, AuthenticationError> {
+fn auth_session_core_length(account_length: usize) -> Result<usize, AuthenticationError> {
     account_length
-        .checked_add(61)
+        .checked_add(57)
         .ok_or(AuthenticationError::LengthOverflow {
             field: "auth-session fixed prefix and account length",
         })

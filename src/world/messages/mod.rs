@@ -10,6 +10,8 @@ pub mod client_settings;
 pub mod combat_control;
 /// Provisional combat and spell-log message bodies owned by SPEC-032.
 pub mod combat_log;
+/// Game-master ticket request bodies.
+pub mod gamemaster;
 /// Gameobject interaction requests and object/area-trigger notifications.
 pub mod gameobject;
 /// Gossip-open and empty gossip-close message bodies.

@@ -108,7 +108,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x0202, "CMSG_UNLEARN_SKILL", C2S, LAYOUT),
     OpcodeInfo::native(0x0203, "SMSG_REMOVED_SPELL", S2C, LAYOUT),
     OpcodeInfo::native(0x0204, "CMSG_DECHARGE", C2S, CATALOG_ONLY),
-    OpcodeInfo::native(0x0205, "CMSG_GMTICKET_CREATE", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x0205, "CMSG_GMTICKET_CREATE", C2S, LAYOUT),
     OpcodeInfo::native(0x0206, "SMSG_GMTICKET_CREATE", S2C, LAYOUT),
     OpcodeInfo::native(0x0207, "CMSG_GMTICKET_UPDATETEXT", C2S, LAYOUT),
     OpcodeInfo::native(0x0208, "SMSG_GMTICKET_UPDATETEXT", S2C, LAYOUT),
