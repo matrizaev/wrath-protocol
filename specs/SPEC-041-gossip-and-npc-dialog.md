@@ -1,9 +1,21 @@
 # SPEC-041: Gossip and NPC dialog
 
-Status: unimplemented.
+Status: **unimplemented as canonical full feature**. SPEC-070's two-message
+subset has provisional codecs; no owner-spec promotion or full compatibility
+claim.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** remaining source-backed contracts and explicit
+blocking research obligations remain; selected rows and evidence are recorded
+below and in the native dossier.
+
+## SPEC-070 provisional subset delivered
+
+`CMSG_GOSSIP_HELLO` and `SMSG_GOSSIP_COMPLETE` are implemented under
+`src/world/messages/gossip/` and tested in `tests/spec_041.rs`. Independent
+synthetic body literals and source comparisons are indexed in
+[`tests/fixtures/spec_041/README.md`](../tests/fixtures/spec_041/README.md).
+Only these selected rows are provisional; full SPEC-041 acceptance, remaining
+rows, captures, fuzzing and build-12340 compatibility are not established.
 
 Prerequisites: [SPEC-040](SPEC-040-quests.md). Numeric implementation order still applies.
 
@@ -95,10 +107,10 @@ observations, not automatically valid input restrictions.
 
 Definition: `wow_message_parser/wowm/world/gossip/cmsg_gossip_hello.wowm:3–7`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Rust codec/re-export: `wow_world_messages/src/world/shared/cmsg_gossip_hello_vanilla_tbc_wrath.rs`; provisional implementation is `src/world/messages/gossip/open_request.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Attached source fixture cases: 0; local independent literal:
+`S041-017B-CS-GOSSIP-HELLO-FULL-GUID`.
 
 ```text
 guid: Guid<u64>
@@ -106,7 +118,9 @@ guid: Guid<u64>
 
 Native `CGPlayer_C__TalkToGossip` sends full u64 GUID; AzerothCore
 `HandleGossipHelloOpcode`, `NPCHandler.cpp:139–142`, reads one `ObjectGuid`.
-Matches pinned wow_messages. See
+The pinned wow_messages declaration and codec agree on eight little-endian
+bytes. Literal `S041-017B-CS-GOSSIP-HELLO-FULL-GUID` tests read, write, length,
+all strict prefixes and trailing bytes. See
 [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_GOSSIP_SELECT_OPTION` (C→S declaration)
@@ -149,10 +163,10 @@ quests: QuestItem[amount_of_quests]
 
 Definition: `wow_message_parser/wowm/world/gossip/smsg_gossip_complete.wowm:3–5`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Rust codec/re-export: `wow_world_messages/src/world/shared/smsg_gossip_complete_vanilla_tbc_wrath.rs`; provisional implementation is `src/world/messages/gossip/close_notification.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Attached source fixture cases: 0; local independent literal:
+`S041-017E-SC-GOSSIP-COMPLETE-EMPTY`.
 
 ```text
 (empty payload in this reference declaration; verify native applicability)
@@ -160,7 +174,9 @@ provenance. These are not independent local expected-byte fixtures.
 
 Native `CGGossipInfo__OnGossipComplete` performs no packet body reads;
 AzerothCore `GossipMenu::SendCloseGossip`, `GossipDef.cpp:243–244`, sends an
-empty body. Matches pinned wow_messages. See
+empty body. Pinned wow_messages declaration and codec require body size zero.
+Literal `S041-017E-SC-GOSSIP-COMPLETE-EMPTY` checks exact empty encode/decode
+and trailing-byte rejection. See
 [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_NPC_TEXT_UPDATE` (S→C declaration)

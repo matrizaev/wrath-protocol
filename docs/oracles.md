@@ -22,27 +22,38 @@ Record the actual checked-out Git revisions in each spec's evidence.
 ## Mandatory two-source implementation review
 
 Before implementing or changing any login/world codec or framing rule, inspect
-**both wow_messages and AzerothCore** for each message, admitted direction and
-conditional layout. This applies from SPEC-001 onward, not only to disputed
-packets or known defects.
+**native build-12340 evidence, AzerothCore, and wow_messages** for each message,
+admitted direction and conditional layout. Compare both source projects as
+required, but apply this binding evidence hierarchy:
 
-- **AzerothCore is the primary operational wire oracle:** give its matching,
-  exercised build-12340 packet readers/writers greater weight than wow_messages
-  declarations or generated code. Trace actual serialization/parsing through
-  packet classes, shared records and ByteBuffer helpers; comments and opcode
-  registration alone are not enough.
-- **wow_messages is the secondary declaration/catalog/codec oracle:** inspect
-  definitions, generated/manual readers and writers, size calculations and tests.
-  Review [known defects](../specs/KNOWN-ORACLE-BUGS.md) before adopting a layout.
-- Verify direction, field order, widths/signedness, masks/selectors, conditional
-  presence, length coverage and complete nested layouts. Record exact revisions,
-  paths/functions, agreement/disagreement, chosen contract, rationale and
-  independent byte fixture/regression IDs in the active spec.
-- Native build-12340 captures or independently verified client evidence can
-  override either source. AzerothCore's maturity is not an automatic conflict
-  resolution: ambiguous or contradictory native behavior needs explicit evidence.
-  Independent hand-constructed fixtures test a chosen contract; they do not by
-  themselves prove that the assumptions used to construct it are native-correct.
+1. **Native build-12340 evidence is highest authority.** Applicable
+   instruction-level disassembly of the original client sender/receiver and
+   independently verified native captures outrank either source. Follow observed
+   native reads/writes when they directly establish the field order, widths,
+   selectors, branches, or direction. Record exact function ranges and
+   instructions/helper calls. A symbol, opcode literal, registration, cached
+   index, or unreviewed disassembly locator alone is not wire proof. Static
+   disassembly does not prove packet captures, frame boundaries, EOF policy, or
+   behavior outside observed paths.
+2. **AzerothCore is second priority.** When applicable native evidence does not
+   establish a detail, prefer matching, exercised build-12340 packet readers and
+   writers over wow_messages. Trace serialization/parsing through packet
+   classes, shared records, and ByteBuffer helpers; comments and opcode
+   registration alone are insufficient. AzerothCore can still contain defects
+   or server policy; never promote gameplay restrictions, resource caps, or
+   custom extensions into native wire validity.
+3. **wow_messages is third priority.** Use declarations, generated/manual
+   readers and writers, size calculations, and tests to fill gaps not settled by
+   native evidence or applicable AzerothCore code. Review
+   [known defects](../specs/KNOWN-ORACLE-BUGS.md) before adopting a candidate.
+
+Native evidence that directly contradicts either source controls the wire
+contract; record source defects/disagreements rather than treating them as an
+unresolved tie. If native evidence is silent or incomplete, use AzerothCore
+before wow_messages. If the applicable native behavior remains materially
+ambiguous and the source evidence cannot resolve it under this hierarchy, pause
+the affected codec; do not guess. Independent hand-constructed fixtures test a
+chosen contract, but do not prove its native correctness.
 - When either source lacks the relevant path, record that absence, supporting
   evidence and the contract decision; do not claim two-source agreement. If this
   leaves layout, direction or native applicability ambiguous, obtain independent
@@ -64,10 +75,11 @@ ignored reference checkouts; preserve evidence and literal fixtures locally.
 
 SPEC-070 is the sole approved exception to numeric execution order and mandatory
 two-source review. For its exact 75 new message types, review available cached
-build-12340 client endpoints/functions, then use one complete pinned AzerothCore
-or wow_messages contract where native evidence does not establish the body. Native
-observations override source candidates. Record missing paths, unreviewed code,
-source disagreements, and every fixture's derivation in the SPEC-070 dossier and
+build-12340 client endpoints/functions first. Where native evidence does not
+establish a body detail, use matching pinned AzerothCore evidence before
+wow_messages; use wow_messages only for remaining gaps. Native observations
+control over either source. Record missing paths, unreviewed code, source
+disagreements, and every fixture's derivation in the SPEC-070 dossier and
 canonical owner evidence. Provisional implementation is not two-source agreement,
 native confirmation, or promoted compatibility. Keep rows visibly provisional
 until later review. This exception does not relax validation, bounds, exact-byte
@@ -111,10 +123,10 @@ assurance is required for delegated calls. Our codec/lint rules remain strict.
 
 ## AzerothCore
 
-Use `.upstream/azerothcore-wotlk`. Its matching 3.3.5
-packet handlers and `ByteBuffer` are the primary operational evidence for
-server-side wire read/write order and semantics under the review rule above.
-AzerothCore is not a complete machine-readable
+Use `.upstream/azerothcore-wotlk`. Its matching 3.3.5 packet handlers and
+`ByteBuffer` provide second-priority operational evidence for server-side wire
+read/write order and semantics where applicable native build-12340 evidence does
+not establish the detail. AzerothCore is not a complete machine-readable
 protocol catalog and is not proof of client behavior for every path.
 
 ## Supplemental parser evidence

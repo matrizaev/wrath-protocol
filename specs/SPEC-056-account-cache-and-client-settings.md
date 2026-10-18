@@ -1,9 +1,11 @@
 # SPEC-056: Account cache and client settings
 
-Status: unimplemented.
+Status: **unimplemented as canonical full feature**. Eight SPEC-070-selected
+codecs have provisional implementations; remaining owned rows and full
+compatibility stay open.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** source-backed contracts for selected rows, with
+remaining feature-wide research obligations; this is not a compatibility claim.
 
 Prerequisites: [SPEC-055](SPEC-055-calendar.md). Numeric implementation order still applies.
 
@@ -48,9 +50,22 @@ The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Account data identifies type, owner where present, timestamp and inflated byte length; compressed binary contents use bounded SPEC-013 operations and preserve original data semantics.
-- Account-data timestamp masks select entries and must not drop unknown bits silently. Action button words contain action/type fields; tutorial flag arrays and toggles have fixed Wrath sizes.
+- Account-data timestamp masks preserve every raw u32 bit. Build-12340 selects timestamp words only from low eight bits; see [ORACLE-056-ACCOUNT-DATA-MASK](KNOWN-ORACLE-BUGS.md#oracle-056-account-data-mask-native-timestamp-count-uses-low-eight-mask-bits). Action button words contain action/type fields; tutorial flag arrays and toggles have fixed Wrath sizes.
 - Settings such as zone/selection/sheath and equipment-set deletion retain message-specific IDs/GUIDs; aliases at 0x01E0 must not create another numeric opcode.
 - No cache storage, client-option interpretation, action eligibility or tutorial progress rules. Zero-sized data and acknowledgement forms require explicit empty-versus-compressed behavior.
+
+## SPEC-070 provisional subset
+
+Eight selected bodies are implemented provisionally under `src/world/messages/client_settings/`
+with public tests in `tests/spec_056.rs`: tutorial flags, selection, account
+times, account-data request/update/response/acknowledgement, and ready-for-times.
+Independent literals and pinned-source comparisons are indexed in
+[`tests/fixtures/spec_056/README.md`](../tests/fixtures/spec_056/README.md).
+Compressed update decoders require caller-selected output limits and compare
+actual inflation with native declared size; `prepare_body(level)` returns owned
+encoded bytes with exact length. A zero declared size skips inflation and
+preserves remainder bytes per native paths. These rows remain provisional;
+full SPEC-056, captures and fuzz assurance are open.
 
 ## Protocol boundary
 
@@ -103,10 +118,11 @@ observations, not automatically valid input restrictions.
 
 Definition: `wow_message_parser/wowm/world/character_screen/smsg_tutorial_flags.wowm:6–10`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Rust codec/re-export: `wow_world_messages/src/world/shared/smsg_tutorial_flags_vanilla_tbc_wrath.rs`.
 
-Attached source fixture cases: 1; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Attached source fixture cases: 1; not an independent local fixture. Local
+fixture `TUT-32` checks exact eight-word server output. Native receiver accepts
+remaining bytes; this does not widen server output.
 
 ```text
 tutorial_data: u32[8]
@@ -186,10 +202,10 @@ if selector(behavior; INITIAL, SET):
 
 Definition: `wow_message_parser/wowm/world/client_set/cmsg_set_selection.wowm:2–6`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Rust codec/re-export: `wow_world_messages/src/world/shared/cmsg_set_selection_vanilla_tbc_wrath.rs`.
 
-Attached source fixture cases: 1; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Attached source fixture cases: 1; not an independent local fixture. Local
+fixture `SELECT-FULL-GUID` checks full u64 GUID and exact eight-byte body.
 
 ```text
 target: Guid<u64>
@@ -264,21 +280,25 @@ provenance. These are not independent local expected-byte fixtures.
 
 ```text
 unix_time: u32
-unknown1: u8
-mask: CacheMask
+unknown1: raw u8
+mask: raw u32; retain all bits
+timestamps: u32[popcount(mask & 0xFF)]
 ```
+
+Local fixtures cover zero, one, mixed, all-eight, and upper-mask-only cases;
+`ORACLE-056-ACCOUNT-DATA-MASK` records the native/AzerothCore correction.
 
 ### `CMSG_REQUEST_ACCOUNT_DATA` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/login_logout/cmsg_request_account_data.wowm:2–7`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Rust codec/re-export: `wow_world_messages/src/world/shared/cmsg_request_account_data_vanilla_tbc_wrath.rs`.
 
-Attached source fixture cases: 1; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Attached source fixture cases: 1; not an independent local fixture. Local
+fixture `REQUEST-TYPE-RAW` checks one raw u32 body.
 
 ```text
-data_type: u32
+data_type: raw u32
 ```
 
 Native `DownloadAccountData` sends opcode plus one u32 at
@@ -296,9 +316,10 @@ Attached source fixture cases: 0; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
 ```text
-data_type: u32
-unix_time: u32
-compressed_data: compressed-region(u8[*payload remainder])
+data_type: raw u32
+unix_time: raw u32
+decompressed_size: u32
+compressed_data: remainder bytes; zlib when size > 0; opaque when size = 0
 ```
 
 Native `UploadAccountData` writes three u32 fields followed by compressed
@@ -306,24 +327,26 @@ bytes; AzerothCore `HandleUpdateAccountData`, `MiscHandler.cpp:810–815`, reads
 type, timestamp, decompressed size, then compressed remainder. The wow_messages
 compressed field encoding supplies decompressed-size u32 prefix. Native middle
 u32 is emitted from a pre-incremented global counter; preserve as raw u32 and
-do not treat native value provenance as proof of timestamp semantics. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+do not treat native value provenance as proof of timestamp semantics. Local
+fixtures `UPLOAD-ABC`, both zero-size branches, zlib truncation/trailing bytes,
+and declared-size mismatches are indexed under `tests/fixtures/spec_056/`.
+See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_UPDATE_ACCOUNT_DATA` (S→C declaration)
 
 Definition: `wow_message_parser/wowm/world/login_logout/smsg_update_account_data.wowm:2–11`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Rust codec/re-export: `wow_world_messages/src/world/shared/smsg_update_account_data_tbc_wrath.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Attached source fixture cases: 0; not independent local fixtures. Local fixtures
+`UPDATE-RESPONSE-ABC` and `UPDATE-RESPONSE-ZERO-OPAQUE-TAIL` check both size branches.
 
 ```text
 guid: Guid<u64>
-data_type: u32
-unix_time: u32
+data_type: raw u32
+unix_time: raw u32
 decompressed_size: u32
-compressed_data: u8[*payload remainder]
+compressed_data: remainder bytes; zlib when size > 0; opaque when size = 0
 ```
 
 Native `UpdateAccountData` reads full u64 GUID, three u32 values, then
@@ -350,12 +373,12 @@ Definition: `wow_message_parser/wowm/world/login_logout/smsg_update_account_data
 
 Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_update_account_data_complete.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Attached source fixture cases: 0; not an independent local fixture. Local
+fixture `UPDATE-COMPLETE-RAW` checks both raw u32 words.
 
 ```text
-data_type: u32
-unknown1: u32
+data_type: raw u32
+unknown1: raw u32
 ```
 
 ### `SMSG_CLIENTCACHE_VERSION` (S→C declaration)
@@ -377,11 +400,11 @@ Definition: `wow_message_parser/wowm/world/character_screen/cmsg_ready_for_accou
 
 Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_ready_for_account_data_times.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Attached source fixture cases: 0; not an independent local fixture. Local
+fixture `READY-EMPTY` verifies exact zero-byte body and trailing-byte rejection.
 
 ```text
-(empty payload in this reference declaration; verify native applicability)
+(empty body)
 ```
 
 Native `Script_ReadyForAccountDataTimes` sends the opcode with no body writes;

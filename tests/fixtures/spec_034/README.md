@@ -1,7 +1,6 @@
 # SPEC-034: item-use prefix and trajectory order
 
-Status: **reviewed cases, not complete cast-target/flag coverage**. No local
-codec tests. Build 12340, opcode 00AB C→S, `CMSG_USE_ITEM`, world body only.
+Status: **item-use research cases do not implement CMSG_USE_ITEM or complete cast-target/flag coverage**. Build 12340, opcode 00AB C→S, `CMSG_USE_ITEM`, world body only. Ten other inventory bodies are implemented provisionally under SPEC-070 and tested in `tests/spec_034.rs`.
 All bytes hand-constructed; no oracle encoder or capture.
 
 ## Frozen fields for these cases
@@ -62,5 +61,51 @@ jump/pitch/transport branches.
   `WowPacketParser/Parsing/Parsers/ItemHandler.cs:91–121`, `HandleUseItem2`,
   applicable from build 9183, corroborates prefix and targets-before-trajectory.
   Numeric 12340 mapping is 00AB. No native capture is supplied here.
+
+## SPEC-070 provisional inventory bodies
+
+These literals are independent synthetic message bodies, not captures. Exact
+reader/writer evidence is in the [native dossier](../../../docs/evidence/spec-070-native-review.md)
+and owner plan. All public tests use complete body APIs, compare fields and
+literal writes, reject every strict prefix and trailing bytes, and preserve raw
+values. `CMSG_USE_ITEM` remains outside the SPEC-070 codec slice.
+
+| Fixture ID | File | Direction / body | Bytes |
+| --- | --- | --- | ---: |
+| `S034-010A-CS-AUTOEQUIP-RAW` | `autoequip-item.hex` | C→S, two u8 | 2 |
+| `S034-010B-CS-AUTOSTORE-BAG-RAW` | `autostore-bag-item.hex` | C→S, three u8 | 3 |
+| `S034-010C-CS-SWAP-RAW` | `swap-item.hex` | C→S, four ordered u8 | 4 |
+| `S034-010D-CS-SWAP-INVENTORY-RAW` | `swap-inventory-item.hex` | C→S, destination then source u8 | 2 |
+| `S034-010E-CS-SPLIT-U32` | `split-item-u32-count.hex` | C→S, four u8 + raw u32 amount | 8 |
+| `S034-010F-CS-AUTOEQUIP-FULL-GUID` | `autoequip-item-slot-full-guid.hex` | C→S, full GUID + u8 | 9 |
+| `S034-0111-CS-DESTROY-SIX-OCTETS` | `destroy-item-six-octets.hex` | C→S, six raw u8 | 6 |
+| `S034-0112-SC-INVENTORY-SUCCESS` | `inventory-failure-success.hex` | S→C, result zero | 1 |
+| `S034-0112-SC-INVENTORY-UNKNOWN-RESULT` | `inventory-failure-unknown-result.hex` | S→C, unknown nonzero raw result + base fields | 18 |
+| `S034-0112-SC-INVENTORY-REQUIRED-LEVEL` | `inventory-failure-required-level.hex` | S→C, result 1 + u32 | 22 |
+| `S034-0112-SC-INVENTORY-PURCHASE-LEVEL` | `inventory-failure-purchase-level.hex` | S→C, result 87 + u32 | 22 |
+| `S034-0112-SC-INVENTORY-BIND-CONFIRM` | `inventory-failure-bind-confirm.hex` | S→C, result 81 + full GUID/u32/full GUID | 38 |
+| `S034-0112-SC-INVENTORY-LIMIT-COUNT` | `inventory-failure-limit-count.hex` | S→C, result 84 + u32 | 22 |
+| `S034-0112-SC-INVENTORY-LIMIT-SOCKETED` | `inventory-failure-limit-socketed.hex` | S→C, result 85 + u32 | 22 |
+| `S034-0112-SC-INVENTORY-LIMIT-EQUIPPED` | `inventory-failure-limit-equipped.hex` | S→C, result 89 + u32 | 22 |
+| `S034-0166-SC-ITEM-PUSH-RAW-ENUMS` | `item-push-result-raw-enums.hex` | S→C, fixed fields/raw u32 catalog values | 45 |
+| `S034-01A5-SC-BUY-FAILED-RAW-RESULT` | `buy-failed-raw-result.hex` | S→C, full GUID/u32/u8 | 13 |
+
+The item-action layouts follow native senders and AzerothCore `ItemPackets.cpp`
+readers. `CMSG_SPLIT_ITEM` amount remains u32 despite native-side 1..255 checks.
+`CMSG_DESTROYITEM` remains six octets even though native emits its final four
+bytes through one u32 write. `SMSG_ITEM_PUSH_RESULT` preserves enum-like u32s,
+slot sentinels and GUID bits. `SMSG_BUY_FAILED` is exactly 13 bytes; emulator
+param extensions are not part of the native reader body.
+
+For `SMSG_INVENTORY_CHANGE_FAILURE`, native reads one-byte success or a
+nonzero-result base of two full GUIDs plus raw subclass byte. Results 1/87 add a
+required-level u32; result 81 adds full GUID/u32/full GUID; results 84/85/89 add
+one category u32. Other and unknown nonzero results have only the base tail.
+This native contract overrides the incomplete wow_messages result-1-only
+conditional; see `ORACLE-034-INVENTORY-CHANGE-FAILURE`.
+
+AzerothCore `Player::SendBuyError` may write an extra u32 when its `param` is
+nonzero; native `OnBuyFailed` reads no such word and reviewed callsites use zero.
+The provisional codec rejects that extension as trailing bytes.
 
 [Owning plan](../../../.codex/spec-034-implementation-plan.md).

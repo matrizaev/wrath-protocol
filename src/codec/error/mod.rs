@@ -16,6 +16,13 @@ pub enum ReadError {
         /// Number of bytes available from `offset`.
         remaining: usize,
     },
+    /// Allocating an owned wire-byte region failed.
+    #[error("could not reserve owned input bytes")]
+    Allocation {
+        /// Allocation failure returned by the standard library.
+        #[source]
+        source: TryReserveError,
+    },
     /// A NUL-terminated field ended before its terminator appeared.
     #[error("missing NUL terminator at byte {offset}")]
     MissingTerminator {

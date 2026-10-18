@@ -1,10 +1,32 @@
 # SPEC-070 — Rustshire provisional world-message slice
 
-**Status:** Active under user-approved out-of-order exception; retained native implementation-entry review complete; codec implementation not started. Canonical feature specs retain opcode ownership.
+**Status:** Archived provisional-delivery record. Bounded slice delivered locally: 75 new codecs implemented and tested, with 57 existing codecs reused. User-approved out-of-order implementation exception is closed; numeric work resumes at SPEC-029. Canonical owner specs remain incomplete and evidence maturity remains provisional. Archiving does not promote evidence or complete canonical owners; canonical feature specs retain opcode ownership.
 
 **Delivery class:** Provisional consumer-enablement slice. A delivered codec is usable by an explicitly pinned Rustshire build, but does not establish native-reviewed wire compatibility or complete build-12340 coverage.
 
-**Order exception:** User-approved bounded out-of-order implementation. Implement only selected rows, retaining canonical payload ownership in existing feature specs. SPEC-070 schedules and gates this slice; it does not duplicate or transfer opcode ownership.
+**Order exception:** User-approved bounded out-of-order implementation, now delivered. The exception covered only selected rows and retained canonical payload ownership in existing feature specs. SPEC-070 scheduled and gated this slice; it did not duplicate or transfer opcode ownership.
+
+## Current status and remaining gaps
+
+No selected-codec implementation tasks remain identified. `make check` passes on
+current worktree: nightly formatting, all-target/all-feature Clippy, tests and
+doctests, architecture tests, and warning-denied rustdoc. This establishes local
+build/test health only.
+
+Still outstanding beyond provisional delivery:
+
+- No packet captures or client execution; native evidence is static disassembly
+  review. Do not claim capture-verified or full build-12340 compatibility.
+- No hosted CI result and no fuzz infrastructure/smoke run. Arbitrary-input
+  tests do not equal fuzz assurance.
+- Selected rows still need ordinary canonical-owner evidence review and promotion;
+  provisional one-source contracts do not complete SPEC-030–036, SPEC-040–041,
+  SPEC-050, or SPEC-056.
+- Rustshire provider migration and consumer integration remain Rustshire-owned
+  and unverified here. Preserve opcode-first selection, unmatched behavior, and
+  no fallback after decode errors.
+- Full protocol coverage remains open. SPEC-029 is next numeric work; the 75-row
+  slice covers only selected operational messages.
 
 ## Goal
 
@@ -14,7 +36,7 @@ This is a Rustshire adoption milestone, not a Rustshire-specific protocol model,
 
 ## Scope and exact message set
 
-The Rustshire source-use manifest is [the refreshed world-message audit](../docs/evidence/rustshire-world-message-audit.md), based on Rustshire revision `96af28cd08cfbdcffd4a49333359a328b132a8de`. It records 125 explicitly referenced top-level message types. `CMSG_GMTICKET_CREATE` (`0x0205`) is capacity accounting only and is not a codec requirement. The remaining **124 operational message types** are the direct-use set.
+The Rustshire source-use manifest is [the refreshed world-message audit](../../docs/evidence/rustshire-world-message-audit.md), based on Rustshire revision `96af28cd08cfbdcffd4a49333359a328b132a8de`. It records 125 explicitly referenced top-level message types. `CMSG_GMTICKET_CREATE` (`0x0205`) is capacity accounting only and is not a codec requirement. The remaining **124 operational message types** are the direct-use set.
 
 The selected set consists of:
 
@@ -46,7 +68,7 @@ SPEC-090 also needs existing quest status, gossip, detail, acceptance, progress,
 
 ## Architecture integration
 
-Follow binding decisions in [`docs/architecture.md`](../docs/architecture.md) and reuse foundations recorded in [`docs/bootstrap.md`](../docs/bootstrap.md).
+Follow binding decisions in [`docs/architecture.md`](../../docs/architecture.md) and reuse foundations recorded in [`docs/bootstrap.md`](../../docs/bootstrap.md).
 
 - Add codecs under existing canonical owners (`world::messages` and shared `world::movement`/`world::update` types where required). Do not create a `rustshire` module or duplicate generic byte helpers.
 - Reuse completed SPEC-018 MovementInfo and SPEC-025 update-field foundations; reuse all existing message codecs in the 57-message set.
@@ -60,11 +82,11 @@ This section is the deliberately narrow, active exception to mandatory two-sourc
 
 For each of the 75 new message types and each admitted direction:
 
-1. A complete layout from **one** pinned source is sufficient to implement a first-draft codec. Eligible sources are matching build-12340 operational AzerothCore packet code, or the pinned `wow_messages` definition/codec/manual helper and its size logic. Prefer exercised AzerothCore serialization/parsing when available; otherwise use the pinned `wow_messages` path. Record exact revision, file, function/helper, chosen fields, and why source applies to build 12340.
-2. Inspect `KNOWN-ORACLE-BUGS.md` before adopting either source. Existing reviewed corrections and mandatory regressions still override a defective candidate. For SPEC-050 reputation identifiers, use the corrected widths/namespaces and regressions in ORACLE-050 and ORACLE-050-FORCED, not faulty `Faction<u16>` codecs.
-3. Review existing cached native endpoint evidence for every selected row. For each selected row with a concrete registered receiver or sender path, inspect the relevant cached function and record observed read/write operations and exact addresses. Do not repeat disassembly when cache has adequate instructions. Do not require a second-source comparison or new native disassembly before provisional implementation when the pinned source contract is complete; record absent/unreviewed paths explicitly and do not claim native compatibility. A native-observed layout overrides source candidates.
+1. Review existing cached native endpoint evidence first for every selected row and admitted direction. Reuse adequate retained instructions; do not repeat disassembly. For a concrete sender/receiver path, inspect relevant instructions and helper calls; native build-12340 disassembly/capture evidence is highest priority and directly observed wire behavior controls over both source projects. Function names, opcode literals, registrations, or unreviewed locators alone are not wire proof. Record exact addresses, operations, and evidence limits.
+2. If native evidence does not establish a complete detail, use matching, exercised build-12340 AzerothCore packet code before wow_messages. A complete applicable contract from one pinned source is sufficient for this provisional draft; use wow_messages only where AzerothCore lacks the layout. Record revision, file/function/helper, chosen fields, and why source applies to build 12340. Do not require a second-source comparison or new native disassembly when higher-priority evidence suffices; record absent/unreviewed paths and do not claim native compatibility.
+3. Inspect `KNOWN-ORACLE-BUGS.md` before adopting either source. Existing reviewed corrections and mandatory regressions still override defective candidates. For SPEC-050 reputation identifiers, use corrected widths/namespaces and regressions in ORACLE-050 and ORACLE-050-FORCED, not faulty `Faction<u16>` codecs.
 4. A source must still specify the complete selected layout well enough to implement it: direction, field order/width, conditional boundaries, and count/length rules. Do not invent a missing field or condition. If neither eligible source gives a complete layout, that row remains blocked and must not receive a guessed, empty, or opaque codec.
-5. If available native evidence conflicts with a source, use native-observed layout and record the source discrepancy. Otherwise choose the operational AzerothCore contract where its matching packet path is exercised, unless a reviewed known-oracle correction says otherwise; use wow_messages only where no applicable AzerothCore path supplies the layout. Record competing candidates and provisional status. A conflict that leaves no implementable complete shape remains blocked; this exception permits deferred validation, not arbitrary wire invention.
+5. Apply hierarchy consistently: native evidence first; AzerothCore second when native is silent; wow_messages third when neither native nor applicable AzerothCore settles the detail. Record every disagreement and why higher-priority evidence controls. If material native behavior remains unresolved and lower-priority sources cannot establish a complete applicable shape, keep the row blocked; this exception permits deferred validation, not arbitrary wire invention.
 6. Record the selected-source evidence separately from fixture derivation. Provisional fixtures must be independently hand-authored from the recorded field table, with exact bytes and lengths; never compute expected bytes using the source encoder or prove correctness with round trips alone. Synthetic fixtures are not captures or independent proof of native behavior.
 
 No provisional result may be described as reviewed, native-confirmed, or full build-12340 compatibility. Later evidence review promotes rows through ordinary coverage review and adds named regressions for corrections. A provisional byte contract may change before promotion; Rustshire must pin an exact preview revision and accept that API/wire corrections can require consumer changes.
@@ -88,7 +110,7 @@ Use the following reviewed reputation wire contracts and fixtures for the eight 
 - Watched faction: `u32 reputation_list_id`; `0xFFFFFFFF` means none.
 - Forced reactions: `u32 count`, then `count × (u32 base_faction_id, u32 rank)`; this ID namespace is not a reputation-list index.
 - Server at-war update (`0x0313`): native client reads `u32 reputation_list_id`, then `u8 state_bits`; its handler tests bit `0x02` to set/clear at-war state. Preserve the full raw octet; do not normalize it to the client-request zero/nonzero boolean. AzerothCore and wow_messages have no operational body path for this message.
-- Required existing literal regressions: `REP-INIT-ZERO`, `REP-INIT-ONE`, `REP-INIT-128-ZEROS`, `REP-VISIBLE-32`, `REP-STANDING-32`, `REP-ATWAR-RAW`, `REP-ATWAR-SERVER-RAW`, `REP-INACTIVE-RAW`, `REP-WATCH-NONE`, and `REP-FORCED-32` in [`KNOWN-ORACLE-BUGS.md`](KNOWN-ORACLE-BUGS.md).
+- Required existing literal regressions: `REP-INIT-ZERO`, `REP-INIT-ONE`, `REP-INIT-128-ZEROS`, `REP-VISIBLE-32`, `REP-STANDING-32`, `REP-ATWAR-RAW`, `REP-ATWAR-SERVER-RAW`, `REP-INACTIVE-RAW`, `REP-WATCH-NONE`, and `REP-FORCED-32` in [`KNOWN-ORACLE-BUGS.md`](../KNOWN-ORACLE-BUGS.md).
 
 Reputation identifiers remain lossless protocol values. Application validation of a slot, faction, rank, toggle permission, or player state belongs to Rustshire.
 
@@ -112,7 +134,7 @@ Track two independent facts per selected row:
 1. **Codec delivery:** absent or present (provisional implementation).
 2. **Evidence maturity:** candidate/single-source, then normally reviewed under the canonical owner spec.
 
-SPEC-070's provisional delivery may finish when all 75 codecs and tests exist, but this does not complete the canonical owner features, discharge their remaining blockers, close full-protocol coverage, or promote rows to reviewed evidence. Keep the SPEC-070 record visibly provisional while the existing numbered feature sequence resumes at its lowest unimplemented spec. Do not move a parent spec to `implemented/` solely because its Rustshire subset landed.
+SPEC-070's provisional delivery is locally complete: all 75 codecs and owner-specific tests exist, and `make check` passes. This does not complete canonical owner features, discharge their remaining blockers, close full-protocol coverage, or promote rows to reviewed evidence. The archived SPEC-070 record remains visibly provisional while numbered work resumes at SPEC-029. Do not move a parent spec to `implemented/` solely because its Rustshire subset landed.
 
 ## Approval record
 
@@ -123,12 +145,12 @@ The user approved this bounded out-of-order, provisional evidence exception. Com
 - `specs/PLAN.md` and `specs/COVERAGE.md`: active status, canonical owner preservation, provisional maturity, and full-protocol target;
 - this spec and the Rustshire audit: pinned revisions and opt-in migration boundary.
 
-Normal two-source and numeric-order gates remain in force outside the exact SPEC-070 slice. No codec has been implemented under this spec yet.
+Normal two-source and numeric-order gates remain in force outside the exact SPEC-070 slice. All 75 provisional codecs have owner-specific fixtures/tests: 9 SPEC-030, 3 SPEC-031, 1 SPEC-032, 1 SPEC-033, 10 SPEC-034, 9 SPEC-035, 6 SPEC-036, 16 SPEC-040, 2 SPEC-041, 10 SPEC-050 and 8 SPEC-056. The SPEC-050 `0x0313` row relies on native receiver evidence without a matching pinned source body; SPEC-056 account-times high-mask behavior corrects wow_messages under ORACLE-056. `make check` passes on the current worktree. Hosted CI, fuzz assurance, captures, client execution, canonical evidence promotion, Rustshire integration, and full build-12340 coverage remain unestablished or out of scope.
 
 ## References
 
-- Current Rustshire usage audit: [`rustshire-world-message-audit.md`](../docs/evidence/rustshire-world-message-audit.md), audited at `96af28cd08cfbdcffd4a49333359a328b132a8de`.
+- Current Rustshire usage audit: [`rustshire-world-message-audit.md`](../../docs/evidence/rustshire-world-message-audit.md), audited at `96af28cd08cfbdcffd4a49333359a328b132a8de`.
 - Queued Rustshire feature: `/home/matrizaev/rustshire/specs/queued/090-factions-and-quest-reputation.md`, same Rustshire revision. Consumer requirements do not serve as wire evidence.
 - Existing message candidates and owners: SPEC-030–036, SPEC-040–041, SPEC-050, and SPEC-056; previously implemented dependencies remain in their archived owner specs.
-- Known reputation oracle corrections and literal regressions: [`KNOWN-ORACLE-BUGS.md`](KNOWN-ORACLE-BUGS.md#oracle-050-reputation-list-namespace-and-width-defect).
-- Cached build-12340 endpoint survey and instruction-reviewed faction paths: [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+- Known reputation oracle corrections and literal regressions: [`KNOWN-ORACLE-BUGS.md`](../KNOWN-ORACLE-BUGS.md#oracle-050-reputation-list-namespace-and-width-defect).
+- Cached build-12340 endpoint survey and instruction-reviewed faction paths: [SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).

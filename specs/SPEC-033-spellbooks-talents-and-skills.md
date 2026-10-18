@@ -1,9 +1,8 @@
 # SPEC-033: Spellbooks, talents, glyphs and skills
 
-Status: unimplemented.
+Status: partially implemented by SPEC-070 provisional slice; full SPEC-033 unimplemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** one native-reviewed body codec is provisional. Remaining rows retain source-backed candidate contracts and explicit blocking research obligations; no full compatibility claim.
 
 Prerequisites: [SPEC-032](SPEC-032-combat-spell-and-threat-logs.md). Numeric implementation order still applies.
 
@@ -19,7 +18,7 @@ Encode and decode every independently admitted direction.
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
 | `0x0127` | `SMSG_SET_PROFICIENCY` | S→C | gt-layout |
-| `0x012A` | `SMSG_INITIAL_SPELLS` | S→C | gt-layout |
+| `0x012A` | `SMSG_INITIAL_SPELLS` | S→C | native body reviewed; two u16-counted record arrays |
 | `0x012B` | `SMSG_LEARNED_SPELL` | S→C | gt-layout |
 | `0x012C` | `SMSG_SUPERCEDED_SPELL` | S→C | gt-layout |
 | `0x0201` | `CMSG_UNLEARN_SPELL` | C→S | catalog-only |
@@ -93,10 +92,13 @@ Blocking rows (6):
 - `0x0467` `CMSG_SET_GLYPH` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x04C3` `CMSG_SET_ACTIVE_TALENT_GROUP_OBSOLETE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
+Before implementing each remaining row, inspect matching source declarations,
+Rust codecs/manual helpers and tests plus AzerothCore readers/writers; freeze
+reviewed field tables and independent expected bytes. Resolve every blocker and
+native-build discrepancy. `SMSG_INITIAL_SPELLS` is a SPEC-070 provisional
+exception: its codec, count bounds, and fixtures are documented in
+[`tests/fixtures/spec_033/README.md`](../tests/fixtures/spec_033/README.md).
+Do not declare coverage from round trips or opaque forwarding.
 Run all project quality gates, update coverage/fixture statuses, then move only
 this completed active spec to `implemented/`.
 

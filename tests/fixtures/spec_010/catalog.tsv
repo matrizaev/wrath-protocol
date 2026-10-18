@@ -251,7 +251,7 @@
 00FA|SMSG_TRIGGER_CINEMATIC||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 00FB|CMSG_NEXT_CINEMATIC_CAMERA||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 00FC|CMSG_COMPLETE_CINEMATIC||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-00FD|SMSG_TUTORIAL_FLAGS||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+00FD|SMSG_TUTORIAL_FLAGS||NotIndicated|Catalogued|LayoutCandidate|Implemented
 00FE|CMSG_TUTORIAL_FLAG||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 00FF|CMSG_TUTORIAL_CLEAR||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0100|CMSG_TUTORIAL_RESET||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
@@ -315,7 +315,7 @@
 013A|MSG_CHANNEL_UPDATE||Unresolved|CandidateUnreviewed|DirectionReviewRequired|Unimplemented
 013B|CMSG_CANCEL_CHANNELLING||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 013C|SMSG_AI_REACTION||NotIndicated|Catalogued|LayoutCandidate|Implemented
-013D|CMSG_SET_SELECTION||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+013D|CMSG_SET_SELECTION||Catalogued|NotIndicated|LayoutCandidate|Implemented
 013E|CMSG_DELETEEQUIPMENT_SET||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 013F|CMSG_INSTANCE_LOCK_RESPONSE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0140|CMSG_DEBUG_PASSIVE_AURA||Catalogued|NotIndicated|CatalogOnly|Unimplemented
@@ -519,10 +519,10 @@
 0206|SMSG_GMTICKET_CREATE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0207|CMSG_GMTICKET_UPDATETEXT||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0208|SMSG_GMTICKET_UPDATETEXT||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-0209|SMSG_ACCOUNT_DATA_TIMES||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-020A|CMSG_REQUEST_ACCOUNT_DATA||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-020B|CMSG_UPDATE_ACCOUNT_DATA||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-020C|SMSG_UPDATE_ACCOUNT_DATA||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+0209|SMSG_ACCOUNT_DATA_TIMES||NotIndicated|Catalogued|CorrectionRequired|Implemented
+020A|CMSG_REQUEST_ACCOUNT_DATA||Catalogued|NotIndicated|LayoutCandidate|Implemented
+020B|CMSG_UPDATE_ACCOUNT_DATA||Catalogued|NotIndicated|LayoutCandidate|Implemented
+020C|SMSG_UPDATE_ACCOUNT_DATA||NotIndicated|Catalogued|LayoutCandidate|Implemented
 020D|SMSG_CLEAR_FAR_SIGHT_IMMEDIATE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 020E|SMSG_CHANGEPLAYER_DIFFICULTY_RESULT||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 020F|CMSG_GM_TEACH||Catalogued|NotIndicated|CatalogOnly|Unimplemented
@@ -1121,7 +1121,7 @@
 0460|SMSG_CALENDAR_EVENT_INVITE_NOTES||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0461|SMSG_CALENDAR_EVENT_INVITE_NOTES_ALERT||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0462|CMSG_UPDATE_MISSILE_TRAJECTORY||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-0463|SMSG_UPDATE_ACCOUNT_DATA_COMPLETE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+0463|SMSG_UPDATE_ACCOUNT_DATA_COMPLETE||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0464|SMSG_TRIGGER_MOVIE||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0465|CMSG_COMPLETE_MOVIE||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0466|CMSG_SET_GLYPH_SLOT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
@@ -1277,7 +1277,7 @@
 04FC|SMSG_DEBUG_SERVER_GEO||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 04FD|SMSG_LOOT_SLOT_CHANGED||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 04FE|UMSG_UPDATE_GROUP_INFO||Unresolved|Unresolved|CatalogOnly|Unimplemented
-04FF|CMSG_READY_FOR_ACCOUNT_DATA_TIMES||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+04FF|CMSG_READY_FOR_ACCOUNT_DATA_TIMES||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0500|CMSG_QUERY_QUESTS_COMPLETED||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0501|SMSG_QUERY_QUESTS_COMPLETED_RESPONSE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0502|CMSG_GM_REPORT_LAG||Catalogued|NotIndicated|LayoutCandidate|Unimplemented

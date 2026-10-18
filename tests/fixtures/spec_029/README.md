@@ -1,18 +1,22 @@
-# SPEC-029: Resurrection-request evidence
+# SPEC-029: Death and resurrection fixture evidence
 
-Build 12340 target, opcode `0x015B` S→C, world body only. Synthetic literals,
-not packet captures.
+Build 12340 target, world bodies only. All literals synthetic, not packet
+captures.
 
-Native client disassembly confirms a minimum consumed shape of GUID `u64`, name
-region length `u32`, that many name-region bytes, then two `u8` values. The
-15-byte fixture below demonstrates the empty-name minimum. Native evidence does
-not establish trailing-byte rejection, trailing-octet semantics, or the optional
-AzerothCore `NO_RES_TIMER` tail. Do not treat this evidence as a complete strict
-message contract.
+Native client disassembly confirms GUID `u64`, name-region length `u32`, that
+many name-region bytes, then two raw `u8` values. The 15-byte fixture below
+demonstrates the empty-name minimum. Native script accessors now identify the
+octets as sickness and timer flags, tested as nonzero rather than strict Bool.
+Native evidence still does not establish trailing-byte rejection or the optional
+AzerothCore `NO_RES_TIMER` tail. Do not treat this as a complete strict message
+contract. See the [per-message native review](native-review.md).
 
 | ID | File | Bytes | Evidence scope |
 | --- | --- | ---: | --- |
-| RESURRECT-NATIVE-READ-SHAPE | [request-native-normal-15.hex](request-native-normal-15.hex) | 15 | zero GUID, name length 1, one name byte, two trailing octets; native minimum reader shape, not strict end-of-message policy |
+| RESURRECT-NATIVE-READ-SHAPE | [request-native-normal-15.hex](request-native-normal-15.hex) | 15 | opcode `0x015B`; zero GUID, name length 1, one name byte, two zero octets; native minimum reader shape, not strict EOF policy |
+| RESURRECT-NATIVE-RAW-FLAGS | [request-native-raw-flags.hex](request-native-raw-flags.hex) | 15 | opcode `0x015B`; same prefix, raw sickness `FE`, timer `80`; native stores both octets and accessors treat nonzero as true |
+| RECLAIM-DELAY-MILLISECONDS | [corpse-reclaim-delay-raw-milliseconds.hex](corpse-reclaim-delay-raw-milliseconds.hex) | 4 | opcode `0x0269`; raw u32 `0x12345678` milliseconds; native adds word to millisecond clock, AC converts seconds before writing |
+| DEATH-RELEASE-CLEAR-MAP | [death-release-location-clear-sentinel.hex](death-release-location-clear-sentinel.hex) | 16 | opcode `0x0378`; raw map `0xFFFFFFFF` plus three zero f32 words; AC clear-marker output, native reads raw location words |
 
 ## Unresolved source candidates
 
@@ -27,12 +31,13 @@ are not accepted codec expectations.
 | RESURRECT-AC-NO-TIMER | [unresolved/request-ac-no-timer.hex](unresolved/request-ac-no-timer.hex) | 19 | AC body above plus uint32(0) selected by SPELL_ATTR3_NO_RES_TIMER |
 
 A ByteBuffer reservation hint is not actual wire size. AC's string append
-already writes NUL; ignoring that helper misses one octet. Its normal player-case
-output fits the native reader's two post-name octets, but AC comments give those
-bytes a different construction history. The extra u32 is selected by an AC spell
-attribute, not a field in this packet, and is not present in the pre-4.x
-supplemental parser. Do not infer a universally optional arbitrary tail or copy
-later-client spell-ID fields into Wrath.
+already writes NUL; ignoring that helper misses one octet. The extra explicit
+zero is consumed by native as the first (sickness) octet; the caster-dependent
+octet is consumed as the second (timer) value. This differs from AC's comments
+and must not be resolved from comment labels alone. The extra u32 is selected by
+an AC spell attribute, not named by the Wrath declaration, and is not present in
+the pre-4.x supplemental parser. Do not infer a universally optional arbitrary
+tail or copy later-client spell-ID fields into Wrath.
 
 ## Source comparison
 
@@ -46,13 +51,15 @@ later-client spell-ID fields into Wrath.
   `src/server/shared/Packets/ByteBuffer.h:212–226`,
   `operator<<(std::string_view)` and string delegation append NUL. Normal player
   output is 15 bytes for this fixture; `NO_RES_TIMER` adds four more.
-- Native client `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`,
+- Native client `../../../.upstream/native-12340/client-12340.text.disassembly.txt`,
   SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
   Binana profile `3.3.5a-windows-386`,
-  `player/func.sym::OnResurrectRequest` at `0x006DBD00`: observed calls read GUID,
-  u32 name-region size, sized in-situ bytes, then two u8 fields. This supports the
-  15-byte minimum shape over gtker's 14-byte declaration. It does not settle
-  field semantics, extra-byte handling, or the AC-only 4-byte branch.
+  `player/func.sym::OnResurrectRequest` at `0x006DBD00`: observed reads are GUID,
+  u32 name-region size, sized in-situ bytes, then two u8 fields. Native
+  `Script_ResurrectHasSickness` (`0x005159C0`) and `Script_ResurrectHasTimer`
+  (`0x00515A00`) test the stored first and second octets as nonzero. This supports
+  the 15-byte minimum over gtker's 14-byte declaration and identifies semantics,
+  but does not settle strict EOF or the AC-only 4-byte branch.
 - Supplemental WowPacketParser
   `bdb1f22f134a7b324b689aa0462677d7b5125dea`:
   `WowPacketParser/Parsing/Parsers/MiscellaneousHandler.cs:263–274`,
@@ -60,7 +67,10 @@ later-client spell-ID fields into Wrath.
   spell-ID u32 only from build 13623, not 12340. Parser naming is not native
   semantic evidence.
 
-Remaining closure: trailing-octet meanings, whether extra bytes are accepted or
-ignored, and whether/how `NO_RES_TIMER` output is consumed by the native client.
+Remaining closure: whether extra bytes are accepted or ignored by native
+message dispatch, whether/how `NO_RES_TIMER` output is consumed, plus the
+SPEC-029 applicability/body blockers documented in [native-review.md](native-review.md).
+The three newly added literals establish focused raw-field expectations only;
+they are not production codec tests.
 
 [Owning plan](../../../.codex/spec-029-implementation-plan.md).

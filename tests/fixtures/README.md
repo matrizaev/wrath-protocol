@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**568 `.hex` files across 32 specs; count includes nine unresolved files and two malformed-input/source-derived witnesses. The other 557 files are not all native captures or codec tests. There are 33 fixture-owning specs, including SPEC-023's 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
+**700 `.hex` files across 41 specs; count includes nine unresolved files and two malformed-input/source-derived witnesses. The other 686 files are not all native captures or codec tests. There are 43 spec directories, 41 with `.hex` fixtures; SPEC-023 contributes 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -68,15 +68,24 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-021](spec_021/README.md) | Native packed/full count-zero and smooth count-zero reader shapes; AC validated sender excludes smooth zero; native server writer unknown |
 | [SPEC-022](spec_022/README.md) | Native worldport writer and S→C `0x00C5` teleport witness; C→S candidate remains unresolved; AC 24-byte reader divergence retained |
 | [SPEC-023](spec_023/README.md) | Completed:16 admitted bodies, five bounded reviewed catalog-only rows,20 independent literals and10 public codec tests; native EOF/fuzz assurance unavailable |
+| [SPEC-032](spec_032/README.md) | SPEC-070 provisional non-melee damage body; ten independent conditional-tail fixtures; full SPEC-032 remains unimplemented |
+| [SPEC-033](spec_033/README.md) | SPEC-070 provisional initial-spells body; four independent counted-list fixtures; full SPEC-033 remains unimplemented |
 | [SPEC-024](spec_024/README.md) | Completed:10 vehicle bodies /10 directions, three reviewed catalog-only rows,17 independent literals,ten public tests; native capture/fuzz assurance unavailable |
 | [SPEC-025](spec_025/README.md) | Complete: raw values-mask core and all 324 named field groups reviewed; 17 independent synthetic literals and 12 public tests; native mask/count bounds established, field semantics not claimed |
 | [SPEC-026](spec_026/README.md) | 16 independent valid VALUES, selector-1 movement, create-body/spline, range-list and destroy literals plus a maximum nested spline-count truncation fixture; 20 public tests cover exact bytes, branches, prefixes and properties |
 | [SPEC-027](spec_027/README.md) | 35 independent valid gameobject bodies plus one malformed AzerothCore multiline-writer witness; 21 public tests cover exact bytes, distinct lossless ID newtypes, full/packed GUID boundaries, counted raw bytes, prefixes and properties |
 | [SPEC-028](spec_028/README.md) | 33 independent valid combat/duel bodies plus one malformed winner-name input; 13 public tests cover all 24 rows, exact bytes/lengths, conditionals, prefixes, trailing bytes, arbitrary inputs and directional opcode widths |
-| [SPEC-029](spec_029/README.md) | Native minimum reader shape fixture; resurrection trailing semantics/tail unresolved |
-| [SPEC-034](spec_034/README.md) | Reviewed item-use prefix and trajectory-order regressions |
+| [SPEC-029](spec_029/README.md) | Native resurrection prefix/raw-flag literals, corrected millisecond delay and raw map sentinel; request EOF/extension and two opcode applicability blockers remain |
+| [SPEC-030](spec_030/README.md) | Nine selected provisional message codecs, 30 independent literal bodies, 13 public tests; native STRING target fields use fixed 128-byte raw buffers |
+| [SPEC-031](spec_031/README.md) | Three selected provisional message codecs, four independent literal bodies, eight public tests; native aura removal and caster-selector corrections retained |
+| [SPEC-034](spec_034/README.md) | Ten SPEC-070 provisional item codecs, 17 independent body fixtures and six public tests, plus reviewed item-use prefix/trajectory research cases |
+| [SPEC-035](spec_035/README.md) | Nine SPEC-070 provisional vendor codecs, ten independent body fixtures and six public tests; count-selected empty-list correction is tracked under ORACLE-035 |
+| [SPEC-036](spec_036/README.md) | Six SPEC-070 provisional loot codecs, eight independent body fixtures and five public tests; zero-method error-only correction is tracked under ORACLE-036 |
+| [SPEC-040](spec_040/README.md) | Sixteen SPEC-070 provisional quest codecs, 20 independent body literals and 13 public tests; bounded strings/counts, maximum u8 quest-menu count, native list/details/offer layouts and u8 questgiver-status correction |
+| [SPEC-041](spec_041/README.md) | Two SPEC-070 provisional gossip codecs, two independent body literals and three public tests; native full-GUID hello and empty gossip-complete body |
 | [SPEC-037](spec_037/README.md) | Complete known trade-status selector matrix and tail/width regressions |
-| [SPEC-050](spec_050/README.md) | Reputation namespace/width regressions plus native count-driven initialization fixtures |
+| [SPEC-050](spec_050/README.md) | Ten SPEC-070 provisional codecs; 26 independent literals, eight public tests, raw reputation/XP fields and count-bound checks; full SPEC-050 remains incomplete |
+| [SPEC-056](spec_056/README.md) | Eight SPEC-070 provisional codecs; 19 independent literals and six public tests, including low-eight-bit cache-mask correction and bounded account-data zlib branches; full SPEC-056 remains incomplete |
 | [SPEC-055](spec_055/README.md) | Native empty C→S pending-count request and 17-byte S→C invite-status reader; calendar codecs unimplemented |
 | [SPEC-060](spec_060/README.md) | Reviewed referral result width and narrowing regressions |
 

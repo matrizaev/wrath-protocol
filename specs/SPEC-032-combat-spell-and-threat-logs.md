@@ -1,9 +1,8 @@
 # SPEC-032: Combat, spell and threat logs
 
-Status: unimplemented.
+Status: partially implemented by SPEC-070 provisional slice; full SPEC-032 unimplemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** one native-reviewed body codec is provisional. Remaining rows retain source-backed candidate contracts and explicit blocking research obligations; no full compatibility claim.
 
 Prerequisites: [SPEC-031](SPEC-031-aura-cooldown-and-spell-state.md). Numeric implementation order still applies.
 
@@ -27,7 +26,7 @@ Encode and decode every independently admitted direction.
 | `0x024C` | `SMSG_SPELLLOGEXECUTE` | S→C | gt-layout |
 | `0x024E` | `SMSG_PERIODICAURALOG` | S→C | gt-layout |
 | `0x024F` | `SMSG_SPELLDAMAGESHIELD` | S→C | gt-layout |
-| `0x0250` | `SMSG_SPELLNONMELEEDAMAGELOG` | S→C | gt-layout |
+| `0x0250` | `SMSG_SPELLNONMELEEDAMAGELOG` | S→C | native body reviewed; conditional extension tail |
 | `0x0261` | `SMSG_COMBAT_EVENT_FAILED` | S→C | catalog-only |
 | `0x0262` | `SMSG_DISPEL_FAILED` | S→C | gt-layout |
 | `0x0263` | `SMSG_SPELLORDAMAGE_IMMUNE` | S→C | gt-layout |
@@ -279,7 +278,11 @@ Native shared reader consumes optional f32 debug groups when `extend_flag != 0`:
 wow_messages omits this tail. AzerothCore `Unit::SendSpellNonMeleeDamageLog`,
 `Unit.cpp:6740–6774`, sets flags but leaves float writes commented out.
 Preserve raw flags; see `ORACLE-032-NONMELEE-LOG-EXTENSION` and
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md). The
+provisional codec lives in `src/world/messages/combat_log/non_melee_damage.rs`;
+ten independent literal bodies and public tests are indexed in
+[`tests/fixtures/spec_032/README.md`](../tests/fixtures/spec_032/README.md) and
+`tests/spec_032.rs`.
 
 ### `SMSG_DISPEL_FAILED` (S→C declaration)
 

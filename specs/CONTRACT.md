@@ -82,18 +82,21 @@ required disposition is recorded. Final reports must keep them visible and must
 not describe them as codec-supported. Reopen a row if new concrete wire evidence
 appears.
 
-The [mandatory two-source review](../docs/oracles.md#mandatory-two-source-implementation-review)
+The [mandatory source review](../docs/oracles.md#mandatory-two-source-implementation-review)
 applies to every codec/framing implementation or change, including SPEC-001.
-AzerothCore's matching, exercised build-12340 packet code is the primary
-operational wire oracle; wow_messages is the secondary declaration/catalog/codec
-oracle. Native evidence can override either. Priority is not permission to copy
-server policy or silently choose a source when native behavior remains ambiguous.
+Binding evidence priority is native build-12340 evidence first (especially
+instruction-level disassembly of applicable original-client paths), matching
+exercised AzerothCore packet code second, and wow_messages declarations/codecs
+third. Native observations control over contradictory sources; if native
+is silent on a detail, prefer AzerothCore over wow_messages. This priority is not
+permission to copy server policy or guess where evidence remains ambiguous.
 
 **Approved SPEC-070 exception only:** a provisional codec in the exact SPEC-070
-message set may be implemented from one complete pinned AzerothCore or
-wow_messages contract after reviewing available cached native evidence. Record
-source gaps, exact native endpoints/findings, and deferred comparisons per row.
-Native-observed wire shape overrides source candidates. Do not claim two-source
+message set may use one complete pinned source after reviewing available cached
+native evidence. Prefer AzerothCore where native evidence leaves a detail open;
+use wow_messages only where AzerothCore lacks a complete applicable contract.
+Record source gaps, exact native endpoints/findings, and deferred comparisons per
+row. Native-observed wire shape overrides source candidates. Do not claim two-source
 agreement, native confirmation where only a locator was found, or reviewed
 compatibility. Mark delivered rows `provisional / single-source` until canonical
 owner review promotes them. This exception does not alter row ownership, byte

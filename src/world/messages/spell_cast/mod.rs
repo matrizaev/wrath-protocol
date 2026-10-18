@@ -1,0 +1,36 @@
+//! Provisional build-12340 spell-casting, channel, and target bodies.
+//!
+//! Body codecs exclude world framing. Every complete decoder rejects trailing
+//! bytes; retained scalar IDs, counters, flags, and result octets remain raw.
+//! These selected codecs are provisional under SPEC-070, not full SPEC-030
+//! coverage or a claim of native EOF behavior.
+
+pub use self::ammo::SpellAmmo;
+pub use self::cancel_request::CmsgCancelCast;
+pub use self::cast_failure::{CastFailureTail, SmsgCastFailed};
+pub use self::cast_go::{MissileAdjustment, SmsgSpellGo, SmsgSpellGoFields, SpellMiss};
+pub use self::cast_request::{CastMovementUpdate, CastTrajectory, CmsgCastSpell};
+pub use self::cast_start::{SmsgSpellStart, SmsgSpellStartFields};
+pub use self::channel_start::MsgChannelStart;
+pub use self::channel_update::MsgChannelUpdate;
+pub use self::error::SpellCastError;
+pub use self::ids::SpellId;
+pub use self::other_spell_failure::SmsgSpellFailedOther;
+pub use self::rune_cooldowns::RuneCooldowns;
+pub use self::spell_failure::SmsgSpellFailure;
+pub use self::targets::{SpellCastTargets, SpellTargetFlags, SpellTargetString, TargetLocation};
+
+mod ammo;
+mod cancel_request;
+mod cast_failure;
+mod cast_go;
+mod cast_request;
+mod cast_start;
+mod channel_start;
+mod channel_update;
+mod error;
+mod ids;
+mod other_spell_failure;
+mod rune_cooldowns;
+mod spell_failure;
+mod targets;

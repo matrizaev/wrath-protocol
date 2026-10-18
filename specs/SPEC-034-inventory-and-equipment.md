@@ -1,9 +1,8 @@
 # SPEC-034: Inventory, equipment and item services
 
-Status: unimplemented.
+Status: partially implemented by SPEC-070 provisional slice; full SPEC-034 unimplemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** ten selected bodies are native-reviewed and provisional. Remaining rows retain source-backed candidate contracts and explicit blocking research obligations; no full compatibility claim.
 
 Prerequisites: [SPEC-033](SPEC-033-spellbooks-talents-and-skills.md). Numeric implementation order still applies.
 
@@ -30,19 +29,19 @@ Encode and decode every independently admitted direction.
 | `0x00B2` | `CMSG_DESTROY_ITEMS` | C→S | catalog-only |
 | `0x0106` | `CMSG_AUTOEQUIP_GROUND_ITEM` | C→S | catalog-only |
 | `0x0107` | `CMSG_AUTOSTORE_GROUND_ITEM` | C→S | catalog-only |
-| `0x010A` | `CMSG_AUTOEQUIP_ITEM` | C→S | gt-layout |
-| `0x010B` | `CMSG_AUTOSTORE_BAG_ITEM` | C→S | gt-layout |
-| `0x010C` | `CMSG_SWAP_ITEM` | C→S | gt-layout |
-| `0x010D` | `CMSG_SWAP_INV_ITEM` | C→S | gt-layout |
-| `0x010E` | `CMSG_SPLIT_ITEM` | C→S | gt-layout |
-| `0x010F` | `CMSG_AUTOEQUIP_ITEM_SLOT` | C→S | gt-layout |
-| `0x0111` | `CMSG_DESTROYITEM` | C→S | gt-layout |
-| `0x0112` | `SMSG_INVENTORY_CHANGE_FAILURE` | S→C | gt-layout |
+| `0x010A` | `CMSG_AUTOEQUIP_ITEM` | C→S | native body reviewed; two u8 fields |
+| `0x010B` | `CMSG_AUTOSTORE_BAG_ITEM` | C→S | native body reviewed; three u8 fields |
+| `0x010C` | `CMSG_SWAP_ITEM` | C→S | native body reviewed; four ordered u8 fields |
+| `0x010D` | `CMSG_SWAP_INV_ITEM` | C→S | native body reviewed; destination/source u8 |
+| `0x010E` | `CMSG_SPLIT_ITEM` | C→S | native body reviewed; u32 amount |
+| `0x010F` | `CMSG_AUTOEQUIP_ITEM_SLOT` | C→S | native full u64 GUID + u8 slot |
+| `0x0111` | `CMSG_DESTROYITEM` | C→S | native sender; six raw u8 fields |
+| `0x0112` | `SMSG_INVENTORY_CHANGE_FAILURE` | S→C | native result-selected base and tails |
 | `0x0113` | `SMSG_OPEN_CONTAINER` | S→C | catalog-only |
 | `0x0114` | `CMSG_INSPECT` | C→S | gt-layout |
 | `0x0137` | `SMSG_EQUIPMENT_SET_SAVED` | S→C | catalog-only |
-| `0x0166` | `SMSG_ITEM_PUSH_RESULT` | S→C | gt-layout |
-| `0x01A5` | `SMSG_BUY_FAILED` | S→C | gt-layout |
+| `0x0166` | `SMSG_ITEM_PUSH_RESULT` | S→C | native fixed 45-byte body |
+| `0x01A5` | `SMSG_BUY_FAILED` | S→C | native fixed 13-byte body |
 | `0x01D3` | `CMSG_WRAP_ITEM` | C→S | gt-layout |
 | `0x01EA` | `SMSG_ITEM_TIME_UPDATE` | S→C | gt-layout |
 | `0x01EB` | `SMSG_ITEM_ENCHANT_TIME_UPDATE` | S→C | gt-layout |

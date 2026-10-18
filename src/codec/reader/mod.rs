@@ -120,6 +120,20 @@ impl<'a> Reader<'a> {
         Ok(array)
     }
 
+    /// Copies exactly `length` bytes into an owned buffer.
+    ///
+    /// Allocation and bounds failures leave this reader unchanged.
+    pub(crate) fn take_owned(&mut self, length: usize) -> Result<Vec<u8>, ReadError> {
+        let (end, bytes) = self.checked_region(length)?;
+        let mut owned = Vec::new();
+        owned
+            .try_reserve_exact(length)
+            .map_err(|source| ReadError::Allocation { source })?;
+        owned.extend_from_slice(bytes);
+        self.offset = end;
+        Ok(owned)
+    }
+
     /// Reads a fixed-width byte array without advancing on conversion failure.
     pub(crate) fn read_array<const N: usize>(&mut self) -> Result<[u8; N], ReadError> {
         self.take_array::<N>().copied()

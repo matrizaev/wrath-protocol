@@ -4,12 +4,22 @@
 pub mod authentication;
 /// Character-screen and character-service message bodies.
 pub mod character;
-/// Reviewed combat control, combat logs, and duel message bodies.
+/// Tutorial, target-selection and account-data message bodies owned by SPEC-056.
+pub mod client_settings;
+/// Reviewed combat control and duel message bodies.
 pub mod combat_control;
+/// Provisional combat and spell-log message bodies owned by SPEC-032.
+pub mod combat_log;
 /// Gameobject interaction requests and object/area-trigger notifications.
 pub mod gameobject;
+/// Gossip-open and empty gossip-close message bodies.
+pub mod gossip;
+/// Provisional item and inventory message bodies owned by SPEC-034.
+pub mod inventory;
 /// World login/logout, ping/pong, keep-alive, movie and time-sync bodies.
 pub mod liveness;
+/// Loot requests, result-selected response bodies and item records.
+pub mod loot;
 /// Monster/transport paths and spline speed, state and completion bodies.
 pub mod monster_movement;
 /// Reviewed movement controls and explicitly assigned metadata requests.
@@ -18,11 +28,23 @@ pub mod movement_control;
 pub mod object_update;
 /// Player movement events with reviewed mover GUID and shared movement state.
 pub mod player_movement;
+/// Provisional progression, reputation, and faction message bodies owned by SPEC-050.
+pub mod progression;
 /// Reviewed query bodies; other query opcodes remain unimplemented.
 pub mod query;
+/// Quest template and questgiver message bodies.
+pub mod quest;
+/// Provisional spell-casting and channel message bodies owned by SPEC-030.
+pub mod spell_cast;
+/// Provisional aura, cooldown, and target-clear bodies owned by SPEC-031.
+pub mod spell_state;
+/// Provisional spellbook initialization body owned by SPEC-033.
+pub mod spellbook;
 /// Taxi node queries, activation paths, masks and mount notifications.
 pub mod taxi;
 /// World transfers, teleports, ACKs and bind-location metadata.
 pub mod transfer;
 /// Reviewed vehicle control and vehicle-record message bodies.
 pub mod vehicle;
+/// Provisional vendor inventory and transaction message bodies owned by SPEC-035.
+pub mod vendor;

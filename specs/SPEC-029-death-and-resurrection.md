@@ -18,19 +18,19 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x015B` | `SMSG_RESURRECT_REQUEST` | S→C | gt-layout; native reader confirms name-sized region plus two trailing octets; optional u32 tail unresolved |
-| `0x015C` | `CMSG_RESURRECT_RESPONSE` | C→S | gt-layout |
-| `0x01D2` | `CMSG_RECLAIM_CORPSE` | C→S | gt-layout |
-| `0x01E5` | `CMSG_GHOST` | C→S | catalog-only |
-| `0x021C` | `CMSG_SPIRIT_HEALER_ACTIVATE` | C→S | gt-layout |
-| `0x0222` | `SMSG_SPIRIT_HEALER_CONFIRM` | S→C | gt-layout |
-| `0x0252` | `SMSG_RESURRECT_FAILED` | S→C | gt-layout |
-| `0x0269` | `SMSG_CORPSE_RECLAIM_DELAY` | S→C | gt-layout |
-| `0x02B3` | `CMSG_SELF_RES` | C→S | gt-layout |
-| `0x0378` | `SMSG_DEATH_RELEASE_LOC` | S→C | gt-layout |
-| `0x037A` | `SMSG_FORCED_DEATH_UPDATE` | S→C | gt-layout |
-| `0x0494` | `SMSG_PRE_RESURRECT` | S→C | gt-layout |
-| `0x049C` | `CMSG_HEARTH_AND_RESURRECT` | C→S | gt-layout |
+| `0x015B` | `SMSG_RESURRECT_REQUEST` | S→C | native two-u8 suffix; sickness/timer meaning traced; EOF and AC `NO_RES_TIMER` tail unresolved |
+| `0x015C` | `CMSG_RESURRECT_RESPONSE` | C→S | native + AC full GUID and raw u8 status |
+| `0x01D2` | `CMSG_RECLAIM_CORPSE` | C→S | native + AC full GUID |
+| `0x01E5` | `CMSG_GHOST` | C→S candidate | unresolved catalog/static-opcode references; no proved native endpoint |
+| `0x021C` | `CMSG_SPIRIT_HEALER_ACTIVATE` | C→S | native + AC full GUID |
+| `0x0222` | `SMSG_SPIRIT_HEALER_CONFIRM` | S→C | native full GUID; AC writer gap |
+| `0x0252` | `SMSG_RESURRECT_FAILED` | S→C | native no-read route; ArcEmu-only u32 declaration; applicability/body unresolved |
+| `0x0269` | `SMSG_CORPSE_RECLAIM_DELAY` | S→C | native + AC raw u32 milliseconds; wowm `Seconds` conflict |
+| `0x02B3` | `CMSG_SELF_RES` | C→S | native + AC empty body |
+| `0x0378` | `SMSG_DEATH_RELEASE_LOC` | S→C | native + AC raw u32 map and three floats; wowm closed Map conflict |
+| `0x037A` | `SMSG_FORCED_DEATH_UPDATE` | S→C | native no-read route and empty declaration; AC writer gap |
+| `0x0494` | `SMSG_PRE_RESURRECT` | S→C | native + AC packed GUID |
+| `0x049C` | `CMSG_HEARTH_AND_RESURRECT` | C→S | native + AC empty body |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -42,7 +42,7 @@ The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Distinguish corpse/player/healer GUID forms, resurrection status fields, names and location/delay payloads. Success/failure notifications may be empty but require their own evidenced lengths.
-- Reclaim-delay and location words preserve units and signedness specified by the protocol. Corpse query templates remain in SPEC-017; battleground healer queue/time forms are assigned to SPEC-051.
+- Native review establishes `SMSG_CORPSE_RECLAIM_DELAY` as raw u32 milliseconds and `SMSG_DEATH_RELEASE_LOC` as raw u32 map word plus three raw f32 words. These override the pinned `Seconds` and closed `Map` candidates; see ORACLE-029 entries. Corpse query templates remain in SPEC-017; battleground healer queue/time forms are assigned to SPEC-051.
 - No dead/alive state machine, reclaim radius, cooldown eligibility, health restoration rules or corpse persistence. A valid wire response is not resurrection authorization.
 
 ## Protocol boundary
@@ -69,16 +69,13 @@ Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
 [COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
 
-Native evidence recorded; additional reference locations to inspect:
+Native and two-source review is recorded in the [SPEC-029 endpoint dossier](../tests/fixtures/spec_029/native-review.md). It uses retained build-12340 disassembly/indexes and pinned source revisions; no new extraction or client execution is claimed. The review closes ordinary GUID/status/empty/packed-GUID layouts and identifies three source corrections. It does not close message applicability, strict EOF, or the disputed resurrection-request suffix.
 
-- Native client binary `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`, SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`; Binana `3.3.5a-windows-386`, `player/func.sym::OnResurrectRequest` at `0x006DBD00`. Disassembly calls the GUID reader, u32 reader, sized in-situ byte reader, and two u8 readers in sequence. This resolves minimum consumed shape only; semantics, trailing-byte policy and the extra AC tail remain open.
+Blocking rows:
 
-- `src/server/game/Handlers/MiscHandler.cpp`
-- `src/server/game/Entities/Player/Player.cpp`
-
-Blocking rows (1):
-
-- `0x01E5` `CMSG_GHOST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x015B` `SMSG_RESURRECT_REQUEST` — decide strict-body policy for AC's conditional `NO_RES_TIMER` u32 versus native known-prefix handling; no arbitrary suffix rule.
+- `0x01E5` `CMSG_GHOST` — static native opcode references and AC `Handle_NULL` do not establish wire applicability/body; trace the internal packet-shaped candidate to its consumer or obtain independent evidence.
+- `0x0252` `SMSG_RESURRECT_FAILED` — native route reads no body, wowm's u32 is ArcEmu-only, and no pinned AC writer exists; decide admitted empty/u32 or reviewed catalog-only disposition from independent evidence.
 
 Before implementation, inspect matching source declarations, Rust codecs/manual
 helpers and tests plus AzerothCore readers/writers; freeze reviewed field
@@ -108,19 +105,20 @@ provenance. These are not independent local expected-byte fixtures.
 
 ```text
 guid: Guid<u64>
-name: SizedCString<review prefix/terminator>
-player: Bool<u8>
+name_region_length: u32
+name_region: NUL-terminated raw bytes [u8; name_region_length]
+sickness: raw u8
+timer: raw u8
 ```
 
-Native build-12340 client `OnResurrectRequest` at `0x006DBD00` reads a GUID,
-`u32` name-region size, that many bytes, then two `u8` values. This supports a
-15-byte minimum normal body for the independent empty-name fixture: GUID 8,
-size 4, one name byte, and two trailing octets. It conflicts with the gtker
-one-boolean tail as a complete fixed layout and supports AzerothCore's normal
-15-byte output shape. Native code observed here does not establish trailing
-field semantics, rejection of extra bytes, or AzerothCore's conditional 4-byte
-`NO_RES_TIMER` tail; that branch remains unresolved and must not be inferred as
-an arbitrary optional extension.
+The name length includes its NUL terminator; preserve bytes without UTF-8
+conversion. Native `OnResurrectRequest` at `0x006DBD00` reads this prefix. The first and
+second octets are stored separately and observed through native
+`Script_ResurrectHasSickness` (`0x005159C0`) and
+`Script_ResurrectHasTimer` (`0x00515A00`), each treating nonzero as true. Keep
+raw octets; do not use strict Bool decoding. Empty-name minimum is 15 bytes.
+Native suffix/EOF behavior and AC's conditional 4-byte `NO_RES_TIMER` tail
+remain unresolved; no arbitrary optional extension is inferred.
 
 ### `CMSG_RESURRECT_RESPONSE` (C→S declaration)
 
@@ -133,8 +131,12 @@ provenance. These are not independent local expected-byte fixtures.
 
 ```text
 guid: Guid<u64>
-status: u8
+status: raw u8
 ```
+
+Native sender and AC reader agree on nine bytes. Native accept/decline callers
+emit status 1/0; AC uses zero for refusal and nonzero for acceptance. Preserve
+other octets without gameplay validation.
 
 ### `CMSG_RECLAIM_CORPSE` (C→S declaration)
 
@@ -198,8 +200,12 @@ Attached source fixture cases: 0; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
 ```text
-delay: Seconds
+delay_milliseconds: raw u32
 ```
+
+Native adds this word directly to `OsGetAsyncTimeMs`; AC converts its
+second-based game delay to milliseconds before writing. Pinned `Seconds` /
+`Duration::from_secs` declaration is corrected by ORACLE-029.
 
 ### `CMSG_SELF_RES` (C→S declaration)
 
@@ -224,9 +230,13 @@ Attached source fixture cases: 0; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
 ```text
-map: Map<u32; numeric catalog>
-position: Vector3d
+map_word: raw u32
+position_words: [raw f32; 3]
 ```
+
+Native reads four raw words; AC emits `0xFFFFFFFF` with zero position to clear
+the healer marker. The pinned closed `Map` conversion cannot represent this
+observed value; see ORACLE-029.
 
 ### `SMSG_FORCED_DEATH_UPDATE` (S→C declaration)
 

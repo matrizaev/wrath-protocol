@@ -1,11 +1,25 @@
 # SPEC-040: Quest messages
 
-Status: unimplemented.
+Status: **unimplemented as canonical full feature**. SPEC-070's bounded
+16-message subset has provisional codecs; no owner-spec promotion or full
+compatibility claim.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** remaining source-backed contracts and explicit
+blocking research obligations remain; provisional subset details and evidence
+are recorded below and in the native dossier.
 
 Prerequisites: [SPEC-039](SPEC-039-mail.md). Numeric implementation order still applies.
+
+## SPEC-070 provisional subset delivered
+
+These 16 rows are implemented under `src/world/messages/quest/` and covered by
+`tests/spec_040.rs`: `CMSG_QUEST_QUERY`, `SMSG_QUEST_QUERY_RESPONSE`, questgiver
+status query/status/hello/list/query/details/accept/complete/request-reward/
+offer/choose-reward, questgiver completion, and quest-update complete/add-kill.
+Independent synthetic body literals, source comparisons, and fixture IDs are in
+[`tests/fixtures/spec_040/README.md`](../tests/fixtures/spec_040/README.md).
+The selected rows remain provisional; remaining SPEC-040 rows, full feature
+acceptance, fuzzing, captures, and compatibility are not established.
 
 ## Goal
 
@@ -87,7 +101,7 @@ literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
 - Independent fixtures for every dialog shape, no/one/multiple reward and cost entries, different emotes and all status/push-result tails.
-- Use multi-point/multi-POI quests to expose nested-count drift; test maximum count representations and missing strings.
+- Use multi-point/multi-POI quests to expose nested-count drift; test maximum count representations and missing strings. The provisional quest-list codec includes a feasible 255-entry u8 boundary regression.
 - Regression: failure/nonexistent quest forms must not decode as success with an empty objective list.
 
 ## Evidence and completion gate
@@ -278,7 +292,7 @@ npc: Guid<u64>
 title: CString<NUL>
 emote_delay: u32
 emote: u32
-amount_of_entries: u8; count/length for quest_items; reference range 0..32 (review)
+amount_of_entries: u8; count/length for quest_items; native path has no 32-entry wire cap
 quest_items: QuestItem[amount_of_entries]
 ```
 
@@ -286,8 +300,12 @@ Native `OnQuestGiverEvent` routes to `OnQuestGiverListQuests`, reading full NPC
 GUID, title CString, two u32 emotes, u8 entry count, then each entry as four
 u32s, u8 repeatable, and title CString. Native has 32-slot backing arrays but
 no explicit count<=32 branch before its count-driven loop. wow_messages declares
-range 0..32; pinned AzerothCore has no matching writer. Keep count-range evidence
-provisional; see [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+range 0..32; pinned AzerothCore `PlayerMenu::SendQuestGiverQuestList`,
+`GossipDef.cpp:317–375`, writes the same fields and narrows its resulting count
+to u8. Treat source/native UI count observations as non-wire caps. Independent
+fixture `S040-0185-SC-QUEST-LIST-255-EMPTY-ENTRIES` exercises the maximum
+feasible u8 count; it is synthetic, not normal application output or a capture.
+See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_QUESTGIVER_QUERY_QUEST` (C→S declaration)
 
@@ -366,8 +384,9 @@ emotes: QuestDetailsEmote[amount_of_emotes]
 Native `OnQuestGiverSendQuest` reads two full GUIDs, quest ID, three CStrings,
 then fields and count-prefixed reward/emote arrays in declared order. Native
 records 3-u32 reward elements, three 5-u32 arrays, and 2-u32 emotes. Pinned
-AzerothCore has no matching writer; declaration/native comparison and source gap
-are recorded in [SPEC-070 review](../docs/evidence/spec-070-native-review.md).
+AzerothCore `PlayerMenu::SendQuestGiverQuestDetails`, `GossipDef.cpp:404–503`,
+writes the same body; hidden-reward zero values do not alter layout. See
+[SPEC-070 review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_QUESTGIVER_ACCEPT_QUEST` (C→S declaration)
 
@@ -497,8 +516,9 @@ reward_reputations_override: u32[5]
 Native `OnQuestGiverChooseReward` reads full NPC GUID, quest ID, two CStrings,
 u8 auto-finish, flags/suggested-player u32s, count-prefixed emote and reward
 arrays, then scalar rewards and three fixed five-u32 arrays in declared order.
-Pinned AzerothCore has no matching writer; see
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+Pinned AzerothCore `PlayerMenu::SendQuestGiverOfferReward`,
+`GossipDef.cpp:659–748`, writes the same body. Its four-emote data bound is not
+a native codec count cap. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_QUESTGIVER_CHOOSE_REWARD` (C→S declaration)
 

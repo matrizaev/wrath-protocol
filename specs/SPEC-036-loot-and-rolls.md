@@ -1,9 +1,11 @@
 # SPEC-036: Loot and rolls
 
-Status: unimplemented.
+Status: unimplemented as a full owner spec; six SPEC-070 provisional codecs exist.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** selected loot request/response rows have
+native-first source review, independent literals and public tests. Other loot,
+roll, and catalog-only rows plus full owner completion matrix remain open; this
+is not a claim of full SPEC-036 or build-12340 compatibility.
 
 Prerequisites: [SPEC-035](SPEC-035-vendors-banks-and-trainers.md). Numeric implementation order still applies.
 
@@ -51,7 +53,8 @@ reference-code dependency or ongoing source generator.
 The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- Loot responses distinguish success from result/error shapes and preserve full source GUID, loot type, money, counted item/quest-item records and per-record slot/type/quantity/display/random-property fields.
+- `SMSG_LOOT_RESPONSE` uses raw method byte zero for an error-only tail (`guid + method + error`, 10 bytes); any nonzero method carries u32 gold, u8 count and 22-byte records, with total length `14 + 22 * count`. Empty non-error loot is valid. Native and AzerothCore establish this against wow_messages' unconditional success tail; see `ORACLE-036-LOOT-ERROR`. The native 18-item display clamp is not a wire bound.
+- Loot responses preserve full source GUID, raw loot method/error, money, counted item records and per-record slot/type/quantity/display/random-property bits.
 - Roll packets retain source/item identifiers, player GUIDs, choice/status/countdown/roll values and their exact widths. Catalog-only dynamic-roll/slot-change/item-notify forms need evidence.
 - No loot generation, ownership, threshold/round-robin decision, roll winner selection or inventory mutation. A valid item slot/value need not be currently available in gameplay.
 

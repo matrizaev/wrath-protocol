@@ -275,21 +275,27 @@ sharing only proven wire primitives.
 
 ## Evidence, quality, and enforcement
 
-Every codec/framing change requires manual two-source review per message,
-direction, branch, and helper. Matching exercised AzerothCore build-12340 code is
-primary operational evidence; wow_messages is secondary declaration/catalog/codec
-evidence. Stronger native evidence can override either. Record revisions,
-functions, findings, decisions, independent fixture IDs, and missing paths.
-Unresolved material layout/direction/native-applicability gaps block affected
-implementation. Source priority and hand-constructed fixtures do not settle
-native disputes. Never adopt server policy/extensions as native wire validity.
+Every codec/framing change requires manual source comparison per message,
+direction, branch, and helper. Binding evidence priority: applicable native
+build-12340 evidence first (especially instruction-level disassembly of original
+client paths), matching exercised AzerothCore packet code second, and
+wow_messages declarations/codecs third. Native observations control over
+contradictory sources; when native evidence is silent, prefer AzerothCore over
+wow_messages. Record revisions, exact function ranges/instructions, findings,
+decisions, independent fixture IDs, and missing paths. Symbol names, opcode
+literals, registrations, and unreviewed cache locators are not wire proof;
+static disassembly alone does not prove captures, packet boundaries, or EOF
+policy. Unresolved material layout/direction/native-applicability gaps block
+affected implementation. Hand-constructed fixtures do not settle native
+disputes. Never adopt server policy/extensions as native wire validity.
 See [oracles.md](oracles.md#mandatory-two-source-implementation-review).
 
 SPEC-070 is an approved, bounded provisional evidence exception: review cached
-native endpoints where available and permit one complete pinned oracle source per
-selected row. The exception changes evidence maturity/order only; it does not
-change codec architecture, ownership, safety, resource-bound, fixture, lint, or
-quality contracts. Delivered rows remain provisional until canonical owner review.
+native endpoints first; where native evidence leaves a detail open, prefer one
+complete pinned AzerothCore contract, then wow_messages if AzerothCore lacks it.
+The exception changes evidence maturity/order only; it does not change codec
+architecture, ownership, safety, resource-bound, fixture, lint, or quality
+contracts. Delivered rows remain provisional until canonical owner review.
 
 Exact-byte fixtures, sizes, conditions, every representative truncation point,
 unknown values/bits, boundary arithmetic, arbitrary input, and successive

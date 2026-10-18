@@ -1,9 +1,10 @@
 # SPEC-031: Auras, cooldowns and spell state
 
-Status: unimplemented.
+Status: unimplemented; three SPEC-070 provisional codecs now exist.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** selected rows have native/source contracts and
+independent body fixtures; remaining owner rows retain explicit blocking
+research obligations. No full SPEC-031 compatibility claim.
 
 Prerequisites: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Numeric implementation order still applies.
 
@@ -149,10 +150,9 @@ observations, not automatically valid input restrictions.
 
 Definition: `wow_message_parser/wowm/world/spell/smsg_spell_cooldown.wowm:15–21`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Pinned Wrath codec: `wow_world_messages/src/world/shared/smsg_spell_cooldown_tbc_wrath.rs`; local provisional codec: `src/world/messages/spell_state/cooldown.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Source fixture cases: 0. Independent local literals are `S031-0134-SC-COOLDOWN-EMPTY` and `S031-0134-SC-COOLDOWN-TWO-RAW`; public test `cooldown_empty_and_multiple_entries_match_independent_literals` in `tests/spec_031.rs`.
 
 ```text
 guid: Guid<u64>
@@ -489,10 +489,9 @@ combo_points: u8
 
 Definition: `wow_message_parser/wowm/world/spell/smsg_clear_target.wowm:7–11`.
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_clear_target.rs`.
+Pinned Wrath codec: `wow_world_messages/src/world/wrath/smsg_clear_target.rs`; local provisional codec: `src/world/messages/spell_state/target_clear.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Source fixture cases: 0. Independent local literal is `S031-03BF-SC-CLEAR-TARGET-FULL-GUID`; public test `clear_target_uses_exact_full_guid_body` in `tests/spec_031.rs`.
 
 ```text
 target: Guid<u64>
@@ -643,10 +642,9 @@ cooldown: Milliseconds
 
 Definition: `wow_message_parser/wowm/world/spell/smsg_aura_update_all.wowm:34–39`.
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_aura_update_all.rs`.
+Pinned Wrath codec: `wow_world_messages/src/world/wrath/smsg_aura_update_all.rs`; local provisional codec: `src/world/messages/spell_state/aura_update.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Source fixture cases: 0. Independent local literal is `S031-0495-SC-AURA-UPDATE-ALL-MIXED-RAW`; public tests `aura_update_mixed_records_match_native_removal_and_flag_contract` and `aura_update_constructors_enforce_removal_and_conditional_invariants` in `tests/spec_031.rs`.
 
 ```text
 unit: PackedGuid

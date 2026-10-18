@@ -1,9 +1,22 @@
 # SPEC-050: Progression, reputation and titles
 
-Status: unimplemented.
+Status: **unimplemented as canonical full feature**. SPEC-070's ten-message
+subset has provisional codecs; no owner-spec promotion or full compatibility
+claim.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** remaining source-backed contracts and explicit
+blocking research obligations remain; selected rows and evidence are recorded
+below and in the fixture/native dossiers.
+
+## SPEC-070 provisional subset delivered
+
+Ten selected faction, reputation, XP-log and level-up rows are implemented
+under `src/world/messages/progression/` and tested in `tests/spec_050.rs`.
+Independent synthetic body literals and source comparisons are indexed in
+[`tests/fixtures/spec_050/README.md`](../tests/fixtures/spec_050/README.md).
+The subset retains raw indices, flags, standing words and toggle bytes, and
+bounds counted lists against remaining body bytes. Remaining SPEC-050 rows,
+captures, fuzzing and full build-12340 compatibility are not established.
 
 Prerequisites: [SPEC-049](SPEC-049-pets-and-stables.md). Numeric implementation order still applies.
 
@@ -66,6 +79,7 @@ All scalar words below are little-endian.
 - Reputation-list indices and base `Faction.dbc` IDs are different protocol concepts. Use distinct lossless `u32` representations; neither is a closed DBC enum. The forced-reaction message uses base faction IDs, not list indices, and has its own related two-byte oracle defect.
 - Watched value `0xFFFFFFFF` means no watched faction. Preserve other `u32` values at the structural boundary; caller/content interpretation decides whether a slot exists. Do not impose a 128-slot application validity rule on these scalar codecs.
 - At-war/inactive bytes use zero versus nonzero semantics. Preserve raw bytes, including `0x02` and `0xFF`; do not interpret at-war as testing the `FactionFlag::AT_WAR` bit or normalize input silently. Define any convenience boolean constructors separately from lossless decoding.
+- `SMSG_SET_FACTION_STANDING.any_rank_increased` is a raw u8. Native `OnSetFactionStanding` reads the octet and later tests zero/nonzero; that UI behavior is not codec validation. AzerothCore emits canonical 0/1, while wow_messages' strict Bool declaration does not override native evidence. Preserve and re-encode every octet.
 - Standing is a 32-bit two's-complement earned-offset word, not an unsigned nonnegative reputation total or a rank. Preserve all bits; a signed observation/construction must use bit-preserving byte conversions, not a lossy numeric cast.
 - Initialization has `u32 count`, then count × (`u8 flags`, `u32 standing_bits`). Native `CGReputationInfo__OnInitializeFactions` reads the count and consumes count five-byte records; no fixed 128-record wire cap appears. AzerothCore emits count 128, hence 644 payload bytes; fixture is structural and synthetic, not a capture. Enforce count feasibility against remaining bytes before looping or allocating; do not import the native DBC-application range or AzerothCore's standard count as wire validity.
 - `SMSG_SET_FACTION_ATWAR` (`0x0313`) is native-only evidence: client receiver reads a u32 list index and a raw u8 whose `0x02` bit sets/clears at-war state. Keep this distinct from `CMSG_SET_FACTION_ATWAR`, whose AC receiver treats any nonzero byte as true. Do not infer identical scalar semantics from matching field widths.
@@ -90,7 +104,7 @@ truncation, malformed input, unknown-value behavior and direction checks.
 - Freeze each XP reason tail, level-up stat array and full faction table with different visible/inactive/at-war bits. Initialization fixtures cover count 0, 1 and standard emitted count 128; native reader evidence shows five-byte records and no fixed 128 cap.
 - Test negative signed reputation and high raw flag bits, exact fixed array lengths, and title/played-time word order where assigned.
 - Assert application-disallowed but representable values remain encodable and decodable.
-- Named regressions use the bug ledger's literal four-/five-byte scalar bodies and 17-byte single-standing body. Cover list indices 0, 127, 128, 257, `u32::MAX - 1`, watched-none `0xFFFFFFFF`, negative standing bits, and scalar bytes 0/1/2/255. Assert sizes independently; same-bug round trips are insufficient.
+- Named regressions use the bug ledger's literal four-/five-byte scalar bodies and 17-byte single-standing body. Cover list indices 0, 127, 128, 257, `u32::MAX - 1`, watched-none `0xFFFFFFFF`, negative standing bits, and raw `any_rank_increased` bytes 0/1/2/255. Assert sizes independently; same-bug round trips are insufficient.
 - Verify each message in its admitted direction, every strict prefix, trailing bytes, impossible counts and count/size overflow. Initialization count feasibility must be checked before allocation/iteration. Forced-reaction base IDs must not be confused with list indices or narrowed to `u16`.
 
 ## Evidence and completion gate
@@ -174,7 +188,7 @@ provenance. These are not independent local expected-byte fixtures.
 
 ```text
 refer_a_friend_bonus: f32 bits
-any_rank_increased: Bool<u8>
+any_rank_increased: raw u8; preserve all octets, native treats nonzero as set
 amount_of_faction_standings: u32; count/length for faction_standings
 faction_standings: FactionStanding[amount_of_faction_standings]
 ```

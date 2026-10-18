@@ -885,24 +885,30 @@ A named exact-byte codec regression remains required.
 
 ## ORACLE-030-CAST-FAILED: `SMSG_CAST_FAILED` has no multiple-casts byte
 
-Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md); local codec:
-unimplemented. The pinned wow_messages 3.3.5 declaration inserts
-`Bool multiple_casts` after result; the build-12340 native receiver and pinned
-AzerothCore writer do not emit/read that extra byte.
+Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md); provisional local
+codec `world::messages::spell_cast::SmsgCastFailed`. The pinned wow_messages
+3.3.5 declaration inserts `Bool multiple_casts` after result; the build-12340
+native receiver and pinned AzerothCore writer do not emit/read that extra byte.
 
 - Native registration `0x0081010E` selects `CastFailedHandler`
   `0x00809AF0..0x00809C6B`. It reads u8 at `0x00809B0E`, u32 at
-  `0x00809B19`, u8 at `0x00809B24`, then up to two optional u32 words at
-  `0x00809B40` and `0x00809B53` when bytes remain. No second base u8 read occurs.
+  `0x00809B19`, u8 at `0x00809B24`, then conditionally reads a first u32 at
+  `0x00809B40` and second u32 at `0x00809B53` whenever bytes remain. These
+  reads depend on body remainder, not result code. No second base u8 is read.
 - AzerothCore `Spell::WriteCastResultInfo`, `Spell.cpp:4551–4668`, writes cast
-  count, spell ID and result, followed by result-dependent payload only.
-  `Spell::SendCastResult`, `Spell.cpp:4671–4679`, sizes the base as `1 + 4 + 1`.
-- Use `u8 cast_count + u32 spell_id + u8 result` as six-byte base, then the
-  source-defined result payload provisionally. Native read behavior does not
-  establish complete-body EOF policy.
+  count, spell ID and result, followed by result-selected words. Totem words
+  are individually omitted when zero; `Spell::SendCastResult` sizes the base
+  as `1 + 4 + 1` at `Spell.cpp:4671–4679`.
+- Provisional codec uses six-byte base and raw tail of zero, one, or two u32
+  words. It does not validate tail shape against result code, preserving native
+  remainder-selected layout and source writer variability. Complete body
+  lengths are 6/10/14; strict trailing rejection is our codec contract, not a
+  claim about native EOF behavior.
+- Independent bodies are `S030-0130-SC-CAST-FAILED-RAW-TAILS`; public regression
+  is `cast_failed_preserves_raw_results_and_remainder_selected_tail_shapes` in
+  `tests/spec_030.rs`.
 
 See the [SPEC-070 native dossier](../docs/evidence/spec-070-native-review.md).
-An independent literal fixture and public codec regression remain required.
 
 ## ORACLE-030-CAST-SPELL-EXTRA-MASK: bit test, not enum equality
 
@@ -912,6 +918,30 @@ Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Pinned wow_messages
 flags byte and tests bit `0x02` at `0x0080B3E7`; AzerothCore
 `HandleClientCastFlags`, `SpellHandler.cpp:35–55`, does the same bit test. Use
 `cast_flags & 0x02 != 0`, preserving other raw bits.
+
+## ORACLE-030-SPELL-TARGET-STRING-WIDTH: native fixed 128-byte field
+
+Owner: [SPEC-030](SPEC-030-spell-casting-and-targets.md). Native
+`SpellPutCastTargets` (`0x009AB8B0..0x009AB9BF`) writes exactly 128 bytes from
+the string-target buffer when target-mask bit `0x2000` is set; native
+`SpellGetCastTargets` (`0x009AB9C0..0x009ABABE`) requests 128 bytes and does
+not scan for NUL. The helper calls are at `0x009AB9A6..0x009AB9B4` and
+`0x009ABA9B..0x009ABAB2`; generic helper `0x0047B1C0` writes the requested
+bytes and `0x0047B560` copies up to the requested/available count. The native
+`SMSG_SPELL_START` and `SMSG_SPELL_GO` handlers call the shared reader before
+reading their later optional fields. Under binding evidence priority, the
+native contract controls: STRING contributes 128 raw bytes, and later fields
+follow that fixed-width field. Complete codecs reject a truncated 128-byte
+field. No NUL, UTF-8, or zero-padding invariant is inferred.
+
+Pinned wow_messages and AzerothCore model this field as variable
+NUL-terminated text (`Spell.cpp:126–223`); that lower-priority candidate is
+rejected for build 12340. No capture or runtime-value claim is made. This
+resolves the implementation blocker for `CMSG_CAST_SPELL`, `SMSG_SPELL_START`,
+and `SMSG_SPELL_GO`; it does not establish packet captures or full compatibility.
+Evidence locators: `docs/evidence/spec-070-native-review.md` and retained
+`.upstream/native-12340/spec-070/functions/009AB8B0_SpellPutCastTargets_shared-target-writer.asm`,
+`009AB9C0_SpellGetCastTargets_shared-target-reader.asm`.
 
 ## ORACLE-030-SPELLCAST-TARGET-LAYOUT: transport GUIDs and destination trailer
 
@@ -948,7 +978,7 @@ six-byte decoding misaligns following optional fields.
 ## ORACLE-050: Reputation list namespace and width defect
 
 Owner: [SPEC-050](SPEC-050-progression-and-reputation.md).
-Reference status: **still defective in `c649e09477`**; local codec: unimplemented.
+Reference status: **still defective in `c649e09477`**; local codecs: provisional SPEC-070 subset.
 
 The five visible/standing/watched/inactive/at-war messages use `u32` reputation
 list indices, not the two-byte closed base-faction enum. The generated watched
@@ -991,6 +1021,28 @@ faction relationships and account policy belong outside structural decoding.
 The fixtures below deliberately include synthetic large IDs to expose narrowing;
 they are not claims that those IDs identify native client content.
 
+### ORACLE-050-STANDING-RANK-RAW-OCTET: do not decode rank indicator as Bool
+
+Owner: [SPEC-050](SPEC-050-progression-and-reputation.md). Native-first correction
+for provisional SPEC-070 row `SMSG_SET_FACTION_STANDING` (`0x0124`).
+
+- Pinned wow_messages declares `any_rank_increased` as strict `Bool<u8>` and its
+  generated reader rejects noncanonical nonzero octets. AzerothCore
+  `ReputationMgr::SendState` writes `uint8(_sendFactionIncreased)`, so its
+  ordinary output is canonical 0/1 but does not establish native input validity.
+- Native `CGReputationInfo__OnSetFactionStanding`
+  (`0x005D20A0..0x005D2355`) reads the field with `Get(u8)` at `0x005D20D0`;
+  later UI logic tests it against zero at `0x005D22C2`. Preserve the raw byte;
+  do not convert it to bool or reject other octets at the codec boundary.
+
+Independent nine-byte empty-list literals use bonus bits `0x3F800000`, raw
+rank octet `0x02` / `0xFF`, and count zero:
+
+| Fixture ID | File | Literal payload |
+| --- | --- | --- |
+| REP-STANDING-RANK-02 | `standing-rank-byte-02.hex` | `00 00 80 3f 02 00 00 00 00` |
+| REP-STANDING-RANK-FF | `standing-rank-byte-ff.hex` | `00 00 80 3f ff 00 00 00 00` |
+
 ### Independent reputation body fixtures
 
 Hand-constructed little-endian payloads for build 12340; no framing or oracle
@@ -1004,6 +1056,8 @@ encoder output. Standing -3000 has raw bits `0xFFFFF448`.
 | REP-ATWAR-SERVER-RAW | `0x0313` S→C | list index 257, native state mask `0x02` | 5 | `01 01 00 00 02` |
 | REP-INACTIVE-RAW | `0x0317` C→S | list index 257, scalar true byte `0xFF` | 5 | `01 01 00 00 ff` |
 | REP-STANDING-32 | `0x0124` S→C | bonus 0, rank-increased 1, count 1, list index 257, standing -3000 | 17 | `00 00 00 00 01 01 00 00 00 01 01 00 00 48 f4 ff ff` |
+| REP-STANDING-RANK-02 | `0x0124` S→C | bonus bits `0x3F800000`, raw rank octet `0x02`, count 0 | 9 | `00 00 80 3f 02 00 00 00 00` |
+| REP-STANDING-RANK-FF | `0x0124` S→C | bonus bits `0x3F800000`, raw rank octet `0xFF`, count 0 | 9 | `00 00 80 3f ff 00 00 00 00` |
 | REP-INIT-ZERO | `0x0122` S→C | count 0 | 4 | `00 00 00 00` |
 | REP-INIT-ONE | `0x0122` S→C | count 1, flag 40, standing bits 12345678 | 9 | `01 00 00 00 40 78 56 34 12` |
 | REP-INIT-128-ZEROS | `0x0122` S→C | count 128, 128 zero records; synthetic standard-count size fixture | 644 | `80 00 00 00` followed by 640 zero bytes |
@@ -1031,6 +1085,37 @@ count 1, synthetic base faction ID `0x00012345`, rank 4; 12 payload bytes:
 
 No global replacement of every Faction field is authorized; review each
 identifier's namespace and on-wire width independently.
+
+## ORACLE-056-ACCOUNT-DATA-MASK: Native timestamp count uses low eight mask bits
+
+Owner: [SPEC-056](SPEC-056-account-cache-and-client-settings.md). Reference
+status: **wow_messages still counts all 32 bits**; selected local codec is
+provisional SPEC-070.
+
+Pinned wow_messages `SMSG_ACCOUNT_DATA_TIMES` declares `u32 unix_time`, `u8
+unknown1`, then `CacheMask`; Wrath `CacheMask::read` consumes a timestamp for
+all 32 set bits. The exercised AzerothCore writer
+`WorldSession::SendAccountDataTimes`, `src/server/game/Server/WorldSession.cpp:1024–1033`,
+writes the raw u32 mask and emits timestamp words only while iterating the eight
+`NUM_ACCOUNT_DATA_TYPES` slots. Native registered receiver
+`ServerAccountDataTimes`, `0x006B94C0–0x006B9663`, counts mask bits `0x01` through
+`0x80`, requires remaining bytes to equal that count × 4, and loops eight slots.
+
+Build-12340 body contract: u32 Unix time, raw u8, raw u32 mask, then one u32
+for each set bit among mask bits 0–7 in ascending order. Preserve upper 24 mask
+bits but they do not select timestamp words. Maximum body is 41 bytes; do not
+apply the lower-priority codec's all-32-bit 137-byte interpretation. Independent
+fixture `S056-0209-HIGH-MASK-ONE-TIMESTAMP` sets bit 31 and bit 0 but has one
+selected timestamp. See the [native account/tutorial review](../docs/evidence/spec-070-native-review.md).
+
+Related update-path confirmation: native `ServerAccountDataTimes` stores its
+first u32 in global `0x00C7BFF0`; `UploadAccountData` at
+`0x006B9100–0x006B92B8` increments and sends that value as the second CMSG update
+u32. AzerothCore reads it as timestamp; wow_messages calls it `unix_time`.
+Keep it raw and do not infer client time semantics. Native upload writes an
+empty compressed remainder when decompressed size is zero. Native server
+`UpdateAccountData` skips inflation for declared size zero; preserve such
+remainder bytes as raw data rather than imposing an arbitrary zlib representation.
 
 ## ORACLE-026-POSITION: Create-object POSITION body is eight float words
 
@@ -1173,7 +1258,8 @@ the target, not evidence for a zero-body codec.
 
 ## ORACLE-031-AURA-UPDATE: reversed caster selector and missing removal layout
 
-Owner: [SPEC-031](SPEC-031-aura-cooldown-and-spell-state.md). Pinned wow_messages
+Owner: [SPEC-031](SPEC-031-aura-cooldown-and-spell-state.md); provisional local
+codec `world::messages::spell_state::SmsgAuraUpdateAll`. Pinned wow_messages
 `world/spell/smsg_aura_update_all.wowm:17–36` reads packed caster GUID when flag
 `0x08` is set and declares no zero-spell branch. Build-12340
 `AuraData__Unpack` (`0x00716510`) reads packed caster GUID only when bit `0x08`
@@ -1183,7 +1269,9 @@ writes visual slot + u32 zero; normal updates omit caster GUID when AFLAG_CASTER
 (0x08) is set and include packed GUID otherwise. Correct layouts are therefore
 5-byte removal records or nonzero spell records with conditional caster GUID
 and duration fields. Preserve raw flags; do not treat selectors as mutually
-exclusive. See [SPEC-070 evidence](../docs/evidence/spec-070-native-review.md).
+exclusive. Independent literal `S031-0495-SC-AURA-UPDATE-ALL-MIXED-RAW` and
+public regression `aura_update_mixed_records_match_native_removal_and_flag_contract`
+are in `tests/spec_031.rs`. See [SPEC-070 evidence](../docs/evidence/spec-070-native-review.md).
 
 ## ORACLE-032-NONMELEE-LOG-EXTENSION: omitted debug float tail
 
@@ -1195,8 +1283,11 @@ and six for `0x20`. AzerothCore `Unit::SendSpellNonMeleeDamageLog`,
 `Unit.cpp:6740–6774`, writes extension flag from those HitInfo bits but leaves
 corresponding float writes commented out. Preserve raw HitInfo/flag; do not
 assume the ordinary zero-flag body has a tail. Native/source review is in
-[SPEC-070 evidence](../docs/evidence/spec-070-native-review.md). Independent
-fixtures for zero and each extension combination remain required.
+[SPEC-070 evidence](../docs/evidence/spec-070-native-review.md). The
+provisional codec is `src/world/messages/combat_log/non_melee_damage.rs`; ten
+independent literals cover zero-extension, unknown HitInfo bits, and every
+combination of the three known groups in `tests/fixtures/spec_032/README.md`, with public tests in
+`tests/spec_032.rs`. These synthetic fixtures are not captures.
 
 ## ORACLE-034-INVENTORY-CHANGE-FAILURE: omitted conditional fields
 
@@ -1212,8 +1303,33 @@ conditional payloads: `PURCHASE_LEVEL_TOO_LOW` (87) also adds required-level u32
 reviewed native switch add no fields. Preserve this exact selector-dependent
 layout; do not collapse result values into closed enum discriminants. Native
 instruction review and comparison are recorded in
-[SPEC-070 evidence](../docs/evidence/spec-070-native-review.md). Exact-byte
-regressions remain required under SPEC-034.
+[SPEC-070 evidence](../docs/evidence/spec-070-native-review.md). The provisional
+`SmsgInventoryChangeFailure` implements these branches in
+`src/world/messages/inventory/inventory_failure.rs`; eight independent literals
+and public tests are indexed in `tests/fixtures/spec_034/README.md` and
+`tests/spec_034.rs`. Full SPEC-034 remains incomplete.
+
+## ORACLE-035-VENDOR-LIST-EMPTY-TAIL: missing zero-count result octet
+
+Owner: [SPEC-035](SPEC-035-vendors-banks-and-trainers.md). Pinned
+wow_messages `world/item/smsg_list_inventory.wowm:39–46` declares the u8 item
+count followed by counted records; its generated
+`world/shared/smsg_list_inventory_tbc_wrath.rs` reader and size calculation do
+not consume or include a result octet when count is zero. The same declaration's
+comment notes a purported trailing u8. Native build-12340
+`CGPlayer_C__OnVendorInventory`, `0x006D9960..0x006D9B35`, reads one result
+byte after zero count. AzerothCore `WorldSession::SendListInventory`,
+`ItemHandler.cpp:886–952`, emits that byte on both empty/error paths. Therefore
+zero-count body is 10 bytes, while nonzero count is `9 + 32 * count` bytes;
+each item record is eight u32 words. Native's 150-item storage guard is client
+handling, not the wire count limit: the count field itself remains u8.
+
+The provisional codec in `src/world/messages/vendor/inventory_list.rs` models
+the conditional result explicitly and bounds the counted region before reserve.
+Independent literals `S035-019F-SC-LIST-INVENTORY-EMPTY-ERROR` and
+`S035-019F-SC-LIST-INVENTORY-TWO-RAW-ITEMS` plus count-boundary tests are indexed
+in `tests/fixtures/spec_035/README.md` and `tests/spec_035.rs`. Synthetic fixtures,
+not captures; full SPEC-035 remains incomplete.
 
 ## ORACLE-034-USE-ITEM: Wrath prefix and trajectory order
 
@@ -1462,9 +1578,11 @@ non-error methods, native reads u32 gold, u8 item count and item records. Its
 Decision: layout is `guid, ERROR, loot_error` for error; successful method
 uses `guid, method, gold, u8 count, count-sized items`. AC output and native
 branch agree against wow_messages' unconditional tail. Native handler does not
-prove EOF/trailing-byte rejection; no packet capture is claimed. Required
-independent exact-byte regression ID: `LOOT-ERROR-DIDNT-KILL-10B`, body
-`<guid:u64-le> 00 00`; retain under SPEC-036 fixtures at implementation.
+prove EOF/trailing-byte rejection; no packet capture is claimed. Independent
+regression `LOOT-ERROR-DIDNT-KILL-10B` (`<guid:u64-le> 00 00`) is implemented
+in `src/world/messages/loot/loot_response.rs` and tested with empty-success and
+multi-item literals in `tests/fixtures/spec_036/README.md` and
+`tests/spec_036.rs`. Full SPEC-036 remains incomplete.
 
 ## ORACLE-040-QUESTGIVER-STATUS: Status width is u8
 
@@ -1479,10 +1597,75 @@ Native `OnQuestGiverEvent` (`0x006D7F10`, opcode `0x0183` branch) dispatches to
 u8 status. Both operational paths establish a 9-byte body; source's u32 is wrong.
 
 Decision: use `guid:u64 + status:u8`; retain numeric status as an unvalidated
-wire value rather than importing server/application status policy. Required
-independent regression ID `QUEST-GIVER-STATUS-U8-9B`: GUID
-`0x0807060504030201`, status `0x03`, body
-`01 02 03 04 05 06 07 08 03`. No packet capture claimed.
+wire value rather than importing server/application status policy. Independent
+regression `S040-0183-SC-QUESTGIVER-STATUS-U8` uses GUID
+`0x1122334455667788`, raw status `0xFE`, and body
+`88 77 66 55 44 33 22 11 fe`; see
+[`tests/fixtures/spec_040/README.md`](../tests/fixtures/spec_040/README.md).
+No packet capture claimed.
+
+## ORACLE-029-CORPSE-DELAY-MILLISECONDS: delay word is milliseconds
+
+Owner: [SPEC-029](SPEC-029-death-and-resurrection.md); local codec remains
+unimplemented. Mandatory pins: wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`, AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`.
+
+- `world/resurrect/smsg_corpse_reclaim_delay.wowm` declares `Seconds`; generated
+  `world/shared/smsg_corpse_reclaim_delay_vanilla_tbc_wrath.rs` converts to/from
+  `Duration::from_secs`.
+- Native opcode dispatch at `0x00526530` maps `0x0269` through `0x0052B57E`;
+  handler branch `0x005267D8` reads u32 and calls `0x00513A80`. That function
+  adds the raw value to `OsGetAsyncTimeMs` (`0x0086AE20`, symbol-index name),
+  establishing milliseconds.
+- AC `Player::CalculateCorpseReclaimDelay` (`Player.cpp:13238`) multiplies the
+  seconds-based delay by `IN_MILLISECONDS`; `SendCorpseReclaimDelay`
+  (`Player.cpp:13275–13278`) writes that raw u32. Native and AC agree on a
+  four-byte word, not wow_messages' seconds conversion.
+
+Contract correction: preserve raw u32 milliseconds. Synthetic independent
+`RECLAIM-DELAY-MILLISECONDS` (`78 56 34 12`) is recorded in
+[`SPEC-029 fixtures`](../tests/fixtures/spec_029/README.md); production codec and
+public regression remain pending.
+
+## ORACLE-029-DEATH-LOCATION-MAP-WORD: map is raw u32
+
+Owner and pins: SPEC-029 and revisions above.
+
+- `smsg_death_release_loc.wowm` and generated Wrath codec use closed `Map`; the
+  reader converts u32 with `try_into`, rejecting values outside the catalog.
+- Native `OnPlayerEvent` reads one u32 map word and three f32 values without
+  enum conversion. AC's corpse-location update path writes a u32 and three
+  floats; `Player::UpdateCorpseLocation` sends `uint32(-1)` with zero
+  coordinates to clear the spirit-healer marker.
+
+Contract correction: preserve raw map u32 and all three float words. The AC
+`0xFFFFFFFF` marker is not representable by the closed Map enum. Independent
+synthetic `DEATH-RELEASE-CLEAR-MAP` is recorded in the
+[SPEC-029 fixture dossier](../tests/fixtures/spec_029/README.md); tests remain
+pending.
+
+## ORACLE-029-RESURRECT-REQUEST-RAW-FLAGS: suffix is two raw octets
+
+Owner and pins: SPEC-029 and revisions above.
+
+- Pinned wowm/generated codec declares one strict Bool after the sized CString.
+  Native `OnResurrectRequest` (`0x006DBD00`) reads two u8 values and stores them
+  separately. Its nonempty-name path passes EDI to `CGGameUI__OpenResurrectRequest`
+  (`0x00512500`); the fields are not explicit arguments there.
+  `Script_ResurrectHasSickness` (`0x005159C0`) and `Script_ResurrectHasTimer`
+  (`0x00515A00`) observe first and second globals, treating nonzero as true.
+- AC's ordinary writer emits a two-octet post-name suffix because CString adds
+  NUL, then explicit zero, then its caster-dependent octet. Native interprets
+  those two positions through sickness/timer accessors; AC comments do not
+  override native field behavior. Its conditional `NO_RES_TIMER` u32 remains a
+  separate unresolved tail question.
+
+Contract correction: represent both fields as raw u8, preserving nonzero values;
+do not use strict Bool decoding. Independent synthetic
+`RESURRECT-NATIVE-RAW-FLAGS` is recorded in the
+[SPEC-029 fixture dossier](../tests/fixtures/spec_029/README.md). Exact EOF and
+conditional-tail decisions remain blockers; public codec tests are pending.
 
 ## Remaining discrepancies and closure
 
@@ -1498,7 +1681,9 @@ Remaining concrete source conflicts have saved byte comparisons:
   is 24 bytes in AC versus 32 in gtker with explicit client-command evidence;
   do not assume the shorter reader is correct.
 - [SPEC-029](../tests/fixtures/spec_029/README.md): empty-name resurrection
-  is 14 bytes in gtker versus 15/19 in AC; trace string NUL and timer branch.
+  is 14 bytes in gtker versus 15/19 in AC; native sickness/timer accessors now
+  traced. Strict EOF/`NO_RES_TIMER`, `SMSG_RESURRECT_FAILED`, and `CMSG_GHOST`
+  remain blockers.
 
 SPEC-018's physical slot layout is resolved and implemented with raw A/B names;
 only trigonometric labels remain unknown. Other listed discrepancies retain

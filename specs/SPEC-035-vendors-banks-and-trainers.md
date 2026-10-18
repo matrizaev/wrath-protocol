@@ -1,9 +1,11 @@
 # SPEC-035: Vendors, banks and trainers
 
-Status: unimplemented.
+Status: unimplemented as a full owner spec; nine SPEC-070 provisional codecs exist.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** selected vendor-list and transaction rows have
+native-first source review, independent literals and public tests. Trainer, bank,
+auction and remaining owner rows plus full completion matrix remain open; this
+is not a claim of full SPEC-035 or build-12340 compatibility.
 
 Prerequisites: [SPEC-034](SPEC-034-inventory-and-equipment.md). Numeric implementation order still applies.
 
@@ -49,6 +51,7 @@ reference-code dependency or ongoing source generator.
 The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
+- `SMSG_LIST_INVENTORY` has a u8 count and eight-u32 item records. Zero count has one following raw result octet; body lengths are 10 bytes for zero items and `9 + 32 * count` for nonzero items. Native and AzerothCore confirm the zero-count tail omitted by wow_messages; see `ORACLE-035-VENDOR-LIST-EMPTY-TAIL`. Native's 150-item client storage guard is not a wire count limit.
 - List records preserve full NPC GUID, count, slot/entry/display/availability/price/durability/stack/condition fields according to their Wrath shape; trainer list strings/counts and spell records are distinct.
 - Result-selected buy/sell/training failures carry different metadata. Bank activation/slot purchase and auto-bank/store operations preserve bag-slot representations and empty/result forms.
 - Money, quantity, spell IDs and signed availability sentinels use exact wire widths. Do not calculate prices, authorize bank use, check trainer eligibility or transfer inventory here.

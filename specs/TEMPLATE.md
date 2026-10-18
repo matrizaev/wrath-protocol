@@ -90,7 +90,7 @@ remain the wire-layout record.
 - Catalog-only layouts, disputed directions and native-build applicability:
 - Mandatory per-message/direction comparison of both wow_messages and AzerothCore, including conditional branches and helpers:
 - Exact revisions/functions, agreement/disagreement, chosen contract and rationale:
-- AzerothCore primary operational evidence; stronger native evidence or reasons to depart:
+- Evidence hierarchy and chosen source: native build-12340 evidence first; matching exercised AzerothCore second; wow_messages third. Record any gaps/reasons:
 - Missing source paths, supporting evidence and decision; independent native evidence resolving any remaining ambiguity:
 - Reviewed resolution and required independent evidence for each blocker:
 - Known-oracle-defect IDs and named local byte regressions:

@@ -127,10 +127,12 @@ coverage limits. CMSG `0x01A3` was found in raw literals and instruction-reviewe
 at `0x006D2EA0` despite lacking a symbol-index entry. Manual body-layout review
 covers all 75 messages, and all 99 retained concrete receiver/sender endpoint
 paths have now been instruction-reviewed or classified as non-message candidates.
-Alternate valid send branches are recorded below. No unresolved material native
-conflict blocks SPEC-070's bounded provisional slice. Static evidence still does
-not establish native packet boundaries, EOF or trailing-byte policy,
-packet-capture behavior, or complete build-12340 compatibility.
+Alternate valid send branches are recorded below. Initial review found no
+unresolved material native conflict; implementation review later surfaced an
+unresolved target-string width conflict affecting three SPEC-030 rows, recorded
+below. That conflict pauses those rows only. Static evidence still does not
+establish native packet boundaries, EOF or trailing-byte policy, packet-capture
+behavior, or complete build-12340 compatibility.
 
 ## Reviewed spell and cancellation paths
 
@@ -160,10 +162,39 @@ it reads up to two further u32 values at `0x00809B40` and `0x00809B53`. No
 second base u8 is read. AzerothCore `Spell::WriteCastResultInfo`,
 `Spell.cpp:4551–4668`, writes cast count, spell ID, and result, followed only by
 result-specific payload; its caller sizes the base packet as `1 + 4 + 1` at
-`Spell.cpp:4671–4679`. Thus the 3.3.5 wow_messages `Bool multiple_casts` byte
-is not present in this path. Use the six-byte base and source-defined
-result-specific payload provisionally; native helper behavior does not prove
-complete-body EOF policy. Track as ORACLE-030-CAST-FAILED.
+`Spell.cpp:4671–4679`. Thus the 3.3.5 wow_messages `Bool multiple_casts` byte is not present. Native
+handler reads up to two u32 tail words based on remaining bytes, not result code;
+AzerothCore's result writer can omit zero-valued totem words. Preserve zero, one,
+or two raw tail words independently of result. Strict 6/10/14-byte completion
+and trailing-byte rejection are codec policy, not native EOF evidence. Track as
+ORACLE-030-CAST-FAILED.
+
+### Native fixed-width spell target string
+
+`SpellPutCastTargets` (`0x009AB8B0..0x009AB9BF`) tests target-mask bit `0x2000`
+and calls the writer at `0x009AB9A6..0x009AB9B4` with length `0x80` and source
+address `target + 0x90`; callee `0x0047B1C0` writes the requested byte count and
+does not scan for NUL. `SpellGetCastTargets`
+(`0x009AB9C0..0x009ABABE`) tests the same bit and calls `0x0047B560` at
+`0x009ABA9B..0x009ABAB2` with length `0x80`; that helper copies up to the
+requested/available byte count and does not stop at NUL.
+
+The native `SMSG_SPELL_START` receiver calls `SpellGetCastTargets` before its
+optional power/rune/ammo words; `OnSpellGo` likewise reads targets before its
+optional tails. Thus native wire contract uses 128 raw target bytes, with later
+fields following that field. Complete codecs require all 128 bytes when the
+STRING bit is present. The native code does not establish string contents,
+NUL-termination, UTF-8, or zero padding, so retain bytes losslessly and infer
+none of those constraints.
+
+Pinned wow_messages and AzerothCore model this field as variable
+NUL-terminated text (`Spell.cpp:126–223`); this lower-priority candidate is
+rejected for build 12340. ORACLE-030-SPELL-TARGET-STRING-WIDTH is resolved for
+implementation by the binding native-first hierarchy. This does not prove
+runtime packet captures or full compatibility. Machine-code windows are retained
+at `.upstream/native-12340/spec-070/functions/009AB8B0_SpellPutCastTargets_shared-target-writer.asm`
+and `009AB9C0_SpellGetCastTargets_shared-target-reader.asm`; the generic helper
+window is in the identity-verified cached disassembly.
 
 The registered `SMSG_SPELL_COOLDOWN` (`0x0134`) handler is
 `SpellCooldownHandler`, `0x00806DD0..0x00807057`. It reads a full u64 GUID
@@ -174,7 +205,10 @@ entry. This matches wow_messages `smsg_spell_cooldown.wowm:15–21` and
 AzerothCore `Unit::BuildCooldownPacket`, `Unit.cpp:17035–17053`, which writes
 full GUID, u8 flags, then repeated `(u32 spell ID, u32 cooldown)` pairs. Preserve
 all flag bits; do not infer a native list cap from the handler's application
-structures.
+structures. Independent local fixtures `S031-0134-SC-COOLDOWN-EMPTY` and
+`S031-0134-SC-COOLDOWN-TWO-RAW` plus public test
+`cooldown_empty_and_multiple_entries_match_independent_literals` are in
+`tests/spec_031.rs`; they do not claim native capture behavior.
 
 The distinct `SMSG_SPELL_FAILURE` (`0x0133`) handler is
 `0x00809C70..0x00809E2B` (registration at `0x0081011E`). It calls the same
@@ -292,7 +326,10 @@ Its separate send at `0x0052848E` uses opcode `0x03AF`, not a second
 `CMSG_GOSSIP_HELLO` (`0x017B`) sender `CGPlayer_C__TalkToGossip`
 (`0x006D1E20..0x006D1E9A`) writes full u64 GUID at `0x006D1E5D` and sends at
 `0x006D1E69`; AzerothCore `HandleGossipHelloOpcode`, `NPCHandler.cpp:139–142`,
-reads one `ObjectGuid`. Matches wow_messages `cmsg_gossip_hello.wowm:3–7`.
+reads one `ObjectGuid`. Pinned wow_messages declaration and
+`cmsg_gossip_hello_vanilla_tbc_wrath.rs` codec both require an eight-byte
+little-endian GUID. Independent literal `S041-017B-CS-GOSSIP-HELLO-FULL-GUID`
+is covered by read/write/length/prefix/trailing tests in `tests/spec_041.rs`.
 
 `CMSG_QUESTGIVER_STATUS_QUERY` (`0x0182`) sender
 `CGPlayer_C__UpdateQuestStatus` (`0x006D5000..0x006D507A`) writes full u64 GUID
@@ -312,8 +349,11 @@ same one-u64 body. AzerothCore `HandleQuestgiverHelloOpcode`,
 `SMSG_GOSSIP_COMPLETE` (`0x017E`) receiver
 `CGGossipInfo__OnGossipComplete` (`0x0058A840..0x0058A863`) performs no packet
 body reads. AzerothCore `GossipMenu::SendCloseGossip`, `GossipDef.cpp:243–244`,
-sends an empty body; wow_messages `smsg_gossip_complete.wowm:3–5` also declares
-no fields. Native handler updates client state without reading payload.
+sends an empty body; wow_messages `smsg_gossip_complete.wowm:3–5` and
+`smsg_gossip_complete_vanilla_tbc_wrath.rs` also require zero body bytes. Native
+handler updates client state without reading payload. Independent empty literal
+`S041-017E-SC-GOSSIP-COMPLETE-EMPTY` is covered by exact empty-body and trailing
+rejection tests in `tests/spec_041.rs`.
 
 `OnQuestGiverEvent` (`0x006D7F10..0x006D7FED`) routes `SMSG_QUESTGIVER_STATUS`
 (`0x0183`) at `0x006D7FC3` to `CGPlayer_C__OnQuestGiverStatus`
@@ -370,8 +410,16 @@ u32 player-emote delay, u32 NPC emote, u8 entry count, then per entry four u32s
 Per-entry title helper receives 0x200-byte capacity; initial title helper
 receives 0x800. Native has 32-entry backing arrays but no explicit count<=32
 branch before count-driven loop. wow_messages `smsg_questgiver_quest_list.wowm`
-declares same fields/count width and range 0–32. AzerothCore pinned checkout has
-no matching writer/class or opcode use; source gap, not two-source agreement.
+declares same fields/count width and range 0–32. AzerothCore
+`PlayerMenu::SendQuestGiverQuestList`, `GossipDef.cpp:317–375`, writes the same
+full GUID, NUL string, two u32 emotes, u8 count and ordered records (four u32s,
+u8 repeatable, NUL title). Its quest-level source scalar is signed int32 but has
+the same four-byte representation; native consumes raw u32. Do not elevate the
+source's 0–32 range, native 32-slot display array or per-string UI buffers into
+wire validity limits. Synthetic max-count regression
+`S040-0185-SC-QUEST-LIST-255-EMPTY-ENTRIES` verifies acceptance of 255 feasible
+entries; it is not normal application output or a capture. This closes the
+earlier AzerothCore source-gap note.
 
 Opcode `0x0188` selects `0x006D7F88` → `CGPlayer_C__OnQuestGiverSendQuest`
 (`0x006D0460..0x006D08E5`). Reads two full u64 GUIDs, quest ID u32, three
@@ -380,8 +428,14 @@ finished, then u32 choice count and three-u32 rewards, u32 item count and
 three-u32 rewards; then money, experience, honor u32s, honor multiplier f32,
 spell/casted-spell/title/talent/arena/unknown u32s, three fixed five-u32 arrays,
 u32 emote count, and two-u32 emote records. Matches
-`smsg_questgiver_quest_details.wowm` Wrath declaration. AzerothCore pinned
-checkout has no matching writer or opcode use; source gap.
+`smsg_questgiver_quest_details.wowm` Wrath declaration. AzerothCore
+`PlayerMenu::SendQuestGiverQuestDetails`, `GossipDef.cpp:404–503`, writes the
+same ordered body: two GUIDs, quest ID, three NUL strings, Bool<u8>, flags,
+suggested players, finished octet, u32-counted 12-byte reward records, fixed
+reward tail and u32-counted 8-byte emotes. Its hidden-reward branch writes zero
+counts/values in existing fields without changing layout. Its fixed emote count
+and game-data loops are server construction behavior, not a codec cap. This
+closes the earlier AzerothCore source-gap note.
 
 Opcode `0x018D` selects `0x006D7F9E` → `CGPlayer_C__OnQuestGiverChooseReward`
 (`0x006D0AB0..0x006D0E0A`). Reads full u64 NPC GUID, quest ID u32, two
@@ -390,8 +444,13 @@ emote count with two-u32 records, u32 choice count and three-u32 rewards, u32
 item count and three-u32 rewards; then money, experience, honor u32s, honor
 multiplier f32, unknown/spell/cast-spell/title/talent/arena/reputation-mask
 u32s, and three fixed five-u32 arrays. Matches
-`smsg_questgiver_offer_reward.wowm` Wrath declaration. No matching AzerothCore
-writer or opcode use found; source gap.
+`smsg_questgiver_offer_reward.wowm` Wrath declaration. AzerothCore
+`PlayerMenu::SendQuestGiverOfferReward`, `GossipDef.cpp:659–748`, writes the same
+ordered fields, u32-counted 8-byte delay/emote records, 12-byte requirement
+records and fixed raw tail. AzerothCore derives emote count from its four-slot
+quest data and terminates on nonpositive emote; native reads the transmitted
+u32 count and does not enforce wow_messages' 0–4 range. Codec preserves all
+wire-feasible counts. This closes the earlier AzerothCore source-gap note.
 
 Opcode `0x0191` selects `0x006D7FA9` → `CGPlayer_C__OnQuestGiverQuestComplete`
 (`0x006D1110..0x006D11BB`). Reads six u32 fields: quest ID, experience, money,
@@ -430,8 +489,10 @@ Shared `SpellCastTargets` native reader/writer (`0x009AB9C0`/`0x009AB8B0`)
 and AzerothCore `SpellCastTargets::Read`/`Write`, `Spell.cpp:126–185`, use a
 u32 raw target mask; packed object GUID for mask `0x18A02`, packed item GUID for
 `0x1010`; source/destination flags `0x20`/`0x40` each add packed transport GUID
-then three f32 coordinates; string flag `0x2000` adds NUL text. Native and AC
-agree; wow_messages omits transport GUIDs before each coordinate triplet.
+then three f32 coordinates. Native STRING bit `0x2000` transfers a fixed 128-byte
+buffer, unlike AzerothCore's variable CString; wow_messages also models CString
+and omits transport GUIDs before each coordinate triplet. Native evidence
+controls both source disagreements.
 
 For both `SMSG_SPELL_START` (`0x0131`) and `SMSG_SPELL_GO` (`0x0132`), native
 `SpellStartHandler` (`0x0080FEE0..0x00810050`) reads packed cast-item and caster
@@ -472,6 +533,8 @@ Pinned wow_messages `smsg_aura_update_all.wowm:17–36` reads caster GUID when
 bit `0x08` is set and does not describe zero-spell removal; both corrections
 are tracked as `ORACLE-031-AURA-UPDATE`. The source `NOT_CASTER` selector's
 meaning is inverted relative to native/AC branch. Preserve raw flag bits.
+Independent literal `S031-0495-SC-AURA-UPDATE-ALL-MIXED-RAW` and public tests
+for mixed records/constructor invariants are in `tests/spec_031.rs`.
 
 ## Reviewed non-melee spell-damage log
 
@@ -488,7 +551,13 @@ tracked as `ORACLE-032-NONMELEE-LOG-EXTENSION`. AzerothCore
 fields and flag, but leaves debug-float writes commented out while still setting
 flag from debug hit-info bits. Body base is 32 bytes plus packed GUIDs (34–50);
 conditional tail adds 8, 8, and/or 24 bytes when extension flag is nonzero and
-corresponding hit-info bits are set.
+corresponding hit-info bits are set. Provisional codec:
+`src/world/messages/combat_log/non_melee_damage.rs`; ten independent literal
+bodies cover extension-zero suppression, unknown HitInfo bits, and all known
+selector combinations (`S032-0250-SC-NONMELEE-*`, indexed in
+`tests/fixtures/spec_032/README.md`).
+Public exact-byte, every-prefix/trailing, constructor, and arbitrary-input tests
+are in `tests/spec_032.rs`; no capture or fuzz assurance is claimed.
 
 ## Reviewed initial spells, level-up, and clear-target messages
 
@@ -499,7 +568,14 @@ spell ID, u16 item ID, u16 category, u32 cooldown, u32 category cooldown.
 AzerothCore `Player::SendInitialSpells`, `Player.cpp:2793–2892`, writes same
 sequence. Matches wow_messages; body length is `5 + 6 * spell_count + 16 *
 cooldown_count`. Native interprets category-cooldown high bit as an application
-flag and masks it for internal use; codec retains raw u32 bits.
+flag and masks it for internal use; codec retains raw u32 bits. Counts are
+u16; body length is `5 + 6 * spell_count + 16 * cooldown_count`, with maximum
+1,441,775 bytes. The provisional codec is
+`src/world/messages/spellbook/initial_spells.rs`; four independent literals
+and public tests are indexed in `tests/fixtures/spec_033/README.md` and
+`tests/spec_033.rs`. AzerothCore initializes cooldown count from map size then
+filters entries while writing; preserve the count-driven native body contract,
+not that operational mismatch.
 
 `SMSG_LEVELUP_INFO` (`0x01D4`) routes through `OnPlayerEvent` opcode lookup
 tables (`0x006E4190..0x006E42EF`): index `0x01D4 - 0x0112 = 0xC2` selects case
@@ -510,7 +586,9 @@ same 56-byte layout; matches wow_messages.
 `SMSG_CLEAR_TARGET` (`0x03BF`) reaches special branch in
 `OnUnitCombatEvent` (`0x00756800..0x00756BA3`), which reads full u64 target GUID
 at `0x00756B02`. AzerothCore `SpellEffects.cpp:4786–4788` writes the full GUID;
-matches wow_messages; body length 8 bytes.
+matches wow_messages; body length 8 bytes. Independent literal
+`S031-03BF-SC-CLEAR-TARGET-FULL-GUID` and public test
+`clear_target_uses_exact_full_guid_body` are in `tests/spec_031.rs`.
 
 ## Reviewed inventory error and item-push responses
 
@@ -526,13 +604,18 @@ branches. Pinned wow_messages `smsg_inventory_change_failure.wowm:17–31` omits
 all but result 1's u32 and does not describe the result-81/category payloads;
 tracked as `ORACLE-034-INVENTORY-CHANGE-FAILURE`. Body sizes: 1 for OK, 18 for
 other base results, 22 for result 1/87 or 84/85/89, and 38 for result 81.
+Provisional codec `src/world/messages/inventory/inventory_failure.rs` and
+branch fixtures/tests are indexed in `tests/fixtures/spec_034/README.md` and
+`tests/spec_034.rs`.
 
 `SMSG_ITEM_PUSH_RESULT` (`0x0166`) dispatches through `OnPlayerEvent` table
 `0x006E4190..0x006E42EF` to case `0x006E3350`. Native reads full u64 player GUID,
 three u32 source/creation/chat fields, u8 bag slot, then six u32 item/count
 fields. AzerothCore `Player::SendNewItem`, `PlayerStorage.cpp:4828–4839`, writes
 same order; matches wow_messages `smsg_item_push_result.wowm:69–86`. Body length
-45 bytes.
+45 bytes. Provisional raw-field codec:
+`src/world/messages/inventory/item_push_result.rs`; literal
+`S034-0166-SC-ITEM-PUSH-RAW-ENUMS` in `tests/fixtures/spec_034/README.md`.
 
 ## Reviewed vendor inventory response
 
@@ -656,6 +739,8 @@ writes same 13-byte base when `param == 0`; its helper has an additional u32
 branch for `param > 0`, but reviewed call sites pass zero. wow_messages
 `smsg_buy_failed.wowm:16–21` declares GUID, item, result and comments on emulator
 extension. Treat optional param as non-build-12340 extension, not body field.
+Provisional codec: `src/world/messages/inventory/buy_failure.rs`; literal
+`S034-01A5-SC-BUY-FAILED-RAW-RESULT` in `tests/fixtures/spec_034/README.md`.
 
 `SMSG_SELL_ITEM` (`0x01A1`) is registered to `OnVendorEvent`; dispatcher maps
 `0x01A1 - 0x019F = 2` through jump-table slot 2 at `0x006DF03C` to
@@ -706,7 +791,9 @@ to application boolean policy.
 `cmsg_split_item.wowm:13–23` and AzerothCore
 `WorldPackets::Item::SplitItem::Read`, `ItemPackets.cpp:20–27`. The client
 sender's positive/≤255 count checks are application behavior; wire amount is
-u32 and codec must not narrow to that local range.
+u32 and codec must not narrow to that local range. Provisional codec:
+`src/world/messages/inventory/split_item.rs`; literal
+`S034-010E-CS-SPLIT-U32` is indexed in `tests/fixtures/spec_034/README.md`.
 
 ## Reviewed destroy-item sender
 
@@ -718,7 +805,9 @@ wow_messages `cmsg_destroyitem.wowm:3–12` and AzerothCore
 `WorldPackets::Item::DestroyItem::Read`, `ItemPackets.cpp:55–63`, which expose
 six u8 fields. Native grouping of final four bytes into one Put(u32) does not
 establish one semantic u32 field; retain source/server byte meanings as raw
-bytes and do not add gameplay restrictions.
+bytes and do not add gameplay restrictions. Provisional codec:
+`src/world/messages/inventory/destroy_item.rs`; literal
+`S034-0111-CS-DESTROY-SIX-OCTETS` is indexed in `tests/fixtures/spec_034/README.md`.
 
 ## Reviewed simple item senders
 
@@ -750,7 +839,11 @@ Another `0x010F` literal at `0x006E010C` is passed to
 wow_messages `cmsg_autostore_bag_item.wowm:3–9` and AzerothCore
 `WorldPackets::Item::AutoStoreBagItem::Read`, `ItemPackets.cpp:108–113`.
 The separate `OnGuildEvent` literal candidate is not this sender; its false
-positive disposition remains above.
+positive disposition remains above. Provisional implementations for
+`CMSG_AUTOEQUIP_ITEM`, `CMSG_AUTOEQUIP_ITEM_SLOT`, and
+`CMSG_AUTOSTORE_BAG_ITEM` are in `src/world/messages/inventory/`; their literal
+IDs are `S034-010A-CS-AUTOEQUIP-RAW`, `S034-010F-CS-AUTOEQUIP-FULL-GUID`, and
+`S034-010B-CS-AUTOSTORE-BAG-RAW`.
 
 ## Reviewed swap-item send paths
 
@@ -766,7 +859,10 @@ AzerothCore `WorldPackets::Item::SwapInventoryItem::Read` and
 `destination_slot, source_slot` and `destination_bag, destination_slot,
 source_bag, source_slot`. The native function confirms distinct 2-byte and
 4-byte opcode branches; register/stack values alone do not establish semantic
-field names. The source readers provide those names/order provisionally.
+field names. The source readers provide those names/order provisionally. Provisional codecs
+are `src/world/messages/inventory/swap_inventory_item.rs` and `swap_item.rs`;
+literals `S034-010D-CS-SWAP-INVENTORY-RAW` and `S034-010C-CS-SWAP-RAW` are in
+`tests/fixtures/spec_034/README.md`.
 
 ## Reviewed account-data request/update paths
 
@@ -787,15 +883,20 @@ u32; pinned wow_messages `cmsg_request_account_data.wowm:2–7` matches.
 (`0x006B9100..0x006B92B8`) writes three u32 values after opcode: type at
 `0x006B9182`, a raw second value at `0x006B918E`, and the source byte count at
 `0x006B9197`; it compresses and appends data via `PutData` at `0x006B9228`,
-then sends at `0x006B926B`. The native source of the middle u32 is a
-pre-incremented global counter; do not infer timestamp semantics from this
-client path. AzerothCore `WorldSession::HandleUpdateAccountData`,
-`MiscHandler.cpp:810–815`, reads type, timestamp, and decompressed size before
-consuming the remaining compressed bytes. Pinned wow_messages declares type,
-`unix_time`, and compressed-data; its compressed field encoding carries the
-u32 decompressed-size prefix. Wire shape therefore has three u32 fields plus
-compressed remainder; semantic label for second value follows source/server
-contract, with native value provenance recorded as unresolved.
+then sends at `0x006B926B`. Its second u32 comes from global `0x00C7BFF0`,
+which native `ServerAccountDataTimes` loads from the first body u32; upload
+increments and sends that stored value. Preserve it as a raw timestamp word;
+do not treat it as an application clock. AzerothCore
+`WorldSession::HandleUpdateAccountData`, `MiscHandler.cpp:810–815`, reads type,
+timestamp and decompressed size before consuming the compressed remainder.
+Pinned wow_messages declares type, `unix_time`, and compressed data; its
+compressed field encoding carries the u32 decompressed-size prefix. All sources
+agree on three u32 body words plus compressed remainder.
+
+A native upload with decompressed size zero skips compression and emits no
+compressed tail. Native server receive also skips inflation when declared size
+is zero; the tail is not a timestamp or length-delimited zlib field in that
+branch.
 
 `SMSG_UPDATE_ACCOUNT_DATA` (`0x020C`) receiver `UpdateAccountData`
 (`0x006B9730..0x006B98F6`) reads a full u64 GUID at `0x006B9742`, u32 type at
@@ -810,7 +911,7 @@ which writes GUID, type, Unix time, decompressed size, compressed data.
 | Opcode | Native registration and body reads | Comparison and decision |
 | --- | --- | --- |
 | `0x00FD` `SMSG_TUTORIAL_FLAGS` | Registration at `0x00404192` selects handler `0x00530920..0x005309B5`. It uses `CDataStore::GetDataInSitu` (`0x0047B6B0`) at `0x00530934` to take all remaining body bytes, computes bit count as byte-length × 8, allocates enough u32 words, and copies the bytes into tutorial flags. No fixed body-width check appears in this handler. | AzerothCore `WorldSession::SendTutorialsData`, `Server/WorldSession.cpp`, writes `MAX_ACCOUNT_TUTORIAL_VALUES` u32 words (32 bytes in pinned build); wow_messages `smsg_tutorial_flags.wowm:6–10` declares `u32[8]`. Use fixed eight-word source layout provisionally; native's remainder-based consumer behavior is not evidence for an alternate server wire shape. |
-| `0x0209` `SMSG_ACCOUNT_DATA_TIMES` | Dynamic registration at `0x006B9927` pushes opcode `0x0209` and handler `0x006B94C0`, then calls registration routine `0x006B0B80` at `0x006B9931`. `ServerAccountDataTimes` `0x006B94C0..0x006B9663` reads u32 at `0x006B94D6`, u8 at `0x006B94EA`, and u32 mask at `0x006B94F5`; it counts all 32 mask bits, requires remaining bytes to equal `popcount(mask) × 4`, then reads one u32 timestamp per set bit. | This matches wow_messages' Wrath `CacheMask` reader (u32 mask plus u32 for each set bit) and AzerothCore `WorldSession::SendAccountDataTimes`, `Server/WorldSession.cpp:1024–1033` (u32 Unix time, u8 value 1, u32 mask, timestamps in set-bit order). AC currently iterates eight account-data types; this is not a native 8-bit mask/count limit. Registration was not represented as a static opcode+handler row in the automated map; instruction-level callsite resolves it. |
+| `0x0209` `SMSG_ACCOUNT_DATA_TIMES` | Dynamic registration at `0x006B9927` pushes opcode `0x0209` and handler `0x006B94C0`, then calls registration routine `0x006B0B80` at `0x006B9931`. `ServerAccountDataTimes` `0x006B94C0..0x006B9663` reads u32 at `0x006B94D6`, u8 at `0x006B94EA`, and u32 mask at `0x006B94F5`; it counts only bits 0–7, requires remaining bytes to equal `popcount(mask & 0xFF) × 4`, then loops the eight known entries. | AzerothCore `WorldSession::SendAccountDataTimes`, `Server/WorldSession.cpp:1024–1033`, also emits times for its eight `NUM_ACCOUNT_DATA_TYPES`; wow_messages Wrath `CacheMask::read` incorrectly consumes all 32 set bits. Preserve all raw mask bits, but only low eight bits select timestamp words (`ORACLE-056-ACCOUNT-DATA-MASK`). Registration was not represented as a static opcode+handler row in automated map; instruction-level callsite resolves it. |
 | `0x0463` `SMSG_UPDATE_ACCOUNT_DATA_COMPLETE` | Registration at `0x006B994E` selects handler `0x006B8FC0..0x006B8FE9`; reads u32 at `0x006B8FD0` and u32 at `0x006B8FDB`. | Matches wow_messages `smsg_update_account_data_complete.wowm:1–7` and AzerothCore `Handlers/MiscHandler.cpp:824–857`, which write data type u32 and zero u32. |
 
 The tutorial and update-complete handler functions have no symbol-index entries;
@@ -865,11 +966,144 @@ This corroborates the declared body field order `vendor Guid<u64>, item u32,
 vendor_slot u32, bag Guid<u64>, bag_slot u8, amount u32`; the leading store
 opcode is not a body field. No identity for the unlabeled caller is claimed.
 
+## SPEC-035 provisional vendor slice
+
+The native sender/receiver reviews above cover the nine provisional codecs in
+`src/world/messages/vendor/`: `CMSG_LIST_INVENTORY`, `SMSG_LIST_INVENTORY`,
+`CMSG_SELL_ITEM`, `SMSG_SELL_ITEM`, `CMSG_BUY_ITEM`, `CMSG_BUY_ITEM_IN_SLOT`,
+`SMSG_BUY_ITEM`, `CMSG_BUYBACK_ITEM`, and `CMSG_REPAIR_ITEM`. AzerothCore
+operational comparisons use the pinned `ItemPackets.cpp` readers,
+`ItemHandler.cpp` list writer, `PlayerStorage.cpp` sell response, and
+`Player.cpp` buy notification. wow_messages definitions/generated codecs are
+pinned at the dossier revision; source differences are tracked as
+`ORACLE-035-VENDOR-LIST-EMPTY-TAIL` and native-only exclusions for sell's
+optional `param` extension. `CMSG_REPAIR_ITEM` retains Bool<u8> as a validated
+zero/one boolean; native sender sets it with `setne`, and AC reads one octet.
+
+Independent literal IDs, lengths, fields, and test paths are recorded in
+[`tests/fixtures/spec_035/README.md`](../../tests/fixtures/spec_035/README.md)
+and `tests/spec_035.rs`. Tests cover all strict prefixes and trailing bytes for
+representative layouts, both inventory-list branches, u8 count max/max+1,
+infeasible counts, raw result/availability/unknown fields, and arbitrary input.
+These codecs are provisional SPEC-070 delivery only; SPEC-035's trainer, bank,
+auction, remaining vendor, and owner-wide completion matrix remain open.
+
+## SPEC-036 provisional loot slice
+
+Six selected rows now have provisional codecs under
+`src/world/messages/loot/`: `CMSG_AUTOSTORE_LOOT_ITEM`, `CMSG_LOOT`,
+`CMSG_LOOT_RELEASE`, `SMSG_LOOT_RESPONSE`, `SMSG_LOOT_RELEASE_RESPONSE`, and
+`SMSG_LOOT_REMOVED`. Native sender/receiver findings are in the reviewed loot
+sections above; AzerothCore readers/writers are `LootHandler.cpp:33–42,
+287–323`, `Player.cpp:7968–7972, 8362–8385, 8394–8398`, and `LootMgr.cpp:963–
+971, 974–1230`. Pinned wow_messages codecs and nested `LootItem` were compared.
+`ORACLE-036-LOOT-ERROR` fixes the native zero-method error-only body against the
+unconditional source tail.
+
+Independent literal IDs, exact lengths and public tests are listed in
+[`tests/fixtures/spec_036/README.md`](../../tests/fixtures/spec_036/README.md)
+and `tests/spec_036.rs`. Tests include error-only/empty-success/multiple-item
+responses, raw unknown fields, every representative strict prefix, trailing
+bytes, u8 count maximum/max+1, infeasible count before allocation, and arbitrary
+input. Native's 18-item presentation clamp is not a codec restriction. These
+six rows remain provisional; full SPEC-036 coverage and capture-level evidence
+remain open.
+
+## SPEC-050 provisional codec handoff
+
+Ten SPEC-070-selected messages now have public codecs in
+`src/world/messages/progression/{faction_state.rs,faction_requests.rs,experience.rs}`.
+Public owner tests are `tests/spec_050.rs`; 24 independent synthetic body
+fixtures and exact body contracts are indexed in
+[`tests/fixtures/spec_050/README.md`](../../tests/fixtures/spec_050/README.md).
+Fixture IDs cover initialization `REP-INIT-*`, visible indices `REP-VISIBLE-*`,
+standing `REP-STANDING-*`, request and server at-war `REP-ATWAR-*`,
+inactive/watched `REP-INACTIVE-RAW`/`REP-WATCH-NONE`, forced reactions
+`REP-FORCED-*`, XP `XP-LOG-*`, and level-up `XP-LEVELUP-ALL-WORDS`.
+
+Native receiver/sender findings in faction tables above are governing when
+sources disagree. Secondary pinned AzerothCore comparisons:
+`ReputationMgr.cpp::{SendInitialReputations,SendVisible,SendState,SendForceReactions}`
+write u32 list counts/indices and native record widths; `CharacterHandler.cpp`
+`HandleSetFactionAtWar`, `HandleSetFactionInactiveOpcode`, and
+`HandleSetWatchedFactionOpcode` read u32 indices and u8 toggles;
+`Player.cpp::SendLogXPGain` branches on selector zero and writes the conditional
+kill fields; `MiscPackets.cpp::LevelUpInfo::Write` emits fourteen u32 words.
+The exact pinned source paths/revisions are listed in the fixture dossier.
+AzerothCore gameplay checks and normal reputation-table sizes do not become
+wire restrictions.
+
+Secondary pinned wow_messages declarations and codecs were inspected for each
+selected row. The generated faction types incorrectly narrow reputation-list
+IDs to u16, and its standing/forced-reaction entry shapes differ from native
+u32/u32 records. XP selector/level declarations also narrow the native raw
+selector/level words. `ORACLE-050` and `ORACLE-050-FORCED` document corrections.
+For `SMSG_SET_FACTION_ATWAR (0x0313)`, wow_messages has no body declaration and
+pinned AzerothCore has no operational writer; native registered receiver is
+sole body evidence, not two-source agreement.
+
+Tests independently compare literal read/write bytes, exact size, strict
+prefixes, forbidden trailing bytes, count feasibility and arbitrary inputs;
+unknown raw selector/toggle/standing bits are retained. No fuzz assurance,
+capture-level confirmation or hosted test run is claimed. Full SPEC-050 and
+SPEC-070 compatibility remain open.
+
+## SPEC-056 selected client-settings and account-data evidence
+
+Eight SPEC-070-selected rows are owned by SPEC-056: `SMSG_TUTORIAL_FLAGS`
+(`0x00FD`), `CMSG_SET_SELECTION` (`0x013D`), `SMSG_ACCOUNT_DATA_TIMES`
+(`0x0209`), `CMSG_REQUEST_ACCOUNT_DATA` (`0x020A`), `CMSG_UPDATE_ACCOUNT_DATA`
+(`0x020B`), `SMSG_UPDATE_ACCOUNT_DATA` (`0x020C`),
+`SMSG_UPDATE_ACCOUNT_DATA_COMPLETE` (`0x0463`), and
+`CMSG_READY_FOR_ACCOUNT_DATA_TIMES` (`0x04FF`). Exact native and two pinned
+source locations are recorded above; each row was compared per direction and
+conditional form.
+
+- `SMSG_TUTORIAL_FLAGS`: native registered receiver consumes remaining body
+  bytes, while pinned AzerothCore `WorldSession::SendTutorialsData` writes eight
+  u32 words and wow_messages declares `u32[8]`. The provisional server message
+  uses fixed 32-byte declared/written shape; native reader's permissiveness does
+  not define server output width.
+- `CMSG_SET_SELECTION`: native `CGGameUI__SendTarget` (`0x00518DC0`),
+  `CGGameUI__ClearTarget` (`0x005241B0`), and `CGGameUI__EnterWorld`
+  (`0x00528010`) each send full u64 GUIDs. AzerothCore
+  `HandleSetSelectionOpcode`, `MiscHandler.cpp:534–537`, reads `ObjectGuid`;
+  wow_messages declares full Guid/u64.
+- `SMSG_ACCOUNT_DATA_TIMES`: native and AzerothCore select timestamp words from
+  only low eight raw mask bits. The lower-priority wow_messages Wrath
+  `CacheMask::read` consumes all 32; `ORACLE-056-ACCOUNT-DATA-MASK` records the
+  correction. Preserve upper mask bits but do not let them select extra words.
+- `CMSG_REQUEST_ACCOUNT_DATA`: native `DownloadAccountData` sends one u32;
+  AzerothCore `HandleRequestAccountData` reads one u32; wow_messages agrees.
+- `CMSG_UPDATE_ACCOUNT_DATA`: native `UploadAccountData` sends type, raw
+  timestamp word, declared decompressed size and compressed remainder;
+  cross-function state traces timestamp word to the account-times server seed
+  plus native increment. AzerothCore `HandleUpdateAccountData` reads the same
+  three u32 fields and remainder. wow_messages' 3.3.5 declaration encodes the
+  decompressed-size u32 through its compressed field helper. Size zero skips
+  compression natively; receiver skips inflation on zero.
+- `SMSG_UPDATE_ACCOUNT_DATA`: native `UpdateAccountData` reads u64 GUID, u32
+  type, u32 timestamp, u32 declared size, then remainder. AzerothCore
+  `HandleRequestAccountData` writes the same shape; wow_messages declaration
+  and shared codec agree. For declared zero, native skips inflation; retain the
+  remainder without imposing a zlib interpretation.
+- `SMSG_UPDATE_ACCOUNT_DATA_COMPLETE`: native registered receiver reads two
+  u32s; AzerothCore emits type and zero on erase/success; wow_messages declares
+  two raw u32s.
+- `CMSG_READY_FOR_ACCOUNT_DATA_TIMES`: native sender emits opcode with empty
+  body; AzerothCore receiver ignores body; wow_messages declares empty body.
+
+Pinned references are wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`
+and AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`. These are synthetic
+source-derived contracts, not captures. Independent fixtures, tests, strict
+prefix/trailing behavior, compression limits and counts are in the SPEC-056
+fixture dossier. No fuzz assurance or hosted run is claimed.
+
 ## Source comparison and remaining evidence boundary
 
 `SMSG_SET_FACTION_ATWAR (0x0313)` is admitted based on this native registered
 receiver despite missing operational body code in both pinned source trees. Its
-literal regression is `REP-ATWAR-SERVER-RAW`; the other seven SPEC-090 reputation
+literal regression is `REP-ATWAR-SERVER-RAW`; the other nine selected SPEC-050
 regressions and corrected namespaces/widths are recorded under ORACLE-050 and
 ORACLE-050-FORCED in [`KNOWN-ORACLE-BUGS.md`](../../specs/KNOWN-ORACLE-BUGS.md)
 and in the SPEC-050 fixture dossier.

@@ -50,7 +50,7 @@ reference-code dependency or ongoing source generator.
 The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- Spell target masks select unit/item GUIDs, source/destination transport-relative locations, string targets and other Wrath fields independently. Client cast flags/counts differ from server cast flags and notifications.
+- Spell target masks select unit/item GUIDs, source/destination transport-relative locations, string targets and other Wrath fields independently. The native STRING target bit `0x2000` adds exactly 128 raw bytes; do not parse it as CString or assume NUL/zero padding. In spell start/go bodies, later optional fields follow that fixed-width field. Client cast flags/counts differ from server cast flags and notifications.
 - SMSG_SPELL_GO and related results have hit/miss target arrays, miss-reason-specific data, rune/ammunition/projectile/extra-target branches selected by exact flags. Result tails are not one fixed union for every spell opcode.
 - Channel and projectile updates use direction-specific GUID/sequence/time/position forms. Preserve wire spell IDs and scalar bits; no spell lookup, target legality, cooldown, resource-cost or projectile simulation.
 - Catalog-only target-script/legacy cast notifications need native evidence; unknown flags whose extra fields cannot be sized must produce explicit unsupported-layout errors.
@@ -91,6 +91,12 @@ Blocking rows (4):
 - `0x03D0` `CMSG_TARGET_CAST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x03D1` `CMSG_TARGET_SCRIPT_CAST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x048E` `SMSG_NOTIFY_DEST_LOC_SPELL_CAST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+
+`ORACLE-030-SPELL-TARGET-STRING-WIDTH` in
+[KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md) resolves the source conflict by
+binding native evidence priority: STRING is a fixed 128-byte raw field, and
+later spell-start/go optionals follow it. Preserve all target-mask bits and do
+not infer string termination or padding.
 
 Before implementation, inspect matching source declarations, Rust codecs/manual
 helpers and tests plus AzerothCore readers/writers; freeze reviewed field
@@ -208,12 +214,16 @@ else if selector(result; FISHING_TOO_LOW):
 ```
 
 Build-12340 evidence correction: native `CastFailedHandler`
-`0x00809AF0..0x00809C6B` reads the six-byte base (`u8 cast_count`, `u32 id`,
-`u8 result`) and then up to two result-payload u32 values; AzerothCore
-`Spell::WriteCastResultInfo` writes the same base and no `multiple_casts` byte.
-The pinned wow_messages 3.3.5 declaration's extra `Bool multiple_casts` is a
-known source defect (ORACLE-030-CAST-FAILED). Use corrected base layout
-provisionally; native reader does not establish complete-body EOF policy.
+`0x00809AF0..0x00809C6B` reads six-byte base (`u8 cast_count`, `u32 id`,
+`u8 result`), then reads up to two u32 words while body bytes remain, without
+checking result code first. AzerothCore `Spell::WriteCastResultInfo`,
+`Spell.cpp:4551–4668`, writes same base and no `multiple_casts` byte; its
+result-specific writer can omit zero-valued totem words. The pinned wow_messages
+3.3.5 declaration's extra `Bool multiple_casts` is a known source defect
+(ORACLE-030-CAST-FAILED). Codec therefore preserves zero, one, or two raw tail
+words based on remaining body length, independently of `result`; result-to-word
+meaning remains caller interpretation. Complete-body decoder rejects partial
+words/trailing bytes, but native EOF policy is unknown.
 
 ### `SMSG_SPELL_START` (S→C declaration)
 

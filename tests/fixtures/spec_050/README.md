@@ -1,74 +1,77 @@
-# SPEC-050: reputation regressions
+# SPEC-050 provisional faction and experience fixtures
 
-Status: **reviewed contracts; local codec tests not implemented**.
-Target: build 12340; world payloads without framing. Independent synthetic
-little-endian values from the [defect ledger](../../../specs/KNOWN-ORACLE-BUGS.md).
-Large IDs exercise widths; they do not assert native content membership.
+Synthetic independent body literals for ten SPEC-070 provisional codecs.
+Target is unmodified WoW 3.3.5a build 12340; files contain bodies without
+frames or captures. The native dossier is
+[`docs/evidence/spec-070-native-review.md`](../../../docs/evidence/spec-070-native-review.md);
+public tests are in [`tests/spec_050.rs`](../../spec_050.rs). Large IDs exercise
+wire widths and do not assert client content membership.
 
-| ID | File | Opcode / direction | Bytes | Expected fields |
-| --- | --- | --- | --- | --- |
-| REP-VISIBLE-32 | [visible-32.hex](visible-32.hex) | 0123 S→C | 4 | reputation-list index 257 |
-| REP-WATCH-NONE | [watch-none.hex](watch-none.hex) | 0318 C→S | 4 | raw watched index FFFFFFFF, semantic none |
-| REP-ATWAR-RAW | [atwar-raw.hex](atwar-raw.hex) | 0125 C→S | 5 | list index 257, raw request toggle 02 (nonzero true) |
-| REP-ATWAR-SERVER-RAW | [atwar-server-raw.hex](atwar-server-raw.hex) | 0313 S→C | 5 | list index 257, raw state bits 02; native handler tests bit 02 |
-| REP-INACTIVE-RAW | [inactive-raw.hex](inactive-raw.hex) | 0317 C→S | 5 | list index 257, raw toggle FF (true) |
-| REP-STANDING-32 | [standing-32.hex](standing-32.hex) | 0124 S→C | 17 | bonus bits 0, rank-change byte 1, count 1, list index 257, standing bits FFFFF448 (-3000) |
-| REP-FORCED-32 | [forced-32.hex](forced-32.hex) | 02A5 S→C | 12 | count 1, base Faction.dbc ID 00012345, rank word 4 |
-| REP-INIT-ZERO | [initialize-count-zero.hex](initialize-count-zero.hex) | 0122 S→C | 4 | count 0, no records; native reader skips record loop |
-| REP-INIT-ONE | [initialize-count-one.hex](initialize-count-one.hex) | 0122 S→C | 9 | count 1, flag 40, standing bits 12345678 |
-| REP-INIT-128-ZEROS | [initialize-count-128-zero-records.hex](initialize-count-128-zero-records.hex) | 0122 S→C | 644 | count 128, 128 zero-valued five-byte records; synthetic standard-count size fixture, not AC capture |
+| Fixture ID | File | Bytes | Message/direction | Expected representation |
+| --- | --- | ---: | --- | --- |
+| `REP-VISIBLE-00` | `visible-zero.hex` | 4 | `SMSG_SET_FACTION_VISIBLE`, S→C, `0x0123` | List index 0. |
+| `REP-VISIBLE-127` | `visible-127.hex` | 4 | `SMSG_SET_FACTION_VISIBLE`, S→C, `0x0123` | List index 127. |
+| `REP-VISIBLE-128` | `visible-128.hex` | 4 | `SMSG_SET_FACTION_VISIBLE`, S→C, `0x0123` | List index 128; no application cap. |
+| `REP-VISIBLE-32` | `visible-32.hex` | 4 | `SMSG_SET_FACTION_VISIBLE`, S→C, `0x0123` | List index 257; corrected u32 width. |
+| `REP-VISIBLE-MAX-MINUS-ONE` | `visible-max-minus-one.hex` | 4 | `SMSG_SET_FACTION_VISIBLE`, S→C, `0x0123` | Raw index `u32::MAX - 1`. |
+| `REP-WATCH-NONE` | `watch-none.hex` | 4 | `CMSG_SET_WATCHED_FACTION`, C→S, `0x0318` | Raw `u32::MAX` no-watched-faction sentinel. |
+| `REP-ATWAR-ZERO` | `atwar-zero.hex` | 5 | `CMSG_SET_FACTION_ATWAR`, C→S, `0x0125` | List index 257, false byte 0. |
+| `REP-ATWAR-ONE` | `atwar-one.hex` | 5 | `CMSG_SET_FACTION_ATWAR`, C→S, `0x0125` | List index 257, canonical true byte 1. |
+| `REP-ATWAR-RAW` | `atwar-raw.hex` | 5 | `CMSG_SET_FACTION_ATWAR`, C→S, `0x0125` | List index 257, raw noncanonical true byte 2. |
+| `REP-ATWAR-FF` | `atwar-ff.hex` | 5 | `CMSG_SET_FACTION_ATWAR`, C→S, `0x0125` | List index 257, raw noncanonical true byte `0xFF`. |
+| `REP-ATWAR-SERVER-RAW` | `atwar-server-raw.hex` | 5 | `SMSG_SET_FACTION_ATWAR`, S→C, `0x0313` | Index 257, raw state bits `0x02`; native handler tests bit `0x02`. |
+| `REP-INACTIVE-RAW` | `inactive-raw.hex` | 5 | `CMSG_SET_FACTION_INACTIVE`, C→S, `0x0317` | List index 257, raw noncanonical true byte `0xFF`. |
+| `REP-STANDING-EMPTY` | `standing-empty.hex` | 9 | `SMSG_SET_FACTION_STANDING`, S→C, `0x0124` | Bonus bits `0x3F800000`, false rank-change byte, zero records. |
+| `REP-STANDING-32` | `standing-32.hex` | 17 | `SMSG_SET_FACTION_STANDING`, S→C, `0x0124` | Bonus 0, rank-change 1, count 1, index 257, standing bits `0xFFFFF448` (-3000). |
+| `REP-STANDING-TWO-RAW` | `standing-two-records.hex` | 25 | `SMSG_SET_FACTION_STANDING`, S→C, `0x0124` | Unequal indices 0/128 and standing words `u32::MAX`/`0x80000000`. |
+| `REP-STANDING-RANK-02` | `standing-rank-byte-02.hex` | 9 | `SMSG_SET_FACTION_STANDING`, S→C, `0x0124` | Raw `any_rank_increased` octet `0x02`; native nonzero test is not Bool validation. |
+| `REP-STANDING-RANK-FF` | `standing-rank-byte-ff.hex` | 9 | `SMSG_SET_FACTION_STANDING`, S→C, `0x0124` | Raw `any_rank_increased` octet `0xFF`; preserved on read/write. |
+| `REP-FORCED-EMPTY` | `forced-empty.hex` | 4 | `SMSG_SET_FORCED_REACTIONS`, S→C, `0x02A5` | Zero reactions. |
+| `REP-FORCED-32` | `forced-32.hex` | 12 | `SMSG_SET_FORCED_REACTIONS`, S→C, `0x02A5` | Count 1, base faction ID `0x00012345`, raw rank 4. |
+| `REP-FORCED-TWO-RAW` | `forced-two-records.hex` | 20 | `SMSG_SET_FORCED_REACTIONS`, S→C, `0x02A5` | Two base IDs `u32::MAX`/256 and distinct raw rank words. |
+| `REP-INIT-ZERO` | `initialize-count-zero.hex` | 4 | `SMSG_INITIALIZE_FACTIONS`, S→C, `0x0122` | Count 0, no records. |
+| `REP-INIT-ONE` | `initialize-count-one.hex` | 9 | `SMSG_INITIALIZE_FACTIONS`, S→C, `0x0122` | Count 1, flag `0x40`, standing bits `0x12345678`. |
+| `REP-INIT-128-ZEROS` | `initialize-count-128-zero-records.hex` | 644 | `SMSG_INITIALIZE_FACTIONS`, S→C, `0x0122` | Count 128, 128 zero-valued five-byte records; structural fixture, not capture or native cap. |
+| `XP-LOG-KILL-RAW-FLOAT` | `xp-gain-kill-raw-float.hex` | 22 | `SMSG_LOG_XPGAIN`, S→C, `0x01D0` | Selector zero, full GUID, kill fields, NaN payload bits, true recruit flag. |
+| `XP-LOG-UNKNOWN-NONZERO` | `xp-gain-unknown-nonzero.hex` | 14 | `SMSG_LOG_XPGAIN`, S→C, `0x01D0` | Unknown selector `0xFE` takes native nonzero branch; no kill tail. |
+| `XP-LEVELUP-ALL-WORDS` | `level-up-all-words.hex` | 56 | `SMSG_LEVELUP_INFO`, S→C, `0x01D4` | Fourteen unequal u32 words in native level/health/power/stat order. |
 
-Required: assert public namespaces and all raw words/scalars, independently
-construct values for exact write/length comparison, every strict prefix and
-trailing rejection. At-war/inactive must retain noncanonical true octets, not
-round-trip them as 01. Forced reaction IDs are **not** reputation-list indices.
-Additional index/scalar boundaries, unequal records and masks still need their
-own fixtures. Native initialization reader evidence below establishes the
-count-driven five-byte record loop and no fixed 128-record wire cap; count 128
-is AzerothCore's standard emitted table size, not a native validity rule. These
-fixtures are structural expectations, not captures.
+All fixtures are hand-authored body literals independent of codec output.
+Public tests compare decoded values and separately constructed writes, exact
+lengths, every strict prefix, trailing bytes, count feasibility, raw unknown
+selector/flag preservation, and arbitrary byte inputs. The 128-record body is
+AzerothCore's standard output count, not a native parser limit. Arbitrary-input
+tests do not constitute fuzz assurance.
 
-## Two-source provenance
+## Two-source and native evidence
 
-- wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`:
-  `wow_message_parser/wowm/world/faction/` and corresponding Wrath codecs,
-  `read_inner`, `write_into_vec`, `size`; faulty closed two-byte Faction fields,
-  six-byte standing records and flag interpretation. No attached fixtures for
-  the five visible/standing/watched/inactive/at-war declarations.
+- wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`: faction and XP
+  `wowm` declarations plus Wrath codecs were inspected. `Faction<u16>` in
+  visible/standing/request/forced-reaction declarations is wrong for these
+  build-12340 paths; `FactionStanding` and `ForcedReaction` codecs use six-byte
+  entries. wow_messages' strict Bool for the standing rank octet is overridden
+  by native u8 read/nonzero-use evidence (ORACLE-050-STANDING-RANK-RAW-OCTET).
+  The XP codec enum accepts only 0/1; this codec retains arbitrary raw
+  selector bytes and selects the native zero/nonzero branch. The level codec
+  narrows its u32 read to u8; this codec preserves the native u32 word.
 - AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`:
-  `src/server/game/Reputation/ReputationMgr.cpp:165–262`,
-  `ReputationMgr::{SendForceReactions,SendVisible,SendState,SendInitialReputations}`;
-  `ReputationMgr.h:39–49`, `RepListID = uint32`;
-  `src/server/game/Handlers/CharacterHandler.cpp:1292–1301,1338–1353`,
-  at-war/watched/inactive readers use u32 indices and u8 scalar toggles.
-- Adopt exercised writer/reader widths and keep distinct namespaces. Scalar
-  truth is an observation; retain underlying byte. No faction gameplay policy.
+  `ReputationMgr.cpp::{SendInitialReputations,SendVisible,SendState,SendForceReactions}`
+  writes native-selected u32 widths and five-/eight-byte records; `SendState`
+  writes a canonical 0/1 rank-indicator byte, not an input-validity rule;
+  `CharacterHandler.cpp::{HandleSetFactionAtWar,HandleSetFactionInactiveOpcode,HandleSetWatchedFactionOpcode}`
+  reads u32 indices and raw u8 toggles; `Player.cpp::SendLogXPGain` writes
+  conditional 22-/14-byte bodies; `MiscPackets.cpp::LevelUpInfo::Write` emits
+  fourteen u32 words. Application behavior and AzerothCore's normal 128-entry
+  table do not constrain codec validity.
+- Native build-12340 evidence identifies the u32 count plus count × (u8,u32)
+  initialization loop; u32/u32 standing and forced-reaction records; raw u8
+  standing rank indicator; u32 scalar faction indices; raw request toggles;
+  zero/nonzero XP selector branch; and
+  fourteen-u32 level-up body. Native receiver `0x0313` reads u32 plus raw u8
+  and tests bit `0x02`. Pinned AzerothCore has no operational `0x0313` writer,
+  and pinned wow_messages has no `SMSG_SET_FACTION_ATWAR` body declaration; this
+  row relies on reviewed native receiver evidence, not claimed two-source
+  agreement. Exact locations remain in the linked dossier.
 
-## Native count and server-at-war evidence
-
-Original client binary `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`,
-SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
-Binana profile `3.3.5a-windows-386`: `CGReputationInfo__OnInitializeFactions`
-at `0x005D2E30–0x005D2EA3` is registered for opcode `0x0122` by
-`CGReputationInfo__InitializeGame` at `0x005D2EB0–0x005D2F86`. Handler reads a
-u32 count, then loops count times reading one u8 and one u32 per record. No
-fixed 128-count parser check appears; 128 is AzerothCore's standard output
-count. Higher faction indexes may lack client-side DBC application, which is
-not a wire count rule. Native parser evidence does not establish strict
-trailing-byte rejection or validate arbitrary incomplete/huge declared counts;
-codec must prove count feasibility against remaining bytes before looping.
-
-The same registered reputation handler table maps `0x0313` to
-`CGReputationInfo__OnSetFactionAtWar` (`0x005D0850–0x005D08CE`). It calls the
-native u32 reader at `0x0047B3C0`, then u8 reader at `0x0047B340`; the loaded
-byte is tested with mask `0x02` and used to set/clear only that state bit.
-The native handler establishes S→C applicability and the five-byte minimum
-shape, not trailing-byte policy. The tracked synthetic literal
-`REP-ATWAR-SERVER-RAW` is independent from the native disassembly and distinguishes
-this bit-mask field from `CMSG_SET_FACTION_ATWAR`'s nonzero boolean semantics.
-The pinned wow_messages checkout has no declaration/codec; pinned AzerothCore
-has only opcode registration (`STATUS_NEVER`) and no operational writer. No
-two-source agreement is claimed.
-
-
-[Owning plan](../../../.codex/spec-050-implementation-plan.md).
+The ten selected rows remain provisional; full SPEC-050 still has unselected
+and catalog-only rows, no capture-level confirmation, and no fuzz assurance.
