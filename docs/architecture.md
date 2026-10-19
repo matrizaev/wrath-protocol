@@ -309,12 +309,13 @@ affected implementation. Hand-constructed fixtures do not settle native
 disputes. Never adopt server policy/extensions as native wire validity.
 See [oracles.md](oracles.md#mandatory-two-source-implementation-review).
 
-SPEC-070 is an approved, bounded provisional evidence exception: review cached
-native endpoints first; where native evidence leaves a detail open, prefer one
-complete pinned AzerothCore contract, then wow_messages if AzerothCore lacks it.
-The exception changes evidence maturity/order only; it does not change codec
-architecture, ownership, safety, resource-bound, fixture, lint, or quality
-contracts. Delivered rows remain provisional until canonical owner review.
+SPEC-070 and SPEC-071 are approved, bounded provisional evidence exceptions:
+review cached native endpoints first; where native evidence leaves a detail open,
+prefer one complete pinned AzerothCore contract, then wow_messages if AzerothCore
+lacks it. Each exception applies only to its exact listed rows and changes
+scheduling/evidence maturity only; it does not change codec architecture,
+ownership, safety, resource-bound, fixture, lint, or quality contracts. Delivered
+rows remain provisional until canonical owner review.
 
 Exact-byte fixtures, sizes, conditions, every representative truncation point,
 unknown values/bits, boundary arithmetic, arbitrary input, and successive

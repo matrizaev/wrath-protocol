@@ -9,43 +9,17 @@ use crate::types::{F32Bits, PackedCalendarTime};
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgLoginSettimespeed {
-    time: PackedCalendarTime,
-    speed: F32Bits,
-    holiday_offset_bits: u32,
+    /// Packed calendar word including unspecified and high bits.
+    pub time: PackedCalendarTime,
+    /// Exact IEEE-754 speed bits, in minutes per second.
+    pub speed: F32Bits,
+    /// Uninterpreted holiday-offset word.
+    pub holiday_offset_bits: u32,
 }
 
 impl SmsgLoginSettimespeed {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x0042;
-    /// Constructs lossless words without calendar, timezone or speed policy.
-    ///
-    /// # Errors
-    ///
-    /// Currently infallible: all raw words, including nonfinite speeds, are valid.
-    pub const fn try_new(
-        time: PackedCalendarTime,
-        speed: F32Bits,
-        holiday_offset_bits: u32,
-    ) -> Result<Self, LivenessError> {
-        Ok(Self {
-            time,
-            speed,
-            holiday_offset_bits,
-        })
-    }
-    /// Returns the packed calendar word including unspecified and high bits.
-    pub const fn time(&self) -> PackedCalendarTime {
-        self.time
-    }
-    /// Returns the speed's exact IEEE-754 bits, in minutes per second.
-    pub const fn speed(&self) -> F32Bits {
-        self.speed
-    }
-    /// Returns the uninterpreted holiday-offset word.
-    #[must_use]
-    pub const fn holiday_offset_bits(&self) -> u32 {
-        self.holiday_offset_bits
-    }
     /// Decodes exactly three little-endian words, leaving input unchanged.
     ///
     /// # Errors

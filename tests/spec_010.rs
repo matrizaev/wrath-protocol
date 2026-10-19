@@ -56,35 +56,35 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::LayoutCandidate)
             .count(),
-        824
+        823
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CatalogOnly)
             .count(),
-        334
+        333
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::ReviewedCatalogOnly)
             .count(),
-        52
+        53
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::DirectionReviewRequired)
             .count(),
-        26
+        25
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CorrectionRequired)
             .count(),
-        73
+        75
     );
     assert_eq!(
         catalog

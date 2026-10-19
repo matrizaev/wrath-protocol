@@ -21,14 +21,14 @@ pub enum LootError {
     #[error("loot primitive failed: {0}")]
     Primitive(#[from] PrimitiveError),
     /// Allocation failed after the wire count and byte region were validated.
-    #[error("loot item allocation failed: {source}")]
+    #[error("loot message allocation failed: {source}")]
     Allocation {
         /// Preserved allocation failure.
         #[source]
         source: TryReserveError,
     },
-    /// Loot item count exceeds its native u8 field.
-    #[error("loot item count {count} exceeds u8 maximum {maximum}")]
+    /// A wire-derived loot record count exceeds its native u8 field.
+    #[error("loot record count {count} exceeds u8 maximum {maximum}")]
     CountTooLarge {
         /// Requested item count.
         count: usize,

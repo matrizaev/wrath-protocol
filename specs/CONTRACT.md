@@ -91,15 +91,15 @@ third. Native observations control over contradictory sources; if native
 is silent on a detail, prefer AzerothCore over wow_messages. This priority is not
 permission to copy server policy or guess where evidence remains ambiguous.
 
-**Approved SPEC-070 exception only:** a provisional codec in the exact SPEC-070
-message set may use one complete pinned source after reviewing available cached
+**Approved provisional exceptions:** only rows explicitly listed by SPEC-070
+or SPEC-071 may use one complete pinned source after reviewing available cached
 native evidence. Prefer AzerothCore where native evidence leaves a detail open;
 use wow_messages only where AzerothCore lacks a complete applicable contract.
 Record source gaps, exact native endpoints/findings, and deferred comparisons per
 row. Native-observed wire shape overrides source candidates. Do not claim two-source
 agreement, native confirmation where only a locator was found, or reviewed
 compatibility. Mark delivered rows `provisional / single-source` until canonical
-owner review promotes them. This exception does not alter row ownership, byte
+owner review promotes them. These exceptions do not alter row ownership, byte
 validation, resource bounds, fixture/test requirements, lints, or the complete
 build-12340 coverage goal. All other specs retain mandatory two-source review.
 

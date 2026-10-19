@@ -287,10 +287,10 @@ fn client_transfer_resume_preserves_zero_asymmetric_and_maximum_offsets()
     ];
     for (label, text, offset) in cases {
         let bytes = fixture(text)?;
-        let expected = CmsgTransferResume::new(offset);
+        let expected = CmsgTransferResume { offset };
         let decoded = CmsgTransferResume::decode_packet(&bytes)?;
         assert_eq!(decoded, expected, "{label}");
-        assert_eq!(decoded.offset(), offset, "{label}");
+        assert_eq!(decoded.offset, offset, "{label}");
         assert_eq!(decoded.opcode(), 0x33, "{label}");
         assert_eq!(decoded.encoded_packet_len(), 9, "{label}");
         assert_eq!(expected.encode_packet()?, bytes, "{label}");

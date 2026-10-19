@@ -8,15 +8,11 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgRealmListRequest {
-    reserved: u32,
+    /// Preserved reserved word; all raw u32 values are retained.
+    pub reserved: u32,
 }
 
 impl CmsgRealmListRequest {
-    /// Creates a request while preserving its raw reserved word.
-    pub const fn new(reserved: u32) -> Self {
-        Self { reserved }
-    }
-
     /// Decodes exactly one complete realm-list request packet.
     ///
     /// Packet layout: opcode `0x10`, followed by a little-endian u32 reserved
@@ -58,11 +54,5 @@ impl CmsgRealmListRequest {
     #[must_use]
     pub const fn opcode(&self) -> u8 {
         REALM_LIST_OPCODE
-    }
-
-    /// Returns the preserved request word.
-    #[must_use]
-    pub const fn reserved(&self) -> u32 {
-        self.reserved
     }
 }

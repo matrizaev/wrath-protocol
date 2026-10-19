@@ -9,26 +9,13 @@ use crate::types::Guid;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgItemTextQuery {
-    guid: Guid,
+    /// Full item GUID, including zero.
+    pub guid: Guid,
 }
 
 impl CmsgItemTextQuery {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x0243;
-
-    /// Constructs a request without item existence or ownership restrictions.
-    ///
-    /// # Errors
-    ///
-    /// All GUID words are representable; currently infallible.
-    pub const fn try_new(guid: Guid) -> Result<Self, QueryError> {
-        Ok(Self { guid })
-    }
-
-    /// Returns the full item GUID, including zero.
-    pub const fn guid(&self) -> Guid {
-        self.guid
-    }
 
     /// Decodes exactly eight body bytes; failure leaves input untouched.
     ///

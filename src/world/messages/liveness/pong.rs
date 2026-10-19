@@ -8,25 +8,13 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgPong {
-    sequence: u32,
+    /// Raw ping sequence word.
+    pub sequence: u32,
 }
 
 impl SmsgPong {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x01DD;
-    /// Constructs a pong without checking outstanding ping state.
-    ///
-    /// # Errors
-    ///
-    /// Currently infallible: all sequence words are representable.
-    pub const fn try_new(sequence: u32) -> Result<Self, LivenessError> {
-        Ok(Self { sequence })
-    }
-    /// Returns the raw sequence word.
-    #[must_use]
-    pub const fn sequence(&self) -> u32 {
-        self.sequence
-    }
     /// Decodes exactly one sequence word, leaving input unchanged.
     ///
     /// # Errors

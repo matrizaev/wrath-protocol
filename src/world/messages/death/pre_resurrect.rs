@@ -9,22 +9,13 @@ use crate::types::Guid;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgPreResurrect {
-    player: Guid,
+    /// Player GUID encoded in packed form.
+    pub player: Guid,
 }
 
 impl SmsgPreResurrect {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x0494;
-
-    /// Constructs a notification for the given player GUID.
-    pub const fn new(player: Guid) -> Self {
-        Self { player }
-    }
-
-    /// Player GUID encoded in packed form.
-    pub const fn player(&self) -> Guid {
-        self.player
-    }
 
     /// Decodes one complete packed-GUID body.
     ///
@@ -35,7 +26,9 @@ impl SmsgPreResurrect {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, DeathError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(Guid::read_packed(&mut reader)?);
+        let value = Self {
+            player: Guid::read_packed(&mut reader)?,
+        };
         reader.finish()?;
         Ok(value)
     }

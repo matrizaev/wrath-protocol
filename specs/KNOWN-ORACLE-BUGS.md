@@ -2008,7 +2008,7 @@ structural/manual scope. No fuzz or native codec assurance is claimed.
 
 ## ORACLE-036-LOOT-ERROR: Error response has no success tail
 
-Owner: [SPEC-036](SPEC-036-loot-and-rolls.md). At pinned wow_messages
+Owner: [SPEC-036](implemented/SPEC-036-loot-and-rolls.md). At pinned wow_messages
 `world/loot/smsg_loot_response.wowm:131–142`, `loot_error` is conditional on
 `loot_method == ERROR`, but `gold`, `amount_of_items`, and `items` follow the
 conditional unconditionally. Its named success fixture does not cover error.
@@ -2029,7 +2029,30 @@ prove EOF/trailing-byte rejection; no packet capture is claimed. Independent
 regression `LOOT-ERROR-DIDNT-KILL-10B` (`<guid:u64-le> 00 00`) is implemented
 in `src/world/messages/loot/loot_response.rs` and tested with empty-success and
 multi-item literals in `tests/fixtures/spec_036/README.md` and
-`tests/spec_036.rs`. Full SPEC-036 remains incomplete.
+`tests/spec_036.rs`. Canonical SPEC-036 completion is archived in
+[`SPEC-036`](implemented/SPEC-036-loot-and-rolls.md); this correction remains
+covered by the same independent fixtures.
+
+## ORACLE-036-LOOT-START-ROLL-COUNT: Native body includes item_count
+
+Owner: [SPEC-036](implemented/SPEC-036-loot-and-rolls.md). Pinned wow_messages
+`world/loot/smsg_loot_start_roll.wowm` declares GUID, map, slot, item, suffix,
+property, countdown and flags: six u32 words and a 33-byte candidate. AzerothCore
+`Groups/Group.cpp::Group::SendLootStartRoll` and
+`SendLootStartRollToPlayer` write an additional `uint32(r.itemCount)` between
+random-property and countdown, yielding seven u32 words and a 37-byte body.
+
+Native `LootRoll__Start` (`0x006FB2C0..0x006FB468`), reached from registered
+`SMSG_LOOT_START_ROLL` opcode `0x02A1` through `OnLootEvent`, reads seven u32
+words after the full GUID and then one flags byte. The first word is compared
+to the current map identifier; subsequent reads consume remaining fields in
+AzerothCore order. Native and AC therefore reject wow_messages' 33-byte
+candidate.
+
+Decision: preserve `item_count:u32`. Independent literal
+`S036-02A1-SC-LOOT-START-ROLL-37B` is 37 bytes, uses distinct values for each
+word, and is tested through the public codec in `tests/spec_036.rs`. Native
+static code does not prove server captures or strict EOF/trailing-byte policy.
 
 ## ORACLE-040-QUESTGIVER-STATUS: Status width is u8
 

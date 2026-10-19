@@ -945,7 +945,7 @@ fn directional_dispatch_exposes_literal_payload_fields() {
     let realm_request = must(decode_client_packet(&realm_request));
     assert!(matches!(
         realm_request,
-        ClientLoginMessage::CmsgRealmListRequest(message) if message.reserved() == 0x1122_3344
+        ClientLoginMessage::CmsgRealmListRequest(message) if message.reserved == 0x1122_3344
     ));
 
     let resume = parse_fixture(include_str!("fixtures/spec_006/resume.hex"));
@@ -953,7 +953,7 @@ fn directional_dispatch_exposes_literal_payload_fields() {
     assert!(matches!(
         resume,
         ClientLoginMessage::CmsgTransferResume(message)
-            if message.offset() == 0x0102_0304_0506_0708
+            if message.offset == 0x0102_0304_0506_0708
     ));
 
     let logon_challenge = parse_fixture(include_str!("fixtures/spec_002/mask-0.hex"));

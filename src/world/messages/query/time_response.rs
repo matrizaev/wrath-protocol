@@ -8,40 +8,15 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgQueryTimeResponse {
-    server_time: u32,
-    time_until_daily_reset: u32,
+    /// Raw server-time word.
+    pub server_time: u32,
+    /// Raw daily-reset interval word.
+    pub time_until_daily_reset: u32,
 }
 
 impl SmsgQueryTimeResponse {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x01CF;
-
-    /// Constructs response; all u32 representations are valid wire values.
-    ///
-    /// # Errors
-    ///
-    /// Infallible.
-    pub const fn try_new(
-        server_time: u32,
-        time_until_daily_reset: u32,
-    ) -> Result<Self, QueryError> {
-        Ok(Self {
-            server_time,
-            time_until_daily_reset,
-        })
-    }
-
-    /// Returns raw server-time word.
-    #[must_use]
-    pub const fn server_time(&self) -> u32 {
-        self.server_time
-    }
-
-    /// Returns raw daily-reset interval word.
-    #[must_use]
-    pub const fn time_until_daily_reset(&self) -> u32 {
-        self.time_until_daily_reset
-    }
 
     /// Decodes exactly eight body bytes without changing input.
     ///

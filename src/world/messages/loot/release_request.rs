@@ -15,7 +15,7 @@ pub struct CmsgLootRelease {
 
 impl CmsgLootRelease {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x015F;
+    pub const OPCODE: u32 = 0x015F;
 
     /// Decodes one complete 8-byte body.
     ///

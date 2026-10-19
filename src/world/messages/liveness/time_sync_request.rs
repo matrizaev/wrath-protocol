@@ -8,25 +8,13 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgTimeSyncRequest {
-    counter: u32,
+    /// Raw time-sync counter word.
+    pub counter: u32,
 }
 
 impl SmsgTimeSyncRequest {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x0390;
-    /// Constructs a request; zero and rollover values are independent messages.
-    ///
-    /// # Errors
-    ///
-    /// Currently infallible: all counter words are representable.
-    pub const fn try_new(counter: u32) -> Result<Self, LivenessError> {
-        Ok(Self { counter })
-    }
-    /// Returns the raw counter word.
-    #[must_use]
-    pub const fn counter(&self) -> u32 {
-        self.counter
-    }
     /// Decodes exactly one counter word, leaving input unchanged.
     ///
     /// # Errors

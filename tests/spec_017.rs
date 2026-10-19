@@ -714,10 +714,12 @@ fn item_name_query_full_guid_exact_bytes_and_boundaries() {
         "78 56 34 12 08 07 06 05 04 03 02 01"
     );
     let decoded = CmsgItemNameQuery::decode_body(&bytes).unwrap();
-    assert_eq!(decoded.item_id(), 0x1234_5678);
-    assert_eq!(decoded.guid(), Guid::new(0x0102_0304_0506_0708));
-    let independent =
-        CmsgItemNameQuery::try_new(0x1234_5678, Guid::new(0x0102_0304_0506_0708)).unwrap();
+    assert_eq!(decoded.item_id, 0x1234_5678);
+    assert_eq!(decoded.guid, Guid::new(0x0102_0304_0506_0708));
+    let independent = CmsgItemNameQuery {
+        item_id: 0x1234_5678,
+        guid: Guid::new(0x0102_0304_0506_0708),
+    };
     assert_eq!(independent.encode_body().unwrap(), bytes);
     assert_eq!(independent.encoded_body_len().unwrap(), 12);
     for end in 0..bytes.len() {
@@ -737,7 +739,10 @@ fn item_name_query_full_guid_exact_bytes_and_boundaries() {
         }))
     ));
     for (entry, guid) in [(0, 0), (u32::MAX, u64::MAX)] {
-        let value = CmsgItemNameQuery::try_new(entry, Guid::new(guid)).unwrap();
+        let value = CmsgItemNameQuery {
+            item_id: entry,
+            guid: Guid::new(guid),
+        };
         assert_eq!(
             CmsgItemNameQuery::decode_body(&value.encode_body().unwrap()).unwrap(),
             value
@@ -973,8 +978,10 @@ fn name_query_full_guid_exact_bytes_and_boundaries() {
     );
     assert_eq!(CmsgNameQuery::OPCODE, 0x0050);
     let decoded = CmsgNameQuery::decode_body(&bytes).unwrap();
-    assert_eq!(decoded.guid(), Guid::new(0x0102_0304_0506_0708));
-    let independent = CmsgNameQuery::try_new(Guid::new(0x0102_0304_0506_0708)).unwrap();
+    assert_eq!(decoded.guid, Guid::new(0x0102_0304_0506_0708));
+    let independent = CmsgNameQuery {
+        guid: Guid::new(0x0102_0304_0506_0708),
+    };
     assert_eq!(independent.encoded_body_len().unwrap(), 8);
     assert_eq!(independent.encode_body().unwrap(), bytes);
     for end in 0..bytes.len() {
@@ -994,7 +1001,9 @@ fn name_query_full_guid_exact_bytes_and_boundaries() {
         }))
     ));
     for guid in [0, u64::MAX] {
-        let message = CmsgNameQuery::try_new(Guid::new(guid)).unwrap();
+        let message = CmsgNameQuery {
+            guid: Guid::new(guid),
+        };
         assert_eq!(message.encode_body().unwrap(), guid.to_le_bytes());
     }
     let frame = PreparedClientFrame::new(ClientOpcode::new(CmsgNameQuery::OPCODE), &bytes).unwrap();
@@ -1013,8 +1022,10 @@ fn area_spirit_healer_query_full_guid_exact_bytes_and_boundaries() {
     );
     assert_eq!(CmsgAreaSpiritHealerQuery::OPCODE, 0x02e2);
     let decoded = CmsgAreaSpiritHealerQuery::decode_body(&bytes).unwrap();
-    assert_eq!(decoded.guid(), Guid::new(0x0102_0304_0506_0708));
-    let independent = CmsgAreaSpiritHealerQuery::try_new(Guid::new(0x0102_0304_0506_0708)).unwrap();
+    assert_eq!(decoded.guid, Guid::new(0x0102_0304_0506_0708));
+    let independent = CmsgAreaSpiritHealerQuery {
+        guid: Guid::new(0x0102_0304_0506_0708),
+    };
     assert_eq!(decoded, independent);
     assert_eq!(independent.encoded_body_len().unwrap(), 8);
     assert_eq!(independent.encode_body().unwrap(), bytes);
@@ -1035,7 +1046,9 @@ fn area_spirit_healer_query_full_guid_exact_bytes_and_boundaries() {
         }))
     ));
     for guid in [0, u64::MAX] {
-        let message = CmsgAreaSpiritHealerQuery::try_new(Guid::new(guid)).unwrap();
+        let message = CmsgAreaSpiritHealerQuery {
+            guid: Guid::new(guid),
+        };
         assert_eq!(message.encode_body().unwrap(), guid.to_le_bytes());
     }
     let frame =
@@ -1056,9 +1069,12 @@ fn page_text_request_full_guid_exact_bytes_and_boundaries() {
     );
     assert_eq!(CmsgPageTextQuery::OPCODE, 0x005A);
     let parsed = CmsgPageTextQuery::decode_body(&bytes).unwrap();
-    assert_eq!(parsed.page_id(), 0x1234);
-    assert_eq!(parsed.guid(), Guid::new(0x0102_0304_0506_0708));
-    let independent = CmsgPageTextQuery::try_new(0x1234, Guid::new(0x0102_0304_0506_0708)).unwrap();
+    assert_eq!(parsed.page_id, 0x1234);
+    assert_eq!(parsed.guid, Guid::new(0x0102_0304_0506_0708));
+    let independent = CmsgPageTextQuery {
+        page_id: 0x1234,
+        guid: Guid::new(0x0102_0304_0506_0708),
+    };
     assert_eq!(independent.encoded_body_len().unwrap(), 12);
     assert_eq!(independent.encode_body().unwrap(), bytes);
     for end in 0..bytes.len() {
@@ -1187,9 +1203,12 @@ fn query_time_response_two_words_exact_bytes_and_boundaries() {
     );
     assert_eq!(SmsgQueryTimeResponse::OPCODE, 0x01cf);
     let decoded = SmsgQueryTimeResponse::decode_body(&bytes).unwrap();
-    assert_eq!(decoded.server_time(), 0x1234_5678);
-    assert_eq!(decoded.time_until_daily_reset(), 0x98ba_dcfe);
-    let separate = SmsgQueryTimeResponse::try_new(0x1234_5678, 0x98ba_dcfe).unwrap();
+    assert_eq!(decoded.server_time, 0x1234_5678);
+    assert_eq!(decoded.time_until_daily_reset, 0x98ba_dcfe);
+    let separate = SmsgQueryTimeResponse {
+        server_time: 0x1234_5678,
+        time_until_daily_reset: 0x98ba_dcfe,
+    };
     assert_eq!(separate.encoded_body_len().unwrap(), 8);
     assert_eq!(separate.encode_body().unwrap(), bytes);
     for end in 0..bytes.len() {
@@ -1209,7 +1228,10 @@ fn query_time_response_two_words_exact_bytes_and_boundaries() {
         }))
     ));
     for (first, second) in [(0, u32::MAX), (u32::MAX, 0), (0, 0)] {
-        let m = SmsgQueryTimeResponse::try_new(first, second).unwrap();
+        let m = SmsgQueryTimeResponse {
+            server_time: first,
+            time_until_daily_reset: second,
+        };
         assert_eq!(
             SmsgQueryTimeResponse::decode_body(&m.encode_body().unwrap()).unwrap(),
             m
@@ -1234,11 +1256,14 @@ fn instance_lock_warning_raw_mask_and_octet_exact_bytes() {
     );
     assert_eq!(SmsgInstanceLockWarningQuery::OPCODE, 0x0147);
     let decoded = SmsgInstanceLockWarningQuery::decode_body(&bytes).unwrap();
-    assert_eq!(decoded.milliseconds(), 0x1234_5678);
-    assert_eq!(decoded.encounter_mask(), 0x89ab_cdef);
-    assert_eq!(decoded.unknown(), 0xa5);
-    let independent =
-        SmsgInstanceLockWarningQuery::try_new(0x1234_5678, 0x89ab_cdef, 0xa5).unwrap();
+    assert_eq!(decoded.milliseconds, 0x1234_5678);
+    assert_eq!(decoded.encounter_mask, 0x89ab_cdef);
+    assert_eq!(decoded.unknown, 0xa5);
+    let independent = SmsgInstanceLockWarningQuery {
+        milliseconds: 0x1234_5678,
+        encounter_mask: 0x89ab_cdef,
+        unknown: 0xa5,
+    };
     assert_eq!(decoded, independent);
     assert_eq!(independent.encoded_body_len().unwrap(), 9);
     assert_eq!(independent.encode_body().unwrap(), bytes);
@@ -1259,7 +1284,11 @@ fn instance_lock_warning_raw_mask_and_octet_exact_bytes() {
         }))
     ));
     for (time, mask, trailing) in [(0, 0, 0), (u32::MAX, u32::MAX, u8::MAX)] {
-        let message = SmsgInstanceLockWarningQuery::try_new(time, mask, trailing).unwrap();
+        let message = SmsgInstanceLockWarningQuery {
+            milliseconds: time,
+            encounter_mask: mask,
+            unknown: trailing,
+        };
         assert_eq!(
             SmsgInstanceLockWarningQuery::decode_body(&message.encode_body().unwrap()).unwrap(),
             message
@@ -1309,8 +1338,8 @@ fn ui_time_response_reads_and_writes_independent_literal() {
     assert_eq!(saved.trim(), "78 56 34 12");
     assert_eq!(SmsgWorldStateUiTimerUpdate::OPCODE, 0x04F7);
     let decoded = SmsgWorldStateUiTimerUpdate::decode_body(&bytes).unwrap();
-    assert_eq!(decoded.time(), 0x1234_5678);
-    let separate = SmsgWorldStateUiTimerUpdate::try_new(0x1234_5678).unwrap();
+    assert_eq!(decoded.time, 0x1234_5678);
+    let separate = SmsgWorldStateUiTimerUpdate { time: 0x1234_5678 };
     assert_eq!(separate.encode_body().unwrap(), bytes);
     assert_eq!(separate.encoded_body_len().unwrap(), 4);
     for end in 0..bytes.len() {
@@ -1330,7 +1359,7 @@ fn ui_time_response_reads_and_writes_independent_literal() {
         }))
     ));
     for time in [0, 1, u32::MAX] {
-        let message = SmsgWorldStateUiTimerUpdate::try_new(time).unwrap();
+        let message = SmsgWorldStateUiTimerUpdate { time };
         assert_eq!(
             SmsgWorldStateUiTimerUpdate::decode_body(&time.to_le_bytes()).unwrap(),
             message
@@ -1461,7 +1490,9 @@ fixed_client_fixture!(
     "fixtures/spec_017/item-request.hex",
     "78 56 34 12",
     [0x78, 0x56, 0x34, 0x12],
-    CmsgItemQuerySingle::try_new(0x1234_5678).unwrap()
+    CmsgItemQuerySingle {
+        item_id: 0x1234_5678
+    }
 );
 fixed_client_fixture!(
     gameobject_query_full_guid_fixture,
@@ -1470,7 +1501,10 @@ fixed_client_fixture!(
     "fixtures/spec_017/gameobject-request.hex",
     "78 56 34 12 08 07 06 05 04 03 02 01",
     [0x78, 0x56, 0x34, 0x12, 8, 7, 6, 5, 4, 3, 2, 1],
-    CmsgGameobjectQuery::try_new(0x1234_5678, Guid::new(0x0102_0304_0506_0708)).unwrap()
+    CmsgGameobjectQuery {
+        entry_id: 0x1234_5678,
+        guid: Guid::new(0x0102_0304_0506_0708),
+    }
 );
 fixed_client_fixture!(
     creature_query_full_guid_fixture,
@@ -1479,7 +1513,10 @@ fixed_client_fixture!(
     "fixtures/spec_017/creature-request.hex",
     "78 56 34 12 08 07 06 05 04 03 02 01",
     [0x78, 0x56, 0x34, 0x12, 8, 7, 6, 5, 4, 3, 2, 1],
-    CmsgCreatureQuery::try_new(0x1234_5678, Guid::new(0x0102_0304_0506_0708)).unwrap()
+    CmsgCreatureQuery {
+        entry_id: 0x1234_5678,
+        guid: Guid::new(0x0102_0304_0506_0708),
+    }
 );
 fixed_client_fixture!(
     npc_text_query_full_guid_fixture,
@@ -1488,7 +1525,10 @@ fixed_client_fixture!(
     "fixtures/spec_017/npc-text-request.hex",
     "78 56 34 12 08 07 06 05 04 03 02 01",
     [0x78, 0x56, 0x34, 0x12, 8, 7, 6, 5, 4, 3, 2, 1],
-    CmsgNpcTextQuery::try_new(0x1234_5678, Guid::new(0x0102_0304_0506_0708)).unwrap()
+    CmsgNpcTextQuery {
+        text_id: 0x1234_5678,
+        guid: Guid::new(0x0102_0304_0506_0708),
+    }
 );
 fixed_client_fixture!(
     item_text_query_wrath_full_guid_fixture,
@@ -1497,7 +1537,9 @@ fixed_client_fixture!(
     "fixtures/spec_017/item-text-request.hex",
     "08 07 06 05 04 03 02 01",
     [8, 7, 6, 5, 4, 3, 2, 1],
-    CmsgItemTextQuery::try_new(Guid::new(0x0102_0304_0506_0708)).unwrap()
+    CmsgItemTextQuery {
+        guid: Guid::new(0x0102_0304_0506_0708),
+    }
 );
 fixed_client_fixture!(
     corpse_map_query_raw_word_fixture,
@@ -1506,7 +1548,9 @@ fixed_client_fixture!(
     "fixtures/spec_017/corpse-map-request.hex",
     "78 56 34 12",
     [0x78, 0x56, 0x34, 0x12],
-    CmsgCorpseMapPositionQuery::try_new(0x1234_5678).unwrap()
+    CmsgCorpseMapPositionQuery {
+        unknown: 0x1234_5678
+    }
 );
 
 #[test]
@@ -1519,13 +1563,13 @@ fn corpse_map_response_preserves_nonfinite_words_and_negative_zero() {
         "00 00 80 3f 00 00 00 80 01 00 c0 7f 00 00 80 ff"
     );
     let words = [0x3f80_0000, 0x8000_0000, 0x7fc0_0001, 0xff80_0000].map(F32Bits::from_bits);
-    let independent = SmsgCorpseMapPositionQueryResponse::try_new(words).unwrap();
+    let independent = SmsgCorpseMapPositionQueryResponse { values: words };
     assert_eq!(SmsgCorpseMapPositionQueryResponse::OPCODE, 0x04b7);
     assert_eq!(
         SmsgCorpseMapPositionQueryResponse::decode_body(&bytes)
             .unwrap()
-            .values(),
-        &words
+            .values,
+        words
     );
     assert_eq!(independent.encode_body().unwrap(), bytes);
     assert_eq!(independent.encoded_body_len().unwrap(), 16);
@@ -1554,31 +1598,40 @@ fn corpse_map_response_preserves_nonfinite_words_and_negative_zero() {
 }
 
 #[test]
-fn fixed_request_accessors_and_extreme_words() {
+fn fixed_request_fields_and_extreme_words() {
     for (entry, guid) in [
         (0, 0),
         (u32::MAX, u64::MAX),
         (0x8000_0001, 0x8000_0000_0000_0001),
     ] {
         let guid = Guid::new(guid);
-        let creature = CmsgCreatureQuery::try_new(entry, guid).unwrap();
-        let object = CmsgGameobjectQuery::try_new(entry, guid).unwrap();
-        let npc = CmsgNpcTextQuery::try_new(entry, guid).unwrap();
-        assert_eq!((creature.entry_id(), creature.guid()), (entry, guid));
-        assert_eq!((object.entry_id(), object.guid()), (entry, guid));
-        assert_eq!((npc.text_id(), npc.guid()), (entry, guid));
+        let creature = CmsgCreatureQuery {
+            entry_id: entry,
+            guid,
+        };
+        let object = CmsgGameobjectQuery {
+            entry_id: entry,
+            guid,
+        };
+        let npc = CmsgNpcTextQuery {
+            text_id: entry,
+            guid,
+        };
+        assert_eq!((creature.entry_id, creature.guid), (entry, guid));
+        assert_eq!((object.entry_id, object.guid), (entry, guid));
+        assert_eq!((npc.text_id, npc.guid), (entry, guid));
         let expected = [entry.to_le_bytes().as_slice(), &guid.value().to_le_bytes()].concat();
         assert_eq!(creature.encode_body().unwrap(), expected);
         assert_eq!(object.encode_body().unwrap(), expected);
         assert_eq!(npc.encode_body().unwrap(), expected);
-        let item = CmsgItemQuerySingle::try_new(entry).unwrap();
-        assert_eq!(item.item_id(), entry);
+        let item = CmsgItemQuerySingle { item_id: entry };
+        assert_eq!(item.item_id, entry);
         assert_eq!(item.encode_body().unwrap(), entry.to_le_bytes());
-        let text = CmsgItemTextQuery::try_new(guid).unwrap();
-        assert_eq!(text.guid(), guid);
+        let text = CmsgItemTextQuery { guid };
+        assert_eq!(text.guid, guid);
         assert_eq!(text.encode_body().unwrap(), guid.value().to_le_bytes());
-        let corpse = CmsgCorpseMapPositionQuery::try_new(entry).unwrap();
-        assert_eq!(corpse.unknown(), entry);
+        let corpse = CmsgCorpseMapPositionQuery { unknown: entry };
+        assert_eq!(corpse.unknown, entry);
         assert_eq!(corpse.encode_body().unwrap(), entry.to_le_bytes());
     }
 }
@@ -1590,7 +1643,10 @@ proptest! {
     }
     #[test]
     fn item_name_request_structured_fields(entry in proptest::prelude::any::<u32>(), guid in proptest::prelude::any::<u64>()) {
-        let value = CmsgItemNameQuery::try_new(entry, Guid::new(guid)).unwrap();
+        let value = CmsgItemNameQuery {
+            item_id: entry,
+            guid: Guid::new(guid),
+        };
         prop_assert_eq!(value.encode_body().unwrap(), [entry.to_le_bytes().as_slice(), guid.to_le_bytes().as_slice()].concat());
         prop_assert_eq!(CmsgItemNameQuery::decode_body(&value.encode_body().unwrap()).unwrap(), value);
     }
@@ -1647,19 +1703,21 @@ proptest! {
     #[test]
     fn additional_fixed_structured_words(entry in proptest::prelude::any::<u32>(), guid in proptest::prelude::any::<u64>(), words in proptest::prelude::any::<[u32; 4]>()) {
         let guid = Guid::new(guid);
-        let creature = CmsgCreatureQuery::try_new(entry, guid).unwrap();
-        let object = CmsgGameobjectQuery::try_new(entry, guid).unwrap();
-        let npc = CmsgNpcTextQuery::try_new(entry, guid).unwrap();
+        let creature = CmsgCreatureQuery { entry_id: entry, guid };
+        let object = CmsgGameobjectQuery { entry_id: entry, guid };
+        let npc = CmsgNpcTextQuery { text_id: entry, guid };
         prop_assert_eq!(CmsgCreatureQuery::decode_body(&creature.encode_body().unwrap()).unwrap(), creature);
         prop_assert_eq!(CmsgGameobjectQuery::decode_body(&object.encode_body().unwrap()).unwrap(), object);
         prop_assert_eq!(CmsgNpcTextQuery::decode_body(&npc.encode_body().unwrap()).unwrap(), npc);
-        let item = CmsgItemQuerySingle::try_new(entry).unwrap();
+        let item = CmsgItemQuerySingle { item_id: entry };
         prop_assert_eq!(CmsgItemQuerySingle::decode_body(&item.encode_body().unwrap()).unwrap(), item);
-        let text = CmsgItemTextQuery::try_new(guid).unwrap();
+        let text = CmsgItemTextQuery { guid };
         prop_assert_eq!(CmsgItemTextQuery::decode_body(&text.encode_body().unwrap()).unwrap(), text);
-        let corpse = CmsgCorpseMapPositionQuery::try_new(entry).unwrap();
+        let corpse = CmsgCorpseMapPositionQuery { unknown: entry };
         prop_assert_eq!(CmsgCorpseMapPositionQuery::decode_body(&corpse.encode_body().unwrap()).unwrap(), corpse);
-        let response = SmsgCorpseMapPositionQueryResponse::try_new(words.map(F32Bits::from_bits)).unwrap();
+        let response = SmsgCorpseMapPositionQueryResponse {
+            values: words.map(F32Bits::from_bits),
+        };
         prop_assert_eq!(SmsgCorpseMapPositionQueryResponse::decode_body(&response.encode_body().unwrap()).unwrap(), response);
     }
     #[test]
@@ -1668,7 +1726,7 @@ proptest! {
     }
     #[test]
     fn name_query_structured_guids(guid in proptest::prelude::any::<u64>()) {
-        let message = CmsgNameQuery::try_new(Guid::new(guid)).unwrap();
+        let message = CmsgNameQuery { guid: Guid::new(guid) };
         prop_assert_eq!(CmsgNameQuery::decode_body(&message.encode_body().unwrap()).unwrap(), message);
     }
     #[test]
@@ -1677,7 +1735,7 @@ proptest! {
     }
     #[test]
     fn area_spirit_healer_query_structured_guids(guid in proptest::prelude::any::<u64>()) {
-        let message = CmsgAreaSpiritHealerQuery::try_new(Guid::new(guid)).unwrap();
+        let message = CmsgAreaSpiritHealerQuery { guid: Guid::new(guid) };
         prop_assert_eq!(CmsgAreaSpiritHealerQuery::decode_body(&message.encode_body().unwrap()).unwrap(), message);
     }
     #[test]
@@ -1705,7 +1763,10 @@ proptest! {
     }
     #[test]
     fn query_time_raw_words_round_trip(first in proptest::prelude::any::<u32>(), second in proptest::prelude::any::<u32>()) {
-        let message = SmsgQueryTimeResponse::try_new(first, second).unwrap();
+        let message = SmsgQueryTimeResponse {
+            server_time: first,
+            time_until_daily_reset: second,
+        };
         let encoded = message.encode_body().unwrap();
         prop_assert_eq!(message.encoded_body_len().unwrap(), encoded.len());
         prop_assert_eq!(SmsgQueryTimeResponse::decode_body(&encoded).unwrap(), message);
@@ -1716,7 +1777,11 @@ proptest! {
     }
     #[test]
     fn instance_lock_warning_structured_values(time in proptest::prelude::any::<u32>(), mask in proptest::prelude::any::<u32>(), unknown in proptest::prelude::any::<u8>()) {
-        let message = SmsgInstanceLockWarningQuery::try_new(time, mask, unknown).unwrap();
+        let message = SmsgInstanceLockWarningQuery {
+            milliseconds: time,
+            encounter_mask: mask,
+            unknown,
+        };
         prop_assert_eq!(SmsgInstanceLockWarningQuery::decode_body(&message.encode_body().unwrap()).unwrap(), message);
     }
     #[test]
@@ -1726,7 +1791,7 @@ proptest! {
     }
     #[test]
     fn ui_time_all_u32_words_preserved(word in proptest::prelude::any::<u32>()) {
-        let message = SmsgWorldStateUiTimerUpdate::try_new(word).unwrap();
+        let message = SmsgWorldStateUiTimerUpdate { time: word };
         prop_assert_eq!(message.encode_body().unwrap(), word.to_le_bytes());
         prop_assert_eq!(SmsgWorldStateUiTimerUpdate::decode_body(&word.to_le_bytes()).unwrap(), message);
     }

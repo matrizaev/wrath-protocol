@@ -120,30 +120,37 @@ fn client_character_requests_match_independent_bytes_and_reject_prefixes() {
 
     let delete_bytes = fixture(include_str!("fixtures/spec_015/cmsg-char-delete.hex"));
     let deleted = CmsgCharDelete::decode_body(&delete_bytes).unwrap();
-    assert_eq!(deleted.character().value(), 0xF123_4567_89AB_CDEF);
+    assert_eq!(deleted.character.value(), 0xF123_4567_89AB_CDEF);
     assert_eq!(deleted.encoded_body_len(), 8);
     assert_exact_body!(
-        CmsgCharDelete::new(Guid::new(0xF123_4567_89AB_CDEF)),
+        CmsgCharDelete {
+            character: Guid::new(0xF123_4567_89AB_CDEF),
+        },
         delete_bytes
     );
     assert_every_strict_prefix_fails(&delete_bytes, CmsgCharDelete::decode_body);
 
     let login_bytes = fixture(include_str!("fixtures/spec_015/cmsg-player-login.hex"));
     let login = CmsgPlayerLogin::decode_body(&login_bytes).unwrap();
-    assert_eq!(login.character().value(), 0xF123_4567_89AB_CDEF);
+    assert_eq!(login.character.value(), 0xF123_4567_89AB_CDEF);
     assert_eq!(login.encoded_body_len(), 8);
     assert_exact_body!(
-        CmsgPlayerLogin::new(Guid::new(0xF123_4567_89AB_CDEF)),
+        CmsgPlayerLogin {
+            character: Guid::new(0xF123_4567_89AB_CDEF),
+        },
         login_bytes
     );
     assert_every_strict_prefix_fails(&login_bytes, CmsgPlayerLogin::decode_body);
 
     let rename_bytes = fixture(include_str!("fixtures/spec_015/cmsg-char-rename.hex"));
     let rename = CmsgCharRename::decode_body(&rename_bytes).unwrap();
-    assert_eq!(rename.character().value(), 0xF123_4567_89AB_CDEF);
-    assert_eq!(rename.new_name().as_bytes(), b"Nm");
+    assert_eq!(rename.character.value(), 0xF123_4567_89AB_CDEF);
+    assert_eq!(rename.new_name.as_bytes(), b"Nm");
     assert_exact_sized_body!(
-        CmsgCharRename::new(Guid::new(0xF123_4567_89AB_CDEF), wire_string(b"Nm")),
+        CmsgCharRename {
+            character: Guid::new(0xF123_4567_89AB_CDEF),
+            new_name: wire_string(b"Nm"),
+        },
         rename_bytes
     );
     assert_every_strict_prefix_fails(&rename_bytes, CmsgCharRename::decode_body);
@@ -329,14 +336,14 @@ fn character_enumeration_empty_and_two_record_fixtures_are_exact() {
 #[test]
 fn server_simple_results_empty_messages_and_verify_world_match_literals() {
     let create = fixture(include_str!("fixtures/spec_015/smsg-char-create.hex"));
-    assert_eq!(SmsgCharCreate::decode_body(&create).unwrap().result(), 0x81);
-    assert_eq!(SmsgCharCreate::new(0x81).encoded_body_len(), 1);
-    assert_exact_body!(SmsgCharCreate::new(0x81), create);
+    assert_eq!(SmsgCharCreate::decode_body(&create).unwrap().result, 0x81);
+    assert_eq!(SmsgCharCreate { result: 0x81 }.encoded_body_len(), 1);
+    assert_exact_body!(SmsgCharCreate { result: 0x81 }, create);
     assert_every_strict_prefix_fails(&create, SmsgCharCreate::decode_body);
     let delete = fixture(include_str!("fixtures/spec_015/smsg-char-delete.hex"));
-    assert_eq!(SmsgCharDelete::decode_body(&delete).unwrap().result(), 0xFE);
-    assert_eq!(SmsgCharDelete::new(0xFE).encoded_body_len(), 1);
-    assert_exact_body!(SmsgCharDelete::new(0xFE), delete);
+    assert_eq!(SmsgCharDelete::decode_body(&delete).unwrap().result, 0xFE);
+    assert_eq!(SmsgCharDelete { result: 0xFE }.encoded_body_len(), 1);
+    assert_exact_body!(SmsgCharDelete { result: 0xFE }, delete);
     assert_every_strict_prefix_fails(&delete, SmsgCharDelete::decode_body);
     let login_fail = fixture(include_str!(
         "fixtures/spec_015/smsg-character-login-failed.hex"
@@ -344,11 +351,14 @@ fn server_simple_results_empty_messages_and_verify_world_match_literals() {
     assert_eq!(
         SmsgCharacterLoginFailed::decode_body(&login_fail)
             .unwrap()
-            .result(),
+            .result,
         0x7F
     );
-    assert_eq!(SmsgCharacterLoginFailed::new(0x7F).encoded_body_len(), 1);
-    assert_exact_body!(SmsgCharacterLoginFailed::new(0x7F), login_fail);
+    assert_eq!(
+        SmsgCharacterLoginFailed { result: 0x7F }.encoded_body_len(),
+        1
+    );
+    assert_exact_body!(SmsgCharacterLoginFailed { result: 0x7F }, login_fail);
     assert_every_strict_prefix_fails(&login_fail, SmsgCharacterLoginFailed::decode_body);
 
     let empty = fixture(include_str!(
@@ -376,33 +386,44 @@ fn server_simple_results_empty_messages_and_verify_world_match_literals() {
         "fixtures/spec_015/smsg-barber-shop-result.hex"
     ));
     assert_eq!(
-        SmsgBarberShopResult::decode_body(&barber).unwrap().result(),
+        SmsgBarberShopResult::decode_body(&barber).unwrap().result,
         0x1234_5678
     );
-    assert_eq!(SmsgBarberShopResult::new(0x1234_5678).encoded_body_len(), 4);
-    assert_exact_body!(SmsgBarberShopResult::new(0x1234_5678), barber);
+    assert_eq!(
+        SmsgBarberShopResult {
+            result: 0x1234_5678
+        }
+        .encoded_body_len(),
+        4
+    );
+    assert_exact_body!(
+        SmsgBarberShopResult {
+            result: 0x1234_5678
+        },
+        barber
+    );
     assert_every_strict_prefix_fails(&barber, SmsgBarberShopResult::decode_body);
 
     let verify = fixture(include_str!(
         "fixtures/spec_015/smsg-login-verify-world.hex"
     ));
     let world = SmsgLoginVerifyWorld::decode_body(&verify).unwrap();
-    assert_eq!(world.map(), 0x1122_3344);
+    assert_eq!(world.map, 0x1122_3344);
     assert_eq!(
-        world.position().components().map(F32Bits::bits),
+        world.position.components().map(F32Bits::bits),
         [0x3F80_0001, 0xBF00_0002, 0x7FC1_2345, 0x8000_0000]
     );
     assert_eq!(world.encoded_body_len(), 20);
     assert_exact_body!(
-        SmsgLoginVerifyWorld::new(
-            0x1122_3344,
-            Vector4::new([
+        SmsgLoginVerifyWorld {
+            map: 0x1122_3344,
+            position: Vector4::new([
                 F32Bits::from_bits(0x3F80_0001),
                 F32Bits::from_bits(0xBF00_0002),
                 F32Bits::from_bits(0x7FC1_2345),
                 F32Bits::from_bits(0x8000_0000),
-            ])
-        ),
+            ]),
+        },
         verify
     );
     assert_every_strict_prefix_fails(&verify, SmsgLoginVerifyWorld::decode_body);
@@ -484,34 +505,58 @@ fn rename_service_result_shapes_preserve_raw_values_and_require_selected_data() 
 fn realm_split_and_barber_appearance_requests_match_literals() {
     let realm = fixture(include_str!("fixtures/spec_015/smsg-realm-split.hex"));
     let split = SmsgRealmSplit::decode_body(&realm).unwrap();
-    assert_eq!(split.realm_id(), 0x1122_3344);
-    assert_eq!(split.state(), 0x5566_7788);
-    assert_eq!(split.split_date().as_bytes(), b"ok");
+    assert_eq!(split.realm_id, 0x1122_3344);
+    assert_eq!(split.state, 0x5566_7788);
+    assert_eq!(split.split_date.as_bytes(), b"ok");
     assert_exact_sized_body!(
-        SmsgRealmSplit::new(0x1122_3344, 0x5566_7788, wire_string(b"ok")),
+        SmsgRealmSplit {
+            realm_id: 0x1122_3344,
+            state: 0x5566_7788,
+            split_date: wire_string(b"ok"),
+        },
         realm
     );
     assert_every_strict_prefix_fails(&realm, SmsgRealmSplit::decode_body);
     let request = fixture(include_str!("fixtures/spec_015/cmsg-realm-split.hex"));
     assert_eq!(
-        CmsgRealmSplit::decode_body(&request).unwrap().realm_id(),
+        CmsgRealmSplit::decode_body(&request).unwrap().realm_id,
         0x1122_3344
     );
-    assert_eq!(CmsgRealmSplit::new(0x1122_3344).encoded_body_len(), 4);
-    assert_exact_body!(CmsgRealmSplit::new(0x1122_3344), request);
+    assert_eq!(
+        CmsgRealmSplit {
+            realm_id: 0x1122_3344
+        }
+        .encoded_body_len(),
+        4
+    );
+    assert_exact_body!(
+        CmsgRealmSplit {
+            realm_id: 0x1122_3344
+        },
+        request
+    );
     assert_every_strict_prefix_fails(&request, CmsgRealmSplit::decode_body);
     let appearance = fixture(include_str!("fixtures/spec_015/cmsg-alter-appearance.hex"));
     let altered = CmsgAlterAppearance::decode_body(&appearance).unwrap();
     assert_eq!(
-        [altered.hair(), altered.hair_color(), altered.facial_hair()],
+        [altered.hair, altered.hair_color, altered.facial_hair],
         [0x1122_3344, 0x5566_7788, 0x090A_0B0C]
     );
     assert_eq!(
-        CmsgAlterAppearance::new(0x1122_3344, 0x5566_7788, 0x090A_0B0C).encoded_body_len(),
+        CmsgAlterAppearance {
+            hair: 0x1122_3344,
+            hair_color: 0x5566_7788,
+            facial_hair: 0x090A_0B0C,
+        }
+        .encoded_body_len(),
         12
     );
     assert_exact_body!(
-        CmsgAlterAppearance::new(0x1122_3344, 0x5566_7788, 0x090A_0B0C),
+        CmsgAlterAppearance {
+            hair: 0x1122_3344,
+            hair_color: 0x5566_7788,
+            facial_hair: 0x090A_0B0C,
+        },
         appearance
     );
     assert_every_strict_prefix_fails(&appearance, CmsgAlterAppearance::decode_body);

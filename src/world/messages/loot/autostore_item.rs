@@ -14,7 +14,7 @@ pub struct CmsgAutostoreLootItem {
 
 impl CmsgAutostoreLootItem {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0108;
+    pub const OPCODE: u32 = 0x0108;
 
     /// Decodes one complete one-byte body.
     ///

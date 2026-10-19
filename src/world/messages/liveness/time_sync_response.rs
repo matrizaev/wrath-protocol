@@ -8,34 +8,15 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgTimeSyncResponse {
-    counter: u32,
-    client_timestamp: u32,
+    /// Raw time-sync counter word.
+    pub counter: u32,
+    /// Raw client timestamp in milliseconds.
+    pub client_timestamp: u32,
 }
 
 impl CmsgTimeSyncResponse {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x0391;
-    /// Constructs raw words without counter matching or clock arithmetic.
-    ///
-    /// # Errors
-    ///
-    /// Currently infallible: every pair of u32 words is representable.
-    pub const fn try_new(counter: u32, client_timestamp: u32) -> Result<Self, LivenessError> {
-        Ok(Self {
-            counter,
-            client_timestamp,
-        })
-    }
-    /// Returns the counter word.
-    #[must_use]
-    pub const fn counter(&self) -> u32 {
-        self.counter
-    }
-    /// Returns the raw client timestamp in milliseconds.
-    #[must_use]
-    pub const fn client_timestamp(&self) -> u32 {
-        self.client_timestamp
-    }
     /// Decodes exactly two little-endian words, leaving input unchanged.
     ///
     /// # Errors

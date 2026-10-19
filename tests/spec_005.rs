@@ -66,17 +66,19 @@ fn assert_every_request_prefix_fails(packet: &[u8]) {
 fn client_realm_list_request_reads_writes_raw_word_and_exact_size()
 -> Result<(), Box<dyn std::error::Error>> {
     let bytes = fixture(include_str!("fixtures/spec_005/request-raw.hex"))?;
-    let expected = CmsgRealmListRequest::new(0x1122_3344);
+    let expected = CmsgRealmListRequest {
+        reserved: 0x1122_3344,
+    };
     let decoded = CmsgRealmListRequest::decode_packet(&bytes)?;
     assert_eq!(decoded, expected);
-    assert_eq!(decoded.reserved(), 0x1122_3344);
+    assert_eq!(decoded.reserved, 0x1122_3344);
     assert_eq!(decoded.opcode(), 0x10);
     assert_eq!(decoded.encoded_packet_len(), 5);
     assert_eq!(expected.encode_packet()?, bytes);
     assert_every_request_prefix_fails(&bytes);
 
     let zero_bytes = fixture(include_str!("fixtures/spec_005/request.hex"))?;
-    let zero_request = CmsgRealmListRequest::new(0);
+    let zero_request = CmsgRealmListRequest { reserved: 0 };
     assert_eq!(
         CmsgRealmListRequest::decode_packet(&zero_bytes)?,
         zero_request

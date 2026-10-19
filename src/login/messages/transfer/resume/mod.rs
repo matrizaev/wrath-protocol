@@ -8,15 +8,11 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgTransferResume {
-    offset: u64,
+    /// Raw transfer-resume byte offset.
+    pub offset: u64,
 }
 
 impl CmsgTransferResume {
-    /// Constructs a resume request without applying file-transfer policy.
-    pub const fn new(offset: u64) -> Self {
-        Self { offset }
-    }
-
     /// Decodes exactly one complete `CMD_XFER_RESUME` packet.
     ///
     /// # Errors
@@ -58,11 +54,5 @@ impl CmsgTransferResume {
     #[must_use]
     pub const fn opcode(&self) -> u8 {
         TRANSFER_RESUME_OPCODE
-    }
-
-    /// Returns raw resume offset without applying eligibility checks.
-    #[must_use]
-    pub const fn offset(&self) -> u64 {
-        self.offset
     }
 }

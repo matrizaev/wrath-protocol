@@ -8,49 +8,17 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgInstanceLockWarningQuery {
-    milliseconds: u32,
-    encounter_mask: u32,
-    unknown: u8,
+    /// Raw millisecond interval.
+    pub milliseconds: u32,
+    /// Raw encounter bitmask.
+    pub encounter_mask: u32,
+    /// Uninterpreted trailing octet.
+    pub unknown: u8,
 }
 
 impl SmsgInstanceLockWarningQuery {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x0147;
-
-    /// Constructs warning without applying application policy to raw wire values.
-    ///
-    /// # Errors
-    ///
-    /// Infallible.
-    pub const fn try_new(
-        milliseconds: u32,
-        encounter_mask: u32,
-        unknown: u8,
-    ) -> Result<Self, QueryError> {
-        Ok(Self {
-            milliseconds,
-            encounter_mask,
-            unknown,
-        })
-    }
-
-    /// Returns raw millisecond interval.
-    #[must_use]
-    pub const fn milliseconds(&self) -> u32 {
-        self.milliseconds
-    }
-
-    /// Returns raw encounter bitmask.
-    #[must_use]
-    pub const fn encounter_mask(&self) -> u32 {
-        self.encounter_mask
-    }
-
-    /// Returns uninterpreted trailing octet.
-    #[must_use]
-    pub const fn unknown(&self) -> u8 {
-        self.unknown
-    }
 
     /// Decodes exactly nine body bytes; native receiver EOF behavior is unknown.
     ///

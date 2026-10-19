@@ -71,19 +71,21 @@ This is a mandatory **manual evidence-review gate**. No automated oracle-review
 checker is currently implemented. Normal builds/tests remain independent of
 ignored reference checkouts; preserve evidence and literal fixtures locally.
 
-### Approved SPEC-070 provisional exception
+### Approved SPEC-070 and SPEC-071 provisional exceptions
 
-SPEC-070 is the sole approved exception to numeric execution order and mandatory
-two-source review. For its exact 75 new message types, review available cached
-build-12340 client endpoints/functions first. Where native evidence does not
-establish a body detail, use matching pinned AzerothCore evidence before
-wow_messages; use wow_messages only for remaining gaps. Native observations
-control over either source. Record missing paths, unreviewed code, source
-disagreements, and every fixture's derivation in the SPEC-070 dossier and
-canonical owner evidence. Provisional implementation is not two-source agreement,
-native confirmation, or promoted compatibility. Keep rows visibly provisional
-until later review. This exception does not relax validation, bounds, exact-byte
-tests, lint policy, or source-independence from normal builds.
+SPEC-070 and SPEC-071 are the only currently approved exceptions to numeric
+execution order and mandatory two-source review, and each exception covers only
+its exact listed rows. For SPEC-070's 75 new message types and every SPEC-071
+row enumerated for queued Rustshire SPEC-096–117, review available cached
+build-12340 client endpoints/functions first. Where native evidence does not establish a body
+detail, use matching pinned AzerothCore evidence before wow_messages; use
+wow_messages only for remaining gaps. Native observations control over either
+source. Record missing paths, unreviewed code, source disagreements, and every
+fixture's derivation in the relevant spec dossier and canonical owner evidence.
+Provisional implementation is not two-source agreement, native confirmation, or
+promoted compatibility. Keep rows visibly provisional until later review. These
+exceptions do not relax validation, bounds, exact-byte tests, lint policy, or
+source-independence from normal builds.
 
 ## gtker / wow_messages
 
@@ -234,7 +236,10 @@ disassembly and research scripts gitignored; do not vendor them, modify referenc
 checkouts, introduce a production generator, or add cache dependencies to normal
 builds/tests. Artifact retention avoids repeated extraction; it does not certify
 wire compatibility, close unreviewed indirect paths, or replace mandatory source
-comparison and independent fixtures.
+comparison and independent fixtures. SPEC-036's loot/roll review demonstrates this
+workflow: identity-checked cached disassembly, reproducible `.upstream` extracts,
+tracked instruction-level conclusions, per-direction AzerothCore/wow_messages
+comparisons, and independent payload fixtures. See the [SPEC-036 native dossier](../tests/fixtures/spec_036/native-review.md) and archived [owner contract](../specs/implemented/SPEC-036-loot-and-rolls.md). These artifacts are research evidence only; they do not establish captures or interoperability.
 
 ## Byte evidence
 

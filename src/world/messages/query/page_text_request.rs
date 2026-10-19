@@ -9,33 +9,15 @@ use crate::types::Guid;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgPageTextQuery {
-    page_id: u32,
-    guid: Guid,
+    /// Raw page key.
+    pub page_id: u32,
+    /// Full item GUID, including zero.
+    pub guid: Guid,
 }
 
 impl CmsgPageTextQuery {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x005A;
-
-    /// Constructs request; content lookup and GUID ownership are caller policy.
-    ///
-    /// # Errors
-    ///
-    /// All input words are representable; currently infallible.
-    pub const fn try_new(page_id: u32, guid: Guid) -> Result<Self, QueryError> {
-        Ok(Self { page_id, guid })
-    }
-
-    /// Returns raw page key.
-    #[must_use]
-    pub const fn page_id(&self) -> u32 {
-        self.page_id
-    }
-
-    /// Returns full GUID (including zero).
-    pub const fn guid(&self) -> Guid {
-        self.guid
-    }
 
     /// Decodes complete 12-byte body; failure leaves input untouched.
     ///

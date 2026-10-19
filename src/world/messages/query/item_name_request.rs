@@ -11,33 +11,15 @@ use crate::types::Guid;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgItemNameQuery {
-    item_id: u32,
-    guid: Guid,
+    /// Raw item entry ID.
+    pub item_id: u32,
+    /// Full GUID encoded after entry ID.
+    pub guid: Guid,
 }
 
 impl CmsgItemNameQuery {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x02C4;
-
-    /// Constructs request from raw entry and GUID.
-    ///
-    /// # Errors
-    ///
-    /// Infallible for these fixed-width fields.
-    pub const fn try_new(item_id: u32, guid: Guid) -> Result<Self, QueryError> {
-        Ok(Self { item_id, guid })
-    }
-
-    /// Returns raw item entry.
-    #[must_use]
-    pub const fn item_id(&self) -> u32 {
-        self.item_id
-    }
-
-    /// Returns semantic GUID, encoded full in this message.
-    pub const fn guid(&self) -> Guid {
-        self.guid
-    }
 
     /// Decodes complete body, without modifying input or caller state.
     ///

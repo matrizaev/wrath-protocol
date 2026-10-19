@@ -99,7 +99,7 @@ impl SmsgLootResponse {
     ///
     /// # Errors
     /// Returns selector/body mismatch or u8 item-count overflow.
-    pub fn new(guid: Guid, loot_method: u8, body: LootResponseBody) -> Result<Self, LootError> {
+    pub fn try_new(guid: Guid, loot_method: u8, body: LootResponseBody) -> Result<Self, LootError> {
         let value = Self {
             guid,
             loot_method,
@@ -169,7 +169,7 @@ impl SmsgLootResponse {
             LootResponseBody::Items { gold, items }
         };
 
-        Self::new(guid, loot_method, body)
+        Self::try_new(guid, loot_method, body)
     }
 
     /// Returns exact body length selected by raw loot method.

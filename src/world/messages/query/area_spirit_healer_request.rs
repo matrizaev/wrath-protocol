@@ -9,26 +9,13 @@ use crate::types::Guid;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgAreaSpiritHealerQuery {
-    guid: Guid,
+    /// Full healer GUID, including zero.
+    pub guid: Guid,
 }
 
 impl CmsgAreaSpiritHealerQuery {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x02E2;
-
-    /// Constructs request without validating game-content eligibility.
-    ///
-    /// # Errors
-    ///
-    /// Infallible: zero and all other GUIDs are representable.
-    pub const fn try_new(guid: Guid) -> Result<Self, QueryError> {
-        Ok(Self { guid })
-    }
-
-    /// Returns full GUID.
-    pub const fn guid(&self) -> Guid {
-        self.guid
-    }
 
     /// Decodes complete eight-byte body without modifying input.
     ///

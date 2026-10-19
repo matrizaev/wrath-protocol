@@ -9,36 +9,16 @@ use crate::types::WireCString;
 #[derive(Clone, Debug, Eq, PartialEq)]
 #[must_use]
 pub struct SmsgRealmSplit {
-    realm_id: u32,
-    state: u32,
-    split_date: WireCString,
+    /// Raw realm identifier.
+    pub realm_id: u32,
+    /// Raw split-state word.
+    pub state: u32,
+    /// Split-date bytes excluding NUL.
+    pub split_date: WireCString,
 }
 impl SmsgRealmSplit {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x038B;
-    /// Constructs a split notification from raw values.
-    pub const fn new(realm_id: u32, state: u32, split_date: WireCString) -> Self {
-        Self {
-            realm_id,
-            state,
-            split_date,
-        }
-    }
-    /// Returns the realm identifier.
-    #[must_use]
-    pub const fn realm_id(&self) -> u32 {
-        self.realm_id
-    }
-    /// Returns the raw state selector.
-    #[must_use]
-    pub const fn state(&self) -> u32 {
-        self.state
-    }
-    /// Returns the split-date bytes excluding NUL.
-    #[must_use]
-    pub const fn split_date(&self) -> &WireCString {
-        &self.split_date
-    }
     /// Decodes the two words followed by a NUL-terminated date.
     ///
     /// # Errors
@@ -46,11 +26,11 @@ impl SmsgRealmSplit {
     /// Returns [`CharacterError`] if input is truncated, malformed, or contains trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CharacterError> {
         decode_with(input, |r| {
-            Ok(Self::new(
-                r.read_u32_le()?,
-                r.read_u32_le()?,
-                read_c_string(r)?,
-            ))
+            Ok(Self {
+                realm_id: r.read_u32_le()?,
+                state: r.read_u32_le()?,
+                split_date: read_c_string(r)?,
+            })
         })
     }
     /// Returns the checked exact body size.

@@ -8,25 +8,13 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgTriggerMovie {
-    movie_id: u32,
+    /// Raw movie identifier word.
+    pub movie_id: u32,
 }
 
 impl SmsgTriggerMovie {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x0464;
-    /// Constructs a movie trigger without checking content membership.
-    ///
-    /// # Errors
-    ///
-    /// Currently infallible: all movie identifier words are representable.
-    pub const fn try_new(movie_id: u32) -> Result<Self, LivenessError> {
-        Ok(Self { movie_id })
-    }
-    /// Returns the full movie identifier.
-    #[must_use]
-    pub const fn movie_id(&self) -> u32 {
-        self.movie_id
-    }
     /// Decodes exactly one movie identifier, leaving input unchanged.
     ///
     /// # Errors

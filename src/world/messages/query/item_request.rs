@@ -8,27 +8,13 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgItemQuerySingle {
-    item_id: u32,
+    /// Raw item-template entry ID.
+    pub item_id: u32,
 }
 
 impl CmsgItemQuerySingle {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x0056;
-
-    /// Constructs a request without content lookup restrictions.
-    ///
-    /// # Errors
-    ///
-    /// All u32 entries are representable; currently infallible.
-    pub const fn try_new(item_id: u32) -> Result<Self, QueryError> {
-        Ok(Self { item_id })
-    }
-
-    /// Returns the raw item template entry.
-    #[must_use]
-    pub const fn item_id(&self) -> u32 {
-        self.item_id
-    }
 
     /// Decodes exactly four body bytes; failure leaves input untouched.
     ///

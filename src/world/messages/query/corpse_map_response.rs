@@ -12,27 +12,13 @@ use crate::types::F32Bits;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgCorpseMapPositionQueryResponse {
-    values: [F32Bits; 4],
+    /// Four ordered raw IEEE-754 words.
+    pub values: [F32Bits; 4],
 }
 
 impl SmsgCorpseMapPositionQueryResponse {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x04B7;
-
-    /// Constructs the four-word response in wire order.
-    ///
-    /// # Errors
-    ///
-    /// All IEEE-754 bit patterns are representable; currently infallible.
-    pub const fn try_new(values: [F32Bits; 4]) -> Result<Self, QueryError> {
-        Ok(Self { values })
-    }
-
-    /// Borrows all four words in wire order without assigning coordinate semantics.
-    #[must_use]
-    pub const fn values(&self) -> &[F32Bits; 4] {
-        &self.values
-    }
 
     /// Decodes exactly 16 body bytes; failure leaves input untouched.
     ///

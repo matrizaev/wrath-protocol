@@ -1,17 +1,51 @@
-//! Provisional loot request, response, and item bodies owned by SPEC-036.
+//! Loot request, response, notification, and roll bodies owned by SPEC-036.
 
+pub use self::all_passed::SmsgLootAllPassed;
 pub use self::autostore_item::CmsgAutostoreLootItem;
+pub use self::clear_money::SmsgLootClearMoney;
 pub use self::error::LootError;
+pub use self::item_notify::SmsgLootItemNotify;
 pub use self::item_removed::SmsgLootRemoved;
+pub use self::list::SmsgLootList;
+pub use self::master_give::CmsgLootMasterGive;
+pub use self::master_list::SmsgLootMasterList;
+pub use self::money_notify::SmsgLootMoneyNotify;
+pub use self::money_request::CmsgLootMoney;
+pub use self::opt_out::CmsgOptOutOfLoot;
+pub use self::random_roll_client::MsgRandomRollClient;
+pub use self::random_roll_server::MsgRandomRollServer;
 pub use self::release_request::CmsgLootRelease;
 pub use self::release_response::SmsgLootReleaseResponse;
 pub use self::request::CmsgLoot;
 pub use self::response::{LootItem, LootResponseBody, SmsgLootResponse};
+pub use self::roll::SmsgLootRoll;
+pub use self::roll_request::CmsgLootRoll;
+pub use self::roll_won::SmsgLootRollWon;
+pub use self::slot_changed::SmsgLootSlotChanged;
+pub use self::start_roll::SmsgLootStartRoll;
+pub use self::store_in_slot::CmsgStoreLootInSlot;
 
+mod all_passed;
 mod autostore_item;
+mod clear_money;
 mod error;
+mod item_notify;
 mod item_removed;
+mod list;
+mod master_give;
+mod master_list;
+mod money_notify;
+mod money_request;
+mod opt_out;
+mod random_roll_client;
+mod random_roll_server;
 mod release_request;
 mod release_response;
 mod request;
 mod response;
+mod roll;
+mod roll_request;
+mod roll_won;
+mod slot_changed;
+mod start_roll;
+mod store_in_slot;

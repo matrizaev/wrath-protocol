@@ -9,22 +9,13 @@ use crate::types::Guid;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgReclaimCorpse {
-    guid: Guid,
+    /// Full corpse GUID.
+    pub guid: Guid,
 }
 
 impl CmsgReclaimCorpse {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x01D2;
-
-    /// Constructs a request for the given full corpse GUID.
-    pub const fn new(guid: Guid) -> Self {
-        Self { guid }
-    }
-
-    /// Full corpse GUID.
-    pub const fn guid(&self) -> Guid {
-        self.guid
-    }
 
     /// Decodes one complete eight-byte body.
     ///
@@ -32,7 +23,9 @@ impl CmsgReclaimCorpse {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, DeathError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(Guid::read_full(&mut reader)?);
+        let value = Self {
+            guid: Guid::read_full(&mut reader)?,
+        };
         reader.finish()?;
         Ok(value)
     }

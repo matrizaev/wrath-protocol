@@ -9,33 +9,15 @@ use crate::types::Guid;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgGameobjectQuery {
-    entry_id: u32,
-    guid: Guid,
+    /// Raw gameobject-template entry ID.
+    pub entry_id: u32,
+    /// Full GUID, including zero.
+    pub guid: Guid,
 }
 
 impl CmsgGameobjectQuery {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x005E;
-
-    /// Constructs a request without content or ownership restrictions.
-    ///
-    /// # Errors
-    ///
-    /// All input words are representable; currently infallible.
-    pub const fn try_new(entry_id: u32, guid: Guid) -> Result<Self, QueryError> {
-        Ok(Self { entry_id, guid })
-    }
-
-    /// Returns the raw gameobject template entry.
-    #[must_use]
-    pub const fn entry_id(&self) -> u32 {
-        self.entry_id
-    }
-
-    /// Returns the full GUID, including zero.
-    pub const fn guid(&self) -> Guid {
-        self.guid
-    }
 
     /// Decodes exactly 12 body bytes; failure leaves input untouched.
     ///

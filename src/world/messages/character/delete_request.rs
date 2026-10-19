@@ -7,26 +7,23 @@ use crate::types::Guid;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgCharDelete {
-    character: Guid,
+    /// Complete character GUID.
+    pub character: Guid,
 }
 impl CmsgCharDelete {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x0038;
-    /// Constructs a deletion request with its complete GUID.
-    pub const fn new(character: Guid) -> Self {
-        Self { character }
-    }
-    /// Returns the character GUID.
-    pub const fn character(&self) -> Guid {
-        self.character
-    }
     /// Decodes exactly one full GUID.
     ///
     /// # Errors
     ///
     /// Returns [`CharacterError`] if input is truncated, malformed, or contains trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CharacterError> {
-        decode_with(input, |r| Ok(Self::new(Guid::new(r.read_u64_le()?))))
+        decode_with(input, |r| {
+            Ok(Self {
+                character: Guid::new(r.read_u64_le()?),
+            })
+        })
     }
     /// Returns the exact body size.
     #[must_use]

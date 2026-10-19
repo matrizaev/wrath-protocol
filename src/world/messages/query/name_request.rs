@@ -9,26 +9,13 @@ use crate::types::Guid;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgNameQuery {
-    guid: Guid,
+    /// Full character GUID, including zero.
+    pub guid: Guid,
 }
 
 impl CmsgNameQuery {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x0050;
-
-    /// Constructs lookup without imposing character-existence policy.
-    ///
-    /// # Errors
-    ///
-    /// All GUID values are representable; currently infallible.
-    pub const fn try_new(guid: Guid) -> Result<Self, QueryError> {
-        Ok(Self { guid })
-    }
-
-    /// Returns full GUID, including zero.
-    pub const fn guid(&self) -> Guid {
-        self.guid
-    }
 
     /// Decodes complete eight-byte body; failed reads leave input untouched.
     ///

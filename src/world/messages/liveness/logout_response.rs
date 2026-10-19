@@ -11,30 +11,15 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgLogoutResponse {
-    result: LogoutResult,
-    instant: u8,
+    /// Lossless logout result word.
+    pub result: LogoutResult,
+    /// Exact instant octet; nonzero values remain unnormalized.
+    pub instant: u8,
 }
 
 impl SmsgLogoutResponse {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x004C;
-    /// Constructs independent raw result and instant fields.
-    ///
-    /// # Errors
-    ///
-    /// Currently infallible: every result/instant pair is representable.
-    pub const fn try_new(result: LogoutResult, instant: u8) -> Result<Self, LivenessError> {
-        Ok(Self { result, instant })
-    }
-    /// Returns the lossless result word.
-    pub const fn result(&self) -> LogoutResult {
-        self.result
-    }
-    /// Returns the exact instant octet; does not normalize nonzero values.
-    #[must_use]
-    pub const fn instant(&self) -> u8 {
-        self.instant
-    }
     /// Decodes exactly five bytes, leaving input unchanged.
     ///
     /// # Errors

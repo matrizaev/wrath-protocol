@@ -67,22 +67,35 @@ macro_rules! body_case {
 fn ping_pong_have_independent_words_and_exact_bodies() {
     let ping = body_case!(
         CmsgPing,
-        CmsgPing::try_new(0x1122_3344, 0x5566_7788).unwrap(),
+        CmsgPing {
+            sequence: 0x1122_3344,
+            latency_ms: 0x5566_7788,
+        },
         "ping",
         8
     );
-    assert_eq!(ping.sequence(), 0x1122_3344);
-    assert_eq!(ping.latency_ms(), 0x5566_7788);
+    assert_eq!(ping.sequence, 0x1122_3344);
+    assert_eq!(ping.latency_ms, 0x5566_7788);
     let max = body_case!(
         CmsgPing,
-        CmsgPing::try_new(u32::MAX, 0).unwrap(),
+        CmsgPing {
+            sequence: u32::MAX,
+            latency_ms: 0,
+        },
         "ping-max",
         8
     );
-    assert_eq!(max.sequence(), u32::MAX);
-    assert_eq!(max.latency_ms(), 0);
-    let reply = body_case!(SmsgPong, SmsgPong::try_new(0x1122_3344).unwrap(), "pong", 4);
-    assert_eq!(reply.sequence(), 0x1122_3344);
+    assert_eq!(max.sequence, u32::MAX);
+    assert_eq!(max.latency_ms, 0);
+    let reply = body_case!(
+        SmsgPong,
+        SmsgPong {
+            sequence: 0x1122_3344
+        },
+        "pong",
+        4
+    );
+    assert_eq!(reply.sequence, 0x1122_3344);
     assert!(matches!(
         CmsgPing::decode_body(&fixture(include_str!("fixtures/spec_016/ping-short.hex"))),
         Err(LivenessError::Read(ReadError::Truncated {
@@ -111,66 +124,70 @@ fn ping_pong_have_independent_words_and_exact_bodies() {
 fn time_sync_preserves_rollover_and_unmatched_timestamp() {
     let max = body_case!(
         SmsgTimeSyncRequest,
-        SmsgTimeSyncRequest::try_new(u32::MAX).unwrap(),
+        SmsgTimeSyncRequest { counter: u32::MAX },
         "sync-request",
         4
     );
-    assert_eq!(max.counter(), u32::MAX);
+    assert_eq!(max.counter, u32::MAX);
     let zero = body_case!(
         SmsgTimeSyncRequest,
-        SmsgTimeSyncRequest::try_new(0).unwrap(),
+        SmsgTimeSyncRequest { counter: 0 },
         "sync-request-zero",
         4
     );
-    assert_eq!(zero.counter(), 0);
+    assert_eq!(zero.counter, 0);
     let response = body_case!(
         CmsgTimeSyncResponse,
-        CmsgTimeSyncResponse::try_new(u32::MAX, 0x0102_0304).unwrap(),
+        CmsgTimeSyncResponse {
+            counter: u32::MAX,
+            client_timestamp: 0x0102_0304,
+        },
         "sync-response",
         8
     );
-    assert_eq!(response.counter(), u32::MAX);
-    assert_eq!(response.client_timestamp(), 0x0102_0304);
+    assert_eq!(response.counter, u32::MAX);
+    assert_eq!(response.client_timestamp, 0x0102_0304);
     let zero_response = body_case!(
         CmsgTimeSyncResponse,
-        CmsgTimeSyncResponse::try_new(0, 0).unwrap(),
+        CmsgTimeSyncResponse {
+            counter: 0,
+            client_timestamp: 0,
+        },
         "sync-response-zero",
         8
     );
-    assert_eq!(zero_response.counter(), 0);
-    assert_eq!(zero_response.client_timestamp(), 0);
+    assert_eq!(zero_response.counter, 0);
+    assert_eq!(zero_response.client_timestamp, 0);
 }
 
 #[test]
 fn login_time_preserves_calendar_nonfinite_speed_and_holiday_bits() {
     let time = body_case!(
         SmsgLoginSettimespeed,
-        SmsgLoginSettimespeed::try_new(
-            PackedCalendarTime::from_bits(0x1673_320A),
-            F32Bits::from_bits(0x3C88_888A),
-            0
-        )
-        .unwrap(),
+        SmsgLoginSettimespeed {
+            time: PackedCalendarTime::from_bits(0x1673_320A),
+            speed: F32Bits::from_bits(0x3C88_888A),
+            holiday_offset_bits: 0,
+        },
         "login-time",
         12
     );
-    assert_eq!(time.time().bits(), 0x1673_320A);
-    assert_eq!(time.speed().bits(), 0x3C88_888A); // AC decimal literal, not older 1/60 fixture.
-    assert_eq!(time.holiday_offset_bits(), 0);
+    assert_eq!(time.time.bits(), 0x1673_320A);
+    assert_eq!(time.speed.bits(), 0x3C88_888A); // AC decimal literal, not older 1/60 fixture.
+    assert_eq!(time.holiday_offset_bits, 0);
     let raw = body_case!(
         SmsgLoginSettimespeed,
-        SmsgLoginSettimespeed::try_new(
-            PackedCalendarTime::from_bits(u32::MAX),
-            F32Bits::from_bits(0x7FC1_2345),
-            0xAABB_CCDD
-        )
-        .unwrap(),
+        SmsgLoginSettimespeed {
+            time: PackedCalendarTime::from_bits(u32::MAX),
+            speed: F32Bits::from_bits(0x7FC1_2345),
+            holiday_offset_bits: 0xAABB_CCDD,
+        },
         "login-time-raw",
         12
     );
-    assert_eq!(raw.time().bits(), u32::MAX);
-    assert_eq!(raw.speed().bits(), 0x7FC1_2345);
-    assert_eq!(raw.holiday_offset_bits(), 0xAABB_CCDD);
+    assert_eq!(raw.time.bits(), u32::MAX);
+    assert_eq!(raw.speed.bits(), 0x7FC1_2345);
+    assert_eq!(raw.holiday_offset_bits, 0xAABB_CCDD);
 }
 
 #[test]
@@ -216,9 +233,9 @@ fn logout_response_always_has_independent_result_and_raw_instant() {
     for (label, text, result, instant) in cases {
         let bytes = fixture(text);
         let decoded = SmsgLogoutResponse::decode_body(&bytes).unwrap();
-        assert_eq!(decoded.result(), result, "{label}");
-        assert_eq!(decoded.instant(), instant, "{label}");
-        let built = SmsgLogoutResponse::try_new(result, instant).unwrap();
+        assert_eq!(decoded.result, result, "{label}");
+        assert_eq!(decoded.instant, instant, "{label}");
+        let built = SmsgLogoutResponse { result, instant };
         assert_eq!(built.encoded_body_len().unwrap(), 5);
         assert_eq!(built.encode_body().unwrap(), bytes, "{label}");
         assert_boundaries(&bytes, SmsgLogoutResponse::decode_body);
@@ -227,11 +244,14 @@ fn logout_response_always_has_independent_result_and_raw_instant() {
         for instant in 0..=u8::MAX {
             let mut expected = result.to_le_bytes().to_vec();
             expected.push(instant);
-            let built = SmsgLogoutResponse::try_new(LogoutResult::new(result), instant).unwrap();
+            let built = SmsgLogoutResponse {
+                result: LogoutResult::new(result),
+                instant,
+            };
             assert_eq!(built.encode_body().unwrap(), expected);
             let decoded = SmsgLogoutResponse::decode_body(&expected).unwrap();
-            assert_eq!(decoded.result().value(), result);
-            assert_eq!(decoded.instant(), instant);
+            assert_eq!(decoded.result.value(), result);
+            assert_eq!(decoded.instant, instant);
         }
     }
 }
@@ -289,18 +309,20 @@ fn all_admitted_empty_messages_are_exactly_empty() {
 fn trigger_movie_retains_full_identifier_without_content_lookup() {
     let movie = body_case!(
         SmsgTriggerMovie,
-        SmsgTriggerMovie::try_new(0x1122_3344).unwrap(),
+        SmsgTriggerMovie {
+            movie_id: 0x1122_3344
+        },
         "movie",
         4
     );
-    assert_eq!(movie.movie_id(), 0x1122_3344);
+    assert_eq!(movie.movie_id, 0x1122_3344);
     for id in [0, u32::MAX] {
-        let movie = SmsgTriggerMovie::try_new(id).unwrap();
+        let movie = SmsgTriggerMovie { movie_id: id };
         assert_eq!(movie.encode_body().unwrap(), id.to_le_bytes());
         assert_eq!(
             SmsgTriggerMovie::decode_body(&id.to_le_bytes())
                 .unwrap()
-                .movie_id(),
+                .movie_id,
             id
         );
     }
@@ -409,18 +431,14 @@ fn keep_alive_frame_size_is_big_endian_and_body_is_empty() {
 fn scalar_boundaries_and_nonfinite_speed_words_are_valid() {
     for word in [0_u32, u32::MAX] {
         let bytes = word.to_le_bytes();
-        assert_eq!(SmsgPong::decode_body(&bytes).unwrap().sequence(), word);
+        assert_eq!(SmsgPong::decode_body(&bytes).unwrap().sequence, word);
+        assert_eq!((SmsgPong { sequence: word }).encode_body().unwrap(), bytes);
         assert_eq!(
-            SmsgPong::try_new(word).unwrap().encode_body().unwrap(),
-            bytes
-        );
-        assert_eq!(
-            SmsgTimeSyncRequest::decode_body(&bytes).unwrap().counter(),
+            SmsgTimeSyncRequest::decode_body(&bytes).unwrap().counter,
             word
         );
         assert_eq!(
-            SmsgTimeSyncRequest::try_new(word)
-                .unwrap()
+            (SmsgTimeSyncRequest { counter: word })
                 .encode_body()
                 .unwrap(),
             bytes
@@ -429,26 +447,27 @@ fn scalar_boundaries_and_nonfinite_speed_words_are_valid() {
             let mut pair = bytes.to_vec();
             pair.extend_from_slice(&other.to_le_bytes());
             assert_eq!(
-                CmsgPing::try_new(word, other)
-                    .unwrap()
-                    .encode_body()
-                    .unwrap(),
+                (CmsgPing {
+                    sequence: word,
+                    latency_ms: other,
+                })
+                .encode_body()
+                .unwrap(),
                 pair
             );
             let request = CmsgPing::decode_body(&pair).unwrap();
-            assert_eq!((request.sequence(), request.latency_ms()), (word, other));
+            assert_eq!((request.sequence, request.latency_ms), (word, other));
             assert_eq!(
-                CmsgTimeSyncResponse::try_new(word, other)
-                    .unwrap()
-                    .encode_body()
-                    .unwrap(),
+                (CmsgTimeSyncResponse {
+                    counter: word,
+                    client_timestamp: other,
+                })
+                .encode_body()
+                .unwrap(),
                 pair
             );
             let response = CmsgTimeSyncResponse::decode_body(&pair).unwrap();
-            assert_eq!(
-                (response.counter(), response.client_timestamp()),
-                (word, other)
-            );
+            assert_eq!((response.counter, response.client_timestamp), (word, other));
         }
         for speed in [
             0,
@@ -461,12 +480,11 @@ fn scalar_boundaries_and_nonfinite_speed_words_are_valid() {
             let mut bytes = bytes.to_vec();
             bytes.extend_from_slice(&speed.to_le_bytes());
             bytes.extend_from_slice(&word.to_le_bytes());
-            let built = SmsgLoginSettimespeed::try_new(
-                PackedCalendarTime::from_bits(word),
-                F32Bits::from_bits(speed),
-                word,
-            )
-            .unwrap();
+            let built = SmsgLoginSettimespeed {
+                time: PackedCalendarTime::from_bits(word),
+                speed: F32Bits::from_bits(speed),
+                holiday_offset_bits: word,
+            };
             assert_eq!(built.encode_body().unwrap(), bytes);
             assert_eq!(SmsgLoginSettimespeed::decode_body(&bytes).unwrap(), built);
         }
@@ -477,18 +495,22 @@ fn scalar_boundaries_and_nonfinite_speed_words_are_valid() {
 fn every_client_opcode_matches_literal_frame_and_direction() {
     client_frame_case(
         CmsgPing::OPCODE,
-        &CmsgPing::try_new(0x1122_3344, 0x5566_7788)
-            .unwrap()
-            .encode_body()
-            .unwrap(),
+        &(CmsgPing {
+            sequence: 0x1122_3344,
+            latency_ms: 0x5566_7788,
+        })
+        .encode_body()
+        .unwrap(),
         include_str!("fixtures/spec_016/frame-ping.hex"),
     );
     client_frame_case(
         CmsgTimeSyncResponse::OPCODE,
-        &CmsgTimeSyncResponse::try_new(u32::MAX, 0x0102_0304)
-            .unwrap()
-            .encode_body()
-            .unwrap(),
+        &(CmsgTimeSyncResponse {
+            counter: u32::MAX,
+            client_timestamp: 0x0102_0304,
+        })
+        .encode_body()
+        .unwrap(),
         include_str!("fixtures/spec_016/frame-sync-response.hex"),
     );
     client_frame_case(
@@ -543,38 +565,39 @@ fn bootme_reviewed_catalog_only_disposition_does_not_claim_codec_support() {
 fn every_server_opcode_matches_literal_frame_and_direction() {
     server_frame_case(
         SmsgPong::OPCODE,
-        &SmsgPong::try_new(0x1122_3344)
-            .unwrap()
-            .encode_body()
-            .unwrap(),
+        &(SmsgPong {
+            sequence: 0x1122_3344,
+        })
+        .encode_body()
+        .unwrap(),
         include_str!("fixtures/spec_016/frame-pong.hex"),
     );
     server_frame_case(
         SmsgTimeSyncRequest::OPCODE,
-        &SmsgTimeSyncRequest::try_new(u32::MAX)
-            .unwrap()
+        &(SmsgTimeSyncRequest { counter: u32::MAX })
             .encode_body()
             .unwrap(),
         include_str!("fixtures/spec_016/frame-sync-request.hex"),
     );
     server_frame_case(
         SmsgLoginSettimespeed::OPCODE,
-        &SmsgLoginSettimespeed::try_new(
-            PackedCalendarTime::from_bits(0x1673_320A),
-            F32Bits::from_bits(0x3C88_888A),
-            0,
-        )
-        .unwrap()
+        &(SmsgLoginSettimespeed {
+            time: PackedCalendarTime::from_bits(0x1673_320A),
+            speed: F32Bits::from_bits(0x3C88_888A),
+            holiday_offset_bits: 0,
+        })
         .encode_body()
         .unwrap(),
         include_str!("fixtures/spec_016/frame-login-time.hex"),
     );
     server_frame_case(
         SmsgLogoutResponse::OPCODE,
-        &SmsgLogoutResponse::try_new(LogoutResult::SUCCESS, 1)
-            .unwrap()
-            .encode_body()
-            .unwrap(),
+        &(SmsgLogoutResponse {
+            result: LogoutResult::SUCCESS,
+            instant: 1,
+        })
+        .encode_body()
+        .unwrap(),
         include_str!("fixtures/spec_016/frame-logout-response.hex"),
     );
     server_frame_case(
@@ -589,10 +612,11 @@ fn every_server_opcode_matches_literal_frame_and_direction() {
     );
     server_frame_case(
         SmsgTriggerMovie::OPCODE,
-        &SmsgTriggerMovie::try_new(0x1122_3344)
-            .unwrap()
-            .encode_body()
-            .unwrap(),
+        &(SmsgTriggerMovie {
+            movie_id: 0x1122_3344,
+        })
+        .encode_body()
+        .unwrap(),
         include_str!("fixtures/spec_016/frame-movie.hex"),
     );
 }
@@ -629,26 +653,33 @@ proptest! {
 
     #[test]
     fn structured_full_width_fields_remain_independent(a in proptest::num::u32::ANY, b in proptest::num::u32::ANY, c in proptest::num::u32::ANY, instant in proptest::num::u8::ANY) {
-        let ping = CmsgPing::try_new(a, b).unwrap();
+        let ping = CmsgPing {
+            sequence: a,
+            latency_ms: b,
+        };
         let mut pair = a.to_le_bytes().to_vec();
         pair.extend_from_slice(&b.to_le_bytes());
         prop_assert_eq!(&ping.encode_body().unwrap(), &pair);
         let decoded = CmsgPing::decode_body(&pair).unwrap();
-        prop_assert_eq!((decoded.sequence(), decoded.latency_ms()), (a, b));
-        prop_assert_eq!(SmsgPong::try_new(a).unwrap().encode_body().unwrap(), a.to_le_bytes());
-        prop_assert_eq!(SmsgTimeSyncRequest::try_new(a).unwrap().encode_body().unwrap(), a.to_le_bytes());
-        prop_assert_eq!(&CmsgTimeSyncResponse::try_new(a, b).unwrap().encode_body().unwrap(), &pair);
-        prop_assert_eq!(SmsgTriggerMovie::try_new(a).unwrap().encode_body().unwrap(), a.to_le_bytes());
+        prop_assert_eq!((decoded.sequence, decoded.latency_ms), (a, b));
+        prop_assert_eq!((SmsgPong { sequence: a }).encode_body().unwrap(), a.to_le_bytes());
+        prop_assert_eq!((SmsgTimeSyncRequest { counter: a }).encode_body().unwrap(), a.to_le_bytes());
+        prop_assert_eq!(&(CmsgTimeSyncResponse { counter: a, client_timestamp: b }).encode_body().unwrap(), &pair);
+        prop_assert_eq!((SmsgTriggerMovie { movie_id: a }).encode_body().unwrap(), a.to_le_bytes());
         let mut logout = a.to_le_bytes().to_vec();
         logout.push(instant);
-        prop_assert_eq!(&SmsgLogoutResponse::try_new(LogoutResult::new(a), instant).unwrap().encode_body().unwrap(), &logout);
+        prop_assert_eq!(&(SmsgLogoutResponse { result: LogoutResult::new(a), instant }).encode_body().unwrap(), &logout);
         let decoded = SmsgLogoutResponse::decode_body(&logout).unwrap();
-        prop_assert_eq!((decoded.result().value(), decoded.instant()), (a, instant));
+        prop_assert_eq!((decoded.result.value(), decoded.instant), (a, instant));
         let mut triple = pair;
         triple.extend_from_slice(&c.to_le_bytes());
-        let time = SmsgLoginSettimespeed::try_new(PackedCalendarTime::from_bits(a), F32Bits::from_bits(b), c).unwrap();
+        let time = SmsgLoginSettimespeed {
+            time: PackedCalendarTime::from_bits(a),
+            speed: F32Bits::from_bits(b),
+            holiday_offset_bits: c,
+        };
         prop_assert_eq!(&time.encode_body().unwrap(), &triple);
         let decoded = SmsgLoginSettimespeed::decode_body(&triple).unwrap();
-        prop_assert_eq!((decoded.time().bits(), decoded.speed().bits(), decoded.holiday_offset_bits()), (a, b, c));
+        prop_assert_eq!((decoded.time.bits(), decoded.speed.bits(), decoded.holiday_offset_bits), (a, b, c));
     }
 }

@@ -1013,8 +1013,14 @@ and `tests/spec_036.rs`. Tests include error-only/empty-success/multiple-item
 responses, raw unknown fields, every representative strict prefix, trailing
 bytes, u8 count maximum/max+1, infeasible count before allocation, and arbitrary
 input. Native's 18-item presentation clamp is not a codec restriction. These
-six rows remain provisional; full SPEC-036 coverage and capture-level evidence
-remain open.
+six rows were provisional at SPEC-070 delivery; full owner coverage and capture-level
+evidence remained open at that point. Canonical follow-up completed under
+[SPEC-036](../../specs/implemented/SPEC-036-loot-and-rolls.md): all 23 rows were
+reviewed, 22 opcode slots have 23 directional codecs, and `0x0469` has a
+bounded reviewed catalog-only disposition. See the
+[canonical fixture dossier](../../tests/fixtures/spec_036/README.md) and
+[native/source review](../../tests/fixtures/spec_036/native-review.md). This
+historical section does not claim captures, client execution, or fuzz assurance.
 
 ## SPEC-050 provisional codec handoff
 

@@ -13,48 +13,19 @@ use crate::types::{Guid, WireSizedNul};
 #[derive(Clone, Debug, Eq, PartialEq)]
 #[must_use]
 pub struct SmsgResurrectRequest {
-    guid: Guid,
-    name: WireSizedNul,
-    sickness: u8,
-    timer: u8,
+    /// Full target GUID.
+    pub guid: Guid,
+    /// Raw name bytes, excluding required final wire NUL.
+    pub name: WireSizedNul,
+    /// Native sickness flag octet; every value is preserved.
+    pub sickness: u8,
+    /// Native timer flag octet; every value is preserved.
+    pub timer: u8,
 }
 
 impl SmsgResurrectRequest {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x015B;
-
-    /// Constructs an offer from validated wire values.
-    pub const fn new(guid: Guid, name: WireSizedNul, sickness: u8, timer: u8) -> Self {
-        Self {
-            guid,
-            name,
-            sickness,
-            timer,
-        }
-    }
-
-    /// Full target GUID.
-    pub const fn guid(&self) -> Guid {
-        self.guid
-    }
-
-    /// Raw name bytes, excluding required final wire NUL.
-    #[must_use]
-    pub const fn name(&self) -> &WireSizedNul {
-        &self.name
-    }
-
-    /// Native sickness flag octet; every value is preserved.
-    #[must_use]
-    pub const fn sickness(&self) -> u8 {
-        self.sickness
-    }
-
-    /// Native timer flag octet; every value is preserved.
-    #[must_use]
-    pub const fn timer(&self) -> u8 {
-        self.timer
-    }
 
     /// Decodes one complete body with the native two-octet suffix.
     ///
@@ -74,7 +45,12 @@ impl SmsgResurrectRequest {
         let sickness = reader.read_u8()?;
         let timer = reader.read_u8()?;
         reader.finish()?;
-        Ok(Self::new(guid, name, sickness, timer))
+        Ok(Self {
+            guid,
+            name,
+            sickness,
+            timer,
+        })
     }
 
     /// Returns exact body length: 8-byte GUID, 4-byte name count, counted name

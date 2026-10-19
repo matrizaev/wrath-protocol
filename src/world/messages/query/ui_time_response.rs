@@ -8,25 +8,13 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgWorldStateUiTimerUpdate {
-    time: u32,
+    /// Raw UI timer word; clock interpretation belongs to caller.
+    pub time: u32,
 }
 
 impl SmsgWorldStateUiTimerUpdate {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x04F7;
-    /// Constructs response. All u32 time words are representable.
-    ///
-    /// # Errors
-    ///
-    /// Currently infallible.
-    pub const fn try_new(time: u32) -> Result<Self, QueryError> {
-        Ok(Self { time })
-    }
-    /// Returns raw time word; clock interpretation belongs to caller.
-    #[must_use]
-    pub const fn time(&self) -> u32 {
-        self.time
-    }
     /// Decodes exactly one u32 without modifying input.
     ///
     /// # Errors

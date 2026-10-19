@@ -6,36 +6,16 @@ use super::{CharacterError, decode_with, encode_with};
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgAlterAppearance {
-    hair: u32,
-    hair_color: u32,
-    facial_hair: u32,
+    /// Raw hair-style word.
+    pub hair: u32,
+    /// Raw hair-color word.
+    pub hair_color: u32,
+    /// Raw facial-hair word.
+    pub facial_hair: u32,
 }
 impl CmsgAlterAppearance {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x0426;
-    /// Constructs raw hair, color, and facial-hair words.
-    pub const fn new(hair: u32, hair_color: u32, facial_hair: u32) -> Self {
-        Self {
-            hair,
-            hair_color,
-            facial_hair,
-        }
-    }
-    /// Returns hair style.
-    #[must_use]
-    pub const fn hair(&self) -> u32 {
-        self.hair
-    }
-    /// Returns hair color.
-    #[must_use]
-    pub const fn hair_color(&self) -> u32 {
-        self.hair_color
-    }
-    /// Returns facial hair.
-    #[must_use]
-    pub const fn facial_hair(&self) -> u32 {
-        self.facial_hair
-    }
     /// Decodes three raw little-endian words.
     ///
     /// # Errors
@@ -43,11 +23,11 @@ impl CmsgAlterAppearance {
     /// Returns [`CharacterError`] if input is truncated, malformed, or contains trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CharacterError> {
         decode_with(input, |r| {
-            Ok(Self::new(
-                r.read_u32_le()?,
-                r.read_u32_le()?,
-                r.read_u32_le()?,
-            ))
+            Ok(Self {
+                hair: r.read_u32_le()?,
+                hair_color: r.read_u32_le()?,
+                facial_hair: r.read_u32_le()?,
+            })
         })
     }
     /// Returns the exact body size.

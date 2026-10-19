@@ -8,37 +8,15 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgPing {
-    sequence: u32,
-    latency_ms: u32,
+    /// Raw ping sequence word.
+    pub sequence: u32,
+    /// Raw client-reported latency in milliseconds.
+    pub latency_ms: u32,
 }
 
 impl CmsgPing {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x01DC;
-
-    /// Constructs independent full-width sequence and latency words.
-    ///
-    /// # Errors
-    ///
-    /// Currently infallible: every pair of u32 words is representable.
-    pub const fn try_new(sequence: u32, latency_ms: u32) -> Result<Self, LivenessError> {
-        Ok(Self {
-            sequence,
-            latency_ms,
-        })
-    }
-
-    /// Returns the sequence word without matching it against session state.
-    #[must_use]
-    pub const fn sequence(&self) -> u32 {
-        self.sequence
-    }
-
-    /// Returns the reported latency in milliseconds.
-    #[must_use]
-    pub const fn latency_ms(&self) -> u32 {
-        self.latency_ms
-    }
 
     /// Decodes exactly two little-endian words.
     ///

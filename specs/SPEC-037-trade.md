@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-036](SPEC-036-loot-and-rolls.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-036](implemented/SPEC-036-loot-and-rolls.md). Numeric implementation order still applies.
 
 ## Goal
 

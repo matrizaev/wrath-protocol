@@ -18,7 +18,10 @@
 //! ```
 //! use wrath_protocol::world::messages::liveness::CmsgPing;
 //!
-//! let request = CmsgPing::try_new(0x1122_3344, 0x5566_7788)?;
+//! let request = CmsgPing {
+//!     sequence: 0x1122_3344,
+//!     latency_ms: 0x5566_7788,
+//! };
 //! let body = request.encode_body()?;
 //! assert_eq!(body, [0x44, 0x33, 0x22, 0x11, 0x88, 0x77, 0x66, 0x55]);
 //! assert_eq!(CmsgPing::decode_body(&body)?, request);

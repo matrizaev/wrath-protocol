@@ -9,28 +9,14 @@ use crate::types::{Guid, WireCString};
 #[derive(Clone, Debug, Eq, PartialEq)]
 #[must_use]
 pub struct CmsgCharRename {
-    character: Guid,
-    new_name: WireCString,
+    /// Complete character GUID.
+    pub character: Guid,
+    /// Raw new-name bytes excluding NUL.
+    pub new_name: WireCString,
 }
 impl CmsgCharRename {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x02C7;
-    /// Constructs a rename request.
-    pub const fn new(character: Guid, new_name: WireCString) -> Self {
-        Self {
-            character,
-            new_name,
-        }
-    }
-    /// Returns the complete character GUID.
-    pub const fn character(&self) -> Guid {
-        self.character
-    }
-    /// Returns raw new-name bytes.
-    #[must_use]
-    pub const fn new_name(&self) -> &WireCString {
-        &self.new_name
-    }
     /// Decodes a full GUID and NUL-terminated name.
     ///
     /// # Errors
@@ -38,7 +24,10 @@ impl CmsgCharRename {
     /// Returns [`CharacterError`] if input is truncated, malformed, or contains trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CharacterError> {
         decode_with(input, |r| {
-            Ok(Self::new(Guid::new(r.read_u64_le()?), read_c_string(r)?))
+            Ok(Self {
+                character: Guid::new(r.read_u64_le()?),
+                new_name: read_c_string(r)?,
+            })
         })
     }
     /// Returns the checked exact body size.

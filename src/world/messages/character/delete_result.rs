@@ -6,27 +6,23 @@ use super::{CharacterError, decode_with, encode_with};
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgCharDelete {
-    result: u8,
+    /// Raw result byte.
+    pub result: u8,
 }
 impl SmsgCharDelete {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x003C;
-    /// Constructs a reply preserving its raw result byte.
-    pub const fn new(result: u8) -> Self {
-        Self { result }
-    }
-    /// Returns the raw result byte.
-    #[must_use]
-    pub const fn result(&self) -> u8 {
-        self.result
-    }
     /// Decodes one result byte.
     ///
     /// # Errors
     ///
     /// Returns [`CharacterError`] if input is truncated, malformed, or contains trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CharacterError> {
-        decode_with(input, |r| Ok(Self::new(r.read_u8()?)))
+        decode_with(input, |r| {
+            Ok(Self {
+                result: r.read_u8()?,
+            })
+        })
     }
     /// Returns the exact body size.
     #[must_use]

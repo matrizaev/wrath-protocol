@@ -9,29 +9,15 @@ use crate::types::Guid;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgResurrectResponse {
-    guid: Guid,
-    status: u8,
+    /// Full target GUID.
+    pub guid: Guid,
+    /// Raw response octet; every value is preserved.
+    pub status: u8,
 }
 
 impl CmsgResurrectResponse {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x015C;
-
-    /// Constructs a response with raw status octet.
-    pub const fn new(guid: Guid, status: u8) -> Self {
-        Self { guid, status }
-    }
-
-    /// Full target GUID.
-    pub const fn guid(&self) -> Guid {
-        self.guid
-    }
-
-    /// Native response octet; every value is preserved.
-    #[must_use]
-    pub const fn status(&self) -> u8 {
-        self.status
-    }
 
     /// Decodes one complete nine-byte body.
     ///
@@ -39,7 +25,10 @@ impl CmsgResurrectResponse {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, DeathError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(Guid::read_full(&mut reader)?, reader.read_u8()?);
+        let value = Self {
+            guid: Guid::read_full(&mut reader)?,
+            status: reader.read_u8()?,
+        };
         reader.finish()?;
         Ok(value)
     }

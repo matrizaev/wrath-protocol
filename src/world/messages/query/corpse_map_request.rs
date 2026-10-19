@@ -8,27 +8,13 @@ use crate::codec::writer::Writer;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgCorpseMapPositionQuery {
-    unknown: u32,
+    /// Uninterpreted raw request word.
+    pub unknown: u32,
 }
 
 impl CmsgCorpseMapPositionQuery {
     /// Client-to-server opcode.
     pub const OPCODE: u32 = 0x04B6;
-
-    /// Constructs a request preserving every input bit.
-    ///
-    /// # Errors
-    ///
-    /// All u32 words are representable; currently infallible.
-    pub const fn try_new(unknown: u32) -> Result<Self, QueryError> {
-        Ok(Self { unknown })
-    }
-
-    /// Returns the uninterpreted request word.
-    #[must_use]
-    pub const fn unknown(&self) -> u32 {
-        self.unknown
-    }
 
     /// Decodes exactly four body bytes; failure leaves input untouched.
     ///

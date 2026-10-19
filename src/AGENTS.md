@@ -54,6 +54,17 @@ message rustdoc. No protocol-family or legacy-API exceptions.
   in its `mod.rs`. If independent codecs later accumulate, introduce explicit
   child modules then; do not pre-create speculative extension points.
 
+## Payload field visibility
+
+Keep flat wire-record fields public when every combination of independent raw
+scalars and fixed-size arrays is valid. Use struct literals; do not add trivial
+constructors or field getters. Keep fields private and validate through
+constructors/accessors only when needed to enforce coupled wire invariants, such
+as selector/tail agreement or count/content bounds. Reuse validated field types
+(e.g. `WireCString`) instead of hiding unrelated record fields. Apply this rule
+to login and world payloads; audit existing messages repo-wide rather than
+assuming current encapsulation is intentional.
+
 Follow root rules for one-file-per-module layout, import/module/definition order,
 checked codecs, public documentation, and the 1,500-line production file target.
 Never use `#[path]` or duplicate generic byte engines to force this layout.
