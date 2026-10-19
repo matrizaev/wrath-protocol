@@ -7,10 +7,14 @@ use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 use crate::types::Guid;
 
-/// One fixed-width vendor-list record: eight little-endian u32 words.
+const MAX_VENDOR_ITEM_COUNT: u8 = 150;
+
+/// Construction fields for one fixed-width vendor-list record.
+///
+/// Values are raw little-endian `u32` words in wire order.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
-pub struct VendorItem {
+pub struct VendorItemFields {
     /// Raw displayed slot number.
     pub slot: u32,
     /// Raw item identifier.
@@ -29,8 +33,85 @@ pub struct VendorItem {
     pub extended_cost: u32,
 }
 
+/// One fixed-width vendor-list record: eight little-endian u32 words.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+#[must_use]
+pub struct VendorItem {
+    slot: u32,
+    item_id: u32,
+    display_id: u32,
+    availability: u32,
+    price: u32,
+    max_durability: u32,
+    buy_count: u32,
+    extended_cost: u32,
+}
+
+impl From<VendorItemFields> for VendorItem {
+    fn from(fields: VendorItemFields) -> Self {
+        Self {
+            slot: fields.slot,
+            item_id: fields.item_id,
+            display_id: fields.display_id,
+            availability: fields.availability,
+            price: fields.price,
+            max_durability: fields.max_durability,
+            buy_count: fields.buy_count,
+            extended_cost: fields.extended_cost,
+        }
+    }
+}
+
 impl VendorItem {
     const ENCODED_BODY_LEN: usize = 32;
+
+    /// Returns raw displayed slot number.
+    #[must_use]
+    pub const fn slot(&self) -> u32 {
+        self.slot
+    }
+
+    /// Returns raw item identifier.
+    #[must_use]
+    pub const fn item_id(&self) -> u32 {
+        self.item_id
+    }
+
+    /// Returns raw display identifier.
+    #[must_use]
+    pub const fn display_id(&self) -> u32 {
+        self.display_id
+    }
+
+    /// Returns raw availability word.
+    #[must_use]
+    pub const fn availability(&self) -> u32 {
+        self.availability
+    }
+
+    /// Returns raw price word.
+    #[must_use]
+    pub const fn price(&self) -> u32 {
+        self.price
+    }
+
+    /// Returns raw maximum durability.
+    #[must_use]
+    pub const fn max_durability(&self) -> u32 {
+        self.max_durability
+    }
+
+    /// Returns raw stack/buy count.
+    #[must_use]
+    pub const fn buy_count(&self) -> u32 {
+        self.buy_count
+    }
+
+    /// Returns raw extended-cost identifier.
+    #[must_use]
+    pub const fn extended_cost(&self) -> u32 {
+        self.extended_cost
+    }
 
     fn decode(reader: &mut Reader<'_>) -> Result<Self, VendorError> {
         Ok(Self {
@@ -58,38 +139,49 @@ impl VendorItem {
     }
 }
 
+/// Count-selected contents of `SMSG_LIST_INVENTORY` (S→C, opcode `0x019F`).
+///
+/// The empty branch carries one raw result octet. The items branch carries
+/// 1–150 fixed-width 32-byte records when passed to [`SmsgListInventory::try_new`].
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+#[must_use]
+pub enum VendorInventoryContents {
+    /// Zero records followed by one raw result octet.
+    Empty {
+        /// Raw result octet following the zero count.
+        result: u8,
+    },
+    /// One or more 32-byte records, capped at native maximum 150.
+    Items(Vec<VendorItem>),
+}
+
 /// Vendor inventory result (`SMSG_LIST_INVENTORY`, S→C, opcode `0x019F`).
 ///
-/// Count is a u8. Nonzero count carries that many 32-byte records. Zero count
-/// carries one raw result octet; this field relationship is validated at
-/// construction and decode.
+/// The wire count is a u8 with native maximum 150. Its conditional body shape
+/// is represented by [`VendorInventoryContents`], not independent count/result
+/// fields.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgListInventory {
     vendor_guid: Guid,
-    items: Vec<VendorItem>,
-    empty_result: Option<u8>,
+    contents: VendorInventoryContents,
 }
 
 impl SmsgListInventory {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x019F;
 
-    /// Constructs a list with the native count-selected result shape.
-    ///
-    /// `empty_result` must be present exactly when `items` is empty.
+    /// Constructs a list with one explicit native count-selected layout.
     ///
     /// # Errors
-    /// Returns a count-overflow or count/result-shape error.
-    pub fn new(
+    /// Returns an empty-items-branch or over-limit-count error.
+    pub fn try_new(
         vendor_guid: Guid,
-        items: Vec<VendorItem>,
-        empty_result: Option<u8>,
+        contents: VendorInventoryContents,
     ) -> Result<Self, VendorError> {
         let value = Self {
             vendor_guid,
-            items,
-            empty_result,
+            contents,
         };
         value.checked_count_and_len()?;
         Ok(value)
@@ -100,36 +192,43 @@ impl SmsgListInventory {
         self.vendor_guid
     }
 
-    /// Returns item records in wire order.
+    /// Returns count-selected contents in wire order.
     #[must_use]
-    pub fn items(&self) -> &[VendorItem] {
-        &self.items
-    }
-
-    /// Returns zero-count result octet, or `None` for a nonempty list.
-    #[must_use]
-    pub const fn empty_result(&self) -> Option<u8> {
-        self.empty_result
+    pub const fn contents(&self) -> &VendorInventoryContents {
+        &self.contents
     }
 
     /// Decodes one complete count-selected body.
     ///
     /// The zero-count shape is 10 bytes. Nonzero-count shape is
-    /// `9 + 32 * count` bytes, with count encoded as u8. The entire record
-    /// region and trailing-byte boundary are checked before list allocation.
+    /// `9 + 32 * count` bytes for counts 1 through 150. Counts above 150 are
+    /// rejected before record reads. The entire record region and trailing-byte
+    /// boundary are checked before list allocation.
     ///
     /// # Errors
-    /// Returns typed truncation, trailing-byte, arithmetic, or allocation
-    /// errors. A malformed body is rejected before a validated value exists.
+    /// Returns typed over-limit-count, truncation, trailing-byte, arithmetic,
+    /// or allocation errors. A malformed body is rejected before a validated
+    /// value exists.
     pub fn decode_body(input: &[u8]) -> Result<Self, VendorError> {
         let mut reader = Reader::new(input);
         let vendor_guid = Guid::read_full(&mut reader)?;
         let count = reader.read_u8()?;
+        if count > MAX_VENDOR_ITEM_COUNT {
+            return Err(VendorError::CountTooLarge {
+                count: usize::from(count),
+                maximum: MAX_VENDOR_ITEM_COUNT,
+            });
+        }
 
         if count == 0 {
             let empty_result = reader.read_u8()?;
             reader.finish()?;
-            return Self::new(vendor_guid, Vec::new(), Some(empty_result));
+            return Self::try_new(
+                vendor_guid,
+                VendorInventoryContents::Empty {
+                    result: empty_result,
+                },
+            );
         }
 
         let item_count = usize::from(count);
@@ -150,13 +249,14 @@ impl SmsgListInventory {
             items.push(VendorItem::decode(&mut records)?);
         }
         records.finish()?;
-        Self::new(vendor_guid, items, None)
+        Self::try_new(vendor_guid, VendorInventoryContents::Items(items))
     }
 
     /// Returns exact count-selected body length.
     ///
     /// # Errors
-    /// Returns count/result-shape or checked-arithmetic errors.
+    /// Returns empty-items-branch, over-limit-count, or checked-arithmetic
+    /// errors.
     #[must_use = "the encoded body length result must be handled"]
     pub fn encoded_body_len(&self) -> Result<usize, VendorError> {
         self.checked_count_and_len().map(|(_, length)| length)
@@ -165,44 +265,49 @@ impl SmsgListInventory {
     /// Encodes the body without opcode or frame header.
     ///
     /// # Errors
-    /// Returns count/result-shape, checked-size, or output-allocation errors;
-    /// no partial buffer escapes on failure.
+    /// Returns empty-items-branch, over-limit-count, checked-size, or output-
+    /// allocation errors; no partial buffer escapes on failure.
     pub fn encode_body(&self) -> Result<Vec<u8>, VendorError> {
         let (count, body_len) = self.checked_count_and_len()?;
         let mut writer = Writer::with_capacity(body_len)?;
         writer.write_u64_le(self.vendor_guid.value())?;
         writer.write_u8(count)?;
-        if let Some(result) = self.empty_result {
-            writer.write_u8(result)?;
-        }
-        for item in &self.items {
-            item.encode(&mut writer)?;
+        match &self.contents {
+            VendorInventoryContents::Empty { result } => writer.write_u8(*result)?,
+            VendorInventoryContents::Items(items) => {
+                for item in items {
+                    item.encode(&mut writer)?;
+                }
+            }
         }
         Ok(writer.finish())
     }
 
     fn checked_count_and_len(&self) -> Result<(u8, usize), VendorError> {
-        let count = u8::try_from(self.items.len()).map_err(|_| VendorError::CountTooLarge {
-            count: self.items.len(),
-            maximum: u8::MAX,
-        })?;
-        let has_empty_result = self.empty_result.is_some();
-        if self.items.is_empty() != has_empty_result {
-            return Err(VendorError::EmptyResultPresence {
-                item_count: self.items.len(),
-                present: has_empty_result,
-            });
-        }
-
-        let payload_len = if self.items.is_empty() {
-            1
-        } else {
-            self.items
-                .len()
-                .checked_mul(VendorItem::ENCODED_BODY_LEN)
-                .ok_or(VendorError::LengthOverflow {
-                    field: "vendor item records",
-                })?
+        let (count, payload_len) = match &self.contents {
+            VendorInventoryContents::Empty { .. } => (0, 1),
+            VendorInventoryContents::Items(items) => {
+                if items.is_empty() {
+                    return Err(VendorError::EmptyItemRecords);
+                }
+                let count = u8::try_from(items.len()).map_err(|_| VendorError::CountTooLarge {
+                    count: items.len(),
+                    maximum: MAX_VENDOR_ITEM_COUNT,
+                })?;
+                if count > MAX_VENDOR_ITEM_COUNT {
+                    return Err(VendorError::CountTooLarge {
+                        count: items.len(),
+                        maximum: MAX_VENDOR_ITEM_COUNT,
+                    });
+                }
+                let payload_len = items
+                    .len()
+                    .checked_mul(VendorItem::ENCODED_BODY_LEN)
+                    .ok_or(VendorError::LengthOverflow {
+                        field: "vendor item records",
+                    })?;
+                (count, payload_len)
+            }
         };
         let body_len = 9usize
             .checked_add(payload_len)

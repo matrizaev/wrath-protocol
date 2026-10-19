@@ -10,12 +10,22 @@ use crate::types::Guid;
 #[must_use]
 pub struct CmsgListInventory {
     /// Full vendor GUID.
-    pub vendor_guid: Guid,
+    vendor_guid: Guid,
 }
 
 impl CmsgListInventory {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x019E;
+    pub const OPCODE: u32 = 0x019E;
+
+    /// Creates a request for the given vendor.
+    pub const fn new(vendor_guid: Guid) -> Self {
+        Self { vendor_guid }
+    }
+
+    /// Returns vendor's full GUID.
+    pub const fn vendor_guid(&self) -> Guid {
+        self.vendor_guid
+    }
 
     /// Decodes one complete 8-byte body.
     ///
@@ -23,9 +33,7 @@ impl CmsgListInventory {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, VendorError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            vendor_guid: Guid::read_full(&mut reader)?,
-        };
+        let value = Self::new(Guid::read_full(&mut reader)?);
         reader.finish()?;
         Ok(value)
     }

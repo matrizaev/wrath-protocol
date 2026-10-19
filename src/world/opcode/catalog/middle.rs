@@ -6,8 +6,8 @@ use super::{
 };
 
 pub(super) static ENTRIES: &[OpcodeInfo] = &[
-    OpcodeInfo::native(0x01B9, "CMSG_BUY_BANK_SLOT", C2S, LAYOUT),
-    OpcodeInfo::native(0x01BA, "SMSG_BUY_BANK_SLOT_RESULT", S2C, LAYOUT),
+    OpcodeInfo::implemented(0x01B9, "CMSG_BUY_BANK_SLOT", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x01BA, "SMSG_BUY_BANK_SLOT_RESULT", S2C, LAYOUT),
     OpcodeInfo::native(0x01BB, "CMSG_PETITION_SHOWLIST", C2S, LAYOUT),
     OpcodeInfo::native(0x01BC, "SMSG_PETITION_SHOWLIST", S2C, LAYOUT),
     OpcodeInfo::native(0x01BD, "CMSG_PETITION_BUY", C2S, LAYOUT),
@@ -209,7 +209,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
         BOTH_UNREVIEWED,
         DIRECTION_REVIEW,
     ),
-    OpcodeInfo::native(0x0256, "CMSG_AUCTION_SELL_ITEM", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x0256, "CMSG_AUCTION_SELL_ITEM", C2S, CORRECTION),
     OpcodeInfo::implemented(0x0257, "CMSG_AUCTION_REMOVE_ITEM", C2S, LAYOUT),
     OpcodeInfo::native(0x0258, "CMSG_AUCTION_LIST_ITEMS", C2S, LAYOUT),
     OpcodeInfo::native(0x0259, "CMSG_AUCTION_LIST_OWNER_ITEMS", C2S, LAYOUT),
@@ -263,8 +263,8 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x027F, "CMSG_REQUEST_PARTY_MEMBER_STATS", C2S, LAYOUT),
     OpcodeInfo::native(0x0280, "CMSG_GROUP_SWAP_SUB_GROUP", C2S, LAYOUT),
     OpcodeInfo::native(0x0281, "CMSG_RESET_FACTION_CHEAT", C2S, CATALOG_ONLY),
-    OpcodeInfo::native(0x0282, "CMSG_AUTOSTORE_BANK_ITEM", C2S, LAYOUT),
-    OpcodeInfo::native(0x0283, "CMSG_AUTOBANK_ITEM", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x0282, "CMSG_AUTOSTORE_BANK_ITEM", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x0283, "CMSG_AUTOBANK_ITEM", C2S, LAYOUT),
     OpcodeInfo::native(
         0x0284,
         "MSG_QUERY_NEXT_MAIL_TIME",
@@ -282,7 +282,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x028D, "SMSG_AUCTION_REMOVED_NOTIFICATION", S2C, LAYOUT),
     OpcodeInfo::native(0x028E, "CMSG_GROUP_RAID_CONVERT", C2S, LAYOUT),
     OpcodeInfo::native(0x028F, "CMSG_GROUP_ASSISTANT_LEADER", C2S, LAYOUT),
-    OpcodeInfo::native(0x0290, "CMSG_BUYBACK_ITEM", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x0290, "CMSG_BUYBACK_ITEM", C2S, LAYOUT),
     OpcodeInfo::native_with_aliases(
         0x0291,
         "SMSG_CHAT_SERVER_MESSAGE",
@@ -312,7 +312,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x02A5, "SMSG_SET_FORCED_REACTIONS", S2C, CORRECTION),
     OpcodeInfo::implemented(0x02A6, "SMSG_SPELL_FAILED_OTHER", S2C, LAYOUT),
     OpcodeInfo::implemented(0x02A7, "SMSG_GAMEOBJECT_RESET_STATE", S2C, CATALOG_ONLY),
-    OpcodeInfo::native(0x02A8, "CMSG_REPAIR_ITEM", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x02A8, "CMSG_REPAIR_ITEM", C2S, CORRECTION),
     OpcodeInfo::native(0x02A9, "SMSG_CHAT_PLAYER_NOT_FOUND", S2C, LAYOUT),
     OpcodeInfo::implemented(0x02AA, "MSG_TALENT_WIPE_CONFIRM", BOTH, LAYOUT),
     OpcodeInfo::native(0x02AB, "SMSG_SUMMON_REQUEST", S2C, LAYOUT),

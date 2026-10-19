@@ -10,20 +10,60 @@ use crate::types::Guid;
 #[must_use]
 pub struct CmsgBuyItem {
     /// Full vendor GUID.
-    pub vendor_guid: Guid,
+    vendor_guid: Guid,
     /// Raw item identifier.
-    pub item_id: u32,
+    item_id: u32,
     /// Raw vendor slot.
-    pub slot: u32,
+    slot: u32,
     /// Raw requested amount.
-    pub amount: u32,
+    amount: u32,
     /// Preserved unknown octet.
-    pub unknown: u8,
+    unknown: u8,
 }
 
 impl CmsgBuyItem {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x01A2;
+    pub const OPCODE: u32 = 0x01A2;
+
+    /// Creates a purchase request, preserving raw scalar fields.
+    pub const fn new(vendor_guid: Guid, item_id: u32, slot: u32, amount: u32, unknown: u8) -> Self {
+        Self {
+            vendor_guid,
+            item_id,
+            slot,
+            amount,
+            unknown,
+        }
+    }
+
+    /// Returns vendor's full GUID.
+    pub const fn vendor_guid(&self) -> Guid {
+        self.vendor_guid
+    }
+
+    /// Returns raw item ID.
+    #[must_use]
+    pub const fn item_id(&self) -> u32 {
+        self.item_id
+    }
+
+    /// Returns raw vendor slot.
+    #[must_use]
+    pub const fn slot(&self) -> u32 {
+        self.slot
+    }
+
+    /// Returns raw requested amount.
+    #[must_use]
+    pub const fn amount(&self) -> u32 {
+        self.amount
+    }
+
+    /// Returns preserved unknown octet.
+    #[must_use]
+    pub const fn unknown(&self) -> u8 {
+        self.unknown
+    }
 
     /// Decodes one complete 21-byte body.
     ///
@@ -31,13 +71,13 @@ impl CmsgBuyItem {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, VendorError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            vendor_guid: Guid::read_full(&mut reader)?,
-            item_id: reader.read_u32_le()?,
-            slot: reader.read_u32_le()?,
-            amount: reader.read_u32_le()?,
-            unknown: reader.read_u8()?,
-        };
+        let value = Self::new(
+            Guid::read_full(&mut reader)?,
+            reader.read_u32_le()?,
+            reader.read_u32_le()?,
+            reader.read_u32_le()?,
+            reader.read_u8()?,
+        );
         reader.finish()?;
         Ok(value)
     }

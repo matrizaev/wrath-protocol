@@ -1542,7 +1542,7 @@ trace, helper behavior, source revisions and limitations are in the
 
 ## ORACLE-035-VENDOR-LIST-EMPTY-TAIL: missing zero-count result octet
 
-Owner: [SPEC-035](SPEC-035-vendors-banks-and-trainers.md). Pinned
+Owner: [SPEC-035](implemented/SPEC-035-vendors-banks-and-trainers.md). Pinned
 wow_messages `world/item/smsg_list_inventory.wowm:39–46` declares the u8 item
 count followed by counted records; its generated
 `world/shared/smsg_list_inventory_tbc_wrath.rs` reader and size calculation do
@@ -1552,15 +1552,105 @@ comment notes a purported trailing u8. Native build-12340
 byte after zero count. AzerothCore `WorldSession::SendListInventory`,
 `ItemHandler.cpp:886–952`, emits that byte on both empty/error paths. Therefore
 zero-count body is 10 bytes, while nonzero count is `9 + 32 * count` bytes;
-each item record is eight u32 words. Native's 150-item storage guard is client
-handling, not the wire count limit: the count field itself remains u8.
+each item record is eight u32 words. Native's separate count rejection at 150
+is documented in `ORACLE-035-VENDOR-LIST-MAX-COUNT`.
 
-The provisional codec in `src/world/messages/vendor/inventory_list.rs` models
-the conditional result explicitly and bounds the counted region before reserve.
-Independent literals `S035-019F-SC-LIST-INVENTORY-EMPTY-ERROR` and
-`S035-019F-SC-LIST-INVENTORY-TWO-RAW-ITEMS` plus count-boundary tests are indexed
+The SPEC-035 codec in `src/world/messages/vendor/inventory_list.rs` models
+the conditional result with public `VendorInventoryContents::{Empty, Items}`
+variants and `SmsgListInventory::try_new`; it bounds the counted region before
+reserve and rejects an empty `Items` branch.
+Independent literals `S035-019F-SC-LIST-INVENTORY-EMPTY-ERROR-READ` and
+`S035-019F-SC-LIST-INVENTORY-TWO-RAW-ITEMS-READ` plus count-boundary tests are indexed
 in `tests/fixtures/spec_035/README.md` and `tests/spec_035.rs`. Synthetic fixtures,
-not captures; full SPEC-035 remains incomplete.
+not captures. The completed owner review and all row dispositions are recorded in
+[`tests/fixtures/spec_035/source-review.md`](../tests/fixtures/spec_035/source-review.md).
+
+## ORACLE-035-VENDOR-LIST-MAX-COUNT: generated codec accepts counts native rejects
+
+Owner: [SPEC-035](implemented/SPEC-035-vendors-banks-and-trainers.md), opcode
+`0x019F` `SMSG_LIST_INVENTORY` (S→C). The prior SPEC-070 provisional review
+mistook the receiver's 150-entry array initialization for a storage-only limit.
+The complete `CGPlayer_C__OnVendorInventory` body (`0x006D9960..0x006D9B35`)
+reads the u8 count through `0x0047B340` at `0x006D9995`, compares it unsigned
+against `0x96` at `0x006D999C..0x006D99A1`, and branches to the invalid-count
+path for greater values. First record reads occur later at `0x006D9A60`.
+Therefore 150 is maximum admitted count, not merely a storage size. Maximum
+nonempty body is `9 + 32 * 150 = 4,809` bytes.
+
+AzerothCore corroborates that limit: `Creature.h:40` defines
+`MAX_VENDOR_ITEMS 150` with comment “Limitation in 3.x.x item count in
+SMSG_LIST_INVENTORY”; `WorldSession::SendListInventory` stops after 150 records
+at `ItemHandler.cpp:948–950`. Pinned wow_messages `smsg_list_inventory.wowm`
+uses u8 count, while generated `smsg_list_inventory_tbc_wrath.rs::read_inner`
+checks body size up to 8201 and loops over any u8 count without checking 150;
+its writer narrows item length to u8 and its size calculation has no native
+150 cap. Thus source candidate accepts counts native rejects; native controls.
+
+`S035-019F-SC-LIST-INVENTORY-MAX-COUNT-150-*` independently checks the 4,809-byte
+maximum body and every strict prefix. `S035-019F-SC-LIST-INVENTORY-MAX-COUNT-PLUS-ONE-151-READ`
+uses a nine-byte body containing count 151 and no records, proving rejection
+precedes record reads. The constructor also rejects 151 and values above u8
+range. Synthetic fixtures, not captures; tracked comparison and locators are in
+[`tests/fixtures/spec_035/source-review.md`](../tests/fixtures/spec_035/source-review.md).
+
+## ORACLE-035-AUCTION-COUNTED-RECORDS: Wrath declaration describes one item only
+
+Owner: [SPEC-035](implemented/SPEC-035-vendors-banks-and-trainers.md), opcode `0x0256`
+`CMSG_AUCTION_SELL_ITEM` (C→S). At pinned wow_messages revision
+`c649e09477528a36472f8c05baff60c0fc7db4d6`, Wrath declaration
+`wow_message_parser/wowm/world/auction/cmsg/cmsg_auction_sell_item.wowm:11–19`
+models a fixed 36-byte body with `unknown1` and `unknown2`; it has no
+repeated-record syntax. Generated
+`wow_world_messages/src/world/wrath/cmsg_auction_sell_item.rs::read_inner`
+rejects `body_size != 36` and reads that fixed shape;
+`write_into_vec` emits it and `size_without_header` returns 36. Opcode dispatch
+in `world/wrath/opcodes.rs:704` routes 0x0256 to this reader. The `.wowm`
+declaration has no attached 3.3.5 test case, and the generated
+`to_test_case_string` method only renders a case; no message-specific generated
+literal test was found. Thus generated code enforces the fixed-size defect but
+provides no independent count-grammar fixture. Native build-12340
+`Script_StartAuction` (`0x0059F990–0x0059FD5A`) writes the same single-item
+36-byte shape with count 1 and item quantity. Native
+`CGAuctionHouse__SellNextItem` (`0x0059BA80–0x0059BC8B`) writes a u32 record
+count, repeated `(u64 item GUID, u32 quantity)` records, then bid, buyout and
+duration. AzerothCore revision `015976f5298ad374c4e6f8a8d22665946cb4ec32`
+`AuctionHouseHandler.cpp::HandleAuctionSellItem` reads that counted grammar.
+Native and AzerothCore control over the fixed-only source description; the two
+words labeled unknown in wow_messages are count and item quantity for its
+single-item form.
+
+Canonical body length is `24 + 12 * item_count`; no application count limit is
+imposed. Independent zero-, one-, and two-item fixtures
+`S035-0256-CS-AUCTION-SELL-ZERO-ITEMS-READ`,
+`S035-0256-CS-AUCTION-SELL-ONE-ITEM-READ`, and
+`S035-0256-CS-AUCTION-SELL-TWO-ITEMS-READ` assert the count boundary, fixed and repeated forms.
+Synthetic bytes, not captures; exact comparisons, row-level rationale, and
+boundary/property tests are in the
+[SPEC-035 dossier](../tests/fixtures/spec_035/source-review.md).
+
+## ORACLE-035-REPAIR-RAW-OCTET: generated bool rejects representable flag bytes
+
+Owner: [SPEC-035](implemented/SPEC-035-vendors-banks-and-trainers.md), opcode
+`0x02A8` `CMSG_REPAIR_ITEM` (C→S). Native build-12340 sender paths in
+`Script_RepairAllItems` (`0x00585C90..0x00585F57`),
+`Script_PickupContainerItem` (`0x005D7FF0..0x005D84E4`),
+`Script_UseContainerItem` (`0x005D8650..0x005D8B06`),
+`CGCharacterInfo__PickupItem` (`0x005E85D0..0x005E8A55`), and
+`CGCharacterInfo__UseItem` (`0x005E8A60..0x005E8BBC`) emit canonical 0/1 bytes.
+Those outbound paths do not establish which byte values a receiver must reject.
+Pinned AzerothCore `WorldSession::HandleRepairItemOpcode`,
+`NPCHandler.cpp:759–771`, reads the field directly as `uint8 guildBank` without
+range validation. Pinned wow_messages `cmsg_repair_item.wowm:8–14` declares
+`Bool<u8>`; generated `read_bool_u8` panics for values other than 0 or 1. Per
+source priority, native evidence is silent on receiver rejection and AzerothCore
+admits the full octet, so the protocol codec preserves raw u8 rather than
+copying the generated bool narrowing/panic.
+
+`CmsgRepairItem` keeps the flag as raw u8. Synthetic literal
+`S035-02A8-CS-REPAIR-ITEM-RAW-FLAG-READ` carries `0xFE`; public tests also exercise all
+256 values for lossless decode/encode. See the row-level source comparison in
+[`tests/fixtures/spec_035/source-review.md`](../tests/fixtures/spec_035/source-review.md).
+No native client receiver or packet-capture claim is made.
 
 ## ORACLE-034-USE-ITEM: Wrath prefix and trajectory order
 

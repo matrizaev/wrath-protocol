@@ -10,14 +10,30 @@ use crate::types::Guid;
 #[must_use]
 pub struct CmsgBuybackItem {
     /// Full vendor GUID.
-    pub vendor_guid: Guid,
+    vendor_guid: Guid,
     /// Raw buyback slot.
-    pub slot: u32,
+    slot: u32,
 }
 
 impl CmsgBuybackItem {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0290;
+    pub const OPCODE: u32 = 0x0290;
+
+    /// Creates buyback request, preserving raw slot value.
+    pub const fn new(vendor_guid: Guid, slot: u32) -> Self {
+        Self { vendor_guid, slot }
+    }
+
+    /// Returns vendor's full GUID.
+    pub const fn vendor_guid(&self) -> Guid {
+        self.vendor_guid
+    }
+
+    /// Returns raw buyback slot.
+    #[must_use]
+    pub const fn slot(&self) -> u32 {
+        self.slot
+    }
 
     /// Decodes one complete 12-byte body.
     ///
@@ -25,10 +41,7 @@ impl CmsgBuybackItem {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, VendorError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            vendor_guid: Guid::read_full(&mut reader)?,
-            slot: reader.read_u32_le()?,
-        };
+        let value = Self::new(Guid::read_full(&mut reader)?, reader.read_u32_le()?);
         reader.finish()?;
         Ok(value)
     }

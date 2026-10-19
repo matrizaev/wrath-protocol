@@ -10,22 +10,75 @@ use crate::types::Guid;
 #[must_use]
 pub struct CmsgBuyItemInSlot {
     /// Full vendor GUID.
-    pub vendor_guid: Guid,
+    vendor_guid: Guid,
     /// Raw item identifier.
-    pub item_id: u32,
+    item_id: u32,
     /// Raw vendor slot.
-    pub vendor_slot: u32,
+    vendor_slot: u32,
     /// Full destination bag GUID.
-    pub bag_guid: Guid,
+    bag_guid: Guid,
     /// Raw destination bag slot octet.
-    pub bag_slot: u8,
+    bag_slot: u8,
     /// Raw requested amount.
-    pub amount: u32,
+    amount: u32,
 }
 
 impl CmsgBuyItemInSlot {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x01A3;
+    pub const OPCODE: u32 = 0x01A3;
+
+    /// Creates a purchase request for the specified destination slot.
+    pub const fn new(
+        vendor_guid: Guid,
+        item_id: u32,
+        vendor_slot: u32,
+        bag_guid: Guid,
+        bag_slot: u8,
+        amount: u32,
+    ) -> Self {
+        Self {
+            vendor_guid,
+            item_id,
+            vendor_slot,
+            bag_guid,
+            bag_slot,
+            amount,
+        }
+    }
+
+    /// Returns vendor's full GUID.
+    pub const fn vendor_guid(&self) -> Guid {
+        self.vendor_guid
+    }
+
+    /// Returns raw item ID.
+    #[must_use]
+    pub const fn item_id(&self) -> u32 {
+        self.item_id
+    }
+
+    /// Returns raw vendor slot.
+    #[must_use]
+    pub const fn vendor_slot(&self) -> u32 {
+        self.vendor_slot
+    }
+
+    /// Returns destination bag's full GUID.
+    pub const fn bag_guid(&self) -> Guid {
+        self.bag_guid
+    }
+
+    /// Returns destination bag slot octet.
+    #[must_use]
+    pub const fn bag_slot(&self) -> u8 {
+        self.bag_slot
+    }
+
+    /// Returns raw requested amount.
+    #[must_use]
+    pub const fn amount(&self) -> u32 {
+        self.amount
+    }
 
     /// Decodes one complete 29-byte body.
     ///
@@ -33,14 +86,14 @@ impl CmsgBuyItemInSlot {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, VendorError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            vendor_guid: Guid::read_full(&mut reader)?,
-            item_id: reader.read_u32_le()?,
-            vendor_slot: reader.read_u32_le()?,
-            bag_guid: Guid::read_full(&mut reader)?,
-            bag_slot: reader.read_u8()?,
-            amount: reader.read_u32_le()?,
-        };
+        let value = Self::new(
+            Guid::read_full(&mut reader)?,
+            reader.read_u32_le()?,
+            reader.read_u32_le()?,
+            Guid::read_full(&mut reader)?,
+            reader.read_u8()?,
+            reader.read_u32_le()?,
+        );
         reader.finish()?;
         Ok(value)
     }

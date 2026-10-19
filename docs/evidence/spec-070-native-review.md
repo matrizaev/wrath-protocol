@@ -628,9 +628,16 @@ wow_messages `smsg_list_inventory.wowm:39–46` and AzerothCore
 `WorldSession::SendListInventory`, `ItemHandler.cpp:886–952`, which writes GUID,
 count, then each item as slot, item, display ID, stock, price, max durability,
 buy count, extended cost. Empty/error inventory paths append one zero byte.
-Native receiver has a 150-entry storage guard; treat it as observed client
-handling, not silently as a wire count restriction. Body length is 10 bytes for
-zero count or `9 + 32 * count` for nonzero count; count field is u8.
+The provisional review initially treated the receiver's 150-entry setup as
+storage-only; canonical SPEC-035 review supersedes that conclusion. After reading
+the u8 count, native compares it unsigned with `0x96` at `0x006D999C–0x006D99A1`
+and branches to invalid-count handling for values above 150, before first record
+read at `0x006D9A60`. Thus admitted counts are zero or 1..=150. AzerothCore's
+`MAX_VENDOR_ITEMS 150` comment and writer cap corroborate this. Pinned generated
+wow_messages code does not enforce 150 and accepts excess u8 counts; native
+controls. Body length is 10 bytes for zero count or `9 + 32 * count` for
+nonzero count, maximum 4,809 bytes. See SPEC-035's
+[`ORACLE-035-VENDOR-LIST-MAX-COUNT`](../../specs/KNOWN-ORACLE-BUGS.md#oracle-035-vendor-list-max-count-generated-codec-accepts-counts-native-rejects).
 
 ## Reviewed channel-control messages
 
@@ -966,27 +973,27 @@ This corroborates the declared body field order `vendor Guid<u64>, item u32,
 vendor_slot u32, bag Guid<u64>, bag_slot u8, amount u32`; the leading store
 opcode is not a body field. No identity for the unlabeled caller is claimed.
 
-## SPEC-035 provisional vendor slice
+## SPEC-035 canonical owner review
 
-The native sender/receiver reviews above cover the nine provisional codecs in
-`src/world/messages/vendor/`: `CMSG_LIST_INVENTORY`, `SMSG_LIST_INVENTORY`,
-`CMSG_SELL_ITEM`, `SMSG_SELL_ITEM`, `CMSG_BUY_ITEM`, `CMSG_BUY_ITEM_IN_SLOT`,
-`SMSG_BUY_ITEM`, `CMSG_BUYBACK_ITEM`, and `CMSG_REPAIR_ITEM`. AzerothCore
-operational comparisons use the pinned `ItemPackets.cpp` readers,
-`ItemHandler.cpp` list writer, `PlayerStorage.cpp` sell response, and
-`Player.cpp` buy notification. wow_messages definitions/generated codecs are
-pinned at the dossier revision; source differences are tracked as
-`ORACLE-035-VENDOR-LIST-EMPTY-TAIL` and native-only exclusions for sell's
-optional `param` extension. `CMSG_REPAIR_ITEM` retains Bool<u8> as a validated
-zero/one boolean; native sender sets it with `setne`, and AC reads one octet.
+The native sender/receiver reviews above cover nine vendor codecs initially
+delivered provisionally under SPEC-070:
+`CMSG_LIST_INVENTORY`, `SMSG_LIST_INVENTORY`, `CMSG_SELL_ITEM`,
+`SMSG_SELL_ITEM`, `CMSG_BUY_ITEM`, `CMSG_BUY_ITEM_IN_SLOT`, `SMSG_BUY_ITEM`,
+`CMSG_BUYBACK_ITEM`, and `CMSG_REPAIR_ITEM`. AzerothCore operational
+comparisons use the pinned `ItemPackets.cpp` readers, `ItemHandler.cpp` list
+writer, `PlayerStorage.cpp` sell response, and `Player.cpp` buy notification.
+The owner dossier additionally reviews trainer, bank, transfer, and auction
+rows against native code and matching AzerothCore packet paths. wow_messages
+definitions/generated codecs are pinned at the dossier revision; differences
+are tracked as `ORACLE-035-VENDOR-LIST-EMPTY-TAIL`,
+`ORACLE-035-AUCTION-COUNTED-RECORDS`, and native-only exclusion of sell's
+unread optional `param` extension. `CMSG_REPAIR_ITEM` is a validated Bool<u8>:
+native senders emit 0/1 and AzerothCore reads one octet.
 
 Independent literal IDs, lengths, fields, and test paths are recorded in
-[`tests/fixtures/spec_035/README.md`](../../tests/fixtures/spec_035/README.md)
-and `tests/spec_035.rs`. Tests cover all strict prefixes and trailing bytes for
-representative layouts, both inventory-list branches, u8 count max/max+1,
-infeasible counts, raw result/availability/unknown fields, and arbitrary input.
-These codecs are provisional SPEC-070 delivery only; SPEC-035's trainer, bank,
-auction, remaining vendor, and owner-wide completion matrix remain open.
+[`tests/fixtures/spec_035/README.md`](../../tests/fixtures/spec_035/README.md),
+[`tests/fixtures/spec_035/source-review.md`](../../tests/fixtures/spec_035/source-review.md),
+and `tests/spec_035.rs`. The completed owner implements all 21 directions across 21 slots. `SMSG_TRAINER_BUY_SUCCEEDED` is implemented from matching operational AzerothCore and wow_messages contracts; native receiver is absent, and no native client-consumption claim is made. Tests cover exact bytes, strict prefixes, trailing bytes, both inventory-list branches, count boundaries, raw values, and arbitrary input. SPEC-035 canonical review supersedes the provisional status recorded at SPEC-070 delivery; this historical section is not a substitute for the row dossier.
 
 ## SPEC-036 provisional loot slice
 

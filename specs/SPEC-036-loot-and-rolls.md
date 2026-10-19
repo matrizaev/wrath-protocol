@@ -7,7 +7,7 @@ native-first source review, independent literals and public tests. Other loot,
 roll, and catalog-only rows plus full owner completion matrix remain open; this
 is not a claim of full SPEC-036 or build-12340 compatibility.
 
-Prerequisites: [SPEC-035](SPEC-035-vendors-banks-and-trainers.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-035](implemented/SPEC-035-vendors-banks-and-trainers.md). Numeric implementation order still applies.
 
 ## Goal
 

@@ -10,16 +10,41 @@ use crate::types::Guid;
 #[must_use]
 pub struct SmsgSellItem {
     /// Full vendor GUID.
-    pub vendor_guid: Guid,
+    vendor_guid: Guid,
     /// Full item GUID.
-    pub item_guid: Guid,
+    item_guid: Guid,
     /// Raw result octet.
-    pub result: u8,
+    result: u8,
 }
 
 impl SmsgSellItem {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x01A1;
+
+    /// Creates a sale result while preserving raw result octet.
+    pub const fn new(vendor_guid: Guid, item_guid: Guid, result: u8) -> Self {
+        Self {
+            vendor_guid,
+            item_guid,
+            result,
+        }
+    }
+
+    /// Returns vendor's full GUID.
+    pub const fn vendor_guid(&self) -> Guid {
+        self.vendor_guid
+    }
+
+    /// Returns item's full GUID.
+    pub const fn item_guid(&self) -> Guid {
+        self.item_guid
+    }
+
+    /// Returns raw result octet.
+    #[must_use]
+    pub const fn result(&self) -> u8 {
+        self.result
+    }
 
     /// Decodes one complete 17-byte body.
     ///
@@ -27,11 +52,11 @@ impl SmsgSellItem {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, VendorError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            vendor_guid: Guid::read_full(&mut reader)?,
-            item_guid: Guid::read_full(&mut reader)?,
-            result: reader.read_u8()?,
-        };
+        let value = Self::new(
+            Guid::read_full(&mut reader)?,
+            Guid::read_full(&mut reader)?,
+            reader.read_u8()?,
+        );
         reader.finish()?;
         Ok(value)
     }

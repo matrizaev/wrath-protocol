@@ -10,18 +10,56 @@ use crate::types::Guid;
 #[must_use]
 pub struct SmsgBuyItem {
     /// Full vendor GUID.
-    pub vendor_guid: Guid,
+    vendor_guid: Guid,
     /// Raw vendor slot.
-    pub vendor_slot: u32,
+    vendor_slot: u32,
     /// Raw amount for sale.
-    pub amount_for_sale: u32,
+    amount_for_sale: u32,
     /// Raw amount bought.
-    pub amount_bought: u32,
+    amount_bought: u32,
 }
 
 impl SmsgBuyItem {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x01A4;
+
+    /// Creates successful purchase notification with raw count fields.
+    pub const fn new(
+        vendor_guid: Guid,
+        vendor_slot: u32,
+        amount_for_sale: u32,
+        amount_bought: u32,
+    ) -> Self {
+        Self {
+            vendor_guid,
+            vendor_slot,
+            amount_for_sale,
+            amount_bought,
+        }
+    }
+
+    /// Returns vendor's full GUID.
+    pub const fn vendor_guid(&self) -> Guid {
+        self.vendor_guid
+    }
+
+    /// Returns raw vendor slot.
+    #[must_use]
+    pub const fn vendor_slot(&self) -> u32 {
+        self.vendor_slot
+    }
+
+    /// Returns raw amount for sale.
+    #[must_use]
+    pub const fn amount_for_sale(&self) -> u32 {
+        self.amount_for_sale
+    }
+
+    /// Returns raw amount bought.
+    #[must_use]
+    pub const fn amount_bought(&self) -> u32 {
+        self.amount_bought
+    }
 
     /// Decodes one complete 20-byte body.
     ///
@@ -29,12 +67,12 @@ impl SmsgBuyItem {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, VendorError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            vendor_guid: Guid::read_full(&mut reader)?,
-            vendor_slot: reader.read_u32_le()?,
-            amount_for_sale: reader.read_u32_le()?,
-            amount_bought: reader.read_u32_le()?,
-        };
+        let value = Self::new(
+            Guid::read_full(&mut reader)?,
+            reader.read_u32_le()?,
+            reader.read_u32_le()?,
+            reader.read_u32_le()?,
+        );
         reader.finish()?;
         Ok(value)
     }

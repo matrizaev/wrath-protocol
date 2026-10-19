@@ -56,7 +56,7 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::LayoutCandidate)
             .count(),
-        827
+        824
     );
     assert_eq!(
         catalog
@@ -84,7 +84,7 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CorrectionRequired)
             .count(),
-        70
+        73
     );
     assert_eq!(
         catalog

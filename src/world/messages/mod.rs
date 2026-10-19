@@ -51,5 +51,5 @@ pub mod taxi;
 pub mod transfer;
 /// Reviewed vehicle control and vehicle-record message bodies.
 pub mod vehicle;
-/// Provisional vendor inventory and transaction message bodies owned by SPEC-035.
+/// Vendor, bank, trainer, and auction message bodies owned by SPEC-035.
 pub mod vendor;

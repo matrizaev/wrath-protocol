@@ -1,26 +1,61 @@
-# SPEC-035 vendor-message fixtures
+# SPEC-035 fixtures
 
-Synthetic independent body literals for SPEC-070's provisional SPEC-035 subset.
-Target is unmodified WoW 3.3.5a build 12340. No frame headers or captures.
-Native-first field review is in [`docs/evidence/spec-070-native-review.md`](../../../docs/evidence/spec-070-native-review.md); pinned AzerothCore and wow_messages comparisons are recorded there. Assertions are in [`tests/spec_035.rs`](../../spec_035.rs).
+Twenty-eight independent valid synthetic body literals plus one malformed
+count fixture for completed SPEC-035. Target is unmodified WoW 3.3.5a build
+12340. Bodies contain no frame headers; literals are not captures. Native-first
+findings, exact selected-source comparisons,
+row dispositions, revisions, and layout rationale are in
+[`source-review.md`](source-review.md). Public byte-level tests are in
+[`tests/spec_035.rs`](../../spec_035.rs).
 
-| Fixture ID | File | Bytes | Message/direction | Literal and test intent |
-| --- | --- | ---: | --- | --- |
-| `S035-019E-CS-LIST-INVENTORY-GUID` | `list-inventory-request.hex` | 8 | `CMSG_LIST_INVENTORY`, C→S, `0x019E` | Full GUID little-endian. Native `ShopFromMerchant`; AC `ListInventory::Read`; wow_messages definition match. |
-| `S035-019F-SC-LIST-INVENTORY-EMPTY-ERROR` | `list-inventory-empty-result.hex` | 10 | `SMSG_LIST_INVENTORY`, S→C, `0x019F` | Count zero plus raw error octet; native confirms required result tail omitted by wow_messages layout. |
-| `S035-019F-SC-LIST-INVENTORY-TWO-RAW-ITEMS` | `list-inventory-two-items.hex` | 73 | `SMSG_LIST_INVENTORY`, S→C, `0x019F` | Two unequal 32-byte records; includes `u32::MAX` availability and other high-bit/raw fields. Native, AC, and wow_messages agree on record order; native/AC establish zero-count tail. |
-| `S035-01A0-CS-SELL-ITEM-RAW-COUNT` | `sell-item-request.hex` | 20 | `CMSG_SELL_ITEM`, C→S, `0x01A0` | Full vendor/item GUIDs, raw u32 count. Native sender, AC reader, and wow_messages agree. |
-| `S035-01A1-SC-SELL-ITEM-RAW-RESULT` | `sell-item-response-raw-result.hex` | 17 | `SMSG_SELL_ITEM`, S→C, `0x01A1` | Raw result octet. Native reader consumes 17 bytes; AC optional parameter extension excluded. |
-| `S035-01A2-CS-BUY-ITEM-RAW-FIELDS` | `buy-item-request-raw-fields.hex` | 21 | `CMSG_BUY_ITEM`, C→S, `0x01A2` | Full vendor GUID, item/slot/count words and unknown octet. Native sender, AC reader, wow_messages agree. |
-| `S035-01A3-CS-BUY-ITEM-IN-SLOT` | `buy-item-in-slot.hex` | 29 | `CMSG_BUY_ITEM_IN_SLOT`, C→S, `0x01A3` | Full vendor/bag GUIDs, item/vendor-slot words, bag-slot octet, count. Native sender widths/order corroborate AC and wow_messages. |
-| `S035-01A4-SC-BUY-ITEM-SUCCESS` | `buy-item-success.hex` | 20 | `SMSG_BUY_ITEM`, S→C, `0x01A4` | Full vendor GUID and three raw u32 values. Native reader, AC writer, wow_messages agree. |
-| `S035-0290-CS-BUYBACK-ITEM-RAW-SLOT` | `buyback-item-request.hex` | 12 | `CMSG_BUYBACK_ITEM`, C→S, `0x0290` | Full vendor GUID and raw u32 slot. Native sender, AC reader, wow_messages agree. |
-| `S035-02A8-CS-REPAIR-ITEM-GUILD-BANK` | `repair-item-request.hex` | 17 | `CMSG_REPAIR_ITEM`, C→S, `0x02A8` | Full NPC/item GUIDs and canonical boolean true. Native sender paths establish field order and u8 width; AC reads u8; wow_messages defines Bool<u8> and accepts only 0/1. |
+Fixture IDs follow `.codex/IMPLEMENTATION-CONTRACT.md` §8. Each role-specific ID
+below refers to listed literal; `READ`, `WRITE`, and `LENGTH` identify independent
+read/write/size assertions, while `PREFIX` and `TRAIL` identify boundary tests
+using that literal. `UNKNOWN` and `BOUNDARY` identify applicable preservation and
+count-boundary cases. Several IDs may therefore name test roles sharing one
+independent byte file.
 
-All literals are hand-authored from frozen fields, not emitted by a codec or
-oracle. Read tests compare explicit values; separately constructed write values
-must reproduce each literal. Every strict prefix and one trailing-byte case is
-checked per layout. The counted-list tests cover u8 max 255, max+1 rejection,
-infeasible declared count, both zero/nonzero shapes and preservation of raw
-availability. Arbitrary-input testing complements fixtures; no fuzz assurance
-or capture provenance is claimed.
+| Fixture IDs | File | Bytes | Message / direction | Literal and test intent |
+|---|---|---:|---|---|
+| `S035-019E-CS-LIST-INVENTORY-GUID-READ`<br>`S035-019E-CS-LIST-INVENTORY-GUID-WRITE`<br>`S035-019E-CS-LIST-INVENTORY-GUID-LENGTH`<br>`S035-019E-CS-LIST-INVENTORY-GUID-PREFIX`<br>`S035-019E-CS-LIST-INVENTORY-GUID-TRAIL` | `list-inventory-request.hex` | 8 | `CMSG_LIST_INVENTORY`, C→S, `0x019E` | Full GUID little-endian. |
+| `S035-019F-SC-LIST-INVENTORY-EMPTY-ERROR-READ`<br>`S035-019F-SC-LIST-INVENTORY-EMPTY-ERROR-WRITE`<br>`S035-019F-SC-LIST-INVENTORY-EMPTY-ERROR-LENGTH`<br>`S035-019F-SC-LIST-INVENTORY-EMPTY-ERROR-PREFIX`<br>`S035-019F-SC-LIST-INVENTORY-EMPTY-ERROR-TRAIL`<br>`S035-019F-SC-LIST-INVENTORY-EMPTY-ERROR-BOUNDARY` | `list-inventory-empty-result.hex` | 10 | `SMSG_LIST_INVENTORY`, S→C, `0x019F` | Zero count plus required raw result octet; native/AC correction to wow_messages. |
+| `S035-019F-SC-LIST-INVENTORY-TWO-RAW-ITEMS-READ`<br>`S035-019F-SC-LIST-INVENTORY-TWO-RAW-ITEMS-WRITE`<br>`S035-019F-SC-LIST-INVENTORY-TWO-RAW-ITEMS-LENGTH`<br>`S035-019F-SC-LIST-INVENTORY-TWO-RAW-ITEMS-PREFIX`<br>`S035-019F-SC-LIST-INVENTORY-TWO-RAW-ITEMS-TRAIL` | `list-inventory-two-items.hex` | 73 | `SMSG_LIST_INVENTORY`, S→C, `0x019F` | Two unequal 32-byte records, max availability and raw fields. |
+| `S035-019F-SC-LIST-INVENTORY-MAX-COUNT-150-READ`<br>`S035-019F-SC-LIST-INVENTORY-MAX-COUNT-150-WRITE`<br>`S035-019F-SC-LIST-INVENTORY-MAX-COUNT-150-LENGTH`<br>`S035-019F-SC-LIST-INVENTORY-MAX-COUNT-150-PREFIX`<br>`S035-019F-SC-LIST-INVENTORY-MAX-COUNT-150-TRAIL` | `list-inventory-150-items.hex` | 4,809 | `SMSG_LIST_INVENTORY`, S→C, `0x019F` | Native maximum count 150; 150 fixed 32-byte records, including final slot 150. |
+| `S035-019F-SC-LIST-INVENTORY-MAX-COUNT-PLUS-ONE-151-READ` | `list-inventory-151-count.hex` | 9 | `SMSG_LIST_INVENTORY`, S→C, `0x019F` | Count 151 rejected before any record read; native maximum-plus-one regression. |
+| `S035-01A0-CS-SELL-ITEM-RAW-COUNT-READ`<br>`S035-01A0-CS-SELL-ITEM-RAW-COUNT-WRITE`<br>`S035-01A0-CS-SELL-ITEM-RAW-COUNT-LENGTH`<br>`S035-01A0-CS-SELL-ITEM-RAW-COUNT-PREFIX`<br>`S035-01A0-CS-SELL-ITEM-RAW-COUNT-TRAIL` | `sell-item-request.hex` | 20 | `CMSG_SELL_ITEM`, C→S, `0x01A0` | Full vendor/item GUIDs and raw u32 quantity. |
+| `S035-01A1-SC-SELL-ITEM-RAW-RESULT-READ`<br>`S035-01A1-SC-SELL-ITEM-RAW-RESULT-WRITE`<br>`S035-01A1-SC-SELL-ITEM-RAW-RESULT-LENGTH`<br>`S035-01A1-SC-SELL-ITEM-RAW-RESULT-PREFIX`<br>`S035-01A1-SC-SELL-ITEM-RAW-RESULT-TRAIL`<br>`S035-01A1-SC-SELL-ITEM-RAW-RESULT-UNKNOWN` | `sell-item-response-raw-result.hex` | 17 | `SMSG_SELL_ITEM`, S→C, `0x01A1` | Full GUIDs and raw result; no unread emulator extension. |
+| `S035-01A2-CS-BUY-ITEM-RAW-FIELDS-READ`<br>`S035-01A2-CS-BUY-ITEM-RAW-FIELDS-WRITE`<br>`S035-01A2-CS-BUY-ITEM-RAW-FIELDS-LENGTH`<br>`S035-01A2-CS-BUY-ITEM-RAW-FIELDS-PREFIX`<br>`S035-01A2-CS-BUY-ITEM-RAW-FIELDS-TRAIL`<br>`S035-01A2-CS-BUY-ITEM-RAW-FIELDS-UNKNOWN` | `buy-item-request-raw-fields.hex` | 21 | `CMSG_BUY_ITEM`, C→S, `0x01A2` | Full GUID, raw words and final octet. |
+| `S035-01A3-CS-BUY-ITEM-IN-SLOT-READ`<br>`S035-01A3-CS-BUY-ITEM-IN-SLOT-WRITE`<br>`S035-01A3-CS-BUY-ITEM-IN-SLOT-LENGTH`<br>`S035-01A3-CS-BUY-ITEM-IN-SLOT-PREFIX`<br>`S035-01A3-CS-BUY-ITEM-IN-SLOT-TRAIL` | `buy-item-in-slot.hex` | 29 | `CMSG_BUY_ITEM_IN_SLOT`, C→S, `0x01A3` | Full vendor/bag GUIDs, u32 words and u8 slot. |
+| `S035-01A4-SC-BUY-ITEM-SUCCESS-READ`<br>`S035-01A4-SC-BUY-ITEM-SUCCESS-WRITE`<br>`S035-01A4-SC-BUY-ITEM-SUCCESS-LENGTH`<br>`S035-01A4-SC-BUY-ITEM-SUCCESS-PREFIX`<br>`S035-01A4-SC-BUY-ITEM-SUCCESS-TRAIL` | `buy-item-success.hex` | 20 | `SMSG_BUY_ITEM`, S→C, `0x01A4` | Full vendor GUID and three raw u32 words. |
+| `S035-01B0-CS-TRAINER-LIST-GUID-READ`<br>`S035-01B0-CS-TRAINER-LIST-GUID-WRITE`<br>`S035-01B0-CS-TRAINER-LIST-GUID-LENGTH`<br>`S035-01B0-CS-TRAINER-LIST-GUID-PREFIX`<br>`S035-01B0-CS-TRAINER-LIST-GUID-TRAIL` | `trainer-list-request.hex` | 8 | `CMSG_TRAINER_LIST`, C→S, `0x01B0` | Full trainer GUID. |
+| `S035-01B1-SC-TRAINER-LIST-EMPTY-READ`<br>`S035-01B1-SC-TRAINER-LIST-EMPTY-WRITE`<br>`S035-01B1-SC-TRAINER-LIST-EMPTY-LENGTH`<br>`S035-01B1-SC-TRAINER-LIST-EMPTY-PREFIX`<br>`S035-01B1-SC-TRAINER-LIST-EMPTY-TRAIL`<br>`S035-01B1-SC-TRAINER-LIST-EMPTY-BOUNDARY` | `trainer-list-empty.hex` | 19 | `SMSG_TRAINER_LIST`, S→C, `0x01B1` | Zero spell count and short NUL-terminated greeting. |
+| `S035-01B1-SC-TRAINER-LIST-TWO-SPELLS-READ`<br>`S035-01B1-SC-TRAINER-LIST-TWO-SPELLS-WRITE`<br>`S035-01B1-SC-TRAINER-LIST-TWO-SPELLS-LENGTH`<br>`S035-01B1-SC-TRAINER-LIST-TWO-SPELLS-PREFIX`<br>`S035-01B1-SC-TRAINER-LIST-TWO-SPELLS-TRAIL` | `trainer-list-two-spells.hex` | 101 | `SMSG_TRAINER_LIST`, S→C, `0x01B1` | Two independent 38-byte rows, high/raw field values and greeting. |
+| `S035-01B2-CS-TRAINER-BUY-SPELL-READ`<br>`S035-01B2-CS-TRAINER-BUY-SPELL-WRITE`<br>`S035-01B2-CS-TRAINER-BUY-SPELL-LENGTH`<br>`S035-01B2-CS-TRAINER-BUY-SPELL-PREFIX`<br>`S035-01B2-CS-TRAINER-BUY-SPELL-TRAIL` | `trainer-buy-spell-request.hex` | 12 | `CMSG_TRAINER_BUY_SPELL`, C→S, `0x01B2` | Full trainer GUID and raw spell ID. |
+| `S035-01B3-SC-TRAINER-BUY-SUCCEEDED-READ`<br>`S035-01B3-SC-TRAINER-BUY-SUCCEEDED-WRITE`<br>`S035-01B3-SC-TRAINER-BUY-SUCCEEDED-LENGTH`<br>`S035-01B3-SC-TRAINER-BUY-SUCCEEDED-PREFIX`<br>`S035-01B3-SC-TRAINER-BUY-SUCCEEDED-TRAIL` | `trainer-buy-succeeded.hex` | 12 | `SMSG_TRAINER_BUY_SUCCEEDED`, S→C, `0x01B3` | Source-admitted GUID + spell ID body; native receiver path absent. |
+| `S035-01B4-SC-TRAINER-BUY-FAILED-READ`<br>`S035-01B4-SC-TRAINER-BUY-FAILED-WRITE`<br>`S035-01B4-SC-TRAINER-BUY-FAILED-LENGTH`<br>`S035-01B4-SC-TRAINER-BUY-FAILED-PREFIX`<br>`S035-01B4-SC-TRAINER-BUY-FAILED-TRAIL`<br>`S035-01B4-SC-TRAINER-BUY-FAILED-UNKNOWN` | `trainer-buy-failed.hex` | 16 | `SMSG_TRAINER_BUY_FAILED`, S→C, `0x01B4` | Full GUID and raw reason outside known enum values. |
+| `S035-01B7-CS-BANKER-ACTIVATE-READ`<br>`S035-01B7-CS-BANKER-ACTIVATE-WRITE`<br>`S035-01B7-CS-BANKER-ACTIVATE-LENGTH`<br>`S035-01B7-CS-BANKER-ACTIVATE-PREFIX`<br>`S035-01B7-CS-BANKER-ACTIVATE-TRAIL` | `banker-activate.hex` | 8 | `CMSG_BANKER_ACTIVATE`, C→S, `0x01B7` | Full banker GUID. |
+| `S035-01B8-SC-SHOW-BANK-READ`<br>`S035-01B8-SC-SHOW-BANK-WRITE`<br>`S035-01B8-SC-SHOW-BANK-LENGTH`<br>`S035-01B8-SC-SHOW-BANK-PREFIX`<br>`S035-01B8-SC-SHOW-BANK-TRAIL` | `show-bank.hex` | 8 | `SMSG_SHOW_BANK`, S→C, `0x01B8` | Full banker GUID. |
+| `S035-01B9-CS-BUY-BANK-SLOT-READ`<br>`S035-01B9-CS-BUY-BANK-SLOT-WRITE`<br>`S035-01B9-CS-BUY-BANK-SLOT-LENGTH`<br>`S035-01B9-CS-BUY-BANK-SLOT-PREFIX`<br>`S035-01B9-CS-BUY-BANK-SLOT-TRAIL` | `buy-bank-slot.hex` | 8 | `CMSG_BUY_BANK_SLOT`, C→S, `0x01B9` | Full banker GUID. |
+| `S035-01BA-SC-BUY-BANK-SLOT-RESULT-SUCCESS-READ`<br>`S035-01BA-SC-BUY-BANK-SLOT-RESULT-SUCCESS-WRITE`<br>`S035-01BA-SC-BUY-BANK-SLOT-RESULT-SUCCESS-LENGTH`<br>`S035-01BA-SC-BUY-BANK-SLOT-RESULT-SUCCESS-PREFIX`<br>`S035-01BA-SC-BUY-BANK-SLOT-RESULT-SUCCESS-TRAIL` | `buy-bank-slot-result-success.hex` | 4 | `SMSG_BUY_BANK_SLOT_RESULT`, S→C, `0x01BA` | Known success raw u32 value. |
+| `S035-01BA-SC-BUY-BANK-SLOT-RESULT-UNKNOWN-READ`<br>`S035-01BA-SC-BUY-BANK-SLOT-RESULT-UNKNOWN-WRITE`<br>`S035-01BA-SC-BUY-BANK-SLOT-RESULT-UNKNOWN-LENGTH`<br>`S035-01BA-SC-BUY-BANK-SLOT-RESULT-UNKNOWN-PREFIX`<br>`S035-01BA-SC-BUY-BANK-SLOT-RESULT-UNKNOWN-TRAIL` | `buy-bank-slot-result-unknown.hex` | 4 | `SMSG_BUY_BANK_SLOT_RESULT`, S→C, `0x01BA` | Unknown high-bit result preserved. |
+| `S035-0256-CS-AUCTION-SELL-ONE-ITEM-READ`<br>`S035-0256-CS-AUCTION-SELL-ONE-ITEM-WRITE`<br>`S035-0256-CS-AUCTION-SELL-ONE-ITEM-LENGTH`<br>`S035-0256-CS-AUCTION-SELL-ONE-ITEM-PREFIX`<br>`S035-0256-CS-AUCTION-SELL-ONE-ITEM-TRAIL` | `auction-sell-one-item.hex` | 36 | `CMSG_AUCTION_SELL_ITEM`, C→S, `0x0256` | Native single-item shape; count and item quantity are explicit. |
+| `S035-0256-CS-AUCTION-SELL-TWO-ITEMS-READ`<br>`S035-0256-CS-AUCTION-SELL-TWO-ITEMS-WRITE`<br>`S035-0256-CS-AUCTION-SELL-TWO-ITEMS-LENGTH`<br>`S035-0256-CS-AUCTION-SELL-TWO-ITEMS-PREFIX`<br>`S035-0256-CS-AUCTION-SELL-TWO-ITEMS-TRAIL` | `auction-sell-two-items.hex` | 48 | `CMSG_AUCTION_SELL_ITEM`, C→S, `0x0256` | Counted two-record grammar; independent repeated GUID/quantity values. |
+| `S035-0256-CS-AUCTION-SELL-ZERO-ITEMS-READ`<br>`S035-0256-CS-AUCTION-SELL-ZERO-ITEMS-WRITE`<br>`S035-0256-CS-AUCTION-SELL-ZERO-ITEMS-LENGTH`<br>`S035-0256-CS-AUCTION-SELL-ZERO-ITEMS-PREFIX`<br>`S035-0256-CS-AUCTION-SELL-ZERO-ITEMS-TRAIL`<br>`S035-0256-CS-AUCTION-SELL-ZERO-ITEMS-BOUNDARY` | `auction-sell-zero-items.hex` | 24 | `CMSG_AUCTION_SELL_ITEM`, C→S, `0x0256` | Hand-authored zero-count boundary; auctioneer GUID and three raw suffix words. |
+| `S035-0282-CS-AUTOSTORE-BANK-ITEM-READ`<br>`S035-0282-CS-AUTOSTORE-BANK-ITEM-WRITE`<br>`S035-0282-CS-AUTOSTORE-BANK-ITEM-LENGTH`<br>`S035-0282-CS-AUTOSTORE-BANK-ITEM-PREFIX`<br>`S035-0282-CS-AUTOSTORE-BANK-ITEM-TRAIL` | `autostore-bank-item.hex` | 2 | `CMSG_AUTOSTORE_BANK_ITEM`, C→S, `0x0282` | Distinct opcode's two raw octets. |
+| `S035-0283-CS-AUTOBANK-ITEM-READ`<br>`S035-0283-CS-AUTOBANK-ITEM-WRITE`<br>`S035-0283-CS-AUTOBANK-ITEM-LENGTH`<br>`S035-0283-CS-AUTOBANK-ITEM-PREFIX`<br>`S035-0283-CS-AUTOBANK-ITEM-TRAIL` | `autobank-item.hex` | 2 | `CMSG_AUTOBANK_ITEM`, C→S, `0x0283` | Distinct opcode's two raw octets. |
+| `S035-0290-CS-BUYBACK-ITEM-RAW-SLOT-READ`<br>`S035-0290-CS-BUYBACK-ITEM-RAW-SLOT-WRITE`<br>`S035-0290-CS-BUYBACK-ITEM-RAW-SLOT-LENGTH`<br>`S035-0290-CS-BUYBACK-ITEM-RAW-SLOT-PREFIX`<br>`S035-0290-CS-BUYBACK-ITEM-RAW-SLOT-TRAIL` | `buyback-item-request.hex` | 12 | `CMSG_BUYBACK_ITEM`, C→S, `0x0290` | Full vendor GUID and raw u32 slot. |
+| `S035-02A8-CS-REPAIR-ITEM-GUILD-BANK-READ`<br>`S035-02A8-CS-REPAIR-ITEM-GUILD-BANK-WRITE`<br>`S035-02A8-CS-REPAIR-ITEM-GUILD-BANK-LENGTH`<br>`S035-02A8-CS-REPAIR-ITEM-GUILD-BANK-PREFIX`<br>`S035-02A8-CS-REPAIR-ITEM-GUILD-BANK-TRAIL` | `repair-item-request.hex` | 17 | `CMSG_REPAIR_ITEM`, C→S, `0x02A8` | Full GUIDs and canonical true octet emitted by native sender. |
+| `S035-02A8-CS-REPAIR-ITEM-RAW-FLAG-READ`<br>`S035-02A8-CS-REPAIR-ITEM-RAW-FLAG-WRITE`<br>`S035-02A8-CS-REPAIR-ITEM-RAW-FLAG-LENGTH`<br>`S035-02A8-CS-REPAIR-ITEM-RAW-FLAG-PREFIX`<br>`S035-02A8-CS-REPAIR-ITEM-RAW-FLAG-TRAIL`<br>`S035-02A8-CS-REPAIR-ITEM-RAW-FLAG-UNKNOWN` | `repair-item-request-raw-flag.hex` | 17 | `CMSG_REPAIR_ITEM`, C→S, `0x02A8` | Raw `0xFE` flag preserved; AzerothCore reader does not validate bool range. |
+
+Tests compare decoded values with independently specified values and construct
+separate expected values for exact writes. All fixed-body strict prefixes and
+trailing-byte cases are checked. Counted trainer and auction bodies check
+malformed/infeasible counts before allocation; structured and arbitrary input
+properties complement literals, including all 256 repair-flag octets. Inventory
+covers zero/nonzero shapes, native maximum count 150 and maximum-plus-one 151
+rejection on construction and decode, unrepresentable count 256, raw availability,
+and infeasible counts. Auction zero-count is checked against its independent
+24-byte literal, with every strict prefix and trailing-byte
+rejection. B3 has a body fixture based on the matching pinned AzerothCore writer
+and wow_messages codec; no native client receiver or consumption behavior is
+claimed. No fuzz assurance or capture provenance is claimed.

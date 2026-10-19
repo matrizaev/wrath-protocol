@@ -9,17 +9,39 @@ use crate::types::Guid;
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgRepairItem {
-    /// Full repair NPC GUID.
-    pub npc_guid: Guid,
-    /// Full item GUID; zero is preserved for repair-all requests.
-    pub item_guid: Guid,
-    /// Whether repair cost comes from guild-bank funds.
-    pub from_guild_bank: bool,
+    npc_guid: Guid,
+    item_guid: Guid,
+    from_guild_bank: u8,
 }
 
 impl CmsgRepairItem {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x02A8;
+    pub const OPCODE: u32 = 0x02A8;
+
+    /// Creates request while preserving raw guild-bank octet and both full GUIDs.
+    pub const fn new(npc_guid: Guid, item_guid: Guid, from_guild_bank: u8) -> Self {
+        Self {
+            npc_guid,
+            item_guid,
+            from_guild_bank,
+        }
+    }
+
+    /// Returns repair NPC's full GUID.
+    pub const fn npc_guid(&self) -> Guid {
+        self.npc_guid
+    }
+
+    /// Returns item GUID; zero represents repair-all requests.
+    pub const fn item_guid(&self) -> Guid {
+        self.item_guid
+    }
+
+    /// Returns raw guild-bank funding octet.
+    #[must_use]
+    pub const fn from_guild_bank(&self) -> u8 {
+        self.from_guild_bank
+    }
 
     /// Decodes one complete 17-byte body.
     ///
@@ -29,22 +51,7 @@ impl CmsgRepairItem {
         let mut reader = Reader::new(input);
         let npc_guid = Guid::read_full(&mut reader)?;
         let item_guid = Guid::read_full(&mut reader)?;
-        let raw_from_guild_bank = reader.read_u8()?;
-        let from_guild_bank = match raw_from_guild_bank {
-            0 => false,
-            1 => true,
-            value => {
-                return Err(VendorError::InvalidBoolean {
-                    field: "from_guild_bank",
-                    value,
-                });
-            }
-        };
-        let value = Self {
-            npc_guid,
-            item_guid,
-            from_guild_bank,
-        };
+        let value = Self::new(npc_guid, item_guid, reader.read_u8()?);
         reader.finish()?;
         Ok(value)
     }
@@ -66,7 +73,7 @@ impl CmsgRepairItem {
         let mut writer = Writer::with_capacity(17)?;
         writer.write_u64_le(self.npc_guid.value())?;
         writer.write_u64_le(self.item_guid.value())?;
-        writer.write_u8(u8::from(self.from_guild_bank))?;
+        writer.write_u8(self.from_guild_bank)?;
         Ok(writer.finish())
     }
 }

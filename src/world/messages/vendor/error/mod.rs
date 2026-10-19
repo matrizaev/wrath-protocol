@@ -27,34 +27,31 @@ pub enum VendorError {
         #[source]
         source: TryReserveError,
     },
-    /// The encoded item-list count exceeds its native u8 field.
-    #[error("vendor item count {count} exceeds u8 maximum {maximum}")]
+    /// The vendor item-list count exceeds native maximum 150.
+    #[error("vendor item count {count} exceeds native maximum {maximum}")]
     CountTooLarge {
         /// Requested item count.
         count: usize,
-        /// Maximum representable item count.
+        /// Maximum native item count.
         maximum: u8,
     },
-    /// Empty inventory requires an error octet; nonempty inventory forbids it.
-    #[error("vendor empty-result octet presence {present} is invalid for {item_count} items")]
-    EmptyResultPresence {
-        /// Number of item records.
-        item_count: usize,
-        /// Whether empty-result octet is present.
-        present: bool,
-    },
-    /// A one-byte boolean contains a value other than zero or one.
-    #[error("vendor field {field} has invalid boolean octet {value:#04x}")]
-    InvalidBoolean {
-        /// Boolean field name.
-        field: &'static str,
-        /// Raw octet from the body.
-        value: u8,
-    },
+    /// The item-record branch of the vendor list must contain at least one record.
+    #[error("vendor item-record branch must contain at least one item")]
+    EmptyItemRecords,
     /// Encoded list length arithmetic overflowed.
     #[error("vendor body length overflow for {field}")]
     LengthOverflow {
         /// Length component being calculated.
         field: &'static str,
+    },
+    /// A counted variable-length message exceeds its native u32 count field.
+    #[error("vendor {field} count {count} exceeds u32 maximum {maximum}")]
+    CountTooLargeU32 {
+        /// Counted message component.
+        field: &'static str,
+        /// Requested count.
+        count: usize,
+        /// Maximum representable count.
+        maximum: u32,
     },
 }
