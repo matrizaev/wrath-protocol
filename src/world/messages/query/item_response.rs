@@ -667,3 +667,129 @@ impl SmsgItemQuerySingleResponse {
         Ok(writer.finish())
     }
 }
+
+/// One server-to-client item-cache batch (`0x0059`).
+///
+/// Body starts with a u8 record count. Each record has a u32 item key; bit 31
+/// marks a missing item and suppresses its template. Unmarked keys are followed
+/// by a full Wrath item template, using same layout as `0x0058` present result.
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+#[must_use]
+pub struct SmsgItemQueryMultipleResponse {
+    entries: Vec<SmsgItemQuerySingleResponse>,
+}
+
+impl SmsgItemQueryMultipleResponse {
+    /// Server-to-client opcode.
+    pub const OPCODE: u16 = 0x0059;
+
+    /// Constructs a batch with at most 255 entries.
+    ///
+    /// # Errors
+    /// Returns `TooManyMultipleItems` when entry count exceeds u8 capacity.
+    pub fn new(entries: Vec<SmsgItemQuerySingleResponse>) -> Result<Self, QueryError> {
+        if u8::try_from(entries.len()).is_err() {
+            return Err(QueryError::TooManyMultipleItems {
+                count: entries.len(),
+            });
+        }
+        Ok(Self { entries })
+    }
+
+    /// Borrows entries in wire order.
+    #[must_use]
+    pub fn entries(&self) -> &[SmsgItemQuerySingleResponse] {
+        &self.entries
+    }
+
+    /// Decodes a complete count-prefixed batch; trailing bytes are rejected.
+    ///
+    /// Count feasibility checks all keys and each found template's minimum
+    /// size before reserving or decoding records. Found templates then validate
+    /// their NUL-terminated strings and signed stat-count region.
+    ///
+    /// # Errors
+    /// Returns typed truncation, trailing-byte, arithmetic, allocation, string,
+    /// or nested item-template errors.
+    pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
+        const ITEM_TEMPLATE_MIN_BODY_LEN: usize = 417;
+
+        let mut reader = Reader::new(input);
+        let count = reader.read_u8()?;
+        let key_bytes_len = usize::from(count)
+            .checked_mul(4)
+            .ok_or(QueryError::LengthOverflow)?;
+        let key_bytes = reader.peek(key_bytes_len)?;
+        let mut keys = Reader::new(key_bytes);
+        let mut minimum_body_len = key_bytes_len;
+        for _ in 0..count {
+            let key = keys.read_u32_le()?;
+            if key & 0x8000_0000 == 0 {
+                minimum_body_len = minimum_body_len
+                    .checked_add(ITEM_TEMPLATE_MIN_BODY_LEN)
+                    .ok_or(QueryError::LengthOverflow)?;
+            }
+        }
+        reader.require_remaining(minimum_body_len)?;
+
+        let mut entries = Vec::new();
+        entries
+            .try_reserve_exact(usize::from(count))
+            .map_err(|source| QueryError::Allocation { source })?;
+        for _ in 0..count {
+            let key = reader.read_u32_le()?;
+            let template = if key & 0x8000_0000 == 0 {
+                Some(ItemTemplate::read(&mut reader)?)
+            } else {
+                None
+            };
+            entries.push(SmsgItemQuerySingleResponse {
+                entry: key & 0x7fff_ffff,
+                template,
+            });
+        }
+        reader.finish()?;
+        Ok(Self { entries })
+    }
+
+    /// Returns checked complete batch size.
+    ///
+    /// # Errors
+    /// Returns arithmetic overflow.
+    pub fn encoded_body_len(&self) -> Result<usize, QueryError> {
+        let mut length = 1_usize;
+        for entry in &self.entries {
+            length = length
+                .checked_add(entry.encoded_body_len()?)
+                .ok_or(QueryError::LengthOverflow)?;
+        }
+        Ok(length)
+    }
+
+    /// Encodes count and records in wire order into privately reserved output.
+    ///
+    /// # Errors
+    /// Returns checked size or write failures.
+    pub fn encode_body(&self) -> Result<Vec<u8>, QueryError> {
+        let count =
+            u8::try_from(self.entries.len()).map_err(|_| QueryError::TooManyMultipleItems {
+                count: self.entries.len(),
+            })?;
+        let mut writer = Writer::with_capacity(self.encoded_body_len()?)?;
+        writer.write_u8(count)?;
+        for entry in &self.entries {
+            writer.write_u32_le(
+                entry.entry
+                    | if entry.template.is_none() {
+                        0x8000_0000
+                    } else {
+                        0
+                    },
+            )?;
+            if let Some(template) = &entry.template {
+                template.write(&mut writer)?;
+            }
+        }
+        Ok(writer.finish())
+    }
+}

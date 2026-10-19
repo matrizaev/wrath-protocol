@@ -37,7 +37,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x01D0, "SMSG_LOG_XPGAIN", S2C, LAYOUT),
     OpcodeInfo::native(0x01D1, "SMSG_AURACASTLOG", S2C, CATALOG_ONLY),
     OpcodeInfo::native(0x01D2, "CMSG_RECLAIM_CORPSE", C2S, LAYOUT),
-    OpcodeInfo::native(0x01D3, "CMSG_WRAP_ITEM", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x01D3, "CMSG_WRAP_ITEM", C2S, LAYOUT),
     OpcodeInfo::native(0x01D4, "SMSG_LEVELUP_INFO", S2C, LAYOUT),
     OpcodeInfo::native(
         0x01D5,
@@ -71,8 +71,8 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x01E7, "SMSG_INVALID_PROMOTION_CODE", S2C, CATALOG_ONLY),
     OpcodeInfo::native(0x01E8, "MSG_GM_BIND_OTHER", UNRESOLVED, CATALOG_ONLY),
     OpcodeInfo::native(0x01E9, "MSG_GM_SUMMON", UNRESOLVED, CATALOG_ONLY),
-    OpcodeInfo::native(0x01EA, "SMSG_ITEM_TIME_UPDATE", S2C, LAYOUT),
-    OpcodeInfo::native(0x01EB, "SMSG_ITEM_ENCHANT_TIME_UPDATE", S2C, LAYOUT),
+    OpcodeInfo::implemented(0x01EA, "SMSG_ITEM_TIME_UPDATE", S2C, LAYOUT),
+    OpcodeInfo::implemented(0x01EB, "SMSG_ITEM_ENCHANT_TIME_UPDATE", S2C, LAYOUT),
     OpcodeInfo::implemented(0x01EC, "SMSG_AUTH_CHALLENGE", S2C, LAYOUT),
     OpcodeInfo::implemented(0x01ED, "CMSG_AUTH_SESSION", C2S, LAYOUT),
     OpcodeInfo::implemented(0x01EE, "SMSG_AUTH_RESPONSE", S2C, LAYOUT),
@@ -227,7 +227,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x0265, "SMSG_AUCTION_BIDDER_LIST_RESULT", S2C, LAYOUT),
     OpcodeInfo::native(0x0266, "SMSG_SET_FLAT_SPELL_MODIFIER", S2C, LAYOUT),
     OpcodeInfo::native(0x0267, "SMSG_SET_PCT_SPELL_MODIFIER", S2C, LAYOUT),
-    OpcodeInfo::native(0x0268, "CMSG_SET_AMMO", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x0268, "CMSG_SET_AMMO", C2S, LAYOUT),
     OpcodeInfo::native(0x0269, "SMSG_CORPSE_RECLAIM_DELAY", S2C, LAYOUT),
     OpcodeInfo::implemented(0x026A, "CMSG_SET_ACTIVE_MOVER", C2S, LAYOUT),
     OpcodeInfo::native(0x026B, "CMSG_PET_CANCEL_AURA", C2S, LAYOUT),
@@ -329,14 +329,14 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x02B6, "SMSG_SCRIPT_MESSAGE", S2C, CATALOG_ONLY),
     OpcodeInfo::implemented(0x02B7, "SMSG_DUEL_COUNTDOWN", S2C, LAYOUT),
     OpcodeInfo::implemented(0x02B8, "SMSG_AREA_TRIGGER_MESSAGE", S2C, LAYOUT),
-    OpcodeInfo::native_with_aliases(
+    OpcodeInfo::implemented_with_aliases(
         0x02B9,
         "CMSG_SHOWING_HELM",
         &["CMSG_TOGGLE_HELM"],
         C2S,
         LAYOUT,
     ),
-    OpcodeInfo::native_with_aliases(
+    OpcodeInfo::implemented_with_aliases(
         0x02BA,
         "CMSG_SHOWING_CLOAK",
         &["CMSG_TOGGLE_CLOAK"],
@@ -568,7 +568,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x0344, "SMSG_MOVE_UNSET_CAN_FLY", S2C, LAYOUT),
     OpcodeInfo::implemented(0x0345, "CMSG_MOVE_SET_CAN_FLY_ACK", C2S, CORRECTION),
     OpcodeInfo::implemented(0x0346, "CMSG_MOVE_SET_FLY", C2S, CORRECTION),
-    OpcodeInfo::native(0x0347, "CMSG_SOCKET_GEMS", C2S, LAYOUT),
+    OpcodeInfo::implemented(0x0347, "CMSG_SOCKET_GEMS", C2S, LAYOUT),
     OpcodeInfo::native(0x0348, "CMSG_ARENA_TEAM_CREATE", C2S, CATALOG_ONLY),
     OpcodeInfo::native(0x0349, "SMSG_ARENA_TEAM_COMMAND_RESULT", S2C, LAYOUT),
     OpcodeInfo::implemented(

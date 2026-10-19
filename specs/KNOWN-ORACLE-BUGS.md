@@ -1504,7 +1504,7 @@ and preview fixtures in the [SPEC-033 dossier](../tests/fixtures/spec_033/README
 
 ## ORACLE-034-INVENTORY-CHANGE-FAILURE: omitted conditional fields
 
-Owner: [SPEC-034](SPEC-034-inventory-and-equipment.md). Pinned wow_messages
+Owner: [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md). Pinned wow_messages
 `world/item/smsg_inventory_change_failure.wowm:17–31` declares common nonzero
 item GUIDs and bag subclass, plus a u32 only for `CANT_EQUIP_LEVEL_I` (1).
 Build-12340 `OnPlayerEvent` case `0x006E30AE` and AzerothCore
@@ -1515,12 +1515,30 @@ conditional payloads: `PURCHASE_LEVEL_TOO_LOW` (87) also adds required-level u32
 `_EQUIPPED_EXCEEDED` (89) each add u32 category. All other nonzero results in
 reviewed native switch add no fields. Preserve this exact selector-dependent
 layout; do not collapse result values into closed enum discriminants. Native
-instruction review and comparison are recorded in
-[SPEC-070 evidence](../docs/evidence/spec-070-native-review.md). The provisional
-`SmsgInventoryChangeFailure` implements these branches in
+instruction review and both-source comparison are recorded in the
+[SPEC-034 evidence dossier](../docs/evidence/spec-034-native-review.md). The
+`SmsgInventoryChangeFailure` codec implements these branches in
 `src/world/messages/inventory/inventory_failure.rs`; eight independent literals
 and public tests are indexed in `tests/fixtures/spec_034/README.md` and
-`tests/spec_034.rs`. Full SPEC-034 remains incomplete.
+`tests/spec_034.rs`.
+
+## ORACLE-034-READ-ITEM-FAILED: native selector read aliases pointer argument
+
+Owner: [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md), opcode `0x00AF`.
+The native registration routes to `OnReadItemResult`; after reading one full
+GUID, its failure branch calls the u8 reader with output at `[ebp+0x0f]`, the
+high byte of the datastore-pointer argument at `[ebp+0x0c]`. The helper writes
+that output only when another input byte exists, but caller branches on it even
+when read fails; selector 1 then attempts a u32 read. This is an unreliable
+native absent-tail path, not evidence for a valid extra field or an EOF policy.
+Pinned wow_messages body and shared Rust codec contain only the GUID, with a
+comment noting a vmangos-specific extra-u8 variant; pinned AzerothCore
+`ItemHandler.cpp::HandleReadItem` initializes and writes only the 8-byte GUID.
+The canonical codec therefore accepts exactly the full GUID and does not claim
+that native client rejects or accepts trailing bytes. Independent fixture
+`S034-00AF-SC-READ-ITEM-FAILED-FULL-GUID` covers the chosen contract. Instruction
+trace, helper behavior, source revisions and limitations are in the
+[SPEC-034 native dossier](../docs/evidence/spec-034-native-review.md).
 
 ## ORACLE-035-VENDOR-LIST-EMPTY-TAIL: missing zero-count result octet
 
@@ -1546,24 +1564,150 @@ not captures; full SPEC-035 remains incomplete.
 
 ## ORACLE-034-USE-ITEM: Wrath prefix and trajectory order
 
-Owner: [SPEC-034](SPEC-034-inventory-and-equipment.md). Opcode 00AB C→S.
+Owner: [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md). Opcode 00AB C→S.
 Reference `c649e09477`, `world/item/cmsg_use_item.wowm:36–63` and matching Wrath
 `cmsg_use_item.rs` read/write/size, retains a separate spell-index octet and
 places trajectory before targets. Attached item-use source fixture is 1.12,
 not proof of the Wrath declaration.
 
-AC `SpellHandler.cpp`, `WorldSession::HandleUseItemOpcode:58–195` reads bag:u8,
-slot:u8, cast_count:u8, spell:u32, full item GUID, glyph:u32, flags:u8;
-then `targets.Read`, then `HandleClientCastFlags`. The latter selects by bit 02,
-not exclusive enum equality, and reads elevation/speed/presence before optional
-u32 opcode, packed mover GUID and movement. `SpellCastTargets::Read` in
-`Spell.cpp:126–177` consumes only u32 for zero mask. Supplemental parser's
-post-9183 `HandleUseItem2` corroborates prefix and target/trajectory order.
+Native build-12340 `SendCast` (`0x0080AC90..0x0080B5C5`) directly constructs
+outgoing opcode `0x00AB`; its body writes three u8s, spell u32, full GUID, glyph
+u32, raw flags, `SpellPutCastTargets`, then bit-02-selected trajectory and
+movement. `SpellPutCastTargets` precedes the flag branch. The item branch emits
+nested opcode `0x00B7`. This native sender path controls over the conflicting
+wow_messages declaration. AzerothCore `SpellHandler.cpp`,
+`WorldSession::HandleUseItemOpcode:58–195`, agrees on three u8s, spell, GUID,
+glyph, raw flags, targets and bit-02 predicate; it reads trajectory after
+`targets.Read` and preserves a u32 nested opcode. Supplemental parser's
+post-9183 `HandleUseItem2` also corroborates that field order, but is not needed
+to settle it. Shared target/movement layouts use SPEC-030/SPEC-018 contracts.
 
-[Saved literal cases](../tests/fixtures/spec_034/README.md): ITEM-USE-BASE 24,
-ITEM-USE-TRAJECTORY 33, ITEM-USE-MOVEMENT 68 and ITEM-USE-TRAILING 25 bytes.
-No spell-index octet in Wrath. Full mask/unknown-bit/nested-opcode coverage
-remains required; these reviewed cases are not the complete SPEC-034 contract.
+[Saved literal cases](../tests/fixtures/spec_034/README.md):
+ITEM-USE-BASE 24, ITEM-USE-TRAJECTORY 33, ITEM-USE-MOVEMENT 68,
+ITEM-USE-UNKNOWN-SELECTORS 68, ITEM-USE-TARGET-TRAJECTORY 42 and
+ITEM-USE-TRAILING 25 bytes. Tests cover zero/object targets, both trajectory
+shapes, raw unknown cast bits and nonzero movement selector preservation, exact
+writes/sizes, every strict prefix and trailing rejection. These synthetic
+fixtures establish body expectations, not captured traffic or full SPEC-034.
+
+## ORACLE-034-TOGGLE-VISIBILITY: empty declarations omit native octets
+
+Owner: [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md). Opcodes 02B9
+`CMSG_TOGGLE_HELM` and 02BA `CMSG_TOGGLE_CLOAK`, C→S. Pinned wow_messages
+Wrath declarations and generated codecs specify zero-byte bodies. Native
+build-12340 `CGPlayer_C__HideHelm`/`ShowHelm` and `HideCloak`/`ShowCloak`
+sender paths construct the respective opcode, write exactly one u8 (0 for hide,
+1 for show), and submit it. AzerothCore packet readers also consume one-byte
+bools. Native sender traces override the empty declarations; local codecs expose
+raw u8 values so they do not collapse wire bytes to application booleans.
+
+Synthetic literals `S034-02B9-CS-HELM-HIDE`, `S034-02B9-CS-HELM-SHOW`,
+`S034-02BA-CS-CLOAK-HIDE`, and `S034-02BA-CS-CLOAK-SHOW` assert exact body
+bytes, one-byte lengths, empty-prefix truncation and trailing rejection in
+[`tests/fixtures/spec_034/README.md`](../tests/fixtures/spec_034/README.md).
+They are body fixtures, not captures or proof of every value accepted by native.
+
+## ORACLE-034-REFUND-RESULT-WIDTH: enum declaration narrows native u32
+
+Owner: [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md), opcode `0x04B5`
+`SMSG_ITEM_REFUND_RESULT` (S→C). Pinned wow_messages declares the result as
+`ItemRefundResult : u8` with values 0 and 10, then conditionally follows success
+with three u32 cost words and five item/amount pairs. Its generated reader uses
+a u8 selector and body-size range 9..61. Native build-12340
+`OnVendorEvent` dispatches `0x04B5` to `CGPlayer_C__OnItemPurchaseRefundResult`
+(`0x006D9B40..0x006DA06A`), which reads full GUID then a u32 result. Result 0
+consumes three cost words plus five item/amount pairs; every nonzero result
+consumes no tail, with recognized 10/11 UI branches and a generic unknown-value
+branch. Native body sizes are 64 for success and 12 for nonzero failure.
+
+AzerothCore `Player::RefundItem` (`Player.cpp:16038–16086`) also writes u32
+status (10 on errors, 0 on success) and the same fixed success tail. Its packet
+reserve hint is smaller than actual writes, but `ByteBuffer::append` grows the
+buffer; reserve size does not change the wire layout. Native evidence controls
+over wow_messages' u8 field. Preserve any nonzero u32 failure value losslessly;
+do not copy application handling restrictions into the wire codec.
+
+Synthetic regressions `S034-04B5-SC-REFUND-RESULT-SUCCESS-U32-STATUS`,
+`S034-04B5-SC-REFUND-RESULT-FAILURE-U32-10`, and
+`S034-04B5-SC-REFUND-RESULT-UNKNOWN-NONZERO-U32` cover 64/12-byte branches,
+unknown-value preservation, exact encoding, strict prefixes and trailing
+rejection in [`tests/fixtures/spec_034/README.md`](../tests/fixtures/spec_034/README.md)
+and `tests/spec_034.rs`. No capture claim.
+
+## ORACLE-034-EQUIPMENT-SET-LIST: wow layout omits index and packing
+
+Owner: [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md), opcode `0x04BC`
+`SMSG_EQUIPMENT_SET_LIST` (S→C). Pinned wow_messages declares a full set GUID,
+CString name/icon, and 19 full equipment GUIDs, but omits the u32 set index.
+Native `CGEquipmentManager__OnEquipmentSet` (`0x005AF490..0x005AF6BA`) reads a
+packed GUID, u32 index, strings through bounded 128/256-byte NUL readers, then
+19 packed GUIDs. AzerothCore `Player::SendEquipmentSetList` writes the same
+sequence and uses packed GUIDs for both the set and equipment slots. Native
+string widths include NUL terminators, giving 127/255 maximum content bytes.
+
+The codec follows native and AzerothCore, keeps names as raw bytes, rejects
+missing terminators within native widths, and does not import wow_messages'
+non-native body-size/allocation limits or native UI ten-record cap. Synthetic
+fixtures `S034-04BC-SC-EQUIPMENT-SET-LIST-EMPTY`, `...PACKED-RECORD`, and
+`...MAX-NATIVE-STRINGS` cover empty, packed values, both maximum strings,
+truncation and trailing-byte rejection in [`tests/fixtures/spec_034/README.md`](../tests/fixtures/spec_034/README.md).
+Fixtures are not captures; native code establishes body reads, not framing or
+universal EOF policy.
+
+## ORACLE-034-EQUIPMENT-SET-SAVE: packed equipment GUID array
+
+Owner: [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md), opcode `0x04BD`
+`CMSG_EQUIPMENT_SET_SAVE` (C→S). Pinned wow_messages declaration and generated
+codec use 19 full-width `Guid` equipment entries. Native
+`CGEquipmentManager__SaveSet` (`0x005ADE50..0x005AE03C`) packs each of its 19
+slots with `0x0076DD00`; AzerothCore `WorldSession::HandleEquipmentSetSave`
+reads the same 19 packed GUIDs. Both sources agree on packed set GUID, u32
+index, and two NUL strings before the slot array. Native string writer emits
+source C-string length plus NUL without a field cap. AzerothCore's UTF-8,
+16-byte name, 100-byte icon and index checks are handler/application policy and
+are not codec constraints.
+
+Synthetic fixtures `S034-04BD-CS-EQUIPMENT-SET-SAVE-EMPTY-STRINGS` and
+`...PACKED-FIELDS` cover the 26-byte minimum, 19 packed slot values, raw string
+bytes and strings beyond AzerothCore's limits. Public tests assert exact bytes,
+all strict prefixes and trailing rejection in [`tests/fixtures/spec_034/README.md`](../tests/fixtures/spec_034/README.md).
+
+## ORACLE-034-EQUIPMENT-SET-USE: packed item GUIDs
+
+Owner: [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md), opcode `0x04D5`
+`CMSG_EQUIPMENT_SET_USE` (C→S). Pinned wow_messages declares 19 records with
+full-width item GUID plus raw source-bag/source-slot octets. Native
+`CGEquipmentManager__UseEquipmentSet` (`0x005ADA20..0x005ADE4A`) sends exactly 19
+records, each packed GUID and two u8 fields. AzerothCore
+`WorldSession::HandleEquipmentSetUse` reads the same packed records. Native and
+AzerothCore override the generated 190-byte full-GUID layout; preserve zero and
+raw-one sentinel GUIDs and all bag/slot octets without applying handler policy.
+
+Synthetic fixtures `S034-04D5-CS-EQUIPMENT-SET-USE-MINIMUM`,
+`...PACKED-RECORDS`, and `...MAX-PACKED-GUIDS` cover minimum and maximum
+packed sizes, all 19 records, exact bytes, strict prefixes and trailing
+rejection in [`tests/fixtures/spec_034/README.md`](../tests/fixtures/spec_034/README.md).
+
+## ORACLE-034-SOCKET-GEMS-RESULT: missing fourth enchantment word
+
+Owner: [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md), opcode `0x050B`
+`SMSG_SOCKET_GEMS_RESULT` (S→C). Pinned wow_messages
+`wow_message_parser/wowm/world/item/smsg_socket_gems_result.wowm` and
+`wow_world_messages/src/world/wrath/smsg_socket_gems_result.rs` declare a full
+item GUID and `u32[3]`, yielding a 20-byte body. Native build-12340 `OnItemEvent`
+(`0x006E6330..0x006E64B4`, opcode registration at `0x006E8EB0..0x006E8EC0`)
+reads one full GUID with `0x0047B400`, then four u32s with `0x0047B3C0`, and
+passes all four values to `0x007081B0`. AzerothCore
+`Item::SendUpdateSockets` (`Item.cpp:1069–1077`) writes full GUID plus values
+from enchantment slots 2 through 5 inclusive; `Item.h:169–175` identifies
+these as three socket slots and bonus enchantment. Both native and exercised
+AzerothCore establish a 24-byte body; wow_messages omits the fourth u32.
+
+Codec retains four raw u32 values in order; it does not impose socket semantics
+or application rules. Synthetic `S034-050B-SC-SOCKET-RESULT-FOUR-ENCHANTMENTS`
+fixture uses distinct values and tests exact writes, all strict prefixes and
+trailing rejection in [`tests/fixtures/spec_034/README.md`](../tests/fixtures/spec_034/README.md).
+Not a capture or proof of client EOF policy.
 
 ## ORACLE-060-RESULT-NARROWING: Referral failure selector
 

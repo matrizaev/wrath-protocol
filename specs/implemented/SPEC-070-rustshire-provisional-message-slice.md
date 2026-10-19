@@ -1,6 +1,6 @@
 # SPEC-070 — Rustshire provisional world-message slice
 
-**Status:** Archived provisional-delivery record. Bounded slice delivered locally: 75 new codecs implemented and tested, with 57 existing codecs reused. At delivery, SPEC-001–032 were complete and numeric work resumed at SPEC-033. SPEC-033 has since been implemented and archived; numeric work now resumes at SPEC-034. SPEC-070-selected `0x0250` and `0x012A` remain provisional despite their canonical owners' reviews. Archiving does not promote evidence or transfer canonical opcode ownership.
+**Status:** Archived provisional-delivery record. Bounded slice delivered locally: 75 new codecs implemented and tested, with 57 existing codecs reused. At delivery, SPEC-001–032 were complete and numeric work resumed at SPEC-033. SPEC-033 and SPEC-034 have since been implemented and archived after canonical source/native reviews; numeric work resumes at SPEC-035. SPEC-070-selected `0x0250` and `0x012A` remain provisional despite their canonical owners' reviews. Archiving did not itself promote evidence or transfer canonical opcode ownership.
 
 **Delivery class:** Provisional consumer-enablement slice. A delivered codec is usable by an explicitly pinned Rustshire build, but does not establish native-reviewed wire compatibility or complete build-12340 coverage.
 
@@ -19,15 +19,16 @@ Still outstanding beyond provisional delivery:
   review. Do not claim capture-verified or full build-12340 compatibility.
 - No hosted CI result and no fuzz infrastructure/smoke run. Arbitrary-input
   tests do not equal fuzz assurance.
-- SPEC-032 and SPEC-033 are now implemented and archived after canonical
-  native/source review; their SPEC-070-selected `0x0250` and `0x012A` rows remain
-  provisional. SPEC-034–036, SPEC-040–041, SPEC-050 and SPEC-056 still need
+- SPEC-032–034 are now implemented and archived after canonical native/source
+  review; their SPEC-070-selected `0x0250` and `0x012A` rows remain provisional.
+  SPEC-034 promoted its ten selected inventory bodies and separately resolved
+  `0x00AF`. SPEC-035–036, SPEC-040–041, SPEC-050 and SPEC-056 still need
   canonical-owner work and/or evidence promotion.
 - Rustshire provider migration and consumer integration remain Rustshire-owned
   and unverified here. Preserve opcode-first selection, unmatched behavior, and
   no fallback after decode errors.
-- Full protocol coverage remains open. SPEC-001–033 are implemented and
-  archived; numeric work resumes at SPEC-034. The 75-row slice covers only
+- Full protocol coverage remains open. SPEC-001–034 are implemented and
+  archived; numeric work resumes at SPEC-035. The 75-row slice covers only
   selected operational messages.
 
 ## Goal
@@ -136,7 +137,7 @@ Track two independent facts per selected row:
 1. **Codec delivery:** absent or present (provisional implementation).
 2. **Evidence maturity:** candidate/single-source, then normally reviewed under the canonical owner spec.
 
-SPEC-070's provisional delivery is locally complete: all 75 codecs and owner-specific tests exist, and `make check` passed at that milestone. This does not complete remaining canonical owner features, discharge their blockers, close full-protocol coverage, or promote selected rows automatically. SPEC-031, SPEC-032 and SPEC-033 were later completed and archived after their source/native reviews; numbered work resumes at SPEC-034. SPEC-070 rows `0x0250` and `0x012A` retain provisional status, as do other selected rows without canonical promotion. Do not move a parent spec to `implemented/` solely because its Rustshire subset landed.
+SPEC-070's provisional delivery is locally complete: all 75 codecs and owner-specific tests exist, and `make check` passed at that milestone. This does not complete remaining canonical owner features, discharge their blockers, close full-protocol coverage, or promote selected rows automatically. SPEC-031–034 were later completed and archived after their source/native reviews; SPEC-034 promoted its ten selected inventory bodies, while numbered work resumes at SPEC-035. SPEC-070 rows `0x0250` and `0x012A` retain provisional status, as do other selected rows without canonical promotion. Do not move a parent spec to `implemented/` solely because its Rustshire subset landed.
 
 ## Approval record
 
@@ -147,7 +148,7 @@ The user approved this bounded out-of-order, provisional evidence exception. Com
 - `specs/PLAN.md` and `specs/COVERAGE.md`: active status, canonical owner preservation, provisional maturity, and full-protocol target;
 - this spec and the Rustshire audit: pinned revisions and opt-in migration boundary.
 
-Normal two-source and numeric-order gates remain in force outside the exact SPEC-070 slice. All 75 selected codecs have owner-specific fixtures/tests: 9 SPEC-030, 3 SPEC-031, 1 SPEC-032, 1 SPEC-033, 10 SPEC-034, 9 SPEC-035, 6 SPEC-036, 16 SPEC-040, 2 SPEC-041, 10 SPEC-050 and 8 SPEC-056. SPEC-031–033 were later reviewed under their canonical owners; SPEC-070 rows `0x0250` and `0x012A` remain provisional, and other selected rows still await canonical promotion. The SPEC-050 `0x0313` row relies on native receiver evidence without a matching pinned source body; SPEC-056 account-times high-mask behavior corrects wow_messages under ORACLE-056. `make check` passed locally. Hosted CI, fuzz assurance, captures, client execution, remaining canonical evidence promotion, Rustshire integration, and full build-12340 coverage remain unestablished or out of scope.
+Normal two-source and numeric-order gates remain in force outside the exact SPEC-070 slice. All 75 selected codecs have owner-specific fixtures/tests: 9 SPEC-030, 3 SPEC-031, 1 SPEC-032, 1 SPEC-033, 10 SPEC-034, 9 SPEC-035, 6 SPEC-036, 16 SPEC-040, 2 SPEC-041, 10 SPEC-050 and 8 SPEC-056. SPEC-031–034 were later reviewed under their canonical owners; SPEC-034 promoted its ten delivered inventory bodies. SPEC-070 rows `0x0250` and `0x012A` remain provisional, and other selected rows still await canonical promotion. The SPEC-050 `0x0313` row relies on native receiver evidence without a matching pinned source body; SPEC-056 account-times high-mask behavior corrects wow_messages under ORACLE-056. `make check` passed locally. Hosted CI, fuzz assurance, captures, client execution, remaining canonical evidence promotion, Rustshire integration, and full build-12340 coverage remain unestablished or out of scope.
 
 ## References
 

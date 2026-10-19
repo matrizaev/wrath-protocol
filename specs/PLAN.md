@@ -1,7 +1,7 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-033 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-034 are implemented and archived.
 SPEC-069 is implemented under its explicit approved out-of-order exception.
 SPEC-070's user-approved provisional out-of-order Rustshire slice is delivered locally: 75 selected codecs plus 57 reused, with canonical payload ownership retained by existing owners. Evidence maturity remains provisional.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
@@ -40,9 +40,10 @@ directions and closes six bounded catalog-only rows; 50 independent synthetic
 bodies in 32 files and 23 public tests are indexed in
 [its dossier](../tests/fixtures/spec_033/README.md). `0x012A` remains provisional
 under SPEC-070. SPEC-070's bounded provisional delivery remains historical and
-did not itself close canonical owners or promote evidence. SPEC-034–068 remain
-**unimplemented**. Numeric work resumes at SPEC-034; the complete build-12340
-catalog remains the final target.
+did not itself close canonical owners or promote evidence automatically.
+SPEC-034 has since completed canonical native/source review and is archived;
+SPEC-035–068 remain **unimplemented**. Numeric work resumes at SPEC-035; the
+complete build-12340 catalog remains the final target.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
 guards and completion/CI configuration.
@@ -107,7 +108,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-031](implemented/SPEC-031-aura-cooldown-and-spell-state.md) | Auras, cooldowns and spell state | 49 | 0 | 0 | implemented: 39 body codecs/directions; ten reviewed catalog-only/nonblocking rows; 43 valid literals plus one named `0x020D` trailing-byte input; 16 public tests; local gates pass; independent review pending |
 | [SPEC-032](implemented/SPEC-032-combat-spell-and-threat-logs.md) | Combat, spell and threat logs | 24 | 0 | 0 | implemented; 21 codecs, three reviewed catalog-only dispositions, 57 public tests; `0x0250` remains SPEC-070 provisional |
 | [SPEC-033](implemented/SPEC-033-spellbooks-talents-and-skills.md) | Spellbooks, talents, glyphs and skills | 21 | 0 | 0 | implemented; 15 admitted slots / 16 directions, six bounded catalog-only dispositions; local `make check` passes |
-| [SPEC-034](SPEC-034-inventory-and-equipment.md) | Inventory, equipment and item services | 41 | 0 | 8 | unimplemented |
+| [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md) | Inventory, equipment and item services | 41 | 0 | 0 | implemented; 37 codecs; four reviewed catalog-only/nonblocking dispositions; all row contracts reviewed |
 | [SPEC-035](SPEC-035-vendors-banks-and-trainers.md) | Vendors, banks and trainers | 21 | 0 | 0 | unimplemented |
 | [SPEC-036](SPEC-036-loot-and-rolls.md) | Loot and rolls | 23 | 0 | 4 | unimplemented |
 | [SPEC-037](SPEC-037-trade.md) | Trade messages | 12 | 0 | 0 | unimplemented |

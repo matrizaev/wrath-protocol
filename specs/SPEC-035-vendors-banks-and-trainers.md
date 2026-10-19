@@ -7,7 +7,7 @@ native-first source review, independent literals and public tests. Trainer, bank
 auction and remaining owner rows plus full completion matrix remain open; this
 is not a claim of full SPEC-035 or build-12340 compatibility.
 
-Prerequisites: [SPEC-034](SPEC-034-inventory-and-equipment.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md). Numeric implementation order still applies.
 
 ## Goal
 

@@ -1,7 +1,7 @@
 //! Build-12340 query and template-response bodies.
 //!
 //! Includes name/page/item-name/item-text/corpse/corpse-map request/reply,
-//! gameobject/creature requests and templates, item templates, inspect updates,
+//! gameobject/creature requests and templates, item single/batch templates, inspect updates,
 //! item/NPC-text requests, server/UI time, instance warning and spirit-healer
 //! request. Reviewed catalog-only query slots deliberately have no body codec.
 //! Complete body
@@ -25,7 +25,7 @@ pub use self::item_name_response::SmsgItemNameQueryResponse;
 pub use self::item_request::CmsgItemQuerySingle;
 pub use self::item_response::{
     ItemDamage, ItemRequirements, ItemSocket, ItemSpell, ItemStat, ItemStats, ItemTemplate,
-    ItemTextLinks, SmsgItemQuerySingleResponse,
+    ItemTextLinks, SmsgItemQueryMultipleResponse, SmsgItemQuerySingleResponse,
 };
 pub use self::item_text_request::CmsgItemTextQuery;
 pub use self::item_text_response::SmsgItemTextQueryResponse;

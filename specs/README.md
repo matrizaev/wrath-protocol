@@ -18,7 +18,7 @@ Use each document for one kind of protocol fact:
 - [architecture.md](../docs/architecture.md) is authoritative for enduring crate boundaries and design decisions.
 - [PLAN.md](PLAN.md) is authoritative for feature ownership and implementation order.
 - [COVERAGE.md](COVERAGE.md) is authoritative for each opcode/message-direction row and its current disposition.
-- Numbered specs are the wire contracts for their feature; specs under `implemented/` preserve completion records and evidence maturity. SPEC-070 is archived as a provisional-delivery record; its archive status does not promote evidence or complete canonical owners.
+- Numbered specs are the wire contracts for their feature; specs under `implemented/` preserve completion records and evidence maturity. SPEC-070 is archived as a provisional-delivery record; its archive status did not itself promote evidence or complete canonical owners.
 - [tests/fixtures/README.md](../tests/fixtures/README.md) defines byte-evidence conventions; feature fixture dossiers record bytes, provenance and expected observations.
 - [docs/bootstrap.md](../docs/bootstrap.md) records implemented foundations, local verification results and unavailable infrastructure.
 - Rustdoc documents the consumer-facing Rust API. It complements, but does not replace, the spec's wire contract and evidence.
@@ -45,7 +45,7 @@ opaque forwarding as codec support.
 ## Lifecycle
 
 - The active spec is the lowest-numbered unimplemented spec, except for a narrowly approved out-of-order exception recorded in PLAN.md.
-- SPEC-070 is archived as a completed provisional-delivery record under its user-approved exception: 75 new codecs and 57 reused codecs. Archiving did not promote evidence or complete canonical owners. SPEC-029 through SPEC-033 are implemented and archived; numeric work resumes at SPEC-034. Other higher-numbered specs wait. See [SPEC-070](implemented/SPEC-070-rustshire-provisional-message-slice.md), [SPEC-029](implemented/SPEC-029-death-and-resurrection.md), [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md), [SPEC-031](implemented/SPEC-031-aura-cooldown-and-spell-state.md), [SPEC-032](implemented/SPEC-032-combat-spell-and-threat-logs.md), and [SPEC-033](implemented/SPEC-033-spellbooks-talents-and-skills.md).
+- SPEC-070 is archived as a completed provisional-delivery record under its user-approved exception: 75 new codecs and 57 reused codecs. Archiving did not itself promote evidence or complete canonical owners. SPEC-029 through SPEC-034 are implemented and archived; numeric work resumes at SPEC-035. Other higher-numbered specs wait. See [SPEC-070](implemented/SPEC-070-rustshire-provisional-message-slice.md), [SPEC-029](implemented/SPEC-029-death-and-resurrection.md), [SPEC-030](implemented/SPEC-030-spell-casting-and-targets.md), [SPEC-031](implemented/SPEC-031-aura-cooldown-and-spell-state.md), [SPEC-032](implemented/SPEC-032-combat-spell-and-threat-logs.md), [SPEC-033](implemented/SPEC-033-spellbooks-talents-and-skills.md), and [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md).
 - SPEC-069 remains a separate completed out-of-order exception.
 - Move completed specs to `implemented/` as history; delete original root-level
   files. Do not leave redirects, stubs, or duplicate copies. Search all repository

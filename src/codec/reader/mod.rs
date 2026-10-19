@@ -118,6 +118,32 @@ impl<'a> Reader<'a> {
         Ok(value)
     }
 
+    /// Reads a NUL-terminated string only if its terminator fits within the
+    /// maximum wire-byte width.
+    ///
+    /// The maximum includes the terminator. Failure leaves the cursor unchanged.
+    pub(crate) fn c_string_with_wire_limit(
+        &mut self,
+        maximum_wire_len: usize,
+    ) -> Result<&'a [u8], ReadError> {
+        let start = self.offset;
+        let remaining = self.remaining()?;
+        let scan_length = remaining.min(maximum_wire_len);
+        let scanned = self.peek(scan_length)?;
+        let terminator = scanned
+            .iter()
+            .position(|byte| *byte == 0)
+            .ok_or(ReadError::MissingTerminator { offset: start })?;
+        let value = scanned.get(..terminator).ok_or(ReadError::LengthOverflow {
+            field: "bounded C string value",
+        })?;
+        let consumed = terminator.checked_add(1).ok_or(ReadError::LengthOverflow {
+            field: "bounded C string terminator",
+        })?;
+        self.take(consumed)?;
+        Ok(value)
+    }
+
     /// Reads a NUL-terminated byte string with a maximum number of content bytes.
     ///
     /// If no NUL occurs in the first `maximum` bytes, consumes one additional

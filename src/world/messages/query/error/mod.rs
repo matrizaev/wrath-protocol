@@ -43,6 +43,12 @@ pub enum QueryError {
         /// Rejected count.
         count: i32,
     },
+    /// A multiple-item response has more records than its u8 count can encode.
+    #[error("item-query multiple response has {count} records; maximum is 255")]
+    TooManyMultipleItems {
+        /// Rejected record count.
+        count: usize,
+    },
     /// Low inspect-mask bits must derive from selected slots.
     #[error("inspect high-bit argument {bits:#010x} contains low slot bits")]
     InspectLowMaskBits {
