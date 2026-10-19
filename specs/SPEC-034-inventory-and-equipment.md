@@ -4,7 +4,7 @@ Status: partially implemented by SPEC-070 provisional slice; full SPEC-034 unimp
 
 **Planning/evidence status:** ten selected bodies are native-reviewed and provisional. Remaining rows retain source-backed candidate contracts and explicit blocking research obligations; no full compatibility claim.
 
-Prerequisites: [SPEC-033](SPEC-033-spellbooks-talents-and-skills.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-033](implemented/SPEC-033-spellbooks-talents-and-skills.md). Numeric implementation order still applies.
 
 ## Goal
 

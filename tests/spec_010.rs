@@ -56,35 +56,35 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::LayoutCandidate)
             .count(),
-        835
+        827
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CatalogOnly)
             .count(),
-        340
+        334
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::ReviewedCatalogOnly)
             .count(),
-        46
+        52
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::DirectionReviewRequired)
             .count(),
-        27
+        26
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.evidence_status() == EvidenceStatus::CorrectionRequired)
             .count(),
-        61
+        70
     );
     assert_eq!(
         catalog
@@ -403,6 +403,68 @@ fn spell_cast_catalog_rows_match_implemented_codec_directions() {
             }
         }
     }
+}
+
+#[test]
+fn spec_033_admitted_opcodes_resolve_and_exclusions_are_reviewed() {
+    let client_codecs = [0x0202, 0x021F, 0x0220, 0x0251, 0x02AA, 0x04C1, 0x04C2];
+    for opcode in client_codecs {
+        let info = opcode_info(opcode).unwrap();
+        assert_eq!(
+            info.codec_status(),
+            CodecStatus::Implemented,
+            "{opcode:#06X}"
+        );
+        assert_eq!(
+            info.direction().client_to_server(),
+            DirectionClaim::Catalogued,
+            "{opcode:#06X}"
+        );
+        assert_eq!(
+            resolve_client_opcode(ClientOpcode::new(opcode)).unwrap(),
+            info,
+            "{opcode:#06X}"
+        );
+    }
+
+    let server_codecs = [
+        0x0127, 0x012A, 0x012B, 0x012C, 0x0203, 0x02AA, 0x03F4, 0x041E, 0x04C0,
+    ];
+    for opcode in server_codecs {
+        let info = opcode_info(u32::from(opcode)).unwrap();
+        assert_eq!(
+            info.codec_status(),
+            CodecStatus::Implemented,
+            "{opcode:#06X}"
+        );
+        assert_eq!(
+            info.direction().server_to_client(),
+            DirectionClaim::Catalogued,
+            "{opcode:#06X}"
+        );
+        assert_eq!(
+            resolve_server_opcode(ServerOpcode::new(opcode)).unwrap(),
+            info
+        );
+    }
+
+    for opcode in [0x0201, 0x0213, 0x0466, 0x0467, 0x04C3] {
+        let info = opcode_info(opcode).unwrap();
+        assert_eq!(info.evidence_status(), EvidenceStatus::ReviewedCatalogOnly);
+        assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
+        assert!(matches!(
+            resolve_client_opcode(ClientOpcode::new(opcode)),
+            Err(OpcodeError::KnownUnimplemented { .. })
+        ));
+    }
+
+    let reset = opcode_info(0x04FA).unwrap();
+    assert_eq!(reset.evidence_status(), EvidenceStatus::ReviewedCatalogOnly);
+    assert_eq!(reset.codec_status(), CodecStatus::Unimplemented);
+    assert!(matches!(
+        resolve_server_opcode(ServerOpcode::new(0x04FA)),
+        Err(OpcodeError::KnownUnimplemented { .. })
+    ));
 }
 
 #[test]

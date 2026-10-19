@@ -4,7 +4,7 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-032 are implemented and archived. Local gates
+reuse them. SPEC-001 through SPEC-033 are implemented and archived. Local gates
 pass; independent review remains pending for SPEC-028 through SPEC-032. SPEC-069 is also complete
 under its explicit order exception. Hosted CI and fuzz assurance remain
 unavailable. This page is implementation status, not a new protocol feature or
@@ -32,7 +32,7 @@ and [fixture dossier](../tests/fixtures/spec_031/contracts.md). Other SPEC-070
 selections remain provisional within pending canonical owners. No captures,
 client execution, hosted CI, or fuzz assurance establish full build-12340
 compatibility. Canonical owner completion and Rustshire migration remain
-separate work; numeric order resumes at SPEC-033. New test guidance calls for
+separate work; numeric order resumes at SPEC-034. New test guidance calls for
 labeled tables/proptest at first actual decoder-test use, not speculative
 dependencies in this bootstrap.
 
@@ -222,7 +222,7 @@ assurance remain unavailable.
 | SPEC-030 spell casting/channeling/targets | `world::messages::spell_cast` | 20 admitted body codecs /22 owned opcode slots; two reviewed catalog-only/nonblocking dispositions; 31 fixture files with 60 synthetic bodies; 21 public tests, including selector-2 cast/pet-cast regressions. Native fixed 128-byte target STRING, native-only resume/notification layouts, and source corrections documented. `make check` passed locally (nightly format, all-target/all-feature Clippy, all-feature tests/doctests including architecture, warning-denied rustdoc). Fuzz/capture/native EOF/hosted CI assurance unavailable. [Archived spec](../specs/implemented/SPEC-030-spell-casting-and-targets.md); [fixture/evidence dossier](../tests/fixtures/spec_030/README.md) |
 | SPEC-031 spell state | `world::messages::spell_state` | 39 admitted body codecs /49 owned slots; ten reviewed catalog-only/nonblocking rows; 43 valid body literals, one named `0x020D` trailing-byte fixture, and 16 public tests, including arbitrary input for every decoder and declared-count feasibility. `make check` passed locally. Native-only spell-break/health layouts, signed mirror-scale comparison, ORACLE-031-AURA-UPDATE, the full `0x0010` 160-callsite/150-function audit, and `0x020D` source-intended empty-body/native-suffix limitation are documented. Independent review remains pending; no fuzz target or hosted CI assurance. [archived spec](../specs/implemented/SPEC-031-aura-cooldown-and-spell-state.md); [contracts/fixtures](../tests/fixtures/spec_031/contracts.md) |
 | SPEC-032 combat logs | `world::messages::combat_log` | 21 codecs across 24 owned rows, including provisional SPEC-070 `0x0250`; three reviewed catalog-only/nonblocking dispositions; native-only receive codecs for `0x0261`, `0x027C`, and `0x0514`, without server-writer claims. 57 public tests, independent synthetic body fixtures, exact-byte/truncation/count tests, and arbitrary-input properties for every decoder. `make check` passes locally. No fuzz assurance or hosted CI claim. [ORACLE-032 spell routes](../specs/KNOWN-ORACLE-BUGS.md#oracle-032-spell-execute-effect-dispatch-three-effect-payload-mismatches); [ORACLE-032 non-melee](../specs/KNOWN-ORACLE-BUGS.md#oracle-032-nonmelee-log-extension-omitted-debug-float-tail); [archived spec](../specs/implemented/SPEC-032-combat-spell-and-threat-logs.md); [review dossier](../docs/evidence/spec-032-review.md); [fixtures](../tests/fixtures/spec_032/README.md) |
-| SPEC-033 spellbook (SPEC-070 provisional subset) | `world::messages::spellbook` | One selected row: native `0x012A` with u16-counted 6-byte spell and 16-byte cooldown records; four independent literals, five public tests, max/max+1 and infeasible-count checks. AzerothCore writer count/filter mismatch is documented; arbitrary-input tests add no fuzz assurance. Full parent spec remains unimplemented. [fixtures](../tests/fixtures/spec_033/README.md) |
+| SPEC-033 spellbooks, talents, glyphs and skills | `world::messages::spellbook` | 15 admitted opcode slots / 16 directions; six bounded catalog-only dispositions; 50 independent synthetic bodies in 32 files, including one fixture per inspect-gear mask bit, and 23 focused public tests. Native/source review is complete, including `0x012C` superseded-then-replacement order, skill-buy/raw-value corrections (ORACLE-033), and resolved `0x03F4` inspect-talent layout. `0x012A` remains SPEC-070 provisional. Local `make check` passes; no fuzz, capture, or hosted-CI assurance. [archived spec](../specs/implemented/SPEC-033-spellbooks-talents-and-skills.md); [fixtures](../tests/fixtures/spec_033/README.md) |
 | SPEC-034 inventory (SPEC-070 provisional subset) | `world::messages::inventory` | Ten selected rows: seven item actions plus inventory failure, item-push result and buy failure; 17 independent body literals, six public tests and raw-value/error-tail coverage. `ORACLE-034` resolves inventory-failure tails; full parent spec remains unimplemented; no fuzz assurance. [fixtures](../tests/fixtures/spec_034/README.md) |
 | SPEC-035 vendor subset (SPEC-070 provisional) | `world::messages::vendor` | Nine selected vendor/list transaction rows; ten independent literals, six public tests, u8 count max/max+1/infeasible checks, raw fields, strict boolean and zero-count inventory correction `ORACLE-035-VENDOR-LIST-EMPTY-TAIL`. Remaining trainers/banks/auction rows open; no fuzz or capture assurance. [fixtures](../tests/fixtures/spec_035/README.md) |
 | SPEC-036 loot subset (SPEC-070 provisional) | `world::messages::loot` | Six selected request/response rows; eight independent literals, five public tests, error-only vs empty-success loot branches, 22-byte records, count max/max+1/infeasible checks; `ORACLE-036-LOOT-ERROR` corrected. Remaining roll/loot rows open; no fuzz or capture assurance. [fixtures](../tests/fixtures/spec_036/README.md) |
@@ -405,8 +405,8 @@ public framing tests, 11 SPEC-012 public header-crypto/framing tests, 10 SPEC-01
 public zlib/envelope tests, 17 SPEC-014 public auth/addon tests, 10 SPEC-069
 public credential API tests, and 15 SPEC-015 public character-screen fixture/property
 tests, plus 13 SPEC-016 liveness/native-disposition tests, 10 SPEC-023 public
-fixture/property tests, ten SPEC-024 vehicle public tests, 21 SPEC-030 spell-casting tests, and 57 SPEC-032 combat-log tests. SPEC-001–032
-and SPEC-069 are archived. SPEC-019 adds28 public movement-body tests and one
+fixture/property tests, ten SPEC-024 vehicle public tests, 21 SPEC-030 spell-casting tests, 57 SPEC-032 combat-log tests, and 23 SPEC-033
+spellbook tests. SPEC-001–033 and SPEC-069 are archived. SPEC-019 adds28 public movement-body tests and one
 doctest, with local `make check` passing. SPEC-020 adds33 public tests and one
 doctest, with all98 owned rows resolved and local gates passing.
 SPEC-021 adds14 public tests and one doctest, all29 rows admitted and local

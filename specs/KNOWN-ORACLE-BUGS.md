@@ -14,7 +14,7 @@ under `unresolved/` must not be mistaken for accepted or rejected native bytes.
 
 - Current message reference: matrizaev/wow_messages commit
   `c649e09477528a36472f8c05baff60c0fc7db4d6` (`Fix Wrath monster movement codecs`).
-  The local checkout is detached at this exact commit. No branch name substitutes
+  Verify any working copy against this exact revision; no branch name substitutes
   for the revision in an evidence claim.
 - Independent source: AzerothCore
   `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
@@ -1369,6 +1369,138 @@ provisional codec is `src/world/messages/combat_log/non_melee_damage.rs`; ten
 independent literals cover zero-extension, unknown HitInfo bits, and every
 combination of the three known groups in `tests/fixtures/spec_032/README.md`, with public tests in
 `tests/spec_032.rs`. These synthetic fixtures are not captures.
+
+## ORACLE-033-SUPERCEDED-SPELL-ORDER
+
+Owner: [SPEC-033](implemented/SPEC-033-spellbooks-talents-and-skills.md). For
+`SMSG_SUPERCEDED_SPELL` (`0x012C`, S→C), build-12340 wire order is superseded
+spell u32, then replacement spell u32. Pinned wow_messages reverses meanings:
+`world/spell/smsg_superceded_spell.wowm:8–13` and generated
+`world/wrath/smsg_superceded_spell.rs::{read_inner,write_into_vec}` use `new`
+then `old`.
+
+- Native `OnSupercededSpells` (`0x006E7E00–0x006E7F4C`) reads the first u32 at
+  `0x006E7E0A–0x006E7E15` and the second at `0x006E7E15–0x006E7E20`. Its table
+  scan at `0x006E7EC0–0x006E7ED4` compares the first value against an existing
+  spell entry and writes the second value over a match; when no match exists,
+  the append path stores the second value. Thus first is superseded ID and
+  second replacement ID. This establishes read/use order, not native EOF policy.
+- AzerothCore `Player::addSpell` (`Player.cpp:3161–3179`) enters this branch when
+  an active existing rank `nextSpellInfo` is lower than newly added `spellInfo`;
+  writer lines 3177–3178 emit `nextSpellInfo->Id`, then `spellInfo->Id`. Native
+  and AzerothCore agree; wow_messages field names/order are defective.
+
+Local `SmsgSupercededSpell` follows old-then-new wire order. Independent fixture
+`S033-012C-SC-SUPERCEDED-SPELL` (8 bytes) and named
+`superceded_spell_wire_order_is_superseded_then_replacement_regression` in
+`tests/spec_033.rs` distinguish field meanings and assert exact bytes, read/write,
+and strict boundaries. Values are synthetic, not a capture.
+
+## ORACLE-033-SKILL-BUY-SENDER-BODIES
+
+Owner: [SPEC-033](implemented/SPEC-033-spellbooks-talents-and-skills.md). The pinned
+wow_messages checkout contains generated docs
+`wowm_language/src/docs/cmsg_skill_buy_step.md` and
+`cmsg_skill_buy_rank.md`; each renders an empty-body candidate and links to an
+`_need_sorting/*.wowm` source path absent from the checkout. No corresponding
+source `.wowm` file, generated Rust message codec, or source test exists in the
+pinned checkout. Treat these docs as lower-priority candidates, not a reviewed
+two-source declaration/codec contract. They conflict with original build-12340
+client sender disassembly:
+
+- `Script_BuySkillTier` (`client-12340.text.disassembly.txt`,
+  `0x005CE6F0–0x005CE862`) appends opcode `0x021F`, then appends one dword
+  skill identifier using helper `0x0047B0A0`, and submits packet at
+  `0x005CE849`. Body is exactly one `u32`.
+- `Script_AcceptSkillUps` (`0x005CE5D0–0x005CE6E5`) appends opcode `0x0220`,
+  a four-byte count placeholder, then two dwords per emitted pair. Helper
+  `0x0047AF90` patches the count; packet is submitted at `0x005CE686`. Body is
+  `u32 count` then `{u32 skill, u32 rank}` records. UI-side filtering of which
+  rank entries to emit is not a decoder validity rule.
+
+AzerothCore `Opcodes.cpp:674–675` marks both receivers `STATUS_NEVER` with
+`Handle_NULL` and has no corresponding packet reader/writer. That silence does
+not override the native sender. Follow native evidence hierarchy: implement the
+observed C→S bodies, not the generated-doc candidates; no two-source agreement is claimed. Local fixtures
+`S033-021F-CS-SKILL-BUY-STEP` (4 bytes) and
+`S033-0220-CS-SKILL-BUY-RANK` (20-byte two-record example) are independent
+synthetic literals, not captures; public regressions live in `tests/spec_033.rs`.
+The reusable disassembly is pinned by `.upstream/native-12340/manifest.json`.
+
+## ORACLE-033-INSPECT-TALENT-LAYOUT
+
+Owner: [SPEC-033](implemented/SPEC-033-spellbooks-talents-and-skills.md). Build-12340
+`SMSG_INSPECT_TALENT` (`0x03F4`, S→C) layout is resolved by native client
+instructions and matching AzerothCore serialization; the pinned wow_messages
+candidate is defective.
+
+- Native handler `0x006CE0C0` reads packed player GUID, invokes
+  `0x005C9FF0`/`0x005C9740` for talent data, then invokes `0x006CDF30` for gear.
+  Talent region is u32 unspent points, u8 group count and active group; each
+  group has u8 talent count, `{u32 talent, u8 rank}` records, u8 glyph count,
+  then u16 glyph IDs. Gear region begins with u32 mask and covers native slots
+  0–18. Each selected slot has u32 item entry, u16 enchant mask, selected u16
+  enchant IDs, u16 random-property bits, packed creator GUID and u32 suffix
+  factor. Retained instruction windows are listed in
+  [native cache dossier](../.upstream/native-12340/spec-033/README.md).
+- AzerothCore `WorldSession::HandleInspectOpcode` (`MiscHandler.cpp:977–1022`)
+  writes packed GUID, talent data and gear in the same order. Its
+  `Player::BuildPlayerTalentsInfoData` (`Player.cpp:14726–14764`) emits glyphs
+  inside each spec; `BuildEnchantmentsInfoData` (`Player.cpp:14843–14880`)
+  emits the gear mask/selected enchant values.
+- Pinned wowm instead declares glyphs in a separate message-level list. Its
+  `InspectTalentGearMask` helper reads u32 and tests 32 bits, but writer and
+  size computation emit/count u16. Do not adopt either defect. Preserve unknown
+  high mask bits while interpreting only native slots 0–18; validate represented
+  low bits against the provided gear slots.
+
+Synthetic independent literals `S033-03F4-SC-INSPECT-TALENT-EMPTY`,
+`...-MULTIPLE`, `...-ENCHANT-MASK`, and `S033-03F4-SC-INSPECT-GEAR-SLOT-BIT-00`
+through `-18` are in [`tests/fixtures/spec_033/README.md`](../tests/fixtures/spec_033/README.md)
+and exercised through the public codec in `tests/spec_033.rs`. Each native gear
+slot bit has an independent one-bit body; the enchantment fixture asserts all 16
+selected IDs independently. These synthetic bodies are not captures.
+Native static code establishes observed read order and widths, not server
+emission, framing, EOF policy, or a capture-based interoperability claim.
+
+## ORACLE-033-RAW-CATALOG-VALUES
+
+Owner: [SPEC-033](implemented/SPEC-033-spellbooks-talents-and-skills.md). In
+pinned wow_messages revision `c649e09477528a36472f8c05baff60c0fc7db4d6`,
+several structurally raw numeric fields map to closed catalog enums, and
+installed codecs reject or narrow values:
+
+- `SMSG_SET_PROFICIENCY`: native `ProficiencyHandler.asm`
+  (`0x006CDEB0–0x006CDEF6`) reads a u8 class; AzerothCore
+  `Player::SendProficiency` writes one byte. Generated
+  `smsg_set_proficiency.rs::read_inner` converts it to `ItemClass` (0–16),
+  rejecting other byte values.
+- `CMSG_UNLEARN_SKILL`: wowm declares `(u32)Skill`; native
+  `Script_AbandonSkill` (`0x005CE2C0–0x005CE39A`) and AzerothCore
+  `HandleUnlearnSkillOpcode` (`SkillHandler.cpp:91–102`) use u32. Generated
+  `cmsg_unlearn_skill.rs::read_inner` applies `as u16`, then converts to closed
+  `Skill`, losing high bits and rejecting unknown entries.
+- Talent IDs in `CMSG_LEARN_TALENT`, preview requests, `SMSG_TALENTS_INFO`, and
+  `SMSG_INSPECT_TALENT` are u32 in reviewed native paths. AzerothCore
+  `HandleLearnTalentOpcode`, `HandleLearnPreviewTalents`, and
+  `HandleLearnPreviewTalentsPet` read u32. Generated `cmsg_learn_talent.rs`,
+  `preview_talent.rs`, `smsg_talents_info.rs`, and `smsg_inspect_talent.rs`
+  convert talent fields to closed `Talent` enums.
+- `SMSG_TALENTS_INFO`: native `TalentInfoDispatch.asm` (`0x006CD770`) compares
+  selector byte with zero: zero selects player layout, every nonzero value
+  selects pet layout. Generated `smsg_talents_info.rs::read_inner` first
+  converts to `TalentInfoType`, which admits only 0 and 1.
+
+Local wire codecs preserve raw widths and selector semantics; callers may apply
+catalog policy in adapters. Native evidence proves observed reads/writes and
+branch behavior, not safe handling of arbitrary values by game logic or server
+emission. Cached instruction windows and limits are listed in the
+[native dossier](../.upstream/native-12340/spec-033/README.md). The synthetic
+regression fixture `S033-0127-SC-SET-PROFICIENCY-UNKNOWN-CLASS` exercises byte
+preservation only; it is not a capture or claim that the original client safely
+accepts class `0xFF`. Other raw-width regressions use
+`S033-0202-CS-UNLEARN-SKILL`, `S033-0251-CS-LEARN-TALENT`, `S033-04C0-SC-TALENTS-INFO-UNKNOWN-NONZERO-SELECTOR`,
+and preview fixtures in the [SPEC-033 dossier](../tests/fixtures/spec_033/README.md).
 
 ## ORACLE-034-INVENTORY-CHANGE-FAILURE: omitted conditional fields
 

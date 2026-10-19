@@ -66,7 +66,7 @@ The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Pet action words contain command/action-state bit fields; preserve raw bits and distinguish them from mutually exclusive command enums. Pet GUID/name/declined-name records retain their exact count/order.
-- Pet spell/action bars, cooldown lists and talent groups have their own masks, fixed record counts and result branches, even when sharing spell/target structures with player packets.
+- Pet spell/action bars, cooldown lists and talent groups have their own masks, fixed record counts and result branches, even when sharing spell/target structures with player packets. `SMSG_TALENTS_INFO` (`0x04C0`, including its pet selector branch) and `CMSG_LEARN_PREVIEW_TALENTS_PET` (`0x04C2`) are owned by SPEC-033, not this spec; SPEC-049 owns its separately listed pet-talent opcodes, including `0x047A` and `0x047B`.
 - Stable lists/results and abandon/rename/unlearn forms preserve NPC/pet IDs, slots, levels and names. No ownership, tameability, pet AI, action authorization or stable-slot policy.
 - Catalog-only revive/renameable/unlearn variants remain evidence obligations, not assumed counterparts of player spell messages.
 

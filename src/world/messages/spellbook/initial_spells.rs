@@ -191,7 +191,11 @@ impl SmsgInitialSpells {
 }
 
 fn count_u16(count: usize, field: &'static str) -> Result<u16, SpellbookError> {
-    u16::try_from(count).map_err(|_| SpellbookError::CountOverflow { field, count })
+    u16::try_from(count).map_err(|_| SpellbookError::CountOverflow {
+        field,
+        count,
+        maximum: usize::from(u16::MAX),
+    })
 }
 
 fn checked_mul(count: usize, width: usize, field: &'static str) -> Result<usize, SpellbookError> {
