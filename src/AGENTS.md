@@ -31,7 +31,8 @@ message rustdoc. No protocol-family or legacy-API exceptions.
   family name in module paths. Use `client.rs` / `server.rs` only when those
   roles are unique; add only the shortest qualifier needed to distinguish
   siblings. Put exact native packet name, direction and opcode in module-level
-  `//!` docs instead.
+  `//!` docs instead. `cargo test --test architecture` checks that child
+  modules omit native opcode prefixes and repeated owning-family names.
   For example, `logon_proof/client.rs` documents
   `CMD_AUTH_LOGON_PROOF_Client` (C→S, opcode `0x01`). Feature plans may specify
   intended ownership and APIs, but their proposed filenames do not override this

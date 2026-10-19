@@ -89,7 +89,7 @@
 
 ### Mechanical enforcement
 
-- `tests/architecture.rs` provides Cargo metadata, parsed TOML and Rust-AST checks for canonical layout, selected visibility/dependency boundaries, production test backdoors and lint guards. Run `cargo test --test architecture` during structural changes; normal tests also include it. Never weaken guards to make a feature pass. Check coverage/residual manual obligations in `docs/bootstrap.md`; guards are not a full resolver, macro-expansion proof, resource-bound proof or wire-evidence review.
+- `tests/architecture.rs` provides Cargo metadata, parsed TOML and Rust-AST checks for canonical layout, family-relative message-module names, selected visibility/dependency boundaries, production test backdoors and lint guards. Run `cargo test --test architecture` during structural changes; normal tests also include it. Never weaken guards to make a feature pass. Check coverage/residual manual obligations in `docs/bootstrap.md`; guards are not a full resolver, macro-expansion proof, resource-bound proof or wire-evidence review.
 - `Makefile` is the sole gate definition; `make check` runs format, Clippy, tests and rustdoc. CI runs that same target on push/pull requests. Workflow configuration is not proof of hosted runs or branch protection. Document implemented checks, local results and unavailable gates distinctly.
 - When features exist, test default, no-default, and supported feature combinations separately; `--all-features` alone does not establish feature compatibility.
 

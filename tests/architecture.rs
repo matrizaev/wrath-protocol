@@ -206,6 +206,32 @@ fn production_lint_guards_and_scoped_exceptions_are_checked_as_metadata() {
 }
 
 #[test]
+fn message_child_modules_use_family_relative_semantic_names() {
+    let family = &["world", "messages", "spell_cast"];
+    assert_clean("mod destination_notification;", family);
+    for name in [
+        "cmd_auth_login",
+        "cmsg_auth_login",
+        "smsg_auth_login",
+        "msg_auth_login",
+        "CMSG_AUTH_LOGIN",
+        "r#smsg_auth_login",
+    ] {
+        assert!(
+            rules(&format!("mod {name};"), family).contains(&"message-module-name"),
+            "{name}"
+        );
+    }
+    for name in ["spell_cast_client", "destination_spell_cast_notification"] {
+        assert!(
+            rules(&format!("mod {name};"), family).contains(&"message-module-name"),
+            "{name}"
+        );
+    }
+    assert_clean("mod proof_client;", &["login", "messages", "reconnect"]);
+}
+
+#[test]
 fn import_and_module_order_is_structural() {
     assert!(rules("struct First; use std::fmt;", &["login"]).contains(&"item-order"));
     assert!(rules("struct First; mod child;", &["login"]).contains(&"item-order"));

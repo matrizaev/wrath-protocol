@@ -100,7 +100,7 @@ all notification kinds, count/packing/EOF boundaries and properties.
 No later codec, new dependency, byte helper or lint exception added.
 Local `make check` passes nightly formatting, all-target/all-feature Clippy,
 all-feature tests/doctests, architecture checks and warning-denied rustdoc.
-SPEC-017 has63 public fixture/property tests (56 query,7 inspect/catalog), plus13
+SPEC-017 has63 public fixture/property tests (56 query,7 inspect/catalog), plus14
 architecture guards. Shared Writer gains signed-i32 LE append with its first
 item/inspect users; no new dependency, local byte engine or lint exception.
 Catalog metadata and independent snapshot agree with delivered codecs and eight
@@ -190,7 +190,7 @@ assurance remain unavailable.
 | --- | --- | --- |
 | Fixed target | `types::{CLIENT_BUILD, CLIENT_VERSION, LOGIN_PROTOCOL_VERSION}` | Build 12340, version 3.3.5, login 8; no version negotiation |
 | Public API test | `tests/target.rs` | Fixed build, client version, and login protocol constants |
-| Structural guards | `tests/architecture.rs`, `tests/support/` | Thirteen tests: repository checks and adversarial guard fixtures; all pass |
+| Structural guards | `tests/architecture.rs`, `tests/support/` | Fourteen tests: repository checks, adversarial fixtures, and semantic message-module naming; all pass |
 | Completion command | `Makefile`: `make check` | Sole gate definition: nightly formatting, Clippy, tests/doctests and rustdoc |
 | Hosted CI definition | `.github/workflows/check.yml` | One quality job running `make check` on push and pull requests |
 | SPEC-001 request codecs | `login::messages::challenge_request` | Complete logon/reconnect request encode/decode with bounded shared reader/writer |
@@ -234,7 +234,7 @@ assurance remain unavailable.
 | SPEC-056 client-settings/account-data subset (SPEC-070 provisional) | `world::messages::client_settings` | Eight selected codecs, 19 independent literals and six public tests; raw low-eight-bit cache-mask semantics, full GUID selection, fixed tutorial words, bounded zlib streams and zero-size opaque tails. Full SPEC-056, captures and fuzz assurance remain open. [fixtures](../tests/fixtures/spec_056/README.md) |
 | SPEC-069 login account credentials (approved out-of-order slice) | `crypto::login` | Canonical usernames; randomized verifier provisioning; borrowed verifier/salt and fixed challenge parameter observations |
 
-SPEC-025's focused 12-test suite, `cargo test --test architecture` (13 tests),
+SPEC-025's focused 12-test suite, `cargo test --test architecture` (14 tests),
 nightly format check, all-target/all-feature Clippy, all-feature tests/doctests,
 warning-denied rustdoc and `make check` pass locally. SPEC-032 also passes the
 full `make check` gate after its 57-test suite and catalog snapshot update. Seventeen synthetic
@@ -399,7 +399,7 @@ prove a hosted run passed or that branch protection is set.
 
 ## Verification results and gaps
 
-Local tests include 13 architecture checks, one fixed-target test, 19 SPEC-001,
+Local tests include 14 architecture checks, one fixed-target test, 19 SPEC-001,
 14 SPEC-002, 14 SPEC-003, 11 SPEC-004, 14 SPEC-005, 8 SPEC-006, 16 SPEC-007,
 12 SPEC-008 adapter unit tests, 2 SPEC-008 public integration tests, 16
 SPEC-009 public primitive tests, 11 SPEC-010 public catalog tests, 12 SPEC-011
@@ -423,7 +423,7 @@ cover canonicalization, credential validation, storage byte transfer, challenge
 parameters, repeated role exchanges, failure mapping, redacted diagnostics, and
 arbitrary/structured canonical-name properties. SPEC-015 also passed nightly
 formatting, all-target/all-feature Clippy, all-feature tests/doctests (including
-13 architecture checks), and warning-denied rustdoc. The previous external
+14 architecture checks), and warning-denied rustdoc. The previous external
 SPEC-014 run failed at the architecture check; the corrected envelope-layer
 integration has since passed the local full gate. Hosted CI has not run.
 Arbitrary-input properties are not fuzz assurance; fuzz infrastructure is absent.

@@ -53,6 +53,38 @@ fn exact_test_gate(attr: &Attribute) -> bool {
         && matches!(metas(list).as_slice(), [Meta::Path(path)] if path.is_ident("test")))
 }
 
+fn message_family(module: &[String]) -> Option<&str> {
+    module
+        .windows(3)
+        .find(|segments| segments.get(1).is_some_and(|name| name == "messages"))
+        .and_then(|segments| segments.get(2))
+        .map(String::as_str)
+}
+
+fn repeats_family_name(name: &str, family: &str) -> bool {
+    let name = name.trim_start_matches("r#").to_ascii_lowercase();
+    let family = family.to_ascii_lowercase();
+    let name_segments: Vec<_> = name.split('_').collect();
+    let family_segments: Vec<_> = family.split('_').collect();
+    name_segments
+        .windows(family_segments.len())
+        .any(|segments| segments == family_segments)
+}
+
+fn message_module_name_violation(name: &str, family: &str) -> Option<&'static str> {
+    let normalized = name.trim_start_matches("r#").to_ascii_lowercase();
+    if ["cmd_", "cmsg_", "smsg_", "msg_"]
+        .iter()
+        .any(|prefix| normalized.starts_with(prefix))
+    {
+        Some("child module repeats native opcode prefix")
+    } else if repeats_family_name(name, family) {
+        Some("child module repeats owning message family")
+    } else {
+        None
+    }
+}
+
 fn root_macro_guard(attr: &Attribute) -> bool {
     if !matches!(attr.style, AttrStyle::Inner(_)) {
         return false;
@@ -323,6 +355,11 @@ impl<'ast> Visit<'ast> for SourceGuard<'_> {
     fn visit_item_mod(&mut self, item: &'ast ItemMod) {
         let name = item.ident.to_string();
         let test_module = item.attrs.iter().any(exact_test_gate);
+        if let Some(family) = message_family(self.module)
+            && let Some(reason) = message_module_name_violation(&name, family)
+        {
+            self.fail("message-module-name", format!("{name}: {reason}"));
+        }
         if item.content.is_some() {
             self.fail("module-layout", format!("inline module {name}"));
         }

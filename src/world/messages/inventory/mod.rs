@@ -5,6 +5,10 @@ pub use self::auto_equip_to_slot::CmsgAutoEquipItemSlot;
 pub use self::auto_store_bag::CmsgAutoStoreBagItem;
 pub use self::autostore_ground_item::CmsgAutoStoreGroundItem;
 pub use self::buy_failure::SmsgBuyFailed;
+pub use self::change_failure::{
+    InventoryChangeFailureFields, InventoryFailureDetails, InventoryFailureExtra,
+    SmsgInventoryChangeFailure,
+};
 pub use self::destroy_item::CmsgDestroyItem;
 pub use self::enchant_time_update::SmsgItemEnchantTimeUpdate;
 pub use self::equipment_set_list::{
@@ -16,10 +20,6 @@ pub use self::equipment_set_use::{CmsgEquipmentSetUse, EquipmentSetUseEntry};
 pub use self::equipment_set_use_result::SmsgEquipmentSetUseResult;
 pub use self::error::InventoryError;
 pub use self::inspect::CmsgInspect;
-pub use self::inventory_failure::{
-    InventoryChangeFailureFields, InventoryFailureDetails, InventoryFailureExtra,
-    SmsgInventoryChangeFailure,
-};
 pub use self::item_cooldown::SmsgItemCooldown;
 pub use self::item_push_result::SmsgItemPushResult;
 pub use self::item_refund::CmsgItemRefund;
@@ -33,10 +33,10 @@ pub use self::read_item::CmsgReadItem;
 pub use self::read_item_failed::SmsgReadItemFailed;
 pub use self::read_item_ok::SmsgReadItemOk;
 pub use self::set_ammo::CmsgSetAmmo;
+pub use self::slot_swap::CmsgSwapInvItem;
 pub use self::socket_gems::CmsgSocketGems;
 pub use self::socket_gems_result::SmsgSocketGemsResult;
 pub use self::split_item::CmsgSplitItem;
-pub use self::swap_inventory_item::CmsgSwapInvItem;
 pub use self::swap_item::CmsgSwapItem;
 pub use self::toggle_cloak::CmsgToggleCloak;
 pub use self::toggle_helm::CmsgToggleHelm;
@@ -48,6 +48,7 @@ mod auto_equip_to_slot;
 mod auto_store_bag;
 mod autostore_ground_item;
 mod buy_failure;
+mod change_failure;
 mod destroy_item;
 mod enchant_time_update;
 mod equipment_set_list;
@@ -57,7 +58,6 @@ mod equipment_set_use;
 mod equipment_set_use_result;
 mod error;
 mod inspect;
-mod inventory_failure;
 mod item_cooldown;
 mod item_push_result;
 mod item_refund;
@@ -71,10 +71,10 @@ mod read_item;
 mod read_item_failed;
 mod read_item_ok;
 mod set_ammo;
+mod slot_swap;
 mod socket_gems;
 mod socket_gems_result;
 mod split_item;
-mod swap_inventory_item;
 mod swap_item;
 mod toggle_cloak;
 mod toggle_helm;
