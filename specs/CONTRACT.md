@@ -84,24 +84,14 @@ appears.
 
 The [mandatory source review](../docs/oracles.md#mandatory-two-source-implementation-review)
 applies to every codec/framing implementation or change, including SPEC-001.
-Binding evidence priority is native build-12340 evidence first (especially
-instruction-level disassembly of applicable original-client paths), matching
-exercised AzerothCore packet code second, and wow_messages declarations/codecs
-third. Native observations control over contradictory sources; if native
-is silent on a detail, prefer AzerothCore over wow_messages. This priority is not
-permission to copy server policy or guess where evidence remains ambiguous.
-
-**Approved provisional exceptions:** only rows explicitly listed by SPEC-070
-or SPEC-071 may use one complete pinned source after reviewing available cached
-native evidence. Prefer AzerothCore where native evidence leaves a detail open;
-use wow_messages only where AzerothCore lacks a complete applicable contract.
-Record source gaps, exact native endpoints/findings, and deferred comparisons per
-row. Native-observed wire shape overrides source candidates. Do not claim two-source
-agreement, native confirmation where only a locator was found, or reviewed
-compatibility. Mark delivered rows `provisional / single-source` until canonical
-owner review promotes them. These exceptions do not alter row ownership, byte
-validation, resource bounds, fixture/test requirements, lints, or the complete
-build-12340 coverage goal. All other specs retain mandatory two-source review.
+Native build-12340 disassembly must establish each codec's existence, direction,
+and body layout, and must back exact runtime-catalog membership and count.
+AzerothCore and wow_messages may suggest candidates/layouts for research or
+corroborate native findings, but neither substitutes for native evidence. If
+native evidence does not establish a row, document findings only; omit its
+codec, message type, opcode constant, and catalog record from code. Keep no
+source-maturity state at runtime. This rule applies to every spec, including
+SPEC-070 and SPEC-071.
 
 Before implementing a message:
 
@@ -118,23 +108,21 @@ Before implementing a message:
    Trace actual packet reads/writes and their helpers, not just registration.
 3. Write a reviewed field table: order, widths, signedness, byte order, length
    coverage, selectors, optional tails, nested structures, reserved constants,
-   permitted values, and preservation/rejection rules. Resolve disagreement
-   with captures or independent evidence; do not choose by majority vote.
-   Record both revisions and exact functions, comparison findings, chosen
-   contract and rationale. Document missing relevant paths, supporting evidence
-   and the decision; do not claim agreement where only one layout exists. If
-   layout, direction or native applicability remains ambiguous, obtain independent
-   native evidence rather than guessing from the other oracle. Material unresolved
-   issues block the affected codec before implementation, not merely before the
-   final coverage claim.
+   permitted values, and preservation/rejection rules. Native disassembly must
+   establish direction and body layout; captures and other sources may corroborate
+   but cannot replace that trace. Do not choose by majority vote. Record exact
+   revisions/functions, comparison findings, native trace, contract and rationale.
+   Document missing paths and source conflicts; do not claim agreement where none
+   exists. Material native gaps block codec implementation, not merely the final
+   coverage claim.
 4. During research, save independently constructed literal bytes and lengths
    under `tests/fixtures/spec_NNN/`, following the
    [fixture convention](../tests/fixtures/README.md). Record build, direction,
-   opcode, boundary, conditions, expected fields/errors, exact source functions
-   and revisions, derivation and evidence status. Cover every layout branch
-   before handoff. Keep unresolved source comparisons under `unresolved/`,
-   separate from accepted expectations; byte storage does not resolve evidence
-   or imply implemented tests. Link fixture IDs from the owning plan.
+   opcode, boundary, conditions, expected fields/errors, exact native and source
+   functions and revisions, derivation, and trace limits. Cover every layout
+   branch before handoff. Keep unresolved source comparisons under `unresolved/`,
+   separate from accepted expectations; byte storage does not establish native
+   wire behavior or imply implemented tests. Link fixture IDs from the owning plan.
 5. Classify every row under the admission policy above. Resolve admitted message
    contracts; close catalog-only rows only with the bounded evidence record.
    No guessed empty payload, older-build layout reuse without evidence, or
@@ -144,11 +132,11 @@ Before implementing a message:
    catalog-only disposition's evidence and limitations. Automated evidence-review
    enforcement does not yet exist; never describe this manual gate as automated.
 
-Missing layout/direction evidence blocks codec implementation while a row is an
-unresolved candidate; that status is provisional and must be resolved before
-feature completion. A documented catalog-only/nonblocking disposition closes the row
+Missing native direction or body-layout evidence blocks codec implementation
+and feature completion. Document research gaps without encoding them as runtime
+availability states. A documented catalog-only/nonblocking disposition closes the row
 without asserting absolute nonexistence; an admitted message still requires
-independent native compatibility evidence where material ambiguity remains.
+native trace evidence for direction and body layout.
 Missing server handlers, `STATUS_NEVER`, `STATUS_UNHANDLED`, names containing
 `OBSOLETE`/`UNUSED`, and absence from gtker are not sufficient exclusion evidence
 on their own. Apply the bounded disposition criteria above before removing any

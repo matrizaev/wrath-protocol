@@ -109,12 +109,12 @@ time_since_progress2: u32
 
 #### `ActionButton`
 
-Definition: `wow_message_parser/wowm/world/login_logout/smsg_action_buttons.wowm:13–19`.
+Native `OnActionButtons` and AzerothCore `Player::SendActionButtons` carry
+one raw packed u32 per record. This overrides the pinned wow_messages field
+split; see [ORACLE-056-ACTION-BUTTONS-RAW-LAYOUT](KNOWN-ORACLE-BUGS.md#oracle-056-action-buttons-raw-layout).
 
 ```text
-action: u16
-action_type: u8
-misc: u8
+packed_data: u32
 ```
 
 #### `Addon`

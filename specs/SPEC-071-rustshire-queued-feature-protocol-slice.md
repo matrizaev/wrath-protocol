@@ -1,36 +1,42 @@
 # SPEC-071 — Rustshire queued-feature protocol slice
 
-**Status:** Unimplemented; user-approved out-of-order provisional slice.
+**Status:** Native-trace audit required; not complete. Public codecs currently exist for all 68 codec-work rows; two additional audit-named rows have reviewed catalog-only/nonblocking dispositions. Runtime `CodecStatus` reports codec availability only and exposes no source-maturity label. Under the current rule, each codec's direction and body layout must be established by native disassembly; current source-only rows do not satisfy this gate. Canonical-owner completion and full native compatibility remain separate. All 29 audit-named messages remain represented (24 codec implementations, three existing SPEC-034 reuses, and two reviewed catalog-only rows). Eight separate SPEC-044/SPEC-049 owner-backlog rows are outside this 68-row inventory; four have public codecs, four have reviewed catalog-only/nonblocking dispositions. User-approved out-of-order slice.
 **Canonical ownership:** Existing feature specs retain ownership of every
-opcode. SPEC-071 covers the complete audited protocol-message union required by
-queued Rustshire SPEC-096–117; it does not complete or transfer any canonical
-owner.
+opcode. SPEC-071 covers protocol messages established as required by queued
+Rustshire SPEC-096–117 and the current audits; it does not complete or transfer
+any canonical owner.
 
 **Requested order exception:** SPEC-036 is implemented and archived. Implement
 SPEC-071 next, before SPEC-037 begins; numeric work resumes at SPEC-037 after
 this bounded out-of-order slice. This schedule does not authorize reverting,
 rewriting, or modifying the completed SPEC-036 implementation.
 
-**Coverage target:** Every message identified as required by the local Rustshire
-queued specs and both starter-protocol audit documents, including conditional
-rows that require source-binding/applicability resolution. Reuse typed codecs
-already present; implement remaining required rows provisionally under their
-canonical owners. This covers protocol dependencies, not Rustshire gameplay,
+**Coverage target:** Message rows named by the local Rustshire queued specs and
+both starter-protocol audits, except a row confirmed absent from native
+build-12340 disassembly, pinned AzerothCore (including opcode catalogs), and
+pinned wow_messages. Remove such rows from this slice and record reviewed search
+evidence. Reuse existing typed codecs and implement retained rows only after
+native disassembly establishes direction and body layout. Only unnamed future requirements are otherwise deferred
+outside this slice. This covers protocol dependencies, not Rustshire gameplay,
 persistence, session wiring, or client acceptance.
 
 ## Goal
 
-Make the protocol layer usable by the full queued Rustshire starter progression,
-RS-096 through RS-117, without Rustshire-owned packet layouts, opcodes, provider
-fallbacks, or codec copies. The scope includes all concrete gaps in
-`.upstream/rustshire/.codex/starter-protocol-message-coverage.md` and
-`.upstream/rustshire/.codex/starter-protocol-spec-dependencies.md`, plus reuse of
-the already-present message families those reports identify.
+Provide protocol codecs for retained message rows named by the queued Rustshire
+progression audits, RS-096 through RS-117, without Rustshire-owned packet
+layouts, opcodes, provider fallbacks, or codec copies. Audit-named rows remain
+required regardless of source binding unless review confirms absence from all
+three pinned source families: native disassembly, AzerothCore (including opcode
+catalogs), and wow_messages. Remove all-source-absent rows and record search
+evidence. Unknown additional messages not named by the current audits are
+outside this slice and require later scope amendment.
 
-A provisional codec gives a pinned consumer a typed body API. It does not claim
-native-confirmed behavior, complete build-12340 compatibility, canonical owner
-completion, or coverage closure. SPEC-071 does not change Rustshire's own
-promotion order.
+A public codec is available only after native disassembly establishes its
+direction and body layout. `CodecStatus` reports public codec availability;
+source findings stay in specs, dossiers, and review fixtures, not runtime
+metadata. Native trace does not prove captures, native EOF policy, complete
+build-12340 compatibility, canonical-owner completion, or coverage closure.
+SPEC-071 does not change Rustshire's own promotion order.
 
 ## Scope and complete queued-spec crosswalk
 
@@ -43,9 +49,9 @@ specs remain canonical owners.
 | --- | --- |
 | **096 — Trainers/spell progression** | Reuse SPEC-035 trainer list/buy/result codecs; SPEC-033 spellbook and learning updates; SPEC-034 inventory/object representations; SPEC-050 reputation price inputs. Include shared action-bar messages from SPEC-056. |
 | **097 — Class spell resources** | Reuse SPEC-025/026 object fields, SPEC-030 cast/start/go, SPEC-031 power/cooldown/state, and rune bodies. No unique missing resource codec. |
-| **098 — Static gossip** | Reuse gossip hello/complete, NPC-text query, SPEC-035 trainer, SPEC-040 quest and SPEC-034 vendor codecs. Implement gossip selection/menu/NPC-text-response/POI rows below; resolve `SMSG_NPC_WONT_TALK` applicability. |
-| **099 — Death/resurrection** | Reuse SPEC-029 death/corpse/resurrection, SPEC-022 transfer/bind, movement/object and SPEC-031 sickness state. Implement release-spirit request; reuse gossip rows for healer interaction; resolve bind-error applicability. |
-| **100 — Inns/rest/hearthstone** | Reuse SPEC-022 bind/transfer, SPEC-034 item-use/cooldown and SPEC-025/026 rest/XP fields. Implement stand-state request/update; resolve bind-error applicability. |
+| **098 — Static gossip** | Reuse gossip hello/complete, NPC-text query, SPEC-035 trainer, SPEC-040 quest and SPEC-034 vendor codecs. Implement gossip selection/menu/NPC-text-response/POI and audit-named `SMSG_NPC_WONT_TALK` rows below. |
+| **099 — Death/resurrection** | Reuse SPEC-029 death/corpse/resurrection, SPEC-022 transfer/bind, movement/object and SPEC-031 sickness state. Implement release-spirit request; reuse gossip and audit-named bind-error rows. |
+| **100 — Inns/rest/hearthstone** | Reuse SPEC-022 bind/transfer, SPEC-034 item-use/cooldown and SPEC-025/026 rest/XP fields. Implement stand-state request/update and audit-named bind-error notification. |
 | **101 — Skills/proficiencies** | Reuse SPEC-033 proficiency/learning and SPEC-025/026 skill fields. No unique missing skill codec. |
 | **102 — Reputation/faction gameplay** | Reuse SPEC-070 SPEC-050 reputation/XP codecs and SPEC-035 vendor/trainer codecs. No unique new reputation codec. |
 | **103 — Effective combat stats** | Reuse SPEC-025/026 object fields and SPEC-031 state fields. No unique stat codec. |
@@ -54,15 +60,15 @@ specs remain canonical owners.
 | **106 — Procs/threat/lifecycle** | Reuse SPEC-028/030/031/032/025/026 combat, threat, aura, cast and object codecs. No unique missing proc/threat codec. |
 | **107 — Stealth/invisibility/detection** | Reuse scoped object create/destroy/field, aura, target and movement codecs. No unique missing codec. |
 | **108 — Environmental combat** | Reuse fall/swim/movement, environmental damage, mirror timer, object and durability codecs. No unique missing codec. |
-| **109 — Starter pets/totems** | Reuse pet casting, pet-cast failure, totem creation/destruction, object, movement, combat and state codecs. Implement pet identity/name, command, bar, mode, autocast, refresh, feedback and incremental learning rows below; resolve conditional pet rows. |
-| **110 — Item use/consumables/binding** | Reuse SPEC-034 item use/open/read/wrap/timer/cooldown/container codecs and SPEC-031/030 cast/state codecs. Implement stand-state rows; resolve read-failure applicability. |
+| **109 — Starter pets/totems** | Reuse pet casting, pet-cast failure, totem creation/destruction, object, movement, combat and state codecs. Implement all audit-named pet identity/name, command, bar, mode, autocast, refresh, feedback, naming, aura, sound and incremental-learning rows below. |
+| **110 — Item use/consumables/binding** | Reuse all audit-named SPEC-034 item use/open/read/read-success/read-failure/wrap/timer/cooldown/container codecs and SPEC-031/030 cast/state codecs. Implement stand-state rows. |
 | **111 — Enhancements/secondary stats** | Reuse SPEC-034 socket request/result and enchant timers, plus object/stat/effect/log codecs. No new socket codec if current SPEC-034 implementation is available. |
 | **112 — Containers/ammunition** | Reuse SPEC-034 container, ground-item and ammunition codecs plus SPEC-030 projectile/ammo records. No unique missing container codec. |
 | **113 — Heirlooms/equipment sets** | Reuse SPEC-034 equipment-set list/save/saved/use/result codecs and scaling/XP projections. Implement equipment-set deletion. |
 | **114 — Quest items/loot/gameobjects** | Reuse SPEC-036 item-loot and ordinary money-loot codecs, SPEC-034 item/container, SPEC-027 gameobject and existing SPEC-040 quest/gossip codecs. Implement the additional quest feedback, item-progress and status rows below. |
-| **115 — Quest conditions/chains/events** | Reuse SPEC-040 quest and SPEC-050 reputation/XP codecs. Implement the remaining quest timer/log/POI/history/status rows and exploration-XP notification below; resolve conditional quest-launch/failure rows. |
-| **116 — Required starter scripts** | Reuse all earlier families. Implement required creature speech and one-shot emote rows below. Resolve player input, sound/music and cinematic rows against the actual starter source-binding inventory; add any newly found admitted message by amendment before claiming completion. |
-| **117 — Full starter acceptance** | Union of RS-096–116, all required SPEC-071 rows, and source-inventory resolutions. No additional “starter complete” opcode. |
+| **115 — Quest conditions/chains/events** | Reuse SPEC-040 quest and SPEC-050 reputation/XP codecs. Implement all audit-named quest timer/log/POI/history/status, launch/failure/forced-removal rows and exploration-XP notification below. |
+| **116 — Required starter scripts** | Reuse all earlier families. Implement all audit-named creature speech, emote input/result, standalone sound/music and cinematic rows below. Newly discovered, unnamed messages require later scope amendment. |
+| **117 — Full starter acceptance** | Reuse all audit-named RS-096–116 protocol requirements. Unnamed future discoveries are outside this slice; no additional “starter complete” opcode. |
 | **AI-07 — Autonomous bot leveling** | Reuse existing movement/object/combat/XP/item representations. Audit found no unique wire codec requirement; this independent track adds no selected message. |
 
 SPEC-090 reputation rows and the direct-use manifest delivered under SPEC-070
@@ -71,18 +77,69 @@ BASE, OBJ, MOVE, CAST, STATE, RUNE, COMBAT, DEATH, TRANSFER, ENV, REP/XP, BOOK,
 INV, VENDOR, LOOT, QUEST and QUERY/GO set. In particular, reuse SPEC-070's
 quest, gossip-open/close, reputation, progression and account-settings codecs;
 SPEC-035's trainer bodies; the completed SPEC-034 item bodies; and SPEC-036 loot
-bodies present in the current working tree. Do not count a catalog entry,
-provisional status, or message name alone as a usable codec: verify public typed
-API availability and applicable evidence before consumer adoption.
+bodies present in the current working tree. Do not count a catalog entry or
+message name alone as a codec: verify the public typed API and native trace for
+direction and body layout. Source findings remain documented separately and do
+not become runtime availability states.
+
+## Existing SPEC-040 dependency correction included in this slice
+
+While validating quest codecs reused by this slice, correct
+`SMSG_QUEST_QUERY_RESPONSE` required-item records to two u32 words (`item_id`,
+`item_count`) before the four objective-text strings. AzerothCore's
+`PlayerMenu::SendQuestQueryResponse` and native `QuestCache__Unpack` establish
+this order; pinned wow_messages incorrectly reuses a three-word dialog item
+record. Implement correction under canonical SPEC-040 ownership, with regression
+`S040-005D-SC-QUEST-QUERY-FULL-TEMPLATE` for quest 747 and aligned following
+texts. Preserve three-word questgiver records, including `QuestItemRequirement`
+and `QuestGiverReward`. This fixes an existing required dependency; it does not
+add a new message row or change the 68 codec-work-row count. Evidence details:
+[ORACLE-040-QUEST-QUERY-ITEM-WIDTH](KNOWN-ORACLE-BUGS.md#oracle-040-quest-query-item-width-quest-objective-items-are-pairs).
 
 ## SPEC-071 message rows
 
-Every row below is part of the scope. Rows marked **conditional** cannot be
-silently dropped: resolve the actual Rustshire source binding and native
-applicability; implement an admitted required message, or record the evidence-
-closed nonblocking disposition required by `CONTRACT.md`. An unresolved
-conditional row blocks SPEC-071 completion. The implementation may not invent
-an application limit or copy gameplay policy into native wire validity.
+Every message row named in either Rustshire audit is required unless review
+confirms that row absent from all three source families: native build-12340
+disassembly, pinned AzerothCore (including opcode catalogs), and pinned
+wow_messages. Remove an all-source-absent row from this slice and record the
+audited paths/search evidence. Catalog-only presence counts as present; missing
+native body evidence alone does not qualify. All audit rows remain represented. Two rows (`0x0181`, `0x0489`) have bounded
+reviewed catalog-only/nonblocking dispositions rather than body codecs; no row
+is removed. Only messages not named by the audits are otherwise conditional and
+out of scope pending a future scope amendment. Do not invent application limits
+or copy gameplay policy into native wire validity.
+
+### Current public API inventory; native-trace audit pending
+
+Counts cover 44 base codec-work rows plus 24 audit-named new-codec rows, for 68
+codec-work rows. Two other audit-named messages have reviewed catalog-only
+nonblocking dispositions; three audit-named SPEC-034 reuses are separate and do
+not add new codec work. The table records current public API presence, not acceptance under the native
+trace gate. A row counts as implemented only when native disassembly establishes
+its direction and body layout. Source gaps remain documented and must not be
+encoded as runtime availability states.
+
+| Canonical owner | Work rows | Delivered | Pending rows |
+| --- | ---: | ---: | --- |
+| SPEC-041 gossip | 5 | 5 | — (plus catalog-only `0x0181`) |
+| SPEC-043 social/stand state | 2 | 2 | — |
+| SPEC-040 quests | 17 | 17 | — (plus catalog-only `0x0489`) |
+| SPEC-044 chat/emotes | 6 | 6 | — |
+| SPEC-049 pets | 21 | 21 | — |
+| SPEC-050 progression | 1 | 1 | — |
+| SPEC-056 client settings/UI | 10 | 10 | — |
+| SPEC-057 presentation | 6 | 6 | — |
+| **Total codec work** | **68** | **68** | **0** |
+
+The separate eight-row canonical-owner backlog consists of SPEC-044 chat rows
+`0x0299`, `0x0331`, `0x0332`, `0x03B2` and SPEC-049 pet rows `0x001C`,
+`0x001D`, `0x0274`, `0x047B`; these are not part of the 68-row codec-work count.
+Four currently have public codecs (`0x0299`, `0x0331`, `0x0332`, `0x001D`);
+the other four (`0x03B2`, `0x001C`, `0x0274`, `0x047B`) have reviewed
+catalog-only/nonblocking dispositions with no empty-body claim. The four public
+codecs are resolver-available; canonical-owner evidence review remains separate.
+Evidence/layout status is in
+[catalog/reference triage](../docs/evidence/spec-071-catalog-reference-triage.md).
 
 ### Gossip and NPC dialogue — canonical owner SPEC-041
 
@@ -92,7 +149,7 @@ an application limit or copy gameplay policy into native wire validity.
 | `0x017D` | `SMSG_GOSSIP_MESSAGE` | S→C | Required |
 | `0x0180` | `SMSG_NPC_TEXT_UPDATE` | S→C | Required |
 | `0x0224` | `SMSG_GOSSIP_POI` | S→C | Required |
-| `0x0181` | `SMSG_NPC_WONT_TALK` | S→C | Conditional; resolve native applicability/layout |
+| `0x0181` | `SMSG_NPC_WONT_TALK` | S→C | Audit row retained; reviewed catalog-only/nonblocking for build 12340; no body codec or empty-body claim |
 
 Reuse `CMSG_GOSSIP_HELLO` (`0x017B`), `SMSG_GOSSIP_COMPLETE` (`0x017E`) and
 SPEC-017 `CMSG_NPC_TEXT_QUERY` (`0x017F`).
@@ -104,7 +161,7 @@ SPEC-017 `CMSG_NPC_TEXT_QUERY` (`0x017F`).
 | `0x015A` | `CMSG_REPOP_REQUEST` | C→S | Required |
 | `0x0101` | `CMSG_STANDSTATECHANGE` | C→S | Required |
 | `0x029D` | `SMSG_STANDSTATE_UPDATE` | S→C | Required |
-| `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | Conditional; resolve native applicability/layout |
+| `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | Required by audit; native empty-body codec delivered provisionally; no matching AzerothCore writer or wow_messages definition |
 
 Reuse existing SPEC-029 death/resurrection, SPEC-022 transfer/bind, and gossip
 codecs. `SMSG_PLAYERBOUND`, `SMSG_BINDPOINTUPDATE`, healer activation and related
@@ -120,9 +177,9 @@ canonical owner.
 | --- | --- | --- | --- |
 | `0x00AB` | `CMSG_USE_ITEM` | C→S | Required; reuse SPEC-034 |
 | `0x00AC` | `CMSG_OPEN_ITEM` | C→S | Required; reuse SPEC-034 |
-| `0x00AD` | `CMSG_READ_ITEM` | C→S | Conditional readable-item flow; reuse SPEC-034 |
-| `0x00AE` | `SMSG_READ_ITEM_OK` | S→C | Conditional readable-item flow; reuse SPEC-034 |
-| `0x00AF` | `SMSG_READ_ITEM_FAILED` | S→C | Conditional; resolve known native/source discrepancy |
+| `0x00AD` | `CMSG_READ_ITEM` | C→S | Required by audit; reuse SPEC-034 |
+| `0x00AE` | `SMSG_READ_ITEM_OK` | S→C | Required by audit; reuse SPEC-034 |
+| `0x00AF` | `SMSG_READ_ITEM_FAILED` | S→C | Required by audit; reuse SPEC-034's reviewed full-GUID codec |
 | `0x00B0` | `SMSG_ITEM_COOLDOWN` | S→C | Required; reuse SPEC-034 |
 | `0x0113` | `SMSG_OPEN_CONTAINER` | S→C | Required; reuse SPEC-034 |
 | `0x0137` | `SMSG_EQUIPMENT_SET_SAVED` | S→C | Required; reuse SPEC-034 |
@@ -142,37 +199,37 @@ canonical owner.
 
 Existing pet-cast and totem bodies are reused: `CMSG_PET_CAST_SPELL`
 (`0x01F0`), `SMSG_PET_CAST_FAILED` (`0x0138`), `SMSG_TOTEM_CREATED`
-(`0x0413`), and `CMSG_TOTEM_DESTROYED` (`0x0414`). The following additional
-rows are required or conditional as noted.
+(`0x0413`), and `CMSG_TOTEM_DESTROYED` (`0x0414`). The following audit-named additional rows are in scope.
 
 | Opcode | Message | Direction | Requirement |
 | --- | --- | --- | --- |
-| `0x0052` | `CMSG_PET_NAME_QUERY` | C→S | Required |
-| `0x0053` | `SMSG_PET_NAME_QUERY_RESPONSE` | S→C | Required |
-| `0x0174` | `CMSG_PET_SET_ACTION` | C→S | Required |
-| `0x0175` | `CMSG_PET_ACTION` | C→S | Required |
-| `0x0176` | `CMSG_PET_ABANDON` | C→S | Required |
-| `0x0177` | `CMSG_PET_RENAME` | C→S | Conditional; only source-permitted naming flow |
-| `0x0178` | `SMSG_PET_NAME_INVALID` | S→C | Conditional; only source-permitted naming flow |
-| `0x0179` | `SMSG_PET_SPELLS` | S→C | Required |
-| `0x017A` | `SMSG_PET_MODE` | S→C | Required |
-| `0x026B` | `CMSG_PET_CANCEL_AURA` | C→S | Required where source permits pet aura cancellation |
-| `0x0279` | `CMSG_REQUEST_PET_INFO` | C→S | Required |
-| `0x02AF` | `SMSG_PET_BROKEN` | S→C | Conditional; resolve actual starter flow |
-| `0x02C6` | `SMSG_PET_ACTION_FEEDBACK` | S→C | Required |
-| `0x02EA` | `CMSG_PET_STOP_ATTACK` | C→S | Required |
-| `0x02F3` | `CMSG_PET_SPELL_AUTOCAST` | C→S | Required |
-| `0x0324` | `SMSG_PET_ACTION_SOUND` | S→C | Conditional; resolve actual starter flow |
-| `0x0325` | `SMSG_PET_DISMISS_SOUND` | S→C | Conditional; resolve actual starter flow |
-| `0x0475` | `SMSG_PET_RENAMEABLE` | S→C | Conditional; only source-permitted naming flow |
-| `0x0499` | `SMSG_PET_LEARNED_SPELL` | S→C | Required |
-| `0x049A` | `SMSG_PET_UNLEARNED_SPELL` | S→C | Required |
-| `0x04AA` | `SMSG_PET_GUIDS` | S→C | Conditional; resolve source ownership/refresh use |
+| `0x0052` | `CMSG_PET_NAME_QUERY` | C→S | Required; exact 12-byte pet-number/full-GUID codec delivered provisionally under SPEC-049 |
+| `0x0053` | `SMSG_PET_NAME_QUERY_RESPONSE` | S→C | Required; raw query-response/conditional-name codec delivered provisionally under SPEC-049 |
+| `0x0174` | `CMSG_PET_SET_ACTION` | C→S | Required; 16/24-byte codec delivered provisionally under SPEC-049 |
+| `0x0175` | `CMSG_PET_ACTION` | C→S | Required; fixed 20-byte codec delivered provisionally under SPEC-049 |
+| `0x0176` | `CMSG_PET_ABANDON` | C→S | Required; full-u64 codec delivered provisionally under SPEC-049 |
+| `0x0177` | `CMSG_PET_RENAME` | C→S | Required; conditional five-name tail codec delivered provisionally under SPEC-049; wowm omission tracked by ORACLE-049 |
+| `0x0178` | `SMSG_PET_NAME_INVALID` | S→C | Required; raw u32/CString/conditional five-name codec delivered provisionally under SPEC-049 |
+| `0x0179` | `SMSG_PET_SPELLS` | S→C | Required; provisional codec delivered under SPEC-049; native fields/layout reviewed; see [pet review](../docs/evidence/spec-071-pet-review.md) |
+| `0x017A` | `SMSG_PET_MODE` | S→C | Required; 12-byte raw GUID/state codec delivered provisionally under SPEC-049 |
+| `0x026B` | `CMSG_PET_CANCEL_AURA` | C→S | Required by audit; GUID/u32 codec delivered provisionally under SPEC-049; no application permission checks |
+| `0x0279` | `CMSG_REQUEST_PET_INFO` | C→S | Required; native empty sender/AzerothCore reader/wowm agree; delivered provisionally under SPEC-049 |
+| `0x02AF` | `SMSG_PET_BROKEN` | S→C | Required by audit; empty-body codec delivered provisionally from wowm; no ACore sender/native output proof |
+| `0x02C6` | `SMSG_PET_ACTION_FEEDBACK` | S→C | Required; raw-u8 codec delivered provisionally under SPEC-049 |
+| `0x02EA` | `CMSG_PET_STOP_ATTACK` | C→S | Required; full-u64 codec delivered provisionally under SPEC-049 |
+| `0x02F3` | `CMSG_PET_SPELL_AUTOCAST` | C→S | Required; 13-byte GUID/u32/bool codec delivered provisionally under SPEC-049 |
+| `0x0324` | `SMSG_PET_ACTION_SOUND` | S→C | Required by audit; full GUID + raw-u32 codec delivered provisionally under SPEC-049 |
+| `0x0325` | `SMSG_PET_DISMISS_SOUND` | S→C | Required by audit; 16-byte raw-u32/vector codec delivered provisionally under SPEC-049 |
+| `0x0475` | `SMSG_PET_RENAMEABLE` | S→C | Required; empty-body codec delivered provisionally under SPEC-049 from native no-read handler; no sender/EOF proof |
+| `0x0499` | `SMSG_PET_LEARNED_SPELL` | S→C | Required; raw-u32 codec delivered provisionally under SPEC-049 |
+| `0x049A` | `SMSG_PET_UNLEARNED_SPELL` | S→C | Required; raw-u32 codec delivered provisionally under SPEC-049 |
+| `0x04AA` | `SMSG_PET_GUIDS` | S→C | Required; checked u32-count GUID-array codec delivered provisionally under SPEC-049 |
 
 Do not apply Hunter-only naming, stables, taming, or pet-talent behavior to
-starter demons/totems. Conditional pet rows require the SPEC-116 source inventory
-and native-applicability review; valid rows cannot be silently excluded because
-a particular application handler is unfinished.
+starter demons/totems. All audit-named pet rows are in scope without requiring
+the SPEC-116 content inventory to establish need. Review each wire layout and
+direction from protocol evidence; do not copy application permissions into
+codec validation.
 
 ### Quest extensions and ordinary money loot — canonical owners SPEC-040 / SPEC-036
 
@@ -185,88 +242,90 @@ rows unless already delivered by the canonical owner.
 
 | Opcode | Message | Direction | Requirement |
 | --- | --- | --- | --- |
-| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | Required |
-| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | Required |
-| `0x0190` | `CMSG_QUESTGIVER_CANCEL` | C→S | Required |
-| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | Required |
-| `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S | Required |
-| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | Required |
-| `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | Conditional; resolve admitted native flow |
-| `0x0197` | `SMSG_QUESTUPDATE_FAILEDTIMER` | S→C | Required |
-| `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C | Required; verify native empty/body contract |
-| `0x01E3` | `CMSG_QUEST_POI_QUERY` | C→S | Required |
-| `0x01E4` | `SMSG_QUEST_POI_QUERY_RESPONSE` | S→C | Required |
-| `0x021E` | `SMSG_QUEST_FORCE_REMOVE` | S→C | Conditional; resolve admitted native flow |
-| `0x0417` | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` | C→S | Required |
-| `0x0418` | `SMSG_QUESTGIVER_STATUS_MULTIPLE` | S→C | Required |
-| `0x0489` | `CMSG_START_QUEST` | C→S | Conditional; only if native source flow uses it |
-| `0x0187` | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` | C→S | Conditional; only if native source flow uses it |
-| `0x0500` | `CMSG_QUERY_QUESTS_COMPLETED` | C→S | Required |
-| `0x0501` | `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE` | S→C | Required |
+| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | Required; provisional codec delivered under SPEC-040; native field/count branch reviewed; EOF policy unproven; see [quest review](../docs/evidence/spec-071-quest-review.md) |
+| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | Required; raw-u32 reason codec delivered provisionally under SPEC-040 from ACore/wowm; native leaf association unresolved; enum narrowing tracked by ORACLE-040-QUEST-FAILED-RAW-REASON |
+| `0x0190` | `CMSG_QUESTGIVER_CANCEL` | C→S | Required; empty-body codec delivered provisionally under SPEC-040 from ACore/wowm; native sender unproven |
+| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | Required; 8-byte raw response selected provisionally from ACore/wowm under SPEC-040; native leaf association unresolved; enum narrowing tracked by ORACLE-040-QUEST-FAILED-RAW-REASON |
+| `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S | Required; two-raw-u8 codec delivered provisionally under SPEC-040 from ACore/wowm; native sender path unproven |
+| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | Required; empty-body codec delivered provisionally from ACore/wowm; native leaf association unresolved |
+| `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | Required by audit; raw-u32 codec delivered provisionally under SPEC-040 from native/wowm; no ACore writer found |
+| `0x0197` | `SMSG_QUESTUPDATE_FAILEDTIMER` | S→C | Required; raw-u32 timer-failure codec delivered provisionally under SPEC-040 |
+| `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C | Required; provisional empty-body codec delivered under SPEC-040 from selected ACore writer; wowm two-u32 conflict and missing native receiver remain documented; see [quest review](../docs/evidence/spec-071-quest-review.md) |
+| `0x01E3` | `CMSG_QUEST_POI_QUERY` | C→S | Required; count+raw-u32-ID codec delivered provisionally from ACore/wowm; native sender unproven; 25-quest ACore cap excluded as application policy |
+| `0x01E4` | `SMSG_QUEST_POI_QUERY_RESPONSE` | S→C | Required; nested counted POI codec delivered provisionally; native reader, ACore, wowm agree; EOF policy unproven |
+| `0x021E` | `SMSG_QUEST_FORCE_REMOVE` | S→C | Required; raw-u32 codec delivered provisionally from native/wowm; ACore writer and EOF gaps retained |
+| `0x0417` | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` | C→S | Required; empty-body codec delivered provisionally from ACore/wowm; native sender unproven |
+| `0x0418` | `SMSG_QUESTGIVER_STATUS_MULTIPLE` | S→C | Required; count+full-GUID/raw-u8 codec delivered provisionally from ACore/wowm; native reader shape compatible but opcode-leaf association unresolved |
+| `0x0489` | `CMSG_START_QUEST` | C→S | Audit row retained; reviewed catalog-only/nonblocking for build 12340; no native sender/body codec |
+| `0x0187` | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` | C→S | Required by audit; empty-body codec delivered provisionally from ACore/wowm; native sender unproven |
+| `0x0500` | `CMSG_QUERY_QUESTS_COMPLETED` | C→S | Required; empty-body codec delivered provisionally from ACore/wowm; native sender unproven |
+| `0x0501` | `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE` | S→C | Required; count+raw-u32-ID codec delivered provisionally; native reader, ACore writer, wowm agree |
 
-`SMSG_QUESTUPDATE_ADD_ITEM` must follow reviewed native evidence; AzerothCore's
-empty notification is not grounds to invent an item/count payload. Objective
-counts remain application state, not inferred from an unreviewed packet name.
-Conditional failures/launches must be resolved against actual starter flows,
-not adopted from handler availability alone.
+`SMSG_QUESTUPDATE_ADD_ITEM` has a delivered provisional empty-body codec,
+selected from the complete ACore writer under SPEC-071's evidence priority.
+This does not resolve native compatibility: no native receiver/body path was
+found, and wowm declares two u32s. Native compatibility and canonical-owner
+promotion remain blocked pending further review; do not count this row as
+unimplemented codec work. Reviewed immediate
+hits are not packet paths; objective counts remain application state, not
+inferred from an unreviewed packet name.
+All quest rows named by the audit are in scope; resolve their wire layouts from
+protocol evidence without requiring source-binding proof of each use.
 
 ### Shared action-bar, exploration, and settings rows — canonical owners SPEC-050 / SPEC-056
 
 | Opcode | Message | Direction | Requirement |
 | --- | --- | --- | --- |
-| `0x0128` | `CMSG_SET_ACTION_BUTTON` | C→S | Required for player action-bar behavior |
-| `0x0129` | `SMSG_ACTION_BUTTONS` | S→C | Required for player action-bar projection |
-| `0x02BF` | `CMSG_SET_ACTIONBAR_TOGGLES` | C→S | Required for action-bar settings when native flow applies |
+| `0x0128` | `CMSG_SET_ACTION_BUTTON` | C→S | Required for player action-bar behavior; implemented provisionally under SPEC-056 |
+| `0x0129` | `SMSG_ACTION_BUTTONS` | S→C | Required for player action-bar projection; implemented provisionally under SPEC-056 with raw-u32 records |
+| `0x02BF` | `CMSG_SET_ACTIONBAR_TOGGLES` | C→S | Required by audit; raw-u8 codec delivered provisionally under SPEC-056 |
 | `0x01E0` | `CMSG_SET_SHEATHED` / `CMSG_SETSHEATHED` | C→S | Required ordinary weapon-state request |
-| `0x01F4` | `CMSG_ZONEUPDATE` | C→S | Conditional; admit only if native flow is established |
-| `0x01F8` | `SMSG_EXPLORATION_EXPERIENCE` | S→C | Required for RS-115/117 discovery XP |
-| `0x00FE` | `CMSG_TUTORIAL_FLAG` | C→S | Conditional starter-settings acceptance |
-| `0x00FF` | `CMSG_TUTORIAL_CLEAR` | C→S | Conditional starter-settings acceptance |
-| `0x0100` | `CMSG_TUTORIAL_RESET` | C→S | Conditional starter-settings acceptance |
+| `0x01F4` | `CMSG_ZONEUPDATE` | C→S | Required by audit; raw-u32 codec delivered provisionally under SPEC-056; native body evidence gap retained |
+| `0x01F8` | `SMSG_EXPLORATION_EXPERIENCE` | S→C | Required for RS-115/117 discovery XP; two-u32 codec delivered provisionally under SPEC-050 from native/AC/wowm; EOF unproven |
+| `0x00FE` | `CMSG_TUTORIAL_FLAG` | C→S | Required by audit; raw-u32 codec delivered provisionally under SPEC-056 |
+| `0x00FF` | `CMSG_TUTORIAL_CLEAR` | C→S | Required by audit; native empty-body codec delivered provisionally under SPEC-056 |
+| `0x0100` | `CMSG_TUTORIAL_RESET` | C→S | Required by audit; native empty-body codec delivered provisionally under SPEC-056 |
 
 Reuse existing `SMSG_TUTORIAL_FLAGS` and account-data bodies; account-data blobs
-do not substitute for player or pet action-button messages. Resolve every
-conditional settings row against the unmodified client acceptance flows.
+do not substitute for player or pet action-button messages. All audit-named
+settings requests are in scope; preserve wire values without application-policy
+validation.
 
 ### Scripted speech, emotes, sound, and cinematics — canonical owners SPEC-044 / SPEC-057
 
 | Opcode | Message | Direction | Requirement |
 | --- | --- | --- | --- |
-| `0x0096` | `SMSG_MESSAGECHAT` | S→C | Required for admitted creature speech |
-| `0x0103` | `SMSG_EMOTE` | S→C | Required for one-shot creature emotes |
-| `0x0095` | `CMSG_MESSAGECHAT` | C→S | Conditional; only actual scripted textual input |
-| `0x0102` | `CMSG_EMOTE` | C→S | Conditional; only actual starter script input |
-| `0x0104` | `CMSG_TEXT_EMOTE` | C→S | Conditional; only actual starter script input |
-| `0x0105` | `SMSG_TEXT_EMOTE` | S→C | Conditional; only actual starter script result |
-| `0x0277` | `SMSG_PLAY_MUSIC` | S→C | Conditional; only if required source bindings use it |
-| `0x02D2` | `SMSG_PLAY_SOUND` | S→C | Conditional; only if required source bindings use it |
-| `0x00F9` | `CMSG_OPENING_CINEMATIC` | C→S | Conditional; resolve actual client-creation flow |
-| `0x00FA` | `SMSG_TRIGGER_CINEMATIC` | S→C | Conditional; only if required source bindings use it |
-| `0x00FB` | `CMSG_NEXT_CINEMATIC_CAMERA` | C→S | Conditional; only if required native cinematic flow uses it |
-| `0x00FC` | `CMSG_COMPLETE_CINEMATIC` | C→S | Conditional; only if required native cinematic flow uses it |
+| `0x0096` | `SMSG_MESSAGECHAT` | S→C | Required; provisional raw-value/conditional-route codec delivered under SPEC-044; ACore/wowm achievement u32 selected because native EOF policy is unknown; complete-body trailing rejection is codec policy only |
+| `0x0103` | `SMSG_EMOTE` | S→C | Required for one-shot creature emotes; raw-u32/full-GUID codec delivered provisionally under SPEC-044 from native/AC/wowm agreement; EOF unproven |
+| `0x0095` | `CMSG_MESSAGECHAT` | C→S | Required; conditional target/message CString codec delivered provisionally under SPEC-044 from native sender, AzerothCore, and wowm agreement; raw selectors retained; EOF/invocation unproven |
+| `0x0102` | `CMSG_EMOTE` | C→S | Required; raw-u32 codec delivered provisionally under SPEC-044 from AzerothCore/wowm agreement; native sender/EOF unproven |
+| `0x0104` | `CMSG_TEXT_EMOTE` | C→S | Required; 16-byte codec delivered provisionally under SPEC-044 from native/AC/wowm agreement; EOF unproven |
+| `0x0105` | `SMSG_TEXT_EMOTE` | S→C | Required; dual count-convention raw-name codec delivered provisionally under SPEC-044; native accepts count-excluded and count-included NUL forms; EOF policy unproven; see [emote review](../docs/evidence/spec-071-emote-review.md) |
+| `0x0277` | `SMSG_PLAY_MUSIC` | S→C | Required; raw-u32 codec delivered provisionally under SPEC-057 from native/AC/wowm; EOF unproven |
+| `0x02D2` | `SMSG_PLAY_SOUND` | S→C | Required; raw-u32 codec delivered provisionally under SPEC-057 from native/AC/wowm; EOF unproven |
+| `0x00F9` | `CMSG_OPENING_CINEMATIC` | C→S | Required; empty-body codec delivered provisionally under SPEC-057 from native-only sender evidence; AC handler/wowm declaration absent; no invocation claim |
+| `0x00FA` | `SMSG_TRIGGER_CINEMATIC` | S→C | Required by audit; first-login body contract reviewed |
+| `0x00FB` | `CMSG_NEXT_CINEMATIC_CAMERA` | C→S | Required by audit; first-login response body reviewed |
+| `0x00FC` | `CMSG_COMPLETE_CINEMATIC` | C→S | Required by audit; first-login completion body reviewed |
 
-Reuse existing object-sound and movie codecs. Do not treat those as substitutes
-for a distinct native sound/music/cinematic exchange. Do not infer that a
-conditional message is required solely from its catalog name.
+The first-login dispositions and reviewed body evidence are recorded in
+[the cinematic review](../docs/evidence/spec-071-cinematic-review.md).
+`CMSG_OPENING_CINEMATIC` (`0x00F9`) is included because the Rustshire audit names
+it; native code establishes an empty-body sender, but no invocation claim is
+made. Reuse existing object-sound and movie codecs; they do not substitute for
+distinct sound/music/cinematic exchanges.
 
-## Conditional-row closure and source inventory
+## Unknown future discoveries
 
-The SPEC-116 inventory of actual starter quest/class/script bindings is a hard
-input to this slice. Before SPEC-071 completion, every conditional row above
-must end in one of these explicit states:
-
-1. A reviewed native build-12340 wire message/direction required by a binding;
-   implement its typed codec under its canonical owner as part of SPEC-071.
-2. A reviewed native build-12340 message not used by any required queued
-   binding; retain an evidence-backed nonblocking disposition where contract
-   permits. Do not call it a codec or infer universal nonexistence.
-3. A materially unresolved applicability/layout/direction; this blocks the
-   affected row and SPEC-071 completion. Do not silently label it optional.
-
-Any additional message discovered by the actual source-binding inventory is
-added to SPEC-071 before implementation of that row and to the canonical owner
-coverage record. No “complete starter” claim is allowed while an admitted
-required exchange remains absent.
+Every message named by the current audits is in scope, including rows previously
+qualified by content/script applicability. The exhaustive SPEC-116
+source-binding inventory is not needed to decide scope for those messages and
+does not block completion. The source-binding map
+[checkpoint](../docs/evidence/spec-071-source-binding-map.md) records limits of
+current source research. Additional messages not named by these audits remain
+out of scope until an explicit scope amendment and canonical-owner coverage
+update. SPEC-071 completion does not claim full Rustshire integration or rule
+out future discoveries.
 
 ## Architecture integration
 
@@ -298,35 +357,31 @@ not contracts; do not guess absent fields or booleans from names.
 
 For each selected row and admitted direction:
 
-1. Review reusable `.upstream/native-12340/` evidence first. Native evidence is
-   highest priority. Record exact client functions/instructions and what they
-   directly prove; a symbol, opcode literal, registration, or unreviewed cache
-   locator is not wire proof. Preserve cache artifacts and reproducible
-   extraction details if new disassembly is required.
-2. Where native evidence is silent, use matching exercised AzerothCore packet
-   readers/writers and helpers. Use wow_messages only where AzerothCore lacks a
-   complete applicable layout. Record exact source revisions/functions, source
-   gaps, comparison findings and selected contract. Native observations control
-   over either source.
+1. Review reusable `.upstream/native-12340/` disassembly. It must directly
+   establish this codec's direction and body layout. Record exact client
+   functions/instructions and what they prove; a symbol, opcode literal,
+   registration, or unreviewed cache locator is not wire proof. Preserve cache
+   artifacts and reproducible extraction details if new disassembly is required.
+2. Use matching exercised AzerothCore readers/writers and wow_messages only to
+   discover candidates and guide native research. Record exact source revisions,
+   functions, gaps and comparisons. Neither source can establish a codec or
+   substitute for missing native direction/layout evidence.
 3. Inspect `KNOWN-ORACLE-BUGS.md` and include all applicable named regressions.
    A complete selected-source shape is required. Material unresolved layout,
    selector, direction or native-applicability questions block the affected row.
 4. Hand-author independent exact-byte fixtures from the frozen contract.
    Synthetic fixtures do not prove native behavior and are not captures.
-5. Mark newly delivered rows `provisional / single-source` until canonical
-   owner review promotes them. Do not claim two-source agreement, native
-   confirmation where only a locator exists, or full build-12340 compatibility.
-
-The provisional exception applies only to the rows enumerated in this SPEC-071
-revision. It changes scheduling and evidence maturity only; it does not relax
-wire safety, bounds, architecture, independent fixture, lint, or test
-requirements. Rustshire must pin the exact preview revision before adoption.
+5. Add a row to code only after native disassembly establishes its direction
+   and body layout. If that trace is absent, keep findings in documentation and
+   omit the codec, opcode record, and runtime references entirely. No provisional
+   or source-maturity runtime state exists. This applies to every SPEC-071 row;
+   the out-of-order schedule grants no evidence exception.
 
 ## Acceptance tests and completion
 
-- Provide public, direction-specific body codecs for every admitted required row
-  absent from the reusable baseline. Rows already supplied by canonical owners
-  remain unchanged and are tested through their production public APIs.
+- Provide public codecs only for rows whose direction and body layout are
+  established by native disassembly. Remove source-only candidates from code;
+  retain research findings in documentation only.
 - Add independently hand-authored exact-byte read/write fixtures and size
   agreement for every new body and every evidenced conditional/nested layout.
 - Exercise zero, maximum feasible and infeasible counts; every truncation point
@@ -336,14 +391,13 @@ requirements. Rustshire must pin the exact preview revision before adoption.
 - Exercise stateful codec operations where applicable; verify failure leaves
   documented reader/writer/output/state progress. Do not imply retry safety after
   irreversible crypto advancement.
-- Update every affected canonical owner dossier and the opcode/coverage
-  inventory with exact fixture IDs, evidence maturity and row disposition.
-  SPEC-071 does not mark canonical owner specs complete or globally promote
-  provisional codecs.
-- Record all Rustshire RS-096–117 rows in a completion matrix, including reused
-  baseline, newly delivered codecs, conditional resolutions and any additional
-  SPEC-116 discoveries. RS-117 cannot pass while a required exchange is
-  unresolved or unsupported.
+- Update canonical owner dossiers and the opcode/coverage inventory with native
+  trace locators, exact fixture IDs, and row disposition. Runtime catalog records
+  carry no evidence-maturity labels.
+- Record all audit-named Rustshire RS-096–117 requirements in a completion
+  matrix, including reused baseline and newly delivered codecs. Unnamed future
+  messages remain conditional and outside this slice. SPEC-071 does not itself
+  establish RS-117 acceptance; every in-scope required exchange must be supported.
 - Add arbitrary-input tests now; no fuzz assurance is claimed without approved
   targets and a reproducible smoke run.
 - Run focused message tests, `cargo test --test architecture` for structural
@@ -355,8 +409,9 @@ requirements. Rustshire must pin the exact preview revision before adoption.
 The Rustshire checkout was observed at HEAD
 `3a6280a26e46910f5331be5c1cc009f49dd4a868` with a dirty working tree. Its queued
 specs are consumer requirements, not protocol evidence. The message-coverage
-audit and cumulative dependency audit in `.upstream/rustshire/.codex/` define the
-initial packet union; both explicitly leave source-binding-dependent rows open.
+audit and cumulative dependency audit in `.upstream/rustshire/.codex/` name the
+in-scope packet requirements. Any additional message not named by those audits
+is conditional and outside this slice until scope is amended.
 
 Pinned wire-source candidates referenced by the current canonical specs:
 

@@ -23,8 +23,8 @@ use wrath_protocol::world::movement::info::{
     MovementInfoFields, TransportMovement,
 };
 use wrath_protocol::world::opcode::{
-    ClientOpcode, CodecStatus, EvidenceStatus, OpcodeError, ServerOpcode, opcode_info,
-    resolve_client_opcode, resolve_server_opcode,
+    ClientOpcode, CodecStatus, OpcodeError, ServerOpcode, opcode_info, resolve_client_opcode,
+    resolve_server_opcode,
 };
 
 const COUNTERS: [(u16, ServerCounterKind); 12] = [
@@ -707,10 +707,6 @@ fn computed_native_charmport_opcode_has_typed_four_float_body_regression() {
     let value = CmsgMoveCharmPortCheat::new(position);
     assert_eq!(value.position(), position);
     assert_eq!(CmsgMoveCharmPortCheat::OPCODE, 0xE0);
-    assert_eq!(
-        opcode_info(0xE0).unwrap().evidence_status(),
-        EvidenceStatus::CorrectionRequired
-    );
     check(
         &value,
         &bytes,
@@ -892,11 +888,6 @@ fn all_98_dispositions_include_computed_charmport_and_eighteen_catalog_only_rows
     }
     for op in EXCLUDED {
         let info = opcode_info(u32::from(op)).unwrap();
-        assert_eq!(
-            info.evidence_status(),
-            EvidenceStatus::ReviewedCatalogOnly,
-            "{op:04X}"
-        );
         assert_eq!(info.codec_status(), CodecStatus::Unimplemented, "{op:04X}");
         assert!(resolve_client_opcode(ClientOpcode::new(u32::from(op))).is_err());
         assert!(resolve_server_opcode(ServerOpcode::new(op)).is_err());

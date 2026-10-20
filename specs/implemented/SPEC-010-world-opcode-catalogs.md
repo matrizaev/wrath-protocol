@@ -1,18 +1,19 @@
 # SPEC-010: World opcode catalogs and direction metadata
 
-Status: implemented.
-
-**Evidence status:** complete static catalog and source comparisons. Candidate
-payload layouts, native admission, and disputed message directions remain
-unverified and are preserved as metadata; no payload codec or typed dispatch is
-claimed here.
+Status: legacy source-derived inventory; native-catalog audit required. The
+current implementation does not meet the native-membership/count rule. The
+1,310-row snapshot came from reference catalogs and is not a native disassembly
+count. Rows lacking native evidence may remain in research documentation only;
+they must not appear in runtime code.
 
 Prerequisites: [SPEC-009](SPEC-009-wire-primitives-and-bounds.md).
 
 ## Goal
 
-Own the complete named build-12340 world catalog independently of which payload
-codecs are implemented.
+Own the exact build-12340 runtime catalog established from native disassembly.
+AzerothCore and wow_messages are candidate-discovery aids only. The final count
+and every row's existence, direction, and body layout require direct native
+trace evidence.
 
 ## Scope
 
@@ -28,9 +29,10 @@ reference-code dependency or ongoing source generator.
 The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- The native-candidate catalog contains all 1,310 unique numeric slots from
-  `0x0001` through `0x051E`. Records retain numeric values, canonical names,
-  aliases, direction claims, payload-codec state, and source-evidence status.
+- The legacy review fixture contains 1,310 reference-catalog slots from
+  `0x0001` through `0x051E`; this is not the native catalog count. The current
+  runtime table must be replaced by the sparse set established through native
+  disassembly. Unproven candidates stay in specs/dossiers only, not runtime rows.
 - CMSG/SMSG catalog class is direction metadata, not native admission. MSG and
   UMSG candidates retain unresolved claims until message-specific review. For a
   one-sided MSG candidate, the unclaimed direction remains `Unresolved`, not
@@ -56,12 +58,15 @@ eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-`tests/spec_010.rs` compares every native-candidate numeric slot, canonical name,
-alias, direction claim, evidence status, and codec status against the reviewed
-metadata fixture `tests/fixtures/spec_010/catalog.tsv`.
+`tests/spec_010.rs` currently checks the legacy reference-catalog snapshot; this
+is not acceptance evidence for the native catalog. Completion requires an
+independent disassembly-backed fixture enumerating every admitted runtime row,
+with exact direction/layout trace locators. Research-only candidates remain in
+documentation, never in runtime code.
 
 - `complete_catalog_matches_independent_metadata_fixture` checks all 1,310
-  values/names, uniqueness, all four aliases, and candidate/evidence counts.
+  values/names, uniqueness, all four aliases, codec availability counts, and
+  the fixture's research-only findings.
 - `four_aliases_share_single_numeric_records` checks each alias's canonical name
   and shared numeric slot directly.
 - `client_and_server_opcodes_keep_distinct_wire_widths` checks full-width
@@ -77,12 +82,13 @@ metadata fixture `tests/fixtures/spec_010/catalog.tsv`.
   one-sided candidates: neither side resolves as wrong-direction without review.
 - `sentinels_and_custom_extensions_are_not_native_packets` checks NULL,
   NUM_MSG_TYPES, and both TC9 extension classifications.
-- `catalog_boundary_and_candidate_statuses_are_explicit` checks first/last
-  slots, catalog-only evidence, and bidirectional MSG review state.
+- `catalog_boundary_and_fixture_evidence_are_explicit` checks first/last
+  slots, retained research findings, and bidirectional MSG direction claims.
 
-These are metadata tests, not packet-byte fixtures or proof of native client
-admission. Payload codecs retain their owning specs' exact-byte and evidence
-gates.
+These legacy metadata tests do not establish native catalog membership or
+count. SPEC-010 remains incomplete until the exact runtime catalog is rebuilt
+from reviewed disassembly evidence and unsupported reference-only rows are absent
+from code.
 
 ## Evidence and completion
 

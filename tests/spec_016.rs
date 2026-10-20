@@ -14,8 +14,8 @@ use wrath_protocol::world::messages::liveness::{
     SmsgTriggerMovie,
 };
 use wrath_protocol::world::opcode::{
-    ClientOpcode, CodecStatus, DirectionClaim, EvidenceStatus, OpcodeError, ServerOpcode,
-    opcode_info, resolve_client_opcode, resolve_server_opcode,
+    ClientOpcode, CodecStatus, DirectionClaim, OpcodeError, ServerOpcode, opcode_info,
+    resolve_client_opcode, resolve_server_opcode,
 };
 
 #[expect(
@@ -549,7 +549,6 @@ fn bootme_reviewed_catalog_only_disposition_does_not_claim_codec_support() {
         info.direction().client_to_server(),
         DirectionClaim::Catalogued
     );
-    assert_eq!(info.evidence_status(), EvidenceStatus::ReviewedCatalogOnly);
     assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
     assert!(matches!(
         resolve_client_opcode(ClientOpcode::new(1)),

@@ -21,8 +21,8 @@ use wrath_protocol::world::movement::info::{
     TransportMovement,
 };
 use wrath_protocol::world::opcode::{
-    ClientOpcode, CodecStatus, EvidenceStatus, OpcodeError, ServerOpcode, opcode_info,
-    resolve_client_opcode, resolve_server_opcode,
+    ClientOpcode, CodecStatus, OpcodeError, ServerOpcode, opcode_info, resolve_client_opcode,
+    resolve_server_opcode,
 };
 
 type Decode<T> = fn(&[u8]) -> Result<T, TeleportError>;
@@ -623,14 +623,12 @@ fn noncanonical_packed_guid_zero_octets_canonicalize_in_each_teleport_body() {
 fn reviewed_catalog_only_rows_are_not_codec_coverage_or_guessed_empty_messages() {
     for opcode in [0x154, 0x156, 0x32e] {
         let info = opcode_info(opcode).unwrap();
-        assert_eq!(info.evidence_status(), EvidenceStatus::ReviewedCatalogOnly);
         assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
         assert!(resolve_client_opcode(ClientOpcode::new(opcode)).is_err());
         assert!(resolve_server_opcode(ServerOpcode::new(u16::try_from(opcode).unwrap())).is_err());
     }
     for opcode in [0xc5, 0xc6, 0xdc, 0x157, 0x2eb, 8, 0x40] {
         let info = opcode_info(opcode).unwrap();
-        assert_eq!(info.evidence_status(), EvidenceStatus::CorrectionRequired);
         assert_eq!(info.codec_status(), CodecStatus::Implemented);
     }
 }

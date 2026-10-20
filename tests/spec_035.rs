@@ -11,7 +11,7 @@ use wrath_protocol::world::messages::vendor::{
     SmsgTrainerBuySucceeded, SmsgTrainerList, TrainerSpell, TrainerSpellFields, VendorError,
     VendorInventoryContents, VendorItem, VendorItemFields,
 };
-use wrath_protocol::world::opcode::{CodecStatus, EvidenceStatus, opcode_info};
+use wrath_protocol::world::opcode::{CodecStatus, opcode_info};
 
 #[expect(
     clippy::unwrap_used,
@@ -672,7 +672,6 @@ fn trainer_success_literal_matches_reviewed_source_body() {
     let info = opcode_info(0x01B3).unwrap();
     assert_eq!(info.canonical_name(), "SMSG_TRAINER_BUY_SUCCEEDED");
     assert_eq!(info.codec_status(), CodecStatus::Implemented);
-    assert_eq!(info.evidence_status(), EvidenceStatus::LayoutCandidate);
 
     let bytes = fixture(include_str!("fixtures/spec_035/trainer-buy-succeeded.hex"));
     let expected = SmsgTrainerBuySucceeded::new(Guid::new(0x0102_0304_0506_0708), 0xA1B2_C3D4);

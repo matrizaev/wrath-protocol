@@ -295,27 +295,26 @@ sharing only proven wire primitives.
 ## Evidence, quality, and enforcement
 
 Every codec/framing change requires manual source comparison per message,
-direction, branch, and helper. Binding evidence priority: applicable native
-build-12340 evidence first (especially instruction-level disassembly of original
-client paths), matching exercised AzerothCore packet code second, and
-wow_messages declarations/codecs third. Native observations control over
-contradictory sources; when native evidence is silent, prefer AzerothCore over
-wow_messages. Record revisions, exact function ranges/instructions, findings,
-decisions, independent fixture IDs, and missing paths. Symbol names, opcode
-literals, registrations, and unreviewed cache locators are not wire proof;
-static disassembly alone does not prove captures, packet boundaries, or EOF
-policy. Unresolved material layout/direction/native-applicability gaps block
-affected implementation. Hand-constructed fixtures do not settle native
-disputes. Never adopt server policy/extensions as native wire validity.
-See [oracles.md](oracles.md#mandatory-two-source-implementation-review).
+direction, branch, and helper. Native build-12340 disassembly must directly
+establish each codec's existence, direction, and body layout, and back exact
+runtime-catalog membership/count. AzerothCore and wow_messages may suggest
+candidates/layouts for research or corroborate native findings, but cannot
+substitute for native evidence. Rows without native proof belong in documentation
+only; omit their codec, message type, opcode constant, and catalog record from
+code. Record revisions, exact function ranges and instructions, findings,
+decisions, independent fixture IDs, and missing paths.
+Symbol names, opcode literals, registrations, and unreviewed cache locators are
+not wire proof; static disassembly alone does not prove captures, packet
+boundaries, or EOF policy. Missing native layout/direction evidence blocks
+implementation. Hand-constructed fixtures do not settle native disputes. Never
+adopt server policy/extensions as native wire validity. See
+[oracles.md](oracles.md#mandatory-two-source-implementation-review).
 
-SPEC-070 and SPEC-071 are approved, bounded provisional evidence exceptions:
-review cached native endpoints first; where native evidence leaves a detail open,
-prefer one complete pinned AzerothCore contract, then wow_messages if AzerothCore
-lacks it. Each exception applies only to its exact listed rows and changes
-scheduling/evidence maturity only; it does not change codec architecture,
-ownership, safety, resource-bound, fixture, lint, or quality contracts. Delivered
-rows remain provisional until canonical owner review.
+SPEC-070 and SPEC-071 remain bounded scheduling exceptions only; they receive no
+exception from the native-trace requirement. Public codec existence controls
+`CodecStatus` and resolver availability; runtime exposes no source-maturity
+state. Keep source findings and gaps in owning specs and dossiers, not as
+availability metadata.
 
 Exact-byte fixtures, sizes, conditions, every representative truncation point,
 unknown values/bits, boundary arithmetic, arbitrary input, and successive

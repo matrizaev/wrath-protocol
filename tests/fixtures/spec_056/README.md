@@ -1,9 +1,11 @@
 # SPEC-056 provisional client-settings and account-data fixtures
 
-Synthetic independent body literals for eight SPEC-070 provisional codecs.
-Files omit frames/opcodes except where stated; none are packet captures. Public
-tests are in [`tests/spec_056.rs`](../../spec_056.rs). Native-first findings and
-source comparison are in [`docs/evidence/spec-070-native-review.md`](../../../docs/evidence/spec-070-native-review.md).
+Synthetic independent body literals for eight SPEC-070 and ten SPEC-071
+provisional codecs. Files omit frames/opcodes except where stated; none are
+packet captures. Public tests are in [`tests/spec_056.rs`](../../spec_056.rs).
+Native-first findings are in
+[`docs/evidence/spec-070-native-review.md`](../../../docs/evidence/spec-070-native-review.md)
+and [`docs/evidence/spec-071-client-settings-review.md`](../../../docs/evidence/spec-071-client-settings-review.md).
 
 | Fixture ID | File | Bytes | Message / direction | Expected fields or error |
 | --- | --- | ---: | --- | --- |
@@ -26,14 +28,38 @@ source comparison are in [`docs/evidence/spec-070-native-review.md`](../../../do
 | `UPDATE-RESPONSE-ZERO-OPAQUE-TAIL` | `update-response-zero-opaque-tail.hex` | 23 | `SMSG_UPDATE_ACCOUNT_DATA`, S→C, `0x020C` | Zero-size branch retains raw remainder `00 FF 7E`; native skips inflation. |
 | `UPDATE-COMPLETE-RAW` | `update-complete-raw.hex` | 8 | `SMSG_UPDATE_ACCOUNT_DATA_COMPLETE`, S→C, `0x0463` | Two unequal raw u32 words. |
 | `READY-EMPTY` | `ready-empty.hex` | 0 | `CMSG_READY_FOR_ACCOUNT_DATA_TIMES`, C→S, `0x04FF` | Empty body; any octet is trailing data. |
+| `S056-015A-REPOP-ZERO` | `repop-request-zero.hex` | 1 | `CMSG_REPOP_REQUEST`, C→S, `0x015A` | Raw request byte zero. |
+| `S056-015A-REPOP-ONE` | `repop-request-one.hex` | 1 | `CMSG_REPOP_REQUEST`, C→S, `0x015A` | Native sender's normalized true byte. |
+| `S056-015A-REPOP-RAW` | `repop-request-raw.hex` | 1 | `CMSG_REPOP_REQUEST`, C→S, `0x015A` | Decoder preserves unknown raw byte `0xA5`. |
+| `S056-013E-DELETE-GUID-ZERO` | `equipment-set-guid-zero.hex` | 1 | `CMSG_DELETEEQUIPMENT_SET`, C→S, `0x013E` | Zero GUID mask. |
+| `S056-013E-DELETE-GUID-MIXED` | `equipment-set-guid-mixed.hex` | 3 | `CMSG_DELETEEQUIPMENT_SET`, C→S, `0x013E` | GUID `0x1201`, mask `0x03`, selected little-endian octets. |
+| `S056-01E0-SHEATH-ZERO` | `sheath-state-zero.hex` | 4 | `CMSG_SET_SHEATHED`, C→S, `0x01E0` | Raw zero u32 state. |
+| `S056-01E0-SHEATH-RAW` | `sheath-state-raw.hex` | 4 | `CMSG_SET_SHEATHED`, C→S, `0x01E0` | Raw u32 state `0x01020304`. |
+| `S056-0128-ACTION-BUTTON-PACKED` | `set-action-button-packed.hex` | 5 | `CMSG_SET_ACTION_BUTTON`, C→S, `0x0128` | Button `0x2A`, packed word bytes `34 12 56 78`; preserves all raw bytes. |
+| `S056-0129-ACTION-BUTTONS-CLEAR` | `action-buttons-clear.hex` | 1 | `SMSG_ACTION_BUTTONS`, S→C, `0x0129` | Raw behavior `2`; native conditional layout has no array. |
+| `S056-0129-ACTION-BUTTONS-UNKNOWN` | `action-buttons-unknown-selector.hex` | 1 | `SMSG_ACTION_BUTTONS`, S→C, `0x0129` | Raw selector `0xFE`; native handler returns before record reads. No native EOF policy claim. |
+| `S056-0129-ACTION-BUTTONS-SET-144` | `action-buttons-set-144.hex` | 577 | `SMSG_ACTION_BUTTONS`, S→C, `0x0129` | Behavior `1`; 144 raw u32 words, with distinct first/last values. |
+| `S056-02BF-ACTIONBAR-TOGGLES-ZERO` | `actionbar-toggles-zero.hex` | 1 | `CMSG_SET_ACTIONBAR_TOGGLES`, C→S, `0x02BF` | Raw toggle octet zero. |
+| `S056-02BF-ACTIONBAR-TOGGLES-RAW` | `actionbar-toggles-raw.hex` | 1 | `CMSG_SET_ACTIONBAR_TOGGLES`, C→S, `0x02BF` | Raw toggle octet `0xA5`; no application bit validation. |
+| `S056-00FE-TUTORIAL-FLAG-ZERO` | `tutorial-flag-zero.hex` | 4 | `CMSG_TUTORIAL_FLAG`, C→S, `0x00FE` | Raw tutorial u32 zero. |
+| `S056-00FE-TUTORIAL-FLAG-RAW` | `tutorial-flag-raw.hex` | 4 | `CMSG_TUTORIAL_FLAG`, C→S, `0x00FE` | Raw tutorial u32 `0x12345678`. |
+| `S056-00FE-TUTORIAL-FLAG-MAX` | `tutorial-flag-max.hex` | 4 | `CMSG_TUTORIAL_FLAG`, C→S, `0x00FE` | Maximum raw u32 value. |
+| `S056-00FF-TUTORIAL-CLEAR-EMPTY` | `tutorial-clear-empty.hex` | 0 | `CMSG_TUTORIAL_CLEAR`, C→S, `0x00FF` | Native empty sender body. |
+| `S056-0100-TUTORIAL-RESET-EMPTY` | `tutorial-reset-empty.hex` | 0 | `CMSG_TUTORIAL_RESET`, C→S, `0x0100` | Native empty sender body. |
+| `S056-01F4-ZONE-ZERO` | `zone-update-zero.hex` | 4 | `CMSG_ZONEUPDATE`, C→S, `0x01F4` | Raw u32 zero. |
+| `S056-01F4-ZONE-RAW` | `zone-update-raw.hex` | 4 | `CMSG_ZONEUPDATE`, C→S, `0x01F4` | Raw u32 `0x12345678`; exact little-endian bytes. |
+| `S056-01F4-ZONE-MAX` | `zone-update-max.hex` | 4 | `CMSG_ZONEUPDATE`, C→S, `0x01F4` | Maximum raw u32; no area-catalog validation. |
 
-All files are hand-authored independent literals. Tests decode public values;
+All files are independent static literals; action-bar records are raw packed
+u32 words, not generated ActionButton field splits. Tests decode public values;
 ordinary messages encode exact bodies, while compressed updates use prepared
 outputs (`prepare_body(level)`) with checked exact lengths. Tests exercise fixed-body strict prefixes,
 classify valid zero-size opaque-remainder prefixes, preserve mask high bits, and
 check malformed/truncated zlib, caller output-limit exhaustion,
-declared-versus-actual size and trailing compressed bytes. Arbitrary-input tests cover all eight
-selected decoders; they do not constitute fuzz assurance.
+declared-versus-actual size and trailing compressed bytes. Action-bar tests check
+all strict prefixes, selector branches, array layout, unknown raw selector and
+trailing bytes. Arbitrary-input tests cover all eighteen selected decoders; they
+do not constitute fuzz assurance.
 
 ## Evidence and decisions
 
@@ -51,6 +77,11 @@ selected decoders; they do not constitute fuzz assurance.
   for mask bits 0–7. wow_messages `CacheMask::read` loops all 32 bits; raw upper
   bits are preserved without selecting extra words. See
   [`ORACLE-056-ACCOUNT-DATA-MASK`](../../../specs/KNOWN-ORACLE-BUGS.md#oracle-056-account-data-mask-native-timestamp-count-uses-low-eight-mask-bits).
+- Native `CMSG_ZONEUPDATE` cached opcode-literal references do not establish a
+  packet body or direction. AzerothCore reads one raw u32; pinned wowm declares
+  `Area` but its attached tests are tagged 1.12 only, and generated Wrath codec
+  rejects unknown enum values. Provisional codec preserves raw u32, with evidence
+  limits in the [SPEC-071 client-settings review](../../../docs/evidence/spec-071-client-settings-review.md).
 - Native account update sender/receivers, AzerothCore handlers/writer and
   wow_messages declarations agree on u32 type/time/declared-size fields and
   compressed remainder. Native upload time word comes from account-times seed

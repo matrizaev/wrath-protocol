@@ -1,8 +1,8 @@
-# SPEC-070 — Rustshire provisional world-message slice
+# SPEC-070 — Rustshire world-message slice
 
-**Status:** Archived provisional-delivery record. Bounded slice delivered locally: 75 new codecs implemented and tested, with 57 existing codecs reused. At delivery, SPEC-001–032 were complete and numeric work resumed at SPEC-033. SPEC-033 through SPEC-036 have since been implemented and archived after canonical source/native reviews; numeric work resumes at SPEC-037. SPEC-070-selected `0x0250` and `0x012A` remain provisional despite their canonical owners' reviews. Archiving did not itself promote evidence or transfer canonical opcode ownership.
+**Status:** Historical delivery record; native-trace audit required under the current rule. The bounded slice added 75 codecs and reused 57 existing codecs, with tests. That delivery does not establish that native disassembly directly proves every codec's direction and body layout. SPEC-033 through SPEC-036 were later implemented and archived after canonical reviews; numeric work resumes at SPEC-037. Archiving did not transfer canonical opcode ownership.
 
-**Delivery class:** Provisional consumer-enablement slice. A delivered codec is usable by an explicitly pinned Rustshire build, but does not establish native-reviewed wire compatibility or complete build-12340 coverage.
+**Delivery class:** Historical consumer-enablement work. Runtime availability is binary and carries no source-maturity label. Native disassembly must establish direction and body layout before a codec is accepted as implemented.
 
 **Order exception:** User-approved bounded out-of-order implementation, now delivered. The exception covered only selected rows and retained canonical payload ownership in existing feature specs. SPEC-070 scheduled and gated this slice; it did not duplicate or transfer opcode ownership.
 
@@ -13,19 +13,17 @@ current worktree: nightly formatting, all-target/all-feature Clippy, tests and
 doctests, architecture tests, and warning-denied rustdoc. This establishes local
 build/test health only.
 
-Still outstanding beyond provisional delivery:
+Current acceptance gaps:
 
 - No packet captures or client execution; native evidence is static disassembly
   review. Do not claim capture-verified or full build-12340 compatibility.
 - No hosted CI result and no fuzz infrastructure/smoke run. Arbitrary-input
   tests do not equal fuzz assurance.
-- SPEC-032–036 are now implemented and archived after canonical native/source
-  review; SPEC-070-selected `0x0250` and `0x012A` remain provisional despite
-  their owners' reviews. SPEC-034 promoted its ten selected inventory bodies
-  and separately resolved `0x00AF`; SPEC-035 promoted its nine selected vendor
-  codecs and added canonical trainer, bank, transfer, and auction coverage.
-  SPEC-040–041, SPEC-050 and SPEC-056 still need canonical-owner work and/or
-  evidence promotion.
+- SPEC-032–036 are implemented and archived after canonical reviews. SPEC-034
+  resolved its ten selected inventory bodies and `0x00AF`; SPEC-035 completed its
+  selected vendor and canonical trainer, bank, transfer, and auction coverage.
+  SPEC-040–041, SPEC-050, SPEC-056, and SPEC-070 selected rows require review
+  against the current native-trace rule; source findings remain in their dossiers.
 - Rustshire provider migration and consumer integration remain Rustshire-owned
   and unverified here. Preserve opcode-first selection, unmatched behavior, and
   no fallback after decode errors.
@@ -35,7 +33,7 @@ Still outstanding beyond provisional delivery:
 
 ## Goal
 
-Provide typed `wrath-protocol` body codecs for every operational world message Rustshire currently uses, plus every additional world message needed by queued Rustshire SPEC-090 (Factions and quest reputation). Reuse already implemented codecs. Implement the remaining selected rows as one opt-in provisional batch, using available native evidence and one eligible pinned source per row; finish evidence research where native paths exist, while deferring unavailable second-source/native confirmation to later refinement.
+Provide typed `wrath-protocol` body codecs for the selected operational world messages. Reuse existing codecs only when their direction and body layout meet the current native-trace requirement. AzerothCore and wow_messages may corroborate or guide research but cannot substitute for native evidence. Rows without direct native direction/layout evidence remain blocked.
 
 This is a Rustshire adoption milestone, not a Rustshire-specific protocol model, runtime, decoder, or restriction on the library's eventual build-12340 scope. Callers retain adapters, session policy, persistence, transport, and gameplay.
 
@@ -81,24 +79,22 @@ Follow binding decisions in [`docs/architecture.md`](../../docs/architecture.md)
 - Preserve typed errors, checked length/count arithmetic, allocation feasibility checks, complete-body trailing-byte rejection, prefix progress contracts, and failure-effect documentation. Existing lint levels and forbidden constructs remain unchanged.
 - No new production dependency, generated source, global partial dispatcher, public parser framework, or architecture deviation is authorized by this spec.
 
-## Approved provisional evidence policy
+## Native-trace requirement
 
-This section is the deliberately narrow, active exception to mandatory two-source/native gates. Companion policy updates are recorded in `AGENTS.md`, `specs/README.md`, `specs/CONTRACT.md`, `docs/oracles.md`, `docs/architecture.md`, `specs/PLAN.md`, and `specs/COVERAGE.md`. The exception applies only to the exact SPEC-070 rows.
-
-For each of the 75 new message types and each admitted direction:
-
-1. Review existing cached native endpoint evidence first for every selected row and admitted direction. Reuse adequate retained instructions; do not repeat disassembly. For a concrete sender/receiver path, inspect relevant instructions and helper calls; native build-12340 disassembly/capture evidence is highest priority and directly observed wire behavior controls over both source projects. Function names, opcode literals, registrations, or unreviewed locators alone are not wire proof. Record exact addresses, operations, and evidence limits.
-2. If native evidence does not establish a complete detail, use matching, exercised build-12340 AzerothCore packet code before wow_messages. A complete applicable contract from one pinned source is sufficient for this provisional draft; use wow_messages only where AzerothCore lacks the layout. Record revision, file/function/helper, chosen fields, and why source applies to build 12340. Do not require a second-source comparison or new native disassembly when higher-priority evidence suffices; record absent/unreviewed paths and do not claim native compatibility.
-3. Inspect `KNOWN-ORACLE-BUGS.md` before adopting either source. Existing reviewed corrections and mandatory regressions still override defective candidates. For SPEC-050 reputation identifiers, use corrected widths/namespaces and regressions in ORACLE-050 and ORACLE-050-FORCED, not faulty `Faction<u16>` codecs.
-4. A source must still specify the complete selected layout well enough to implement it: direction, field order/width, conditional boundaries, and count/length rules. Do not invent a missing field or condition. If neither eligible source gives a complete layout, that row remains blocked and must not receive a guessed, empty, or opaque codec.
-5. Apply hierarchy consistently: native evidence first; AzerothCore second when native is silent; wow_messages third when neither native nor applicable AzerothCore settles the detail. Record every disagreement and why higher-priority evidence controls. If material native behavior remains unresolved and lower-priority sources cannot establish a complete applicable shape, keep the row blocked; this exception permits deferred validation, not arbitrary wire invention.
-6. Record the selected-source evidence separately from fixture derivation. Provisional fixtures must be independently hand-authored from the recorded field table, with exact bytes and lengths; never compute expected bytes using the source encoder or prove correctness with round trips alone. Synthetic fixtures are not captures or independent proof of native behavior.
-
-No provisional result may be described as reviewed, native-confirmed, or full build-12340 compatibility. Later evidence review promotes rows through ordinary coverage review and adds named regressions for corrections. A provisional byte contract may change before promotion; Rustshire must pin an exact preview revision and accept that API/wire corrections can require consumer changes.
+The current shared rule applies without a SPEC-070 exception. Native build-12340
+disassembly must directly establish each codec's direction and body layout.
+AzerothCore and wow_messages may corroborate or guide research but cannot
+substitute for native evidence. Function names, opcode literals, registrations,
+and unreviewed cache locators are not proof. Record exact native instructions,
+helpers, source revisions, comparisons, and limits in the canonical-owner dossier.
+If direction or body layout remains unestablished, block implementation; do not
+represent the gap as a runtime maturity state. Retain exact-byte fixtures and all
+codec safety, bounds, lint, and test requirements. Synthetic fixtures do not
+prove native behavior.
 
 ## Wire contract and implementation records
 
-The existing canonical owner spec supplies each row's candidate field table, required nested layouts, and message-specific semantics. For every row selected by SPEC-070, implementation must add a concise provisional record to its canonical owner's evidence dossier containing:
+The existing canonical owner spec supplies each row's research record and message-specific semantics. For every row selected by SPEC-070, its canonical-owner dossier must record:
 
 - opcode, canonical name, direction, and body boundary;
 - exact fields, widths, signedness, byte order, selectors, count widths, nested boundaries, and size formula;
@@ -127,30 +123,30 @@ Reputation identifiers remain lossless protocol values. Application validation o
 - Preserve unknown scalar IDs, raw flag bits, float words, and nonzero boolean octets wherever their selected contract requires it. Do not impose application/gameplay eligibility in a codec.
 - Include table-driven and arbitrary-input tests for new decoder surfaces, size/encode agreement, and structured nested cases. Existing fuzz-infrastructure gap remains explicit; do not claim fuzz assurance.
 - Wire tests run hermetically through production codec APIs and do not require Rustshire, sockets, reference checkouts, MPQs, databases, or a local oracle at test time.
-- Update opcode metadata/coverage so codec presence and evidence maturity remain distinct. Clarify public `CodecStatus::Implemented` docs to mean codec code exists, independently of evidence maturity; preserve `EvidenceStatus` as candidate/correction until reviewed. Coverage marks these rows `provisional / single-source`; do not mark evidence reviewed or use provisional status to close unrelated catalog rows.
+- Keep runtime opcode metadata limited to direction and truthful codec availability; expose no source-maturity field. Every codec must have native-disassembly evidence establishing direction and body layout. Keep source findings and gaps in specs and dossiers; AzerothCore and wow_messages may corroborate or guide research but cannot substitute for native evidence.
 - Run focused tests and full `make check`; report unavailable checks and any deferred evidence. No hosted CI result is implied.
 
 Rustshire adoption requires a separate consumer-owned spec and gate. Its bridge must select provider by opcode before body decoding; it must not decrypt headers twice or fall back to legacy parsing after a `wrath-protocol` decode error. Preserve unmatched-message behavior explicitly. Rustshire integration success demonstrates consumer wiring, not independent wire compatibility.
 
-## Promotion and completion states
+## Native-trace acceptance and owner completion
 
-Track two independent facts per selected row:
-
-1. **Codec delivery:** absent or present (provisional implementation).
-2. **Evidence maturity:** candidate/single-source, then normally reviewed under the canonical owner spec.
-
-SPEC-070's provisional delivery is locally complete: all 75 codecs and owner-specific tests exist, and `make check` passed at that milestone. This does not complete remaining canonical owner features, discharge their blockers, close full-protocol coverage, or promote selected rows automatically. SPEC-031–036 were later completed and archived after their source/native reviews; SPEC-034 promoted its ten selected inventory bodies, SPEC-035 its nine selected vendor bodies, and SPEC-036 its six provisional loot codecs plus complete loot/roll scope, while numbered work resumes at SPEC-037. SPEC-070 rows `0x0250` and `0x012A` retain provisional status, as do other selected rows without canonical promotion. Do not move a parent spec to `implemented/` solely because its Rustshire subset landed.
+The current tree contains 75 SPEC-070 codecs, but code presence alone does not
+satisfy the native-trace requirement. Each codec is accepted only after native
+disassembly establishes direction and body layout. Rows with missing native
+trace remain blocked from implementation acceptance; document exact source
+findings and gaps here or in canonical-owner dossiers, not as runtime states.
+Canonical-owner completion remains separate from codec availability. SPEC-031–036
+were later completed and archived after their source/native reviews; SPEC-034
+promoted its ten selected inventory bodies, SPEC-035 its nine selected vendor
+bodies, and SPEC-036 its six loot codecs plus complete loot/roll scope, while
+numbered work resumes at SPEC-037. Do not move a parent spec to `implemented/`
+solely because its Rustshire subset landed.
 
 ## Approval record
 
-The user approved this bounded out-of-order, provisional evidence exception. Companion changes are active in:
+The user-approved out-of-order scheduling remains. Earlier one-source evidence exceptions are superseded by the native-trace requirement. Companion policy lives in `AGENTS.md`, `specs/CONTRACT.md`, `docs/oracles.md`, and `docs/architecture.md`; this spec and Rustshire audits retain pinned revisions, source findings, and consumer migration boundaries.
 
-- `AGENTS.md`, `specs/README.md`, `specs/CONTRACT.md`, and `docs/oracles.md`: exact-slice scheduling and one-source provisional evidence rules;
-- `docs/architecture.md`: bounded evidence-policy exception only; architecture, resource-safety, and lint contracts unchanged;
-- `specs/PLAN.md` and `specs/COVERAGE.md`: active status, canonical owner preservation, provisional maturity, and full-protocol target;
-- this spec and the Rustshire audit: pinned revisions and opt-in migration boundary.
-
-Normal two-source and numeric-order gates remain in force outside the exact SPEC-070 slice. All 75 selected codecs have owner-specific fixtures/tests: 9 SPEC-030, 3 SPEC-031, 1 SPEC-032, 1 SPEC-033, 10 SPEC-034, 9 SPEC-035, 6 SPEC-036, 16 SPEC-040, 2 SPEC-041, 10 SPEC-050 and 8 SPEC-056. SPEC-031–036 were later reviewed under their canonical owners; SPEC-034 promoted its ten delivered inventory bodies, SPEC-035 its nine delivered vendor bodies, and SPEC-036 promoted its six provisional loot codecs. SPEC-070 rows `0x0250` and `0x012A` remain provisional, and other selected rows still await canonical promotion. The SPEC-050 `0x0313` row relies on native receiver evidence without a matching pinned source body; SPEC-056 account-times high-mask behavior corrects wow_messages under ORACLE-056. `make check` passed locally. Hosted CI, fuzz assurance, captures, client execution, remaining canonical evidence promotion, Rustshire integration, and full build-12340 coverage remain unestablished or out of scope.
+The 75 selected codecs and 57 reused APIs have owner-specific fixtures/tests, but this historical delivery is not accepted wholesale under the current rule. Every retained codec must independently have native disassembly establishing existence, direction, and body layout; source-only rows must be removed from code and kept in documentation. SPEC-031–036 received later canonical reviews. SPEC-050 `0x0313` has native receiver evidence without a matching pinned source body; SPEC-056 account-times high-mask behavior corrects wow_messages under ORACLE-056. `make check` passed locally. Hosted CI, fuzz assurance, captures, client execution, the full native catalog census, Rustshire integration, and complete build-12340 coverage remain unestablished.
 
 ## References
 

@@ -187,3 +187,34 @@ impl QuestItemRequirement {
         Ok(())
     }
 }
+
+/// One quest-query required-item record: item ID and count as two u32 words.
+///
+/// This record differs from [`QuestItemRequirement`], which includes an item
+/// display ID in questgiver dialog messages.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+#[must_use]
+pub struct QuestRequiredItem {
+    /// Raw item identifier.
+    pub item_id: u32,
+    /// Raw required item count.
+    pub item_count: u32,
+}
+
+impl QuestRequiredItem {
+    /// Exact wire width in bytes.
+    pub const ENCODED_LEN: usize = 8;
+
+    pub(super) fn decode(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
+        Ok(Self {
+            item_id: reader.read_u32_le()?,
+            item_count: reader.read_u32_le()?,
+        })
+    }
+
+    pub(super) fn encode(self, writer: &mut Writer) -> Result<(), QuestError> {
+        writer.write_u32_le(self.item_id)?;
+        writer.write_u32_le(self.item_count)?;
+        Ok(())
+    }
+}

@@ -1,8 +1,9 @@
 # SPEC-056: Account cache and client settings
 
-Status: **unimplemented as canonical full feature**. Eight SPEC-070-selected
-codecs have provisional implementations; remaining owned rows and full
-compatibility stay open.
+Status: **unimplemented as canonical full feature**. Eighteen selected codecs
+have provisional implementations: eight SPEC-070 codecs plus ten
+SPEC-071 client-settings codecs. Remaining owned rows and full compatibility
+stay open.
 
 **Planning/evidence status:** source-backed contracts for selected rows, with
 remaining feature-wide research obligations; this is not a compatibility claim.
@@ -54,18 +55,24 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - Settings such as zone/selection/sheath and equipment-set deletion retain message-specific IDs/GUIDs; aliases at 0x01E0 must not create another numeric opcode.
 - No cache storage, client-option interpretation, action eligibility or tutorial progress rules. Zero-sized data and acknowledgement forms require explicit empty-versus-compressed behavior.
 
-## SPEC-070 provisional subset
+## Provisional selected subset (SPEC-070 and SPEC-071)
 
-Eight selected bodies are implemented provisionally under `src/world/messages/client_settings/`
-with public tests in `tests/spec_056.rs`: tutorial flags, selection, account
-times, account-data request/update/response/acknowledgement, and ready-for-times.
+Eighteen selected bodies are implemented provisionally under
+`src/world/messages/client_settings/` with public tests in `tests/spec_056.rs`:
+tutorial flags and requests, selection, repop request, equipment-set deletion,
+sheathed state, action-button request/update/toggles, zone update, account times,
+account-data request/update/response/acknowledgement, and ready-for-times.
 Independent literals and pinned-source comparisons are indexed in
 [`tests/fixtures/spec_056/README.md`](../tests/fixtures/spec_056/README.md).
 Compressed update decoders require caller-selected output limits and compare
 actual inflation with native declared size; `prepare_body(level)` returns owned
 encoded bytes with exact length. A zero declared size skips inflation and
-preserves remainder bytes per native paths. These rows remain provisional;
-full SPEC-056, captures and fuzz assurance are open.
+preserves remainder bytes per native paths. Action-bar codecs preserve raw
+packed words and native behavior-specific body boundaries; the generated
+wow_messages `ActionButton` split is corrected in
+[ORACLE-056-ACTION-BUTTONS-RAW-LAYOUT](KNOWN-ORACLE-BUGS.md#oracle-056-action-buttons-raw-layout).
+These rows remain provisional; full SPEC-056, captures and fuzz assurance are
+open.
 
 ## Protocol boundary
 
@@ -128,74 +135,84 @@ remaining bytes; this does not widen server output.
 tutorial_data: u32[8]
 ```
 
-### `CMSG_TUTORIAL_FLAG` (C→S declaration)
+### `CMSG_TUTORIAL_FLAG` (C→S)
 
-Definition: `wow_message_parser/wowm/world/login_logout/cmsg_tutorial_flag.wowm:3–8`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-tutorial_flag: u32
-```
-
-### `CMSG_TUTORIAL_CLEAR` (C→S declaration)
-
-Definition: `wow_message_parser/wowm/world/login_logout/cmsg_tutorial_clear.wowm:3–5`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Provisional codec: `CmsgTutorialFlag` in
+`src/world/messages/client_settings/tutorial.rs`. Native
+`CGTutorial__FlagTutorial` writes raw u32; AzerothCore reads u32 and wowm
+agrees. The handler's index/bit interpretation is application policy. Fixture
+IDs `S056-00FE-TUTORIAL-FLAG-ZERO/RAW/MAX` and native/source limits are recorded
+in [SPEC-071 client-settings review](../docs/evidence/spec-071-client-settings-review.md).
 
 ```text
-(empty payload in this reference declaration; verify native applicability)
+tutorial_flag: raw u32
 ```
 
-### `CMSG_TUTORIAL_RESET` (C→S declaration)
+### `CMSG_TUTORIAL_CLEAR` (C→S)
 
-Definition: `wow_message_parser/wowm/world/login_logout/cmsg_tutorial_reset.wowm:3–5`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Provisional codec: `CmsgTutorialClear` in
+`src/world/messages/client_settings/tutorial.rs`. Native
+`CGTutorial__ClearTutorials` sends opcode `0x00FF` with no body-field writes;
+AzerothCore handler ignores body and pinned wowm declares empty body. Fixture
+`S056-00FF-TUTORIAL-CLEAR-EMPTY`; native limits in the
+[SPEC-071 client-settings review](../docs/evidence/spec-071-client-settings-review.md).
 
 ```text
-(empty payload in this reference declaration; verify native applicability)
+(empty body)
 ```
 
-### `CMSG_SET_ACTION_BUTTON` (C→S declaration)
+### `CMSG_TUTORIAL_RESET` (C→S)
 
-Definition: `wow_message_parser/wowm/world/login_logout/cmsg_set_action_button.wowm:1–8`.
+Provisional codec: `CmsgTutorialReset` in
+`src/world/messages/client_settings/tutorial.rs`. Native
+`CGTutorial__ResetTutorials` sends opcode `0x0100` with no body-field writes;
+AzerothCore handler ignores body and pinned wowm declares empty body. Fixture
+`S056-0100-TUTORIAL-RESET-EMPTY`; native limits in the
+[SPEC-071 client-settings review](../docs/evidence/spec-071-client-settings-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+```text
+(empty body)
+```
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+### `CMSG_SET_ACTION_BUTTON` (C→S)
+
+Provisional codec: `src/world/messages/client_settings/action_bar.rs`,
+`CmsgSetActionButton`. Native `CGActionBar__SlotChanged` writes one u8 button
+then one u32 packed action word; AzerothCore reads the same two fields at
+`MiscHandler.cpp:899–903`. The pinned wowm declaration splits the latter word
+as `action:u16, misc:u8, action_type:u8`. Exact comparison, field meanings and
+limits are in [`SPEC-071 client-settings review`](../docs/evidence/spec-071-client-settings-review.md).
+Independent fixture: `S056-0128-ACTION-BUTTON-PACKED`.
 
 ```text
 button: u8
-action: u16
-misc: u8
-action_type: u8
+action: ActionButton (raw packed u32)
 ```
 
-### `SMSG_ACTION_BUTTONS` (S→C declaration)
+The pinned wowm declaration splits those four action bytes as
+`action:u16, misc:u8, action_type:u8`; the codec preserves the complete word.
 
-Definition: `wow_message_parser/wowm/world/login_logout/smsg_action_buttons.wowm:29–36`.
+### `SMSG_ACTION_BUTTONS` (S→C)
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_action_buttons.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Provisional codec: `src/world/messages/client_settings/action_bar.rs`,
+`SmsgActionButtons`; independent fixtures `S056-0129-ACTION-BUTTONS-CLEAR`,
+`S056-0129-ACTION-BUTTONS-SET-144`, and
+`S056-0129-ACTION-BUTTONS-UNKNOWN`. Native `OnActionButtons` reads one raw
+behavior byte; values 0/1 select 144 u32 words, value 2 selects none, and
+other values return before record reads. AzerothCore `Player::SendActionButtons`,
+`Player.cpp:5717–5744`, writes raw `packedData` words for states 0/1 and none
+for state 2, but its generic non-2 branch differs for unknown selectors.
+Pinned wow_messages rejects unknown behavior values and splits each word with
+`action_type` in byte 2 and `misc` in byte 3; native and AzerothCore establish
+raw u32 words with protocol type in high byte. See
+[`ORACLE-056-ACTION-BUTTONS-RAW-LAYOUT`](KNOWN-ORACLE-BUGS.md#oracle-056-action-buttons-raw-layout).
 
 ```text
-behavior: ActionBarBehavior<u8; numeric catalog>
-if selector(behavior; INITIAL, SET):
-    data: ActionButton[144]
+behavior: raw u8
+if behavior in {0, 1}:
+    data: u32[144] (preserve each packed word)
+else:
+    no data read by native handler
 ```
 
 ### `CMSG_SET_SELECTION` (C→S declaration)
@@ -217,14 +234,11 @@ Native `CGGameUI__SendTarget`, `CGGameUI__ClearTarget`, and
 Matches pinned wow_messages. See
 [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
-### `CMSG_DELETEEQUIPMENT_SET` (C→S declaration)
+### `CMSG_DELETEEQUIPMENT_SET` (C→S)
 
 Definition: `wow_message_parser/wowm/world/client_set/cmsg_deleteequipment_set.wowm:1–5`.
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_deleteequipment_set.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Provisional Rust codec: `src/world/messages/client_settings/equipment_set.rs` (`CmsgDeleteEquipmentSet`). Native sender, AzerothCore reader and wow_messages agree on one packed GUID; review and independent fixtures are indexed in [`SPEC-071 client-settings review`](../docs/evidence/spec-071-client-settings-review.md) and [`fixture table`](../tests/fixtures/spec_056/README.md).
 
 ```text
 set: PackedGuid
@@ -234,26 +248,30 @@ set: PackedGuid
 
 Definition: `wow_message_parser/wowm/world/client_set/cmsg_repop_request.wowm:3–5`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Provisional Rust codec: `src/world/messages/client_settings/repop_request.rs` (`CmsgRepopRequest`).
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Pinned wow_messages declares an empty body, but native sender and AzerothCore
+reader establish one byte. See
+[`SPEC-071 client-settings review`](../docs/evidence/spec-071-client-settings-review.md).
+Independent local fixtures are `S056-015A-REPOP-ZERO/ONE/RAW`.
 
 ```text
-(empty payload in this reference declaration; verify native applicability)
+unknown: raw u8 (native sender emits boolean-normalized 0/1)
 ```
 
 ### `CMSG_SETSHEATHED` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/client_set/cmsg_setsheathed.wowm:12–16`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Provisional Rust codec: `src/world/messages/client_settings/sheath.rs` (`CmsgSetSheathed`).
 
-Attached source fixture cases: 1; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Native, AzerothCore and wow_messages establish one raw u32. The codec preserves
+values outside the generated enum; independent local fixtures are
+`S056-01E0-SHEATH-ZERO/RAW`. See
+[`SPEC-071 client-settings review`](../docs/evidence/spec-071-client-settings-review.md).
 
 ```text
-sheathed: SheathState<u32; numeric catalog>
+state: raw u32
 ```
 
 ### `CMSG_ZONEUPDATE` (C→S declaration)
@@ -354,17 +372,30 @@ compressed remainder; AzerothCore `MiscHandler.cpp:890–895` writes the same
 layout. Matches pinned wow_messages. See
 [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
-### `CMSG_SET_ACTIONBAR_TOGGLES` (C→S declaration)
+### `CMSG_SET_ACTIONBAR_TOGGLES` (C→S)
 
-Definition: `wow_message_parser/wowm/world/login_logout/cmsg_set_actionbar_toggles.wowm:3–8`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Provisional codec: `CmsgSetActionbarToggles` in
+`src/world/messages/client_settings/action_bar.rs`. Native
+`Script_SetActionBarToggles` emits one u8; AzerothCore reader and wowm agree.
+Preserve whole octet without the native UI helper's low-four-bit construction
+rule. Fixtures `S056-02BF-ACTIONBAR-TOGGLES-ZERO/RAW`; see the
+[SPEC-071 client-settings review](../docs/evidence/spec-071-client-settings-review.md).
 
 ```text
-action_bar: u8
+action_bar: raw u8
+```
+
+### `CMSG_ZONEUPDATE` (C→S)
+
+Provisional codec: `CmsgZoneUpdate` in
+`src/world/messages/client_settings/zone_update.rs`. AzerothCore reads one raw
+u32; pinned wowm declares one `Area` but its attached test vectors are tagged
+1.12-only. Native cached opcode references do not establish a reviewed packet
+body. Preserve raw u32 without area-catalog validation; see the
+[SPEC-071 client-settings review](../docs/evidence/spec-071-client-settings-review.md).
+
+```text
+area: raw u32
 ```
 
 ### `SMSG_UPDATE_ACCOUNT_DATA_COMPLETE` (S→C declaration)

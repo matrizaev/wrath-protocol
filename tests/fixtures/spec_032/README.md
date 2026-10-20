@@ -110,7 +110,7 @@ Pinned wow_messages defines only the 32-byte fixed suffix and decodes
 `wow_world_messages/src/world/wrath/smsg_spellnonmeleedamagelog.rs` stops after
 `extend_flag`. The codec keeps all these as raw octets/masks and implements the
 native optional groups (`ORACLE-032-NONMELEE-LOG-EXTENSION`). AzerothCore
-`Unit::SendSpellNonMeleeDamageLog`, `Entities/Unit/Unit.cpp:6740–6774`, writes
+`Unit::SendSpellNonMeleeDamageLog`, `Entities/Unit/Unit.cpp:6740–6785`, writes
 the same base but leaves debug float writes commented while deriving the
 extension flag from HitInfo; native read behavior controls the disputed tail.
 See [SPEC-070 native dossier](../../../docs/evidence/spec-070-native-review.md).

@@ -5,11 +5,25 @@ pub use self::account_data::{
     CmsgUpdateAccountData, PreparedAccountDataBody, SmsgAccountDataTimes, SmsgUpdateAccountData,
     SmsgUpdateAccountDataComplete,
 };
+pub use self::action_bar::{
+    ActionButton, CmsgSetActionButton, CmsgSetActionbarToggles, SmsgActionButtons,
+};
+pub use self::equipment_set::CmsgDeleteEquipmentSet;
 pub use self::error::ClientSettingsError;
+pub use self::repop_request::CmsgRepopRequest;
 pub use self::selection::CmsgSetSelection;
-pub use self::tutorial::SmsgTutorialFlags;
+pub use self::sheath::CmsgSetSheathed;
+pub use self::tutorial::{
+    CmsgTutorialClear, CmsgTutorialFlag, CmsgTutorialReset, SmsgTutorialFlags,
+};
+pub use self::zone_update::CmsgZoneUpdate;
 
 mod account_data;
+mod action_bar;
+mod equipment_set;
 mod error;
+mod repop_request;
 mod selection;
+mod sheath;
 mod tutorial;
+mod zone_update;

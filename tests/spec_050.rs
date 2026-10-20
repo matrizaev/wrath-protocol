@@ -8,9 +8,10 @@ use wrath_protocol::types::{F32Bits, Guid};
 use wrath_protocol::world::messages::progression::{
     BaseFactionId, CmsgSetFactionAtwar, CmsgSetFactionInactive, CmsgSetWatchedFaction,
     FactionInitialization, FactionStandingEntry, ForcedReaction, KillExperienceDetails,
-    ProgressionError, RawToggle, ReputationListIndex, SmsgInitializeFactions, SmsgLevelUpInfo,
-    SmsgLogXpGain, SmsgSetFactionAtwar, SmsgSetFactionStanding, SmsgSetFactionVisible,
-    SmsgSetForcedReactions, StandingBits, WatchedFaction,
+    ProgressionError, RawToggle, ReputationListIndex, SmsgExplorationExperience,
+    SmsgInitializeFactions, SmsgLevelUpInfo, SmsgLogXpGain, SmsgSetFactionAtwar,
+    SmsgSetFactionStanding, SmsgSetFactionVisible, SmsgSetForcedReactions, StandingBits,
+    WatchedFaction,
 };
 
 #[expect(
@@ -380,6 +381,41 @@ fn xp_award_branches_and_levelup_words_match_literals() {
 }
 
 #[test]
+fn exploration_experience_preserves_two_raw_words() {
+    for (label, text, area_id, experience) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_050/exploration-experience-zero.hex"),
+            0,
+            0,
+        ),
+        (
+            "raw",
+            include_str!("fixtures/spec_050/exploration-experience-raw.hex"),
+            0x1234_5678,
+            0xDEAD_BEEF,
+        ),
+        (
+            "maximum",
+            include_str!("fixtures/spec_050/exploration-experience-max.hex"),
+            u32::MAX,
+            u32::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = SmsgExplorationExperience::new(area_id, experience);
+        let decoded = SmsgExplorationExperience::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgExplorationExperience::OPCODE, 0x01F8, "{label}");
+        assert_eq!(decoded, expected, "{label}");
+        assert_eq!(decoded.area_id(), area_id, "{label}");
+        assert_eq!(decoded.experience(), experience, "{label}");
+        assert_eq!(decoded.encoded_body_len(), bytes.len(), "{label}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{label}");
+        assert_boundaries(&bytes, SmsgExplorationExperience::decode_body);
+    }
+}
+
+#[test]
 fn reputation_message_opcodes_keep_direction_widths() {
     assert_eq!(SmsgInitializeFactions::OPCODE, 0x0122);
     assert_eq!(SmsgSetFactionVisible::OPCODE, 0x0123);
@@ -387,6 +423,7 @@ fn reputation_message_opcodes_keep_direction_widths() {
     assert_eq!(CmsgSetFactionAtwar::OPCODE, 0x0125);
     assert_eq!(SmsgLogXpGain::OPCODE, 0x01D0);
     assert_eq!(SmsgLevelUpInfo::OPCODE, 0x01D4);
+    assert_eq!(SmsgExplorationExperience::OPCODE, 0x01F8);
     assert_eq!(SmsgSetForcedReactions::OPCODE, 0x02A5);
     assert_eq!(SmsgSetFactionAtwar::OPCODE, 0x0313);
     assert_eq!(CmsgSetFactionInactive::OPCODE, 0x0317);
@@ -434,6 +471,7 @@ proptest! {
         prop_assert!(successful_round_trip(&input, CmsgSetFactionAtwar::decode_body, CmsgSetFactionAtwar::encode_body));
         prop_assert!(successful_round_trip(&input, SmsgLogXpGain::decode_body, SmsgLogXpGain::encode_body));
         prop_assert!(successful_round_trip(&input, SmsgLevelUpInfo::decode_body, SmsgLevelUpInfo::encode_body));
+        prop_assert!(successful_round_trip(&input, SmsgExplorationExperience::decode_body, SmsgExplorationExperience::encode_body));
         prop_assert!(successful_round_trip(&input, SmsgSetForcedReactions::decode_body, SmsgSetForcedReactions::encode_body));
         prop_assert!(successful_round_trip(&input, SmsgSetFactionAtwar::decode_body, SmsgSetFactionAtwar::encode_body));
         prop_assert!(successful_round_trip(&input, CmsgSetFactionInactive::decode_body, CmsgSetFactionInactive::encode_body));

@@ -37,6 +37,16 @@ pub enum QuestError {
         /// Maximum count representable by the wire field.
         maximum: u32,
     },
+    /// Raw count does not match the records selected by native count semantics.
+    #[error("quest field {field} raw count {count} does not match {actual} records")]
+    CountContentMismatch {
+        /// Counted field name.
+        field: &'static str,
+        /// Preserved raw count word.
+        count: u32,
+        /// Number of represented records.
+        actual: usize,
+    },
     /// A one-byte boolean contains a value other than zero or one.
     #[error("quest field {field} has invalid boolean octet {value:#04x}")]
     InvalidBoolean {

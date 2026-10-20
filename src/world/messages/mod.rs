@@ -4,6 +4,8 @@
 pub mod authentication;
 /// Character-screen and character-service message bodies.
 pub mod character;
+/// Provisional chat and emote message bodies owned by SPEC-044.
+pub mod chat;
 /// Tutorial, target-selection and account-data message bodies owned by SPEC-056.
 pub mod client_settings;
 /// Reviewed combat control and duel message bodies.
@@ -17,7 +19,7 @@ pub mod death;
 pub mod gamemaster;
 /// Gameobject interaction requests and object/area-trigger notifications.
 pub mod gameobject;
-/// Gossip-open and empty gossip-close message bodies.
+/// Provisional gossip menus, NPC text, POIs, open/selection and close bodies.
 pub mod gossip;
 /// Provisional item and inventory message bodies owned by SPEC-034.
 pub mod inventory;
@@ -31,14 +33,20 @@ pub mod monster_movement;
 pub mod movement_control;
 /// Object update records, create movement blocks, raw values, and destruction.
 pub mod object_update;
+/// Provisional pet message bodies owned by SPEC-049.
+pub mod pet;
 /// Player movement events with reviewed mover GUID and shared movement state.
 pub mod player_movement;
+/// Provisional client-presentation message bodies owned by SPEC-057.
+pub mod presentation;
 /// Provisional progression, reputation, and faction message bodies owned by SPEC-050.
 pub mod progression;
 /// Reviewed query bodies; other query opcodes remain unimplemented.
 pub mod query;
 /// Quest template and questgiver message bodies.
 pub mod quest;
+/// Provisional stand-state message bodies owned by SPEC-043.
+pub mod social;
 /// Provisional spell-casting and channel message bodies owned by SPEC-030.
 pub mod spell_cast;
 /// Aura, cooldown, and target-clear message bodies owned by SPEC-031.

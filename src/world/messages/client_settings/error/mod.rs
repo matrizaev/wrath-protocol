@@ -5,6 +5,7 @@ use std::collections::TryReserveError;
 use thiserror::Error;
 
 use crate::codec::{ReadError, WriteError};
+use crate::types::PrimitiveError;
 use crate::world::envelope::EnvelopeError;
 
 /// Failure decoding or encoding a client-settings message body.
@@ -17,6 +18,9 @@ pub enum ClientSettingsError {
     /// Output allocation or checked size calculation failed.
     #[error("client-settings body write failed: {0}")]
     Write(#[from] WriteError),
+    /// Shared wire primitive failed.
+    #[error("client-settings primitive failed: {0}")]
+    Primitive(#[from] PrimitiveError),
     /// Account-data zlib composition failed.
     #[error("account-data compression failed: {0}")]
     Envelope(#[from] EnvelopeError),
@@ -60,6 +64,16 @@ pub enum ClientSettingsError {
     DecompressedSizeTooLarge {
         /// Input length.
         size: usize,
+    },
+    /// Action-button array presence disagrees with native behavior selector.
+    #[error(
+        "action-button behavior {behavior} has button data presence {has_button_data}; arrays are present only for behaviors 0 and 1"
+    )]
+    ActionButtonsDataMismatch {
+        /// Raw behavior selector.
+        behavior: u8,
+        /// Whether the 144-word array was supplied.
+        has_button_data: bool,
     },
     /// Checked message-size arithmetic overflowed.
     #[error("client-settings size overflow for `{field}`")]

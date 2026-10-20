@@ -42,37 +42,37 @@ Encode and decode every independently admitted direction.
 | `0x0184` | `CMSG_QUESTGIVER_HELLO` | C→S | gt-layout |
 | `0x0185` | `SMSG_QUESTGIVER_QUEST_LIST` | S→C | gt-layout |
 | `0x0186` | `CMSG_QUESTGIVER_QUERY_QUEST` | C→S | gt-layout |
-| `0x0187` | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` | C→S | gt-layout |
+| `0x0187` | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` | C→S | SPEC-071 provisional empty-body codec from ACore/wowm; native sender unproven |
 | `0x0188` | `SMSG_QUESTGIVER_QUEST_DETAILS` | S→C | gt-layout |
 | `0x0189` | `CMSG_QUESTGIVER_ACCEPT_QUEST` | C→S | gt-layout |
 | `0x018A` | `CMSG_QUESTGIVER_COMPLETE_QUEST` | C→S | gt-layout |
-| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | gt-layout |
+| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | SPEC-071 native/AC/wowm layout selected; provisional codec and independent fixtures delivered; native EOF policy unproven |
 | `0x018C` | `CMSG_QUESTGIVER_REQUEST_REWARD` | C→S | gt-layout |
 | `0x018D` | `SMSG_QUESTGIVER_OFFER_REWARD` | S→C | gt-layout |
 | `0x018E` | `CMSG_QUESTGIVER_CHOOSE_REWARD` | C→S | gt-layout |
-| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | gt-layout |
-| `0x0190` | `CMSG_QUESTGIVER_CANCEL` | C→S | gt-layout |
+| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | SPEC-071 provisional raw-u32 reason codec from ACore/wowm; native leaf association unresolved; enum narrowing tracked by ORACLE-040-QUEST-FAILED-RAW-REASON |
+| `0x0190` | `CMSG_QUESTGIVER_CANCEL` | C→S | SPEC-071 provisional empty-body codec from ACore/wowm; native sender path unproven |
 | `0x0191` | `SMSG_QUESTGIVER_QUEST_COMPLETE` | S→C | gt-layout |
-| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | gt-layout |
-| `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S | gt-layout |
-| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | gt-layout |
-| `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | gt-layout |
-| `0x0197` | `SMSG_QUESTUPDATE_FAILEDTIMER` | S→C | gt-layout |
+| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | SPEC-071 provisional two-raw-u32 codec from ACore/wowm; native leaf association unresolved; enum omissions tracked by ORACLE-040-QUEST-FAILED-RAW-REASON |
+| `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S | SPEC-071 provisional two-raw-u8 codec from ACore/wowm; native sender path unproven |
+| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | SPEC-071 provisional empty-body codec from ACore/wowm; native leaf association unresolved |
+| `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | SPEC-071 provisional raw-u32 quest-ID codec from native/wowm; no ACore writer found |
+| `0x0197` | `SMSG_QUESTUPDATE_FAILEDTIMER` | S→C | SPEC-071 provisional raw-u32 quest-ID codec; native/AC/wowm compared |
 | `0x0198` | `SMSG_QUESTUPDATE_COMPLETE` | S→C | gt-layout |
 | `0x0199` | `SMSG_QUESTUPDATE_ADD_KILL` | S→C | gt-layout |
-| `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C | gt-layout |
+| `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C | Provisional empty-body codec delivered under SPEC-071 from pinned ACore; wowm two-u32 declaration conflicts; native receiver absent; canonical owner promotion pending |
 | `0x019B` | `CMSG_QUEST_CONFIRM_ACCEPT` | C→S | gt-layout |
 | `0x019C` | `SMSG_QUEST_CONFIRM_ACCEPT` | S→C | gt-layout |
 | `0x019D` | `CMSG_PUSHQUESTTOPARTY` | C→S | gt-layout |
-| `0x01E3` | `CMSG_QUEST_POI_QUERY` | C→S | gt-layout |
-| `0x01E4` | `SMSG_QUEST_POI_QUERY_RESPONSE` | S→C | gt-layout |
-| `0x021E` | `SMSG_QUEST_FORCE_REMOVE` | S→C | gt-layout |
+| `0x01E3` | `CMSG_QUEST_POI_QUERY` | C→S | SPEC-071 provisional count+u32-ID codec from ACore/wowm; native sender unproven |
+| `0x01E4` | `SMSG_QUEST_POI_QUERY_RESPONSE` | S→C | SPEC-071 provisional nested counted codec; native/AC/wowm layouts agree |
+| `0x021E` | `SMSG_QUEST_FORCE_REMOVE` | S→C | SPEC-071 provisional raw-u32 codec from native/wowm; no ACore writer; EOF unproven |
 | `0x0276` | `MSG_QUEST_PUSH_RESULT` | C↔S | gt-layout; MSG review |
-| `0x0417` | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` | C→S | gt-layout |
-| `0x0418` | `SMSG_QUESTGIVER_STATUS_MULTIPLE` | S→C | gt-layout |
-| `0x0489` | `CMSG_START_QUEST` | C→S | catalog-only |
-| `0x0500` | `CMSG_QUERY_QUESTS_COMPLETED` | C→S | gt-layout |
-| `0x0501` | `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE` | S→C | gt-layout |
+| `0x0417` | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` | C→S | SPEC-071 provisional empty-body codec from ACore/wowm; native sender unproven |
+| `0x0418` | `SMSG_QUESTGIVER_STATUS_MULTIPLE` | S→C | SPEC-071 provisional count+full-GUID/raw-u8 codec from ACore/wowm; native opcode-to-leaf mapping unresolved |
+| `0x0489` | `CMSG_START_QUEST` | C→S | reviewed catalog-only; no build-12340 sender/body codec; retained audit row is nonblocking |
+| `0x0500` | `CMSG_QUERY_QUESTS_COMPLETED` | C→S | SPEC-071 provisional empty-body codec from ACore/wowm; native sender unproven |
+| `0x0501` | `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE` | S→C | SPEC-071 provisional count+raw-u32-ID codec; native reader, ACore writer, wowm agree |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -102,6 +102,7 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 - Independent fixtures for every dialog shape, no/one/multiple reward and cost entries, different emotes and all status/push-result tails.
 - Use multi-point/multi-POI quests to expose nested-count drift; test maximum count representations and missing strings. The provisional quest-list codec includes a feasible 255-entry u8 boundary regression.
+- Regression: quest 747 (`4739 × 7`, `4740 × 7`) must decode as two item/count pairs, with following objective texts still aligned; see `S040-005D-SC-QUEST-QUERY-FULL-TEMPLATE`.
 - Regression: failure/nonexistent quest forms must not decode as success with an empty objective list.
 
 ## Evidence and completion gate
@@ -118,12 +119,18 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Server/Packets/QuestPackets.cpp`
 - `src/server/game/Quests`
 
-Blocking rows (4):
+Blocking rows (3):
 
 - `0x002A` `CMSG_FLAG_QUEST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x002B` `CMSG_FLAG_QUEST_FINISH` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x002C` `CMSG_CLEAR_QUEST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0489` `CMSG_START_QUEST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+
+Reviewed SPEC-071 catalog-only disposition: `0x0489` `CMSG_START_QUEST` remains
+in the audit/coverage union, but no native client sender/body path was found;
+the native header alias is `CMSG_QUERY_QUEST_COMPLETION_NPCS`, AzerothCore is
+`STATUS_NEVER/Handle_NULL`, and pinned wowm has no declaration. Treat it as
+nonblocking for build 12340, not as an empty-body codec or proof of universal
+nonexistence. See [SPEC-071 quest review](../docs/evidence/spec-071-quest-review.md).
 
 Before implementation, inspect matching source declarations, Rust codecs/manual
 helpers and tests plus AzerothCore readers/writers; freeze reviewed field
@@ -212,15 +219,19 @@ details: CString<NUL>
 end_text: CString<NUL>
 completed_text: CString<NUL>
 objectives: QuestObjective[4]
-item_requirements: QuestItemRequirement[6]
+item_requirements: QuestRequiredItem[6]  # each item_id:u32 + item_count:u32
 objective_texts: CString<NUL>[4]
 ```
 
-Native `QuestCache__Unpack` and AzerothCore `PlayerMenu::SendQuestQueryResponse`
-confirm 26 leading 32-bit fields (one f32 honor multiplier), fixed reward,
-reputation, objective and requirement arrays, followed by NUL-terminated
-strings. No count prefixes; hidden-reward policy zeroes fixed fields only.
-See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+Native `QuestCache__Unpack` and AzerothCore
+`PlayerMenu::SendQuestQueryResponse` establish six required-item pairs with no
+display-ID word, immediately followed by four objective-text strings. Their
+48-byte array overrides the pinned wow_messages generated three-word shared
+record in this message only. Questgiver dialog requirement/reward records and
+`QuestGiverReward` remain three-word records. The other fixed arrays have no
+count prefixes; hidden-reward policy zeroes fixed fields only. See
+[SPEC-070 native review](../docs/evidence/spec-070-native-review.md) and
+[ORACLE-040-QUEST-QUERY-ITEM-WIDTH](KNOWN-ORACLE-BUGS.md#oracle-040-quest-query-item-width-quest-objective-items-are-pairs).
 
 ### `CMSG_QUESTGIVER_STATUS_QUERY` (C→S declaration)
 
@@ -327,17 +338,18 @@ Native sender emits full u64 GUID, u32 quest ID, and u8 value 1. AzerothCore
 three fields. Preserve final byte raw. See
 [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
-### `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` (C→S declaration)
+### `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` (C→S)
 
-Definition: `wow_message_parser/wowm/world/quest/cmsg_questgiver_quest_autolaunch.wowm:3–5`.
+Provisional codec `CmsgQuestgiverQuestAutolaunch` in
+`src/world/messages/quest/autolaunch.rs` has empty body. ACore reader and
+wowm/generated codec agree; native sender path remains unproven. See
+[quest evidence review](../docs/evidence/spec-071-quest-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixture `S040-0187-CS-QUESTGIVER-AUTOLAUNCH-EMPTY`; test
+`questgiver_autolaunch_matches_empty_body_fixture`.
 
 ```text
-(empty payload in this reference declaration; verify native applicability)
+(empty body)
 ```
 
 ### `SMSG_QUESTGIVER_QUEST_DETAILS` (S→C declaration)
@@ -455,6 +467,16 @@ flags3: u32
 flags4: u32
 ```
 
+SPEC-071 review selects this field layout against native reader
+`OnQuestGiverEvent` → `0x006D08F0` and AzerothCore
+`PlayerMenu::SendQuestGiverRequestItems` (`GossipDef.cpp:752–840`). Native count
+loop uses signed branches; high-bit counts skip item records. Reader buffer sizes
+are not protocol limits. A provisional codec preserves raw count and words,
+checks signed-positive count feasibility before allocation, and has independent
+zero-, one-record, high-bit-count, and maximum-positive-count fixtures. Native
+EOF policy remains unproven; see
+[full source review](../docs/evidence/spec-071-quest-review.md).
+
 ### `CMSG_QUESTGIVER_REQUEST_REWARD` (C→S declaration)
 
 Definition: `wow_message_parser/wowm/world/quest/cmsg_questgiver_request_reward.wowm:3–8`.
@@ -540,30 +562,33 @@ Native sender emits full u64 GUID and two u32 values. AzerothCore
 layout; reward eligibility/range is application policy. See
 [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
-### `SMSG_QUESTGIVER_QUEST_INVALID` (S→C declaration)
+### `SMSG_QUESTGIVER_QUEST_INVALID` (S→C)
 
-Definition: `wow_message_parser/wowm/world/quest/smsg_questgiver_quest_invalid.wowm:3–7`.
+Provisional codec `SmsgQuestgiverQuestInvalid` in
+`src/world/messages/quest/invalid.rs` preserves raw u32 reason word. ACore and
+wowm agree on four-byte width; generated enum narrowing and unresolved native
+leaf mapping are documented in [ORACLE-040](KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason)
+and [quest evidence review](../docs/evidence/spec-071-quest-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_questgiver_quest_invalid.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S040-018F-SC-QUEST-INVALID-ZERO/RAW/MAX`; test
+`questgiver_invalid_preserves_raw_reason_word`.
 
 ```text
-msg: QuestFailedReason<u32; numeric catalog>
+reason: raw u32
 ```
 
-### `CMSG_QUESTGIVER_CANCEL` (C→S declaration)
+### `CMSG_QUESTGIVER_CANCEL` (C→S)
 
-Definition: `wow_message_parser/wowm/world/quest/cmsg_questgiver_cancel.wowm:3–5`.
+Provisional codec `CmsgQuestgiverCancel` in
+`src/world/messages/quest/cancel.rs` has an empty body. AzerothCore handler and
+wowm/generated codec agree; native sender path remains unproven. See
+[quest evidence review](../docs/evidence/spec-071-quest-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixture `S040-0190-CS-QUESTGIVER-CANCEL-EMPTY`; test
+`questgiver_cancel_matches_empty_body_fixture`.
 
 ```text
-(empty payload in this reference declaration; verify native applicability)
+(empty body)
 ```
 
 ### `SMSG_QUESTGIVER_QUEST_COMPLETE` (S→C declaration)
@@ -588,71 +613,79 @@ Native `OnQuestGiverQuestComplete` reads six u32s in declared order. AzerothCore
 `QuestGiverQuestComplete::Write`, `QuestPackets.cpp:27–34`, writes same 24-byte
 body. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
-### `SMSG_QUESTGIVER_QUEST_FAILED` (S→C declaration)
+### `SMSG_QUESTGIVER_QUEST_FAILED` (S→C)
 
-Definition: `wow_message_parser/wowm/world/quest/smsg_questgiver_questfailed.wowm:3–8`.
+Provisional codec `SmsgQuestgiverQuestFailed` in
+`src/world/messages/quest/failure.rs` preserves quest ID and failure reason
+as raw u32 values. AzerothCore writer and wowm establish two words; native
+common-handler leaf mapping remains unresolved, and wowm's reason enum omits
+AzerothCore-listed values. See
+[ORACLE-040-QUEST-FAILED-RAW-REASON](KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason)
+and [quest evidence review](../docs/evidence/spec-071-quest-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_questgiver_quest_failed.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-quest_id: u32
-reason: QuestFailedReason<u32; numeric catalog>
-```
-
-### `CMSG_QUESTLOG_SWAP_QUEST` (C→S declaration)
-
-Definition: `wow_message_parser/wowm/world/quest/cmsg_questlog_swap_quest.wowm:3–8`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-slot1: u8
-slot2: u8
-```
-
-### `SMSG_QUESTLOG_FULL` (S→C declaration)
-
-Definition: `wow_message_parser/wowm/world/quest/smsg_questlog_full.wowm:3–5`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-(empty payload in this reference declaration; verify native applicability)
-```
-
-### `SMSG_QUESTUPDATE_FAILED` (S→C declaration)
-
-Definition: `wow_message_parser/wowm/world/quest/smsg_questupdate_failed.wowm:3–7`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S040-0192-SC-QUEST-FAILED-ZERO/MAX/RAW-REASON`; test
+`questgiver_failed_preserves_unknown_raw_reason_word`.
 
 ```text
 quest_id: u32
+reason: raw u32
 ```
 
-### `SMSG_QUESTUPDATE_FAILEDTIMER` (S→C declaration)
+### `CMSG_QUESTLOG_SWAP_QUEST` (C→S)
 
-Definition: `wow_message_parser/wowm/world/quest/smsg_questupdate_failedtimer.wowm:3–7`.
+Provisional codec `CmsgQuestLogSwapQuest` in
+`src/world/messages/quest/swap.rs` preserves two raw slot bytes. AzerothCore
+reader and wowm/generated codec agree; native sender path was not established.
+See [quest evidence review](../docs/evidence/spec-071-quest-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S040-0193-CS-QUESTLOG-SWAP-ZERO/RAW/MAX`; test
+`questlog_swap_preserves_both_raw_slot_bytes`.
 
 ```text
-quest_id: u32
+slot1: raw u8
+slot2: raw u8
+```
+
+### `SMSG_QUESTLOG_FULL` (S→C)
+
+Provisional codec `SmsgQuestLogFull` in
+`src/world/messages/quest/log_full.rs` has an empty body. AzerothCore writer and
+wowm/generated codec agree; native leaf association remains unresolved. See
+[quest evidence review](../docs/evidence/spec-071-quest-review.md).
+
+Fixture `S040-0195-SC-QUESTLOG-FULL-EMPTY`; test
+`questlog_full_matches_empty_body_fixture`.
+
+```text
+(empty body)
+```
+
+### `SMSG_QUESTUPDATE_FAILED` (S→C)
+
+Provisional codec `SmsgQuestUpdateFailed` in
+`src/world/messages/quest/update_failed.rs` carries one raw u32 quest ID.
+Native `OnQuestUpdate` consumes that word; wowm/generated codec agrees, but no
+matching AzerothCore sender was found. See [quest evidence review](../docs/evidence/spec-071-quest-review.md).
+
+Fixtures `S040-0196-SC-QUEST-UPDATE-FAILED-ZERO/RAW/MAX`; test
+`quest_update_failed_preserves_raw_quest_id`.
+
+```text
+quest_id: raw u32
+```
+
+### `SMSG_QUESTUPDATE_FAILEDTIMER` (S→C)
+
+Provisional codec `SmsgQuestUpdateFailedTimer` in
+`src/world/messages/quest/failed_timer.rs` carries one raw u32 quest ID.
+Native `OnQuestUpdate`, AzerothCore writer, and wowm/generated codec agree.
+See [quest evidence review](../docs/evidence/spec-071-quest-review.md).
+
+Fixtures `S040-0197-SC-QUEST-FAILED-TIMER-ZERO/RAW/MAX`; test
+`quest_update_failed_timer_preserves_raw_quest_id`.
+
+```text
+quest_id: raw u32
 ```
 
 ### `SMSG_QUESTUPDATE_COMPLETE` (S→C declaration)
@@ -696,19 +729,19 @@ AzerothCore `QuestUpdateAddKill::Write`, `QuestPackets.cpp:78–86`, writes same
 fields. Body length 24 bytes. See
 [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
-### `SMSG_QUESTUPDATE_ADD_ITEM` (S→C declaration)
+### `SMSG_QUESTUPDATE_ADD_ITEM` (S→C)
 
-Definition: `wow_message_parser/wowm/world/quest/smsg_questupdate_add_item.wowm:3–10`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-required_item_id: u32
-items_required: u32; reference range 0..63 (review)
-```
+AzerothCore's empty writer is the higher-priority non-native candidate; pinned
+wowm's two-u32 declaration is a lower-priority conflicting hint. The reviewed
+native handler map has no receiver entry; candidate opcode-immediate hits resolve
+to frame-script, UI/static-data, error-display, and object-lookup contexts, none
+establishing packet body. Neither source authorizes a codec without native
+direction/layout evidence. Keep the
+source comparison and `S040-019A-SC-QUEST-UPDATE-ADD-ITEM-EMPTY` fixture in
+research documentation only; remove `0x019A` codec/type/opcode references from
+runtime code until native trace establishes its direction and body layout. See
+the [SPEC-071 quest review](../docs/evidence/spec-071-quest-review.md) and
+[catalog/reference triage](../docs/evidence/spec-071-catalog-reference-triage.md).
 
 ### `CMSG_QUEST_CONFIRM_ACCEPT` (C→S declaration)
 
@@ -751,46 +784,54 @@ provenance. These are not independent local expected-byte fixtures.
 quest_id: u32
 ```
 
-### `CMSG_QUEST_POI_QUERY` (C→S declaration)
+### `CMSG_QUEST_POI_QUERY` (C→S)
 
-Definition: `wow_message_parser/wowm/world/quest/cmsg_quest_poi_query.wowm:1–6`.
+Provisional codec `CmsgQuestPoiQuery` in
+`src/world/messages/quest/poi_query.rs` encodes u32 count plus ordered raw u32
+quest IDs. ACore reader and wowm agree; native sender is unproven. ACore's
+25-quest application cap is not a wire limit. Decoder validates count
+feasibility before allocation. See [quest evidence review](../docs/evidence/spec-071-quest-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_quest_poi_query.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-amount_of_pois: u32; count/length for points_of_interests
-points_of_interests: u32[amount_of_pois]
-```
-
-### `SMSG_QUEST_POI_QUERY_RESPONSE` (S→C declaration)
-
-Definition: `wow_message_parser/wowm/world/quest/smsg_quest_poi_query_response.wowm:30–35`.
-
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_quest_poi_query_response.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S040-01E3-CS-QUEST-POI-QUERY-EMPTY/DUPLICATES` and
+`S040-01E3-CS-QUEST-POI-QUERY-COUNT-MAX-NO-IDS`; tests
+`quest_poi_query_preserves_counted_raw_ids_and_duplicates` and
+`quest_poi_query_checks_count_feasibility_before_allocation`.
 
 ```text
-amount_of_quests: u32; count/length for quests
-quests: QuestPoiList[amount_of_quests]
+count: u32
+quest_ids: u32[count]
 ```
 
-### `SMSG_QUEST_FORCE_REMOVE` (S→C declaration)
+### `SMSG_QUEST_POI_QUERY_RESPONSE` (S→C)
 
-Definition: `wow_message_parser/wowm/world/quest/smsg_quest_force_remove.wowm:1–5`.
+Provisional codec `SmsgQuestPoiQueryResponse` and records `QuestPoiList`,
+`QuestPoi`, and `QuestPoiPoint` in
+`src/world/messages/quest/poi_response.rs` decode nested quest, POI, and point
+counts. Native reader, ACore writer, and wowm agree on layout. Raw map/objective/
+unknown/coordinate words remain unfiltered. All nested counts are checked for
+feasibility before reservation. See [quest evidence review](../docs/evidence/spec-071-quest-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_quest_force_remove.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S040-01E4-SC-QUEST-POI-RESPONSE-EMPTY/EMPTY-LIST/SINGLE-TWO-POINTS/MIXED-NESTING`
+and per-level count-max infeasible fixtures; tests
+`quest_poi_response_matches_nested_counted_layouts` and
+`quest_poi_response_rejects_infeasible_nested_counts_before_allocation`.
 
 ```text
-quest_id: u32
+quest_count: u32
+quests: { quest_id: u32, poi_count: u32, pois: Poi[poi_count] }[quest_count]
+Poi: seven raw u32 words + point_count: u32 + (x: u32, y: u32)[point_count]
 ```
+
+### `SMSG_QUEST_FORCE_REMOVE` (S→C)
+
+Provisional codec `SmsgQuestForceRemove` in
+`src/world/messages/quest/force_remove.rs` reads and writes one raw u32 quest
+ID. Native handler and wowm agree; AzerothCore catalog comment also lists a u32
+quest ID, but no server writer was found. Native EOF remains unproven. See
+[quest evidence review](../docs/evidence/spec-071-quest-review.md).
+
+Fixtures `S040-021E-SC-QUEST-FORCE-REMOVE-ZERO/RAW/MAX`; test
+`quest_force_remove_preserves_raw_u32_and_exact_four_byte_body`.
 
 ### `MSG_QUEST_PUSH_RESULT` (C↔S candidate declaration)
 
@@ -806,56 +847,67 @@ guid: Guid<u64>
 message: QuestPartyMessage<u8; numeric catalog>
 ```
 
-### `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` (C→S declaration)
+### `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` (C→S)
 
-Definition: `wow_message_parser/wowm/world/quest/cmsg_questgiver_status_multiple_query.wowm:5–7`.
+Provisional codec `CmsgQuestgiverStatusMultipleQuery` in
+`src/world/messages/quest/status_multiple_query.rs` has empty body. ACore
+handler and wowm agree; native sender path remains unproven. See
+[quest evidence review](../docs/evidence/spec-071-quest-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_questgiver_status_multiple_query.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixture `S040-0417-CS-QUESTGIVER-STATUS-MULTIPLE-QUERY-EMPTY`; test
+`questgiver_status_multiple_query_matches_empty_fixture`.
 
 ```text
-(empty payload in this reference declaration; verify native applicability)
+(empty body)
 ```
 
-### `SMSG_QUESTGIVER_STATUS_MULTIPLE` (S→C declaration)
+### `SMSG_QUESTGIVER_STATUS_MULTIPLE` (S→C)
 
-Definition: `wow_message_parser/wowm/world/quest/smsg_questgiver_status_multiple.wowm:15–20`.
+Provisional codec `SmsgQuestgiverStatusMultiple` and raw record
+`QuestGiverStatusReport` in `src/world/messages/quest/status_multiple.rs` encode
+u32 count plus full-GUID/u8 records. ACore and wowm agree; cached native reader
+shape is compatible, but opcode-to-leaf association remains unresolved. The
+codec preserves status octets and imposes no application count cap. See
+[quest evidence review](../docs/evidence/spec-071-quest-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_questgiver_status_multiple.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S040-0418-SC-QUESTGIVER-STATUS-MULTIPLE-EMPTY/SINGLE-RAW/RECORDS` and
+`S040-0418-SC-QUESTGIVER-STATUS-MULTIPLE-COUNT-MAX-NO-RECORDS`; tests
+`questgiver_status_multiple_matches_counted_guid_octet_records` and
+`questgiver_status_multiple_checks_count_feasibility_before_allocation`.
 
 ```text
-amount_of_statuses: u32; count/length for statuses
-statuses: QuestGiverStatusReport[amount_of_statuses]
+count: u32
+statuses: { npc: full Guid<u64>, raw status: u8 }[count]
 ```
 
-### `CMSG_QUERY_QUESTS_COMPLETED` (C→S declaration)
+### `CMSG_QUERY_QUESTS_COMPLETED` (C→S)
 
-Definition: `wow_message_parser/wowm/world/quest/cmsg_query_quests_completed.wowm:1–3`.
+Provisional codec `CmsgQueryQuestsCompleted` in
+`src/world/messages/quest/completed_query.rs` has empty body. ACore handler and
+wowm agree; native sender path is unproven. See
+[quest evidence review](../docs/evidence/spec-071-quest-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_query_quests_completed.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixture `S040-0500-CS-QUERY-QUESTS-COMPLETED-EMPTY`; test
+`completed_quests_query_matches_empty_body_fixture`.
 
 ```text
-(empty payload in this reference declaration; verify native applicability)
+(empty body)
 ```
 
-### `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE` (S→C declaration)
+### `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE` (S→C)
 
-Definition: `wow_message_parser/wowm/world/quest/smsg_query_quests_completed_response.wowm:1–6`.
+Provisional codec `SmsgQueryQuestsCompletedResponse` in
+`src/world/messages/quest/completed_response.rs` encodes u32 count followed by
+raw u32 quest IDs. Native reader, ACore writer, and wowm agree. Decoder checks
+count feasibility before allocation. See
+[quest evidence review](../docs/evidence/spec-071-quest-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_query_quests_completed_response.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S040-0501-SC-QUERY-QUESTS-COMPLETED-EMPTY/IDS` and
+`S040-0501-SC-QUERY-QUESTS-COMPLETED-COUNT-MAX-NO-IDS`; tests
+`completed_quests_response_preserves_counted_raw_ids` and
+`completed_quests_response_checks_count_before_allocation`.
 
 ```text
-amount_of_reward_quests: u32; count/length for reward_quests
-reward_quests: u32[amount_of_reward_quests]
+count: u32
+quest_ids: u32[count]
 ```

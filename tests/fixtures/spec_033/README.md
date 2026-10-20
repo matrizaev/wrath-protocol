@@ -57,7 +57,7 @@ category_cooldown}` records. It consumes the raw counts and retains the high
 category-cooldown bit in the wire word; native masking is application behavior.
 The pinned wowm declaration and Wrath codec agree on widths and order. Body
 length is `5 + 6 * spell_count + 16 * cooldown_count` (maximum 1,441,775 bytes).
-AzerothCore `Player::SendInitialSpells`, `Entities/Player/Player.cpp:2789–2888`,
+AzerothCore `Player::SendInitialSpells`, `Entities/Player/Player.cpp:2789–2882`,
 writes this order; its count/emission mismatch is not copied as wire validity.
 The codec validates counted regions against remaining bytes before allocation.
 

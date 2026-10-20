@@ -14,12 +14,13 @@ order.
 reviewed research contracts/fixtures; this page records subsequent
 implementation and validation status. SPEC-008 now follows
 user-approved wow_srp trust policy: document/accept dependency panics, without
-patches, panic catching or deterministic RNG test gates. SPEC-070's user-approved
-out-of-order provisional delivery is locally complete: 57 codecs reused and 75
-new Rustshire-relevant codecs delivered across canonical owners, including
-native-only `0x0313`. Each selected codec has owner-specific literal fixtures and
-public tests. `make check` passes on the current worktree. Native-first priority
-resolves the target-string disagreement in favor of a fixed 128-byte raw field.
+patches, panic catching or deterministic RNG test gates. SPEC-070's user-approved out-of-order delivery added 75 codecs and reused 57
+across canonical owners, including native-only `0x0313`. Each selected codec has
+owner-specific literal fixtures and public tests. `make check` passes on the
+current worktree. The current native-trace rule requires direction and body
+layout to be directly established by disassembly; the earlier delivery needs
+review against that rule. Native-first priority resolves the target-string
+disagreement in favor of a fixed 128-byte raw field.
 SPEC-030 completed its canonical owner scope with 20 admitted body codecs and
 two reviewed catalog-only/nonblocking dispositions. SPEC-031 completed 39
 admitted spell-state directions and ten reviewed catalog-only/nonblocking rows,
@@ -29,12 +30,23 @@ construction/send with no writes (the constructor argument is reserve capacity);
 native suffix policy remains unproven. Its per-row evidence and local gates are
 recorded in [the archived spec](../specs/implemented/SPEC-031-aura-cooldown-and-spell-state.md)
 and [fixture dossier](../tests/fixtures/spec_031/contracts.md). SPEC-034 has
-since promoted its ten SPEC-070-delivered inventory bodies through canonical
-native/source review; other SPEC-070 selections remain provisional within
-pending canonical owners. No captures,
+since reviewed its ten SPEC-070-delivered inventory bodies through canonical
+native/source review; other SPEC-070 selections need review against current
+native-trace requirements and canonical-owner contracts. No captures,
 client execution, hosted CI, or fuzz assurance establish full build-12340
 compatibility. Canonical owner completion and Rustshire migration remain
-separate work; SPEC-036 loot/roll scope is implemented and archived. SPEC-071 is an approved but unimplemented full protocol-message slice for queued Rustshire SPEC-096–117, scheduled next before SPEC-037 begins. New test guidance calls for
+separate work; SPEC-036 loot/roll scope is implemented and archived. SPEC-071 is an approved out-of-order slice, not complete, covering 73 rows named
+in Rustshire audits for SPEC-096–117 (68 codec-work rows, two reviewed
+catalog-only dispositions, and three SPEC-034 reuses). Each codec must have
+native-disassembly evidence establishing direction and body layout; the prior
+68/68 public-codec inventory does not itself pass this gate. `0x0181` and
+`0x0489` remain represented with reviewed catalog-only/nonblocking dispositions.
+Eight additional SPEC-044/SPEC-049 owner-backlog rows are outside that inventory;
+four currently have public codecs (`0x0299`, `0x0331`, `0x0332`, `0x001D`), while
+`0x03B2`, `0x001C`, `0x0274`, and `0x047B` have reviewed catalog-only/nonblocking
+dispositions. Keep source findings in owner specs/dossiers, not runtime
+availability states. Unnamed future messages are out of scope. SPEC-071 runs
+before SPEC-037. New test guidance calls for
 labeled tables/proptest at first actual decoder-test use, not speculative
 dependencies in this bootstrap.
 

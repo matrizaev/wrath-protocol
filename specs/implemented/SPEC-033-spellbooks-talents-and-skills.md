@@ -150,12 +150,22 @@ reports under [`spec-033/opcode-reports/`](../../.upstream/native-12340/spec-033
   `Player::SendProficiency` (`Player.cpp:10270`) writes the same field widths;
   pinned wowm agrees on layout. Its generated codec narrows the raw class byte
   through `ItemClass`; see [ORACLE-033 raw values](../KNOWN-ORACLE-BUGS.md#oracle-033-raw-catalog-values).
-- `0x012A SMSG_INITIAL_SPELLS` S→C: native `OnInitialSpells` reads u8, u16
-  spell count and six-byte spell records, then u16 cooldown count and 16-byte
-  cooldown records. Its `0x006DF050–0x006DF19D` handler window is retained as
-  `InitialSpellsHandler.asm`. AzerothCore `Player::SendInitialSpells`
-  (`Player.cpp:2789–2888`) and pinned Wrath wowm agree. This remains the
-  SPEC-070 provisional exception.
+- `0x012A SMSG_INITIAL_SPELLS` S→C: native `OnInitialSpells` reads raw u8,
+  u16 spell count and six-byte `{u32 spell_id, u16 unknown}` records, then u16
+  cooldown count and 16-byte `{u32 spell_id, u16 item_id, u16 category, u32
+  cooldown, u32 category_cooldown}` records. Direct helper calls at
+  `0x006DF060`, `0x006DF06D`, `0x006DF0E5`, `0x006DF0F7`, and
+  `0x006DF109..0x006DF14A` establish widths/order; high bit of
+  `category_cooldown` is masked for internal behavior at `0x006DF14F..0x006DF172`,
+  so wire codec preserves raw word. Handler window is retained in
+  `.upstream/native-12340/spec-070/native-paths/0x006DF050_OnInitialSpells.asm`
+  and SPEC-033 `InitialSpellsHandler.asm`. AzerothCore
+  `Player::SendInitialSpells` (`Player.cpp:2789–2882`) and pinned 3.3.5 wowm
+  (`world/spell/smsg_initial_spells.wowm:54–63`) agree on the body fields.
+  AzerothCore declares cooldown count from map size before filtering entries;
+  native count-driven parsing controls wire validity. Independent fixtures and
+  exact tests are listed in the fixture dossier. Body remains SPEC-070
+  provisional pending canonical promotion; no capture or EOF claim.
 - `0x012B SMSG_LEARNED_SPELL` S→C: native `OnLearnedSpell`
   (`0x006E7D60–0x006E7DFA`) reads u32 spell and u16. AzerothCore
   `Player::SendLearnPacket` (`Player.cpp:3134–3137`) and pinned Wrath wowm
@@ -319,12 +329,13 @@ item_sub_class_mask: u32
 
 ### `SMSG_INITIAL_SPELLS` (S→C declaration)
 
-Definition: `wow_message_parser/wowm/world/spell/smsg_initial_spells.wowm:54–63`.
+Definition: pinned 3.3.5 `wow_message_parser/wowm/world/spell/smsg_initial_spells.wowm:54–63`.
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_initial_spells.rs`.
+Rust provisional codec: `src/world/messages/spellbook/initial_spells.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Independent synthetic fixtures `S033-012A-SC-INITIAL-SPELLS-EMPTY`,
+`...-ONE-EACH`, `...-TWO-SPELLS`, and `...-TWO-COOLDOWNS`; see
+[`tests/fixtures/spec_033/README.md`](../../tests/fixtures/spec_033/README.md).
 
 ```text
 unknown1: u8
@@ -336,9 +347,19 @@ cooldowns: CooldownSpell[cooldown_count]
 
 Native `OnInitialSpells` reads u8 header, u16 spell count, 6-byte spell records,
 u16 cooldown count, then 16-byte cooldown records. AzerothCore
-`Player::SendInitialSpells`, `Player.cpp:2793–2892`, writes same order. Native
-uses category-cooldown high bit internally but codec must preserve raw bits. Body
-length `5 + 6 * spell_count + 16 * cooldown_count`; see
+`Player::SendInitialSpells`, `Player.cpp:2789–2882`, writes same order; pinned
+3.3.5 wowm declares same widths/order. Native uses category-cooldown high bit
+internally but codec preserves raw bits. Body length is
+`5 + 6 * spell_count + 16 * cooldown_count` (maximum 1,441,775 bytes); codec
+checks both counted regions before allocation. Four independent exact-byte
+fixtures cover empty, mixed, spell-only, and cooldown-only forms. Tests
+`independent_literals_cover_empty_single_and_multiple_record_lists`,
+`infeasible_wire_counts_fail_before_record_allocation`,
+`count_width_accepts_u16_max_and_rejects_max_plus_one`, and
+`arbitrary_initial_spells_bodies_remain_bounded` cover exact fields, every
+fixture prefix/trailing byte, infeasible and maximum u16 counts, and arbitrary
+input. SPEC-070 source findings do not claim capture or native EOF
+behavior; see
 [SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_LEARNED_SPELL` (S→C declaration)

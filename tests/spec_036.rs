@@ -12,8 +12,8 @@ use wrath_protocol::world::messages::loot::{
     SmsgLootSlotChanged, SmsgLootStartRoll,
 };
 use wrath_protocol::world::opcode::{
-    ClientOpcode, CodecStatus, DirectionClaim, EvidenceStatus, ServerOpcode, opcode_info,
-    resolve_client_opcode, resolve_server_opcode,
+    ClientOpcode, CodecStatus, DirectionClaim, ServerOpcode, opcode_info, resolve_client_opcode,
+    resolve_server_opcode,
 };
 
 #[expect(
@@ -373,10 +373,6 @@ fn opcode_catalog_marks_all_admitted_loot_directions_and_dynamic_catalog_only() 
 
     let dynamic = opcode_info(0x0469).unwrap();
     assert_eq!(dynamic.codec_status(), CodecStatus::Unimplemented);
-    assert_eq!(
-        dynamic.evidence_status(),
-        EvidenceStatus::ReviewedCatalogOnly
-    );
 }
 
 #[test]

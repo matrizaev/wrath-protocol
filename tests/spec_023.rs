@@ -16,7 +16,7 @@ use wrath_protocol::world::messages::taxi::{
     SmsgTaxinodeStatus, TaxiActivation, TaxiError, TaxiMenu, TaxiNodeMask, TaxiPath,
 };
 use wrath_protocol::world::opcode::{
-    ClientOpcode, CodecStatus, EvidenceStatus, ServerOpcode, opcode_info, resolve_client_opcode,
+    ClientOpcode, CodecStatus, ServerOpcode, opcode_info, resolve_client_opcode,
     resolve_server_opcode,
 };
 
@@ -452,7 +452,6 @@ fn dismount_packed_guid_zero_full_noncanonical_and_all_masks() -> TestResult {
 fn taxi_catalog_statuses_keep_five_exclusions_visible() {
     for opcode in [0x1a6, 0x1a7, 0x1a8, 0x241, 0x242] {
         let info = opcode_info(opcode).expect("catalog slot");
-        assert_eq!(info.evidence_status(), EvidenceStatus::ReviewedCatalogOnly);
         assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
     }
     for opcode in [

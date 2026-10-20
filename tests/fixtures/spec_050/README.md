@@ -1,9 +1,11 @@
 # SPEC-050 provisional faction and experience fixtures
 
-Synthetic independent body literals for ten SPEC-070 provisional codecs.
+Synthetic independent body literals for SPEC-070/SPEC-071 provisional codecs.
 Target is unmodified WoW 3.3.5a build 12340; files contain bodies without
 frames or captures. The native dossier is
 [`docs/evidence/spec-070-native-review.md`](../../../docs/evidence/spec-070-native-review.md);
+SPEC-071 exploration-XP findings are in
+[`docs/evidence/spec-071-progression-review.md`](../../../docs/evidence/spec-071-progression-review.md);
 public tests are in [`tests/spec_050.rs`](../../spec_050.rs). Large IDs exercise
 wire widths and do not assert client content membership.
 
@@ -35,6 +37,9 @@ wire widths and do not assert client content membership.
 | `XP-LOG-KILL-RAW-FLOAT` | `xp-gain-kill-raw-float.hex` | 22 | `SMSG_LOG_XPGAIN`, S→C, `0x01D0` | Selector zero, full GUID, kill fields, NaN payload bits, true recruit flag. |
 | `XP-LOG-UNKNOWN-NONZERO` | `xp-gain-unknown-nonzero.hex` | 14 | `SMSG_LOG_XPGAIN`, S→C, `0x01D0` | Unknown selector `0xFE` takes native nonzero branch; no kill tail. |
 | `XP-LEVELUP-ALL-WORDS` | `level-up-all-words.hex` | 56 | `SMSG_LEVELUP_INFO`, S→C, `0x01D4` | Fourteen unequal u32 words in native level/health/power/stat order. |
+| `XP-EXPLORATION-ZERO` | `exploration-experience-zero.hex` | 8 | `SMSG_EXPLORATION_EXPERIENCE`, S→C, `0x01F8` | Zero area and experience words. |
+| `XP-EXPLORATION-RAW` | `exploration-experience-raw.hex` | 8 | `SMSG_EXPLORATION_EXPERIENCE`, S→C, `0x01F8` | Raw area ID `0x12345678`, experience `0xDEADBEEF`. |
+| `XP-EXPLORATION-MAX` | `exploration-experience-max.hex` | 8 | `SMSG_EXPLORATION_EXPERIENCE`, S→C, `0x01F8` | Maximum raw words. |
 
 All fixtures are hand-authored body literals independent of codec output.
 Public tests compare decoded values and separately constructed writes, exact
@@ -59,11 +64,14 @@ tests do not constitute fuzz assurance.
   writes native-selected u32 widths and five-/eight-byte records; `SendState`
   writes a canonical 0/1 rank-indicator byte, not an input-validity rule;
   `CharacterHandler.cpp::{HandleSetFactionAtWar,HandleSetFactionInactiveOpcode,HandleSetWatchedFactionOpcode}`
-  reads u32 indices and raw u8 toggles; `Player.cpp::SendLogXPGain` writes
+  reads u32 indices and raw u8 toggles; `PlayerMisc.cpp::SendExplorationExperience`
+  writes area and experience u32s; `Player.cpp::SendLogXPGain` writes
   conditional 22-/14-byte bodies; `MiscPackets.cpp::LevelUpInfo::Write` emits
   fourteen u32 words. Application behavior and AzerothCore's normal 128-entry
   table do not constrain codec validity.
-- Native build-12340 evidence identifies the u32 count plus count × (u8,u32)
+- Native build-12340 evidence identifies the `SMSG_EXPLORATION_EXPERIENCE`
+  dispatch through `OnPlayerEvent` tables and its two u32 reads (see the
+  progression review); the u32 count plus count × (u8,u32)
   initialization loop; u32/u32 standing and forced-reaction records; raw u8
   standing rank indicator; u32 scalar faction indices; raw request toggles;
   zero/nonzero XP selector branch; and
@@ -73,5 +81,5 @@ tests do not constitute fuzz assurance.
   row relies on reviewed native receiver evidence, not claimed two-source
   agreement. Exact locations remain in the linked dossier.
 
-The ten selected rows remain provisional; full SPEC-050 still has unselected
+The eleven selected rows remain provisional; full SPEC-050 still has unselected
 and catalog-only rows, no capture-level confirmation, and no fuzz assurance.

@@ -17,8 +17,8 @@ use wrath_protocol::world::movement::info::{
     MovementInfoFields, TransportMovement,
 };
 use wrath_protocol::world::opcode::{
-    ClientOpcode, CodecStatus, EvidenceStatus, OpcodeError, ServerOpcode, opcode_info,
-    resolve_client_opcode, resolve_server_opcode,
+    ClientOpcode, CodecStatus, OpcodeError, ServerOpcode, opcode_info, resolve_client_opcode,
+    resolve_server_opcode,
 };
 
 #[expect(
@@ -390,7 +390,6 @@ fn native_admissions_have_reviewed_direction_and_no_guessed_opposite_endpoint() 
     ] {
         let info = opcode_info(u32::from(opcode)).unwrap();
         assert_eq!(info.codec_status(), CodecStatus::Implemented);
-        assert_eq!(info.evidence_status(), EvidenceStatus::CorrectionRequired);
         if client {
             assert!(resolve_client_opcode(ClientOpcode::new(u32::from(opcode))).is_ok());
             assert!(matches!(

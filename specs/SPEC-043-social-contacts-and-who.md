@@ -1,9 +1,13 @@
 # SPEC-043: Social contacts and who queries
 
-Status: unimplemented.
+Status: **unimplemented as canonical full feature**. SPEC-071 provisionally
+delivers the stand-state request/update pair; remaining social rows and the
+catalog-only `SMSG_RWHOIS` disposition are unresolved.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** remaining source-backed candidate contracts and
+blocking research obligations; see the
+[SPEC-071 stand-state review](../docs/evidence/spec-071-stand-state-review.md)
+and [fixture dossier](../tests/fixtures/spec_043/README.md).
 
 Prerequisites: [SPEC-042](SPEC-042-groups-and-raids.md). Numeric implementation order still applies.
 
@@ -284,10 +288,14 @@ guid: Guid<u64>
 
 Definition: `wow_message_parser/wowm/world/social/cmsg_standstatechange.wowm:2–6`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Rust codec/re-export: `src/world/messages/social/stand_state.rs`, facade
+`CmsgStandStateChange`; reference declaration and codec are the pinned
+`cmsg_standstatechange.wowm` and
+`wow_world_messages/src/world/shared/cmsg_standstatechange_vanilla_tbc_wrath.rs`.
 
-Attached source fixture cases: 1; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Independent local fixture: `S043-0101-CS-STANDSTATECHANGE-U32`. Native sender
+and AzerothCore receiver establish u32 width; implementation preserves raw
+u32 values instead of narrowing them to the generated enum.
 
 ```text
 animation_state: UnitStandState<u32; numeric catalog>
@@ -325,10 +333,14 @@ show_on_ui: Bool<u8>
 
 Definition: `wow_message_parser/wowm/world/social/smsg_standstate_update.wowm:3–7`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Rust codec/re-export: `src/world/messages/social/stand_state.rs`, facade
+`SmsgStandStateUpdate`; reference declaration and codec are the pinned
+`smsg_standstate_update.wowm` and
+`wow_world_messages/src/world/shared/smsg_standstate_update_vanilla_tbc_wrath.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Independent local fixture: `S043-029D-SC-STANDSTATE-UPDATE-U8`. Native
+receiver and AzerothCore writer establish one raw u8 value; implementation
+retains values not represented by the generated enum.
 
 ```text
 state: UnitStandState<u8; numeric catalog>

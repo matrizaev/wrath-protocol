@@ -116,10 +116,10 @@ resolved; none registers 0001. The reference's asserted console endpoint is
 absent from the reviewed target's resolved command routes, and no concrete
 native 0001 reader/writer/capture admits another endpoint. This is a bounded
 catalog-only disposition, not proof of universal nonexistence. New concrete
-native evidence must reopen the row. Public metadata exposes
-`EvidenceStatus::ReviewedCatalogOnly`, distinct from mere absence of a gtker
-declaration; the codec stays `Unimplemented` and directional resolution does
-not claim payload support. Fuzz infrastructure and hosted CI remain unavailable;
+native evidence must reopen the row. The reviewed catalog-only disposition stays in this spec and the catalog
+review fixture, distinct from mere absence of a gtker declaration. No runtime
+evidence-maturity state is exposed; the row has no codec and remains
+`Unimplemented`. Fuzz infrastructure and hosted CI remain unavailable;
 properties are not fuzz assurance. Local quality-gate results are recorded in
 the dossier.
 

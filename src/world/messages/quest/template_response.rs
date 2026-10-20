@@ -1,22 +1,23 @@
 //! Wire message: `SMSG_QUEST_QUERY_RESPONSE` (S→C, opcode `0x005D`).
 
 use super::QuestError;
-use super::records::{QuestItemRequirement, QuestItemReward, QuestObjective};
+use super::records::{QuestItemReward, QuestObjective, QuestRequiredItem};
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 use crate::types::{F32Bits, Vector2, WireCString};
 
 struct QuestQueryObjectiveTail {
     objectives: [QuestObjective; 4],
-    item_requirements: [QuestItemRequirement; 6],
+    item_requirements: [QuestRequiredItem; 6],
     objective_texts: [WireCString; 4],
 }
 
 /// Fixed build-12340 quest-template response body (`SMSG_QUEST_QUERY_RESPONSE`, S→C, opcode `0x005D`).
 ///
-/// The fixed arrays have native cardinalities 4, 6, 5, 5, 5, 4, 6 and 4.
-/// Nine NUL-terminated raw byte strings follow the fixed prefix and nested
-/// fixed records. Fields preserve raw words, enum-like values and float bits.
+/// The fixed arrays have native cardinalities 4, 6, 5, 5, 5, 4, 6 and 4;
+/// required-item records contain only item ID and count. Nine NUL-terminated
+/// raw byte strings follow the fixed prefix and nested fixed records. Fields
+/// preserve raw words, enum-like values and float bits.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgQuestQueryResponse {
@@ -100,8 +101,8 @@ pub struct SmsgQuestQueryResponse {
     pub completed_text: WireCString,
     /// Four fixed objective records.
     pub objectives: [QuestObjective; 4],
-    /// Six fixed required-item records.
-    pub item_requirements: [QuestItemRequirement; 6],
+    /// Six fixed required-item records, each containing item ID and count.
+    pub item_requirements: [QuestRequiredItem; 6],
     /// Four fixed raw objective-text strings, excluding terminators.
     pub objective_texts: [WireCString; 4],
 }
@@ -110,11 +111,11 @@ impl SmsgQuestQueryResponse {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x005D;
 
-    const FIXED_BODY_LEN: usize = 396;
+    const FIXED_BODY_LEN: usize = 372;
 
     /// Decodes one complete quest-template body.
     ///
-    /// The fixed non-string fields occupy 396 bytes; nine NUL-terminated
+    /// The fixed non-string fields occupy 372 bytes; nine NUL-terminated
     /// strings add their bytes and one terminator each. Arrays have fixed
     /// cardinalities and no count prefixes. No arbitrary string cap is imposed.
     ///
@@ -317,9 +318,9 @@ fn read_objective_tail(reader: &mut Reader<'_>) -> Result<QuestQueryObjectiveTai
     for objective in &mut objectives {
         *objective = QuestObjective::decode(reader)?;
     }
-    let mut item_requirements = [QuestItemRequirement::default(); 6];
+    let mut item_requirements = [QuestRequiredItem::default(); 6];
     for requirement in &mut item_requirements {
-        *requirement = QuestItemRequirement::decode(reader)?;
+        *requirement = QuestRequiredItem::decode(reader)?;
     }
     let objective_texts = [
         read_c_string(reader)?,

@@ -1,6 +1,6 @@
 # SPEC-032: Combat, spell and threat logs
 
-Status: implemented and archived; 21 body codecs and three reviewed catalog-only dispositions. `0x0250` retains SPEC-070 provisional status. Local `make check` passes.
+Status: implemented and archived; 21 body codecs and three reviewed catalog-only dispositions. `0x0250` has a SPEC-070 source finding; verify native direction/body-layout evidence under the current rule. Local `make check` passed at archive.
 
 **Planning/evidence status:** All 24 rows have supported wire contracts or reviewed catalog-only dispositions. `0x0514` and `0x027C` are explicitly native-only receive-side contracts; source writer gaps remain recorded and do not claim server production. See [row-by-row evidence dossier](../../docs/evidence/spec-032-review.md).
 
@@ -95,7 +95,7 @@ No unresolved material layout or direction ambiguity remains in the owned rows. 
 - `0x027C` — native registered reader establishes the receive-side field sequence and capped string cursor behavior. No server-production claim is made.
 - `0x0514` — native registered wrapper establishes signed count, raw fields, exact table dispatch, parser-driven cursor consumption, and return-after-loop behavior. The wrapping difference is not a nested byte bound. No server-production or network EOF claim is made.
 
-`0x0250` remains provisional only under SPEC-070's approved evidence exception; do not expand or promote that slice here. Catalog-only rows `0x01D6`, `0x03AA`, and `0x0404` have no inferred bodies. Fixture and row findings are indexed in the [evidence dossier](../../docs/evidence/spec-032-review.md) and [fixture dossier](../../tests/fixtures/spec_032/README.md). Implementation and row review are complete. `make check` passes locally, including nightly formatting, all-target/all-feature Clippy, all-feature tests/doctests, architecture tests, and warning-denied rustdoc. Synthetic fixtures are not captures; decoder fuzz infrastructure, hosted CI, server production for native-only receive contracts, and native network EOF policy remain unestablished.
+`0x0250` has a native receiver trace for direction and conditional body layout; this does not establish captures or EOF policy. Catalog-only rows `0x01D6`, `0x03AA`, and `0x0404` have no inferred bodies. Fixture and row findings are indexed in the [evidence dossier](../../docs/evidence/spec-032-review.md) and [fixture dossier](../../tests/fixtures/spec_032/README.md). Implementation and row review are complete. `make check` passes locally, including nightly formatting, all-target/all-feature Clippy, all-feature tests/doctests, architecture tests, and warning-denied rustdoc. Synthetic fixtures are not captures; decoder fuzz infrastructure, hosted CI, server production for native-only receive contracts, and native network EOF policy remain unestablished.
 
 ## Historical source-layout candidate appendix
 
@@ -253,8 +253,9 @@ Definition: `wow_message_parser/wowm/world/spell/smsg_spellnonmeleedamagelog.wow
 
 Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_spellnonmeleedamagelog.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Independent synthetic fixtures `S032-0250-SC-NONMELEE-*` cover base, extension
+zero/nonzero, unknown HitInfo bits, and every known debug-group combination; see
+[`tests/fixtures/spec_032/README.md`](../../tests/fixtures/spec_032/README.md).
 
 ```text
 target: PackedGuid
@@ -272,11 +273,14 @@ hit_info: HitInfo<u32; mask>
 extend_flag: u8
 ```
 
-Native shared reader consumes optional f32 debug groups when `extend_flag != 0`:
-2 floats for HitInfo bit `0x01`, 2 for `0x04`, and 6 for `0x20`. Pinned
-wow_messages omits this tail. AzerothCore `Unit::SendSpellNonMeleeDamageLog`,
-`Unit.cpp:6740–6774`, sets flags but leaves float writes commented out.
-Preserve raw flags; see `ORACLE-032-NONMELEE-LOG-EXTENSION` and
+Native `OnSpellNonMeleeDamageLog` (`0x006D3C10..0x006D3C22`) calls shared
+parser `0x006D3840..0x006D3C0F`; native consumes optional f32 groups only when
+`extend_flag != 0`: 2 floats for HitInfo bit `0x01`, 2 for `0x04`, and 6 for
+`0x20`. The pinned wow_messages declaration stops after extension byte.
+AzerothCore `Unit::SendSpellNonMeleeDamageLog`, `Unit.cpp:6740–6785`, sets the
+extension flag from those bits but leaves float writes commented out. Native
+wins; preserve unknown HitInfo bits and raw float words. See
+`ORACLE-032-NONMELEE-LOG-EXTENSION` and
 [SPEC-070 native review](../../docs/evidence/spec-070-native-review.md). The
 provisional codec lives in `src/world/messages/combat_log/non_melee_damage.rs`;
 ten independent literal bodies and public tests are indexed in

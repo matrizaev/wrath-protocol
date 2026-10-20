@@ -1,6 +1,6 @@
 # SPEC-049: Pets, stables and pet talents
 
-Status: unimplemented.
+Status: unimplemented as canonical full feature; `CMSG_PET_ABANDON`, `CMSG_PET_ACTION`, `CMSG_PET_SET_ACTION`, `SMSG_PET_NAME_QUERY_RESPONSE`, `CMSG_PET_CANCEL_AURA`, `CMSG_PET_SPELL_AUTOCAST`, `CMSG_PET_STOP_ATTACK`, `SMSG_PET_BROKEN`, `SMSG_PET_MODE`, `SMSG_PET_ACTION_FEEDBACK`, `SMSG_PET_GUIDS`, `SMSG_PET_NAME_INVALID`, `SMSG_PET_RENAMEABLE`, `CMSG_REQUEST_PET_INFO`, `SMSG_PET_ACTION_SOUND`, `SMSG_PET_DISMISS_SOUND`, `SMSG_PET_LEARNED_SPELL`, and `SMSG_PET_UNLEARNED_SPELL` are delivered provisionally under SPEC-071.
 
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
@@ -18,43 +18,43 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x001C` | `CMSG_PETGODMODE` | C→S | catalog-only |
-| `0x001D` | `SMSG_PETGODMODE` | S→C | catalog-only |
-| `0x0052` | `CMSG_PET_NAME_QUERY` | C→S | gt-layout |
-| `0x0053` | `SMSG_PET_NAME_QUERY_RESPONSE` | S→C | gt-layout |
+| `0x001C` | `CMSG_PETGODMODE` | C→S | Reviewed catalog-only; no build-12340 sender/body codec; ACore Handle_NULL; wowm absent |
+| `0x001D` | `SMSG_PETGODMODE` | S→C | Native receiver reads one raw u8 and branches on zero; ACore catalog only and wowm absent; provisional codec/fixture delivered under SPEC-071 |
+| `0x0052` | `CMSG_PET_NAME_QUERY` | C→S | SPEC-071 provisional 12-byte pet-number/full-GUID codec; native/AC/wowm compared |
+| `0x0053` | `SMSG_PET_NAME_QUERY_RESPONSE` | S→C | SPEC-071 provisional raw pet number/name/timestamp/conditional-name codec; native/AC/wowm compared |
 | `0x0173` | `SMSG_PET_TAME_FAILURE` | S→C | gt-layout |
-| `0x0174` | `CMSG_PET_SET_ACTION` | C→S | gt-layout |
-| `0x0175` | `CMSG_PET_ACTION` | C→S | gt-layout |
+| `0x0174` | `CMSG_PET_SET_ACTION` | C→S | SPEC-071 provisional 16/24-byte GUID plus one/two pair codec; native/AC/wowm agree |
+| `0x0175` | `CMSG_PET_ACTION` | C→S | SPEC-071 provisional 20-byte full-GUID/raw-u32 codec; native/AC/wowm agree |
 | `0x0176` | `CMSG_PET_ABANDON` | C→S | gt-layout |
-| `0x0177` | `CMSG_PET_RENAME` | C→S | gt-layout |
-| `0x0178` | `SMSG_PET_NAME_INVALID` | S→C | gt-layout |
-| `0x0179` | `SMSG_PET_SPELLS` | S→C | gt-layout |
-| `0x017A` | `SMSG_PET_MODE` | S→C | gt-layout |
+| `0x0177` | `CMSG_PET_RENAME` | C→S | SPEC-071 provisional full-GUID/name/selector/five conditional strings; wowm omits native tail |
+| `0x0178` | `SMSG_PET_NAME_INVALID` | S→C | SPEC-071 provisional raw reason/CStrings with nonzero conditional selector; native/AC/wowm compared |
+| `0x0179` | `SMSG_PET_SPELLS` | S→C | SPEC-071 provisional codec delivered; native/wowm/AC layout reviewed; independent fixtures cover removal, active arrays, and infeasible counts |
+| `0x017A` | `SMSG_PET_MODE` | S→C | SPEC-071 provisional 12-byte raw GUID/state codec; no ACore sender |
 | `0x026B` | `CMSG_PET_CANCEL_AURA` | C→S | gt-layout |
 | `0x026F` | `MSG_LIST_STABLED_PETS` | C↔S | gt-layout; MSG review |
 | `0x0270` | `CMSG_STABLE_PET` | C→S | gt-layout |
 | `0x0271` | `CMSG_UNSTABLE_PET` | C→S | gt-layout |
 | `0x0272` | `CMSG_BUY_STABLE_SLOT` | C→S | gt-layout |
 | `0x0273` | `SMSG_STABLE_RESULT` | S→C | gt-layout |
-| `0x0274` | `CMSG_STABLE_REVIVE_PET` | C→S | catalog-only |
+| `0x0274` | `CMSG_STABLE_REVIVE_PET` | C→S | Reviewed no-native-sender/body, nonblocking disposition; ACore handler stub is not an empty-body contract; wowm absent |
 | `0x0275` | `CMSG_STABLE_SWAP_PET` | C→S | gt-layout |
 | `0x0279` | `CMSG_REQUEST_PET_INFO` | C→S | gt-layout |
 | `0x02AF` | `SMSG_PET_BROKEN` | S→C | gt-layout |
-| `0x02C6` | `SMSG_PET_ACTION_FEEDBACK` | S→C | gt-layout |
+| `0x02C6` | `SMSG_PET_ACTION_FEEDBACK` | S→C | SPEC-071 provisional raw-u8 codec; native reader and ACore sender agree |
 | `0x02EA` | `CMSG_PET_STOP_ATTACK` | C→S | gt-layout |
 | `0x02F0` | `CMSG_PET_UNLEARN` | C→S | gt-layout |
 | `0x02F1` | `SMSG_PET_UNLEARN_CONFIRM` | S→C | gt-layout |
 | `0x02F3` | `CMSG_PET_SPELL_AUTOCAST` | C→S | gt-layout |
 | `0x0324` | `SMSG_PET_ACTION_SOUND` | S→C | gt-layout |
 | `0x0325` | `SMSG_PET_DISMISS_SOUND` | S→C | gt-layout |
-| `0x0475` | `SMSG_PET_RENAMEABLE` | S→C | catalog-only |
+| `0x0475` | `SMSG_PET_RENAMEABLE` | S→C | SPEC-071 provisional empty-body codec; native no-read handler; no ACore sender |
 | `0x047A` | `CMSG_PET_LEARN_TALENT` | C→S | gt-layout |
-| `0x047B` | `CMSG_PET_UNLEARN_TALENTS` | C→S | catalog-only |
+| `0x047B` | `CMSG_PET_UNLEARN_TALENTS` | C→S | Reviewed catalog-only; no build-12340 sender/body codec; ACore Handle_NULL; wowm absent |
 | `0x048D` | `CMSG_DISMISS_CRITTER` | C→S | gt-layout |
 | `0x0492` | `SMSG_PET_UPDATE_COMBO_POINTS` | S→C | gt-layout |
 | `0x0499` | `SMSG_PET_LEARNED_SPELL` | S→C | gt-layout |
 | `0x049A` | `SMSG_PET_UNLEARNED_SPELL` | S→C | gt-layout |
-| `0x04AA` | `SMSG_PET_GUIDS` | S→C | gt-layout |
+| `0x04AA` | `SMSG_PET_GUIDS` | S→C | SPEC-071 provisional checked u32-count GUID array; no ACore sender |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -99,18 +99,19 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Handlers/PetHandler.cpp`
 - `src/server/game/Server/Packets/PetPackets.cpp`
 
-Blocking rows (5):
+SPEC-071 owner-backlog rows (4; canonical promotion remains separate):
 
-- `0x001C` `CMSG_PETGODMODE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x001D` `SMSG_PETGODMODE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0274` `CMSG_STABLE_REVIVE_PET` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0475` `SMSG_PET_RENAMEABLE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x047B` `CMSG_PET_UNLEARN_TALENTS` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x001C` `CMSG_PETGODMODE` — reviewed catalog-only/nonblocking for build 12340; no sender/body codec; do not infer empty body.
+- `0x001D` `SMSG_PETGODMODE` — native one-u8 body established through the called u8 helper; provisional codec and independent fixtures delivered under SPEC-071.
+- `0x0274` `CMSG_STABLE_REVIVE_PET` — reviewed no-native-sender/body, nonblocking for build 12340; ACore handler stub is not an empty-body contract.
+- `0x047B` `CMSG_PET_UNLEARN_TALENTS` — reviewed catalog-only/nonblocking for build 12340; no sender/body codec.
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
+See [SPEC-071 catalog/reference triage](../docs/evidence/spec-071-catalog-reference-triage.md)
+for exact native locators and source gaps. Before implementation, inspect
+matching source declarations, Rust codecs/manual helpers and tests plus
+AzerothCore readers/writers; freeze reviewed field tables and independent
+expected bytes. Resolve remaining ambiguity. Do not declare coverage from round
+trips or opaque forwarding.
 Run all project quality gates, update coverage/fixture statuses, then move only
 this completed active spec to `implemented/`.
 
@@ -124,35 +125,34 @@ coverage require field-specific review. Specialized types and nested records
 are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
 observations, not automatically valid input restrictions.
 
-### `CMSG_PET_NAME_QUERY` (C→S declaration)
+### `CMSG_PET_NAME_QUERY` (C→S)
 
-Definition: `wow_message_parser/wowm/world/queries/cmsg_pet_name_query.wowm:1–6`.
+Provisional codec `CmsgPetNameQuery` in
+`src/world/messages/pet/name_query.rs` is exactly 12 bytes: u32 pet number and
+full u64 GUID. Native cache initialization sets opcode `0x52` and enables GUID
+writing; native sender, AzerothCore reader, and wowm/generated codec agree.
+See [pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Fixtures `S049-0052-PET-NAME-QUERY-FULL-GUID/ZERO/MAX`; test
+`pet_name_query_matches_exact_twelve_byte_native_and_oracle_layout`.
 
-Attached source fixture cases: 1; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+### `SMSG_PET_NAME_QUERY_RESPONSE` (S→C)
 
-```text
-pet_number: u32
-guid: Guid<u64>
-```
+Provisional codec: `SmsgPetNameQueryResponse` in
+`src/world/messages/pet/name_query_response.rs`. Native receiver, AzerothCore
+writer, and wowm agree on u32 pet number, CString, timestamp, marker, and five
+conditional strings. Preserve raw name bytes and unknown nonzero marker values.
+See [pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-### `SMSG_PET_NAME_QUERY_RESPONSE` (S→C declaration)
-
-Definition: `wow_message_parser/wowm/world/queries/smsg_pet_name_query_response.wowm:30–40`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-0053-PET-NAME-QUERY-RESPONSE-EMPTY/MAX/RAW-INCLUDED`; test
+`pet_name_query_response_preserves_raw_fields_and_conditional_names`.
 
 ```text
 pet_number: u32
 name: CString<NUL>
-pet_name_timestamp: u32
-names: PetQueryDisabledNames<u8; numeric catalog>
-if selector(names; PRESENT):
+timestamp: u32
+selector: raw u8
+if selector != 0:
     declined_names: CString<NUL>[5]
 ```
 
@@ -169,81 +169,91 @@ provenance. These are not independent local expected-byte fixtures.
 reason: PetTameFailureReason<u8; numeric catalog>
 ```
 
-### `CMSG_PET_SET_ACTION` (C→S declaration)
+### `CMSG_PET_SET_ACTION` (C→S)
 
-Definition: `wow_message_parser/wowm/world/pet/cmsg_pet_set_action.wowm:3–13`.
+Provisional codec: `CmsgPetSetAction` in
+`src/world/messages/pet/set_action.rs`. Native sender, AzerothCore reader, and
+wowm establish one required u32 position/data pair plus an optional second,
+with exact 16- or 24-byte body sizes. Preserve ordered raw words; no slot/action
+policy. See [pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-0174-PET-SET-ACTION-SINGLE-ZERO/SINGLE-RAW/DOUBLE-RAW/DOUBLE-MAX`;
+test `pet_set_action_preserves_single_and_optional_pair_layouts`.
 
 ```text
 guid: Guid<u64>
-position1: u32
-data1: u32
-optional tail extra (review presence selector):
-    position2: u32
-    data2: u32
+first: (position: u32, data: u32)
+second: optional (position: u32, data: u32)
 ```
 
-### `CMSG_PET_ACTION` (C→S declaration)
+### `CMSG_PET_ACTION` (C→S)
 
-Definition: `wow_message_parser/wowm/world/pet/cmsg_pet_action.wowm:3–10`.
+Provisional codec: `CmsgPetAction` in
+`src/world/messages/pet/action_request.rs`. Native sender, AzerothCore reader, and
+wowm agree on full pet GUID + raw u32 action data + full target GUID, 20 bytes.
+Packed action interpretation remains caller policy. See
+[pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-0175-PET-ACTION-ZERO/PACKED-TARGET/MAX`; test
+`pet_action_matches_native_guid_data_target_layout`.
 
 ```text
 pet: Guid<u64>
-data: u32
+data: raw u32
 target: Guid<u64>
 ```
 
-### `CMSG_PET_ABANDON` (C→S declaration)
+### `CMSG_PET_ABANDON` (C→S)
 
-Definition: `wow_message_parser/wowm/world/pet/cmsg_pet_abandon.wowm:3–7`.
+Provisional codec: `CmsgPetAbandon` in
+`src/world/messages/pet/abandon.rs`. Native `CGPetInfo__PetAbandon` writes full
+u64 GUID before send; AzerothCore typed reader and wowm/generated codec agree.
+The later `MSG_LIST_STABLED_PETS` in native function is a separate packet. See
+[pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-0176-PET-ABANDON-ZERO/GUID/MAX`; test
+`pet_abandon_matches_native_full_guid_literal`.
 
 ```text
 pet: Guid<u64>
 ```
 
-### `CMSG_PET_RENAME` (C→S declaration)
+### `CMSG_PET_RENAME` (C→S)
 
-Definition: `wow_message_parser/wowm/world/pet/cmsg_pet_rename.wowm:8–14`.
+Provisional codec `CmsgPetRename` in `src/world/messages/pet/rename.rs` follows
+native client sender and AzerothCore reader: full u64 GUID, CString, raw u8
+selector, and five CStrings iff nonzero. wowm omits declined-name strings;
+see [ORACLE-049-PET-RENAME-DECLINED-TAIL](KNOWN-ORACLE-BUGS.md#oracle-049-pet-rename-declined-tail)
+and [pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-0177-PET-RENAME-SINGLE/MAX-GUID/INCLUDED`; test
+`pet_rename_matches_native_conditional_declined_name_layout`.
 
 ```text
 pet: Guid<u64>
 name: CString<NUL>
-declined: Bool<u8>
+selector: raw u8
+if selector != 0:
+    declined_names: CString<NUL>[5]
 ```
 
-### `SMSG_PET_NAME_INVALID` (S→C declaration)
+### `SMSG_PET_NAME_INVALID` (S→C)
 
-Definition: `wow_message_parser/wowm/world/pet/smsg_pet_name_invalid.wowm:32–41`.
+Provisional codec: `SmsgPetNameInvalid` in
+`src/world/messages/pet/name_invalid.rs`. Native dispatch path, AzerothCore
+writer, and wowm agree on raw u32 reason, CString name, selector byte, and five
+conditional CStrings. Native tests marker as zero/nonzero; retain unknown
+nonzero values. Strings remain raw bytes. See
+[pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-0178-PET-NAME-INVALID-NOT-INCLUDED/NO-NAMES-NAME/RAW-INCLUDED`;
+test `pet_name_invalid_preserves_raw_reason_strings_and_conditional_tail`.
 
 ```text
-reason: PetNameInvalidReason<u32; numeric catalog>
+reason: raw u32
 name: CString<NUL>
-included: DeclinedPetNameIncluded<u8; numeric catalog>
-if selector(included; INCLUDED):
+selector: raw u8
+if selector != 0:
     declined_names: CString<NUL>[5]
 ```
 
@@ -272,35 +282,48 @@ optional tail action_bars (review presence selector):
     cooldowns: PetSpellCooldown[amount_of_cooldowns]
 ```
 
-### `SMSG_PET_MODE` (S→C declaration)
+SPEC-071 review selects the 3.3.5 layout against native
+`CGPetInfo__OnPetSpells` (`0x005D6B90..0x005D6D8F`) and AzerothCore
+`Player.cpp:9748–9818`. Native omits the tail for zero GUID and reads it for
+nonzero GUID. Preserve family/state/cooldown words raw; ACore's infinity
+cooldown sentinel uses the category-cooldown high bit. Counts are wire u8s and
+must be checked against remaining bytes before allocation/iteration; no
+application cap. Codec and fixtures remain pending. See
+[pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Definition: `wow_message_parser/wowm/world/pet/smsg_pet_mode.wowm:8–17`.
+### `SMSG_PET_MODE` (S→C)
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Provisional codec: `SmsgPetMode` in `src/world/messages/pet/mode.rs`. Native
+handler reads an 8-byte GUID and 4-byte state word; wowm splits state word into
+four octets. AzerothCore has no sender. All state octets remain raw to preserve
+unlisted values; native EOF/output behavior is unproven. See
+[pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-017A-PET-MODE-ZERO/RAW/MAX`; test
+`pet_mode_preserves_raw_state_octets_and_native_body_length`.
 
 ```text
 guid: Guid<u64>
-react_state: PetReactState<u8; numeric catalog>
-command_state: PetCommandState<u8; numeric catalog>
-unknown1: u8
-pet_enabled: PetEnabled<u8; numeric catalog>
+react_state: raw u8
+command_state: raw u8
+unknown1: raw u8
+pet_enabled: raw u8
 ```
 
-### `CMSG_PET_CANCEL_AURA` (C→S declaration)
+### `CMSG_PET_CANCEL_AURA` (C→S)
 
-Definition: `wow_message_parser/wowm/world/pet/cmsg_pet_cancel_aura.wowm:3–8`.
+Provisional codec: `CmsgPetCancelAura` in
+`src/world/messages/pet/cancel_aura.rs`. Native `Spell_C_CancelActiveSpell`
+sends full GUID plus u32 spell ID; AzerothCore reader and pinned wowm/generated
+codec agree. No spell-catalog restriction. See
+[pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-026B-PET-CANCEL-AURA-ZERO/RAW/MAX`; test
+`pet_cancel_aura_matches_native_guid_and_spell_layout`.
 
 ```text
 guid: Guid<u64>
-id: Spell
+id: raw u32
 ```
 
 ### `MSG_LIST_STABLED_PETS_Client` (C→S declaration)
@@ -399,53 +422,77 @@ npc: Guid<u64>
 pet_slot: u32
 ```
 
-### `CMSG_REQUEST_PET_INFO` (C→S declaration)
+### `CMSG_REQUEST_PET_INFO` (C→S)
 
-Definition: `wow_message_parser/wowm/world/pet/cmsg_request_pet_info.wowm:3–5`.
+Provisional codec: `CmsgRequestPetInfo` in
+`src/world/messages/pet/request_info.rs`. Native `CGPetInfo__EnterWorld` writes
+only opcode before send; AzerothCore typed reader and pinned wowm/generated
+codec also have empty body. Native EOF policy remains unproven; details in
+[pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-(empty payload in this reference declaration; verify native applicability)
-```
-
-### `SMSG_PET_BROKEN` (S→C declaration)
-
-Definition: `wow_message_parser/wowm/world/pet/smsg_pet_broken.wowm:4–6`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixture `S049-0279-REQUEST-PET-INFO-EMPTY`; public test
+`request_pet_info_matches_native_empty_body_literal`.
 
 ```text
-(empty payload in this reference declaration; verify native applicability)
+(empty body)
 ```
 
-### `SMSG_PET_ACTION_FEEDBACK` (S→C declaration)
+### `SMSG_PET_BROKEN` (S→C)
 
-Definition: `wow_message_parser/wowm/world/pet/smsg_pet_action_feedback.wowm:10–14`.
+Provisional codec: `SmsgPetBroken` in `src/world/messages/pet/broken.rs`.
+Pinned wowm declares empty body for all versions and generated shared codec
+writes zero bytes. Native registered handler performs no body reads, but does
+not establish packet EOF or server output. AzerothCore registers `STATUS_NEVER`
+and no sender/body writer was found in `src/server/game`. This remains a
+SPEC-071 provisional source-only layout; see
+[pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixture: `S049-02AF-PET-BROKEN-EMPTY`; public test:
+`pet_broken_matches_independent_empty_body_literal`.
 
 ```text
-feedback: PetFeedback<u8; numeric catalog>
+(empty body)
 ```
 
-### `CMSG_PET_STOP_ATTACK` (C→S declaration)
+### `SMSG_PET_RENAMEABLE` (S→C)
 
-Definition: `wow_message_parser/wowm/world/pet/cmsg_pet_stop_attack.wowm:3–7`.
+Provisional codec: `SmsgPetRenameable` in
+`src/world/messages/pet/renameable.rs`. Native registered handler performs no
+message-data reads; AzerothCore has no sender and wowm has no declaration.
+Empty layout is provisional; no sender-side or EOF-policy proof. See
+[pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Fixture `S049-0475-PET-RENAMEABLE-EMPTY`; test
+`pet_renameable_matches_native_empty_handler_body`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+```text
+(empty body)
+```
+
+### `SMSG_PET_ACTION_FEEDBACK` (S→C)
+
+Provisional codec: `SmsgPetActionFeedback` in
+`src/world/messages/pet/action_feedback.rs`. Native handler reads one byte and
+branches on values 1–4; AzerothCore writer emits raw u8. Preserve other values;
+no gameplay/catalog validation. See
+[pet evidence review](../docs/evidence/spec-071-pet-review.md).
+
+Fixtures `S049-02C6-PET-ACTION-FEEDBACK-ZERO/KNOWN/RAW`; test
+`pet_action_feedback_preserves_raw_result_octet`.
+
+```text
+feedback: raw u8
+```
+
+### `CMSG_PET_STOP_ATTACK` (C→S)
+
+Provisional codec: `CmsgPetStopAttack` in
+`src/world/messages/pet/stop_attack.rs`. Native `CGPetInfo__PetClearTarget`
+writes a full u64 GUID before send; AzerothCore typed reader and wowm/generated
+codec agree. See [pet evidence review](../docs/evidence/spec-071-pet-review.md).
+
+Fixtures `S049-02EA-PET-STOP-ATTACK-ZERO/GUID/MAX`; test
+`pet_stop_attack_matches_native_full_guid_literal`.
 
 ```text
 pet: Guid<u64>
@@ -478,47 +525,55 @@ pet: Guid<u64>
 talent_reset_cost: u32
 ```
 
-### `CMSG_PET_SPELL_AUTOCAST` (C→S declaration)
+### `CMSG_PET_SPELL_AUTOCAST` (C→S)
 
-Definition: `wow_message_parser/wowm/world/pet/cmsg_pet_spell_autocast.wowm:3–9`.
+Provisional codec: `CmsgPetSpellAutocast` in
+`src/world/messages/pet/autocast.rs`. Native sender writes full GUID, u32 spell,
+and normalized bool u8; AzerothCore typed reader and wowm/generated codec agree.
+Boolean bytes outside 0/1 return typed `PetError::InvalidBoolean`; generated
+codec's panic is not copied. See
+[pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-guid: Guid<u64>
-id: Spell
-autocast_enabled: Bool<u8>
-```
-
-### `SMSG_PET_ACTION_SOUND` (S→C declaration)
-
-Definition: `wow_message_parser/wowm/world/pet/smsg_pet_action_sound.wowm:8–13`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-02F3-PET-SPELL-AUTOCAST-FALSE/TRUE/MAX` plus invalid bool; test
+`pet_spell_autocast_preserves_layout_and_checks_boolean_octet`.
 
 ```text
 guid: Guid<u64>
-reason: PetTalkReason<u32; numeric catalog>
+id: raw u32
+autocast_enabled: Bool<u8> (0 or 1)
 ```
 
-### `SMSG_PET_DISMISS_SOUND` (S→C declaration)
+### `SMSG_PET_ACTION_SOUND` (S→C)
 
-Definition: `wow_message_parser/wowm/world/pet/smsg_pet_dismiss_sound.wowm:3–8`.
+Provisional codec: `SmsgPetActionSound` in
+`src/world/messages/pet/action_sound.rs`. Native receiver reads 8-byte GUID and
+u32 reason; AzerothCore writes full u64 GUID plus signed 32-bit action; wowm
+names a two-value u32 enum. Preserve raw reason because native branches on a
+broader set and unknown values are not wire-invalid. See
+[pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-0324-PET-ACTION-SOUND-SPECIAL/ATTACK/RAW`; test
+`pet_action_sound_matches_independent_full_guid_and_reason_literals`.
 
 ```text
-sound_id: u32
-position: Vector3d
+guid: Guid<u64>
+reason: raw u32
+```
+
+### `SMSG_PET_DISMISS_SOUND` (S→C)
+
+Provisional codec: `SmsgPetDismissSound` in
+`src/world/messages/pet/dismiss_sound.rs`. Native candidate handler reads u32
+plus three binary32 words; AzerothCore sender writes 4 + 12 bytes; wowm/generated
+codec agree. Position uses shared lossless `Vector3`; no gameplay bounds.
+Evidence limits in [pet review](../docs/evidence/spec-071-pet-review.md).
+
+Fixtures `S049-0325-PET-DISMISS-SOUND-ZERO/FLOAT-BITS/MAXIMUM`; test
+`pet_dismiss_sound_preserves_exact_position_float_words`.
+
+```text
+sound_id: raw u32
+position: Vector3 of raw IEEE-754 binary32 words
 ```
 
 ### `CMSG_PET_LEARN_TALENT` (C→S declaration)
@@ -564,42 +619,46 @@ target: PackedGuid
 combo_points: u8
 ```
 
-### `SMSG_PET_LEARNED_SPELL` (S→C declaration)
+### `SMSG_PET_LEARNED_SPELL` (S→C)
 
-Definition: `wow_message_parser/wowm/world/spell/smsg_pet_learned_spell.wowm:1–5`.
+Provisional codec: `SmsgPetLearnedSpell` in
+`src/world/messages/pet/spell_changes.rs`. Native shared handler reads one u32;
+AzerothCore writer and pinned Wrath codec agree on one raw spell word. No
+spell-catalog validation. See [pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_pet_learned_spell.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-0499-PET-LEARNED-SPELL-ZERO/RAW/MAX`; test
+`pet_learned_spell_preserves_raw_u32_body`.
 
 ```text
-spell: Spell
+spell: raw u32
 ```
 
-### `SMSG_PET_UNLEARNED_SPELL` (S→C declaration)
+### `SMSG_PET_UNLEARNED_SPELL` (S→C)
 
-Definition: `wow_message_parser/wowm/world/spell/smsg_pet_unlearned_spell.wowm:1–5`.
+Provisional codec: `SmsgPetUnlearnedSpell` in
+`src/world/messages/pet/spell_changes.rs`. Native shared handler reads one u32;
+AzerothCore writer and pinned Wrath codec agree on one raw spell word. No
+spell-catalog validation. See [pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_pet_unlearned_spell.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-049A-PET-UNLEARNED-SPELL-ZERO/RAW/MAX`; test
+`pet_unlearned_spell_preserves_raw_u32_body`.
 
 ```text
-spell: Spell
+spell: raw u32
 ```
 
-### `SMSG_PET_GUIDS` (S→C declaration)
+### `SMSG_PET_GUIDS` (S→C)
 
-Definition: `wow_message_parser/wowm/world/pet/smsg_pet_guids.wowm:1–6`.
+Provisional codec: `SmsgPetGuids` in `src/world/messages/pet/guids.rs`. Native
+handler reads u32 count and full u64 GUIDs; wowm agrees on 3.3.5 layout; ACore
+has no sender. Decoder checks count feasibility before allocation, exposes no
+arbitrary count cap, maps allocation failure to typed error, and rejects
+trailing bytes. See [pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_pet_guids.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S049-04AA-PET-GUIDS-ZERO/ONE/MULTIPLE/COUNT-MAX-NO-ELEMENTS`; test
+`pet_guids_validate_count_and_match_independent_fixtures`.
 
 ```text
-amount_of_guids: u32; count/length for guids
-guids: Guid<u64>[amount_of_guids]
+count: u32
+guids: Guid<u64>[count]
 ```

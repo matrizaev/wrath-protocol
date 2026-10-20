@@ -1,17 +1,25 @@
-//! SPEC-040 provisional SPEC-070 quest-message regressions.
+//! SPEC-040 provisional SPEC-070/SPEC-071 quest-message regressions.
 
 use proptest::{collection, prop_assert_eq, proptest};
 use wrath_protocol::codec::ReadError;
 use wrath_protocol::types::{F32Bits, Guid, PrimitiveError, Vector2, WireCString};
 use wrath_protocol::world::messages::quest::{
-    CmsgQuestQuery, CmsgQuestgiverAcceptQuest, CmsgQuestgiverChooseReward,
+    CmsgQueryQuestsCompleted, CmsgQuestLogSwapQuest, CmsgQuestPoiQuery, CmsgQuestQuery,
+    CmsgQuestgiverAcceptQuest, CmsgQuestgiverCancel, CmsgQuestgiverChooseReward,
     CmsgQuestgiverCompleteQuest, CmsgQuestgiverHello, CmsgQuestgiverQueryQuest,
-    CmsgQuestgiverRequestReward, CmsgQuestgiverStatusQuery, QuestDetailsEmote, QuestError,
-    QuestGiverReward, QuestItemRequirement, QuestItemReward, QuestListEntry, QuestObjective,
-    QuestOfferEmote, SmsgQuestQueryResponse, SmsgQuestUpdateAddKill, SmsgQuestUpdateComplete,
-    SmsgQuestgiverOfferReward, SmsgQuestgiverQuestComplete, SmsgQuestgiverQuestDetails,
-    SmsgQuestgiverQuestList, SmsgQuestgiverStatus,
+    CmsgQuestgiverQuestAutolaunch, CmsgQuestgiverRequestReward, CmsgQuestgiverStatusMultipleQuery,
+    CmsgQuestgiverStatusQuery, QuestDetailsEmote, QuestError, QuestGiverReward,
+    QuestGiverStatusReport, QuestItemRequirement, QuestItemReward, QuestListEntry, QuestObjective,
+    QuestOfferEmote, QuestPoi, QuestPoiList, QuestPoiPoint, QuestRequiredItem,
+    SmsgQueryQuestsCompletedResponse, SmsgQuestForceRemove, SmsgQuestLogFull,
+    SmsgQuestPoiQueryResponse, SmsgQuestQueryResponse, SmsgQuestUpdateAddItem,
+    SmsgQuestUpdateAddKill, SmsgQuestUpdateComplete, SmsgQuestUpdateFailed,
+    SmsgQuestUpdateFailedTimer, SmsgQuestgiverOfferReward, SmsgQuestgiverQuestComplete,
+    SmsgQuestgiverQuestDetails, SmsgQuestgiverQuestFailed, SmsgQuestgiverQuestInvalid,
+    SmsgQuestgiverQuestList, SmsgQuestgiverRequestItems, SmsgQuestgiverStatus,
+    SmsgQuestgiverStatusMultiple,
 };
+use wrath_protocol::world::opcode::{CodecStatus, opcode_info};
 
 #[expect(
     clippy::unwrap_used,
@@ -26,7 +34,7 @@ fn fixture(text: &str) -> Vec<u8> {
 fn is_incomplete(error: &QuestError) -> bool {
     matches!(
         error,
-        QuestError::Read(ReadError::Truncated { .. })
+        QuestError::Read(ReadError::Truncated { .. } | ReadError::MissingTerminator { .. })
             | QuestError::CountInfeasible { .. }
             | QuestError::Primitive(PrimitiveError::Read(
                 ReadError::Truncated { .. } | ReadError::MissingTerminator { .. }
@@ -79,6 +87,103 @@ fn assert_fixed_boundaries<T>(bytes: &[u8], decode: fn(&[u8]) -> Result<T, Quest
     assert!(matches!(
         decode(&trailing),
         Err(QuestError::Read(ReadError::TrailingBytes { .. }))
+    ));
+}
+
+#[test]
+fn questgiver_request_items_preserves_signed_count_branch_and_native_fields() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_040/questgiver-request-items-one-record.hex"
+    ));
+    let expected = SmsgQuestgiverRequestItems::try_new(
+        Guid::new(0x1122_3344_5566_7788),
+        0xAABB_CCDD,
+        wire_string(b"Hi"),
+        wire_string(b"Need"),
+        0x0102_0304,
+        0x1122_3344,
+        0xFEDC_BA98,
+        0xA1B2_C3D4,
+        0x5566_7788,
+        0x0A0B_0C0D,
+        1,
+        vec![QuestItemRequirement {
+            item_id: 0x1234_5678,
+            item_count: 0x9ABC_DEF0,
+            item_display_id: 0x8765_4321,
+        }],
+        3,
+        4,
+        8,
+        0x10,
+    )
+    .unwrap();
+    let decoded = SmsgQuestgiverRequestItems::decode_body(&bytes).unwrap();
+    assert_eq!(SmsgQuestgiverRequestItems::OPCODE, 0x018B);
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.npc(), Guid::new(0x1122_3344_5566_7788));
+    assert_eq!(decoded.quest_id(), 0xAABB_CCDD);
+    assert_eq!(decoded.title().as_bytes(), b"Hi");
+    assert_eq!(decoded.request_items_text().as_bytes(), b"Need");
+    assert_eq!(decoded.auto_finish(), 0xFEDC_BA98);
+    assert_eq!(decoded.flags1(), 0xA1B2_C3D4);
+    assert_eq!(decoded.required_items().len(), 1);
+    assert_eq!(decoded.trailing_flags(), [4, 8, 0x10]);
+    assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len());
+    assert_eq!(decoded.encode_body().unwrap(), bytes);
+    assert_fixed_boundaries(&bytes, SmsgQuestgiverRequestItems::decode_body);
+
+    let zero_count = fixture(include_str!(
+        "fixtures/spec_040/questgiver-request-items-zero-records.hex"
+    ));
+    let zero_decoded = SmsgQuestgiverRequestItems::decode_body(&zero_count).unwrap();
+    assert_eq!(zero_decoded.required_item_count(), 0);
+    assert_eq!(zero_decoded.required_items(), []);
+    assert_eq!(zero_decoded.encode_body().unwrap(), zero_count);
+
+    let highbit_count = fixture(include_str!(
+        "fixtures/spec_040/questgiver-request-items-highbit-count.hex"
+    ));
+    let highbit_decoded = SmsgQuestgiverRequestItems::decode_body(&highbit_count).unwrap();
+    assert_eq!(highbit_decoded.required_item_count(), 0x8000_0000);
+    assert_eq!(highbit_decoded.required_items(), []);
+    assert_eq!(highbit_decoded.completable(), 0x4433_2211);
+    assert_eq!(
+        highbit_decoded.trailing_flags(),
+        [0x8877_6655, 0xCCBB_AA99, 0x10FF_EEDD]
+    );
+    assert_eq!(highbit_decoded.encode_body().unwrap(), highbit_count);
+
+    let infeasible = fixture(include_str!(
+        "fixtures/spec_040/questgiver-request-items-count-max-no-records.hex"
+    ));
+    assert!(matches!(
+        SmsgQuestgiverRequestItems::decode_body(&infeasible),
+        Err(QuestError::CountInfeasible {
+            count: 0x7FFF_FFFF,
+            ..
+        })
+    ));
+    assert!(matches!(
+        SmsgQuestgiverRequestItems::try_new(
+            Guid::new(1),
+            1,
+            wire_string(b""),
+            wire_string(b""),
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0x8000_0000,
+            vec![QuestItemRequirement::default()],
+            0,
+            0,
+            0,
+            0,
+        ),
+        Err(QuestError::CountContentMismatch { .. })
     ));
 }
 
@@ -240,6 +345,545 @@ fn fixed_quest_result_literals_match_native_widths() {
     assert_eq!(expected.encoded_body_len().unwrap(), bytes.len());
     assert_eq!(expected.encode_body().unwrap(), bytes);
     assert_fixed_boundaries(&bytes, SmsgQuestUpdateAddKill::decode_body);
+}
+
+#[test]
+fn start_quest_is_reviewed_catalog_only_for_build_12340() {
+    let info = opcode_info(0x0489).unwrap();
+    assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
+}
+
+#[test]
+fn quest_update_add_item_uses_provisional_azerothcore_empty_body() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_040/quest-update-add-item-empty.hex"
+    ));
+    let expected = SmsgQuestUpdateAddItem::new();
+    let decoded = SmsgQuestUpdateAddItem::decode_body(&bytes).unwrap();
+    assert_eq!(SmsgQuestUpdateAddItem::OPCODE, 0x019A);
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.encoded_body_len().unwrap(), 0);
+    assert_eq!(decoded.encode_body().unwrap(), bytes);
+    assert!(matches!(
+        SmsgQuestUpdateAddItem::decode_body(&[0x00]),
+        Err(QuestError::Read(ReadError::TrailingBytes { .. }))
+    ));
+}
+
+#[test]
+fn questlog_full_matches_empty_body_fixture() {
+    let bytes = fixture(include_str!("fixtures/spec_040/questlog-full-empty.hex"));
+    let expected = SmsgQuestLogFull::new();
+    let decoded = SmsgQuestLogFull::decode_body(&bytes).unwrap();
+    assert_eq!(SmsgQuestLogFull::OPCODE, 0x0195);
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.encoded_body_len().unwrap(), 0);
+    assert_eq!(decoded.encode_body().unwrap(), bytes);
+    assert!(matches!(
+        SmsgQuestLogFull::decode_body(&[0xEE]),
+        Err(QuestError::Read(ReadError::TrailingBytes { .. }))
+    ));
+}
+
+#[test]
+fn quest_force_remove_preserves_raw_u32_and_exact_four_byte_body() {
+    for (label, text, quest_id) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_040/quest-force-remove-zero.hex"),
+            0,
+        ),
+        (
+            "raw",
+            include_str!("fixtures/spec_040/quest-force-remove-raw.hex"),
+            0xDEAD_BEEF,
+        ),
+        (
+            "maximum",
+            include_str!("fixtures/spec_040/quest-force-remove-max.hex"),
+            u32::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = SmsgQuestForceRemove::new(quest_id);
+        let decoded = SmsgQuestForceRemove::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgQuestForceRemove::OPCODE, 0x021E, "{label}");
+        assert_eq!(decoded, expected, "{label}");
+        assert_eq!(decoded.quest_id(), quest_id, "{label}");
+        assert_eq!(decoded.encoded_body_len(), bytes.len(), "{label}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{label}");
+        assert_fixed_boundaries(&bytes, SmsgQuestForceRemove::decode_body);
+    }
+}
+
+#[test]
+fn quest_poi_response_matches_nested_counted_layouts() {
+    let empty_poi = QuestPoiList::new(0x1122_3344, Vec::new()).unwrap();
+    let point_poi = QuestPoi::new(
+        0x0102_0304,
+        u32::MAX,
+        0x1122_3344,
+        0x5566_7788,
+        0x99AA_BBCC,
+        0xDEAD_BEEF,
+        0x8765_4321,
+        vec![
+            QuestPoiPoint::new(1, 0x8000_0000),
+            QuestPoiPoint::new(u32::MAX, 0x0123_4567),
+        ],
+    )
+    .unwrap();
+    let point_list = QuestPoiList::new(0xAABB_CCDD, vec![point_poi]).unwrap();
+    let mixed_zero_poi = QuestPoi::new(0, 0, 0, 0, 0, 0, 0, Vec::new()).unwrap();
+    let mixed_point_poi = QuestPoi::new(
+        0xABCD_EF01,
+        0x1020_3040,
+        0,
+        0x10,
+        0xFFFF_FFF0,
+        0x8000_0000,
+        0x7FFF_FFFF,
+        vec![QuestPoiPoint::new(0x100, 0x200)],
+    )
+    .unwrap();
+    let mixed_response = vec![
+        QuestPoiList::new(0, Vec::new()).unwrap(),
+        QuestPoiList::new(0x0BAD_CAFE, vec![mixed_zero_poi, mixed_point_poi]).unwrap(),
+    ];
+    let cases = [
+        (
+            "empty",
+            include_str!("fixtures/spec_040/quest-poi-response-empty.hex"),
+            Vec::new(),
+        ),
+        (
+            "empty-list",
+            include_str!("fixtures/spec_040/quest-poi-response-empty-list.hex"),
+            vec![empty_poi],
+        ),
+        (
+            "single-two-points",
+            include_str!("fixtures/spec_040/quest-poi-response-single-two-points.hex"),
+            vec![point_list],
+        ),
+        (
+            "mixed-nesting",
+            include_str!("fixtures/spec_040/quest-poi-response-mixed-nesting.hex"),
+            mixed_response,
+        ),
+    ];
+    for (label, text, quests) in cases {
+        let bytes = fixture(text);
+        let expected = SmsgQuestPoiQueryResponse::new(quests).unwrap();
+        let decoded = SmsgQuestPoiQueryResponse::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgQuestPoiQueryResponse::OPCODE, 0x01E4, "{label}");
+        assert_eq!(decoded, expected, "{label}");
+        assert_eq!(decoded.quests(), expected.quests(), "{label}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len(), "{label}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{label}");
+        assert_fixed_boundaries(&bytes, SmsgQuestPoiQueryResponse::decode_body);
+    }
+}
+
+#[test]
+fn quest_poi_response_rejects_infeasible_nested_counts_before_allocation() {
+    for (label, text, expected_field) in [
+        (
+            "quest-count",
+            include_str!("fixtures/spec_040/quest-poi-response-quest-count-max-no-lists.hex"),
+            "quest POI quest lists",
+        ),
+        (
+            "poi-count",
+            include_str!("fixtures/spec_040/quest-poi-response-poi-count-max-no-records.hex"),
+            "quest POI records and remaining quest headers",
+        ),
+        (
+            "point-count",
+            include_str!("fixtures/spec_040/quest-poi-response-point-count-max-no-points.hex"),
+            "quest POI points and remaining records",
+        ),
+    ] {
+        let bytes = fixture(text);
+        assert!(
+            matches!(
+                SmsgQuestPoiQueryResponse::decode_body(&bytes),
+                Err(QuestError::CountInfeasible { field, .. }) if field == expected_field
+            ),
+            "{label}"
+        );
+    }
+}
+
+#[test]
+fn completed_quests_query_matches_empty_body_fixture() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_040/query-quests-completed-empty.hex"
+    ));
+    let expected = CmsgQueryQuestsCompleted::new();
+    let decoded = CmsgQueryQuestsCompleted::decode_body(&bytes).unwrap();
+    assert_eq!(CmsgQueryQuestsCompleted::OPCODE, 0x0500);
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.encoded_body_len().unwrap(), 0);
+    assert_eq!(decoded.encode_body().unwrap(), bytes);
+    assert!(matches!(
+        CmsgQueryQuestsCompleted::decode_body(&[0xEE]),
+        Err(QuestError::Read(ReadError::TrailingBytes { .. }))
+    ));
+}
+
+#[test]
+fn completed_quests_response_preserves_counted_raw_ids() {
+    for (label, text, quest_ids) in [
+        (
+            "empty",
+            include_str!("fixtures/spec_040/query-quests-completed-response-empty.hex"),
+            Vec::new(),
+        ),
+        (
+            "ids",
+            include_str!("fixtures/spec_040/query-quests-completed-response-ids.hex"),
+            vec![u32::MAX, 0x0123_4567, 0xDEAD_BEEF],
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = SmsgQueryQuestsCompletedResponse::new(quest_ids).unwrap();
+        let decoded = SmsgQueryQuestsCompletedResponse::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgQueryQuestsCompletedResponse::OPCODE, 0x0501, "{label}");
+        assert_eq!(decoded, expected, "{label}");
+        assert_eq!(decoded.quest_ids(), expected.quest_ids(), "{label}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len(), "{label}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{label}");
+        assert_fixed_boundaries(&bytes, SmsgQueryQuestsCompletedResponse::decode_body);
+    }
+}
+
+#[test]
+fn completed_quests_response_checks_count_before_allocation() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_040/query-quests-completed-response-count-max-no-ids.hex"
+    ));
+    assert!(matches!(
+        SmsgQueryQuestsCompletedResponse::decode_body(&bytes),
+        Err(QuestError::CountInfeasible {
+            field: "completed quest IDs",
+            count,
+            needed,
+            remaining: 0,
+        }) if count == usize::try_from(u32::MAX).unwrap()
+            && needed == count.checked_mul(4).unwrap()
+    ));
+}
+
+#[test]
+fn questgiver_status_multiple_matches_counted_guid_octet_records() {
+    let cases = [
+        (
+            "empty",
+            include_str!("fixtures/spec_040/questgiver-status-multiple-empty.hex"),
+            Vec::new(),
+        ),
+        (
+            "single-raw",
+            include_str!("fixtures/spec_040/questgiver-status-multiple-single-raw.hex"),
+            vec![QuestGiverStatusReport::new(
+                Guid::new(0x0123_4567_89AB_CDEF),
+                0xE3,
+            )],
+        ),
+        (
+            "multiple",
+            include_str!("fixtures/spec_040/questgiver-status-multiple-records.hex"),
+            vec![
+                QuestGiverStatusReport::new(Guid::new(0), 0),
+                QuestGiverStatusReport::new(Guid::new(u64::MAX), u8::MAX),
+            ],
+        ),
+    ];
+    for (label, text, reports) in cases {
+        let bytes = fixture(text);
+        let expected = SmsgQuestgiverStatusMultiple::new(reports).unwrap();
+        let decoded = SmsgQuestgiverStatusMultiple::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgQuestgiverStatusMultiple::OPCODE, 0x0418, "{label}");
+        assert_eq!(decoded, expected, "{label}");
+        assert_eq!(decoded.statuses(), expected.statuses(), "{label}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len(), "{label}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{label}");
+        assert_fixed_boundaries(&bytes, SmsgQuestgiverStatusMultiple::decode_body);
+    }
+}
+
+#[test]
+fn questgiver_status_multiple_checks_count_feasibility_before_allocation() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_040/questgiver-status-multiple-count-max-no-records.hex"
+    ));
+    assert!(matches!(
+        SmsgQuestgiverStatusMultiple::decode_body(&bytes),
+        Err(QuestError::CountInfeasible {
+            field: "quest-giver status reports",
+            count,
+            needed,
+            remaining: 0,
+        }) if count == usize::try_from(u32::MAX).unwrap()
+            && needed == count.checked_mul(9).unwrap()
+    ));
+}
+
+#[test]
+fn questgiver_status_multiple_query_matches_empty_fixture() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_040/questgiver-status-multiple-query-empty.hex"
+    ));
+    let expected = CmsgQuestgiverStatusMultipleQuery::new();
+    let decoded = CmsgQuestgiverStatusMultipleQuery::decode_body(&bytes).unwrap();
+    assert_eq!(CmsgQuestgiverStatusMultipleQuery::OPCODE, 0x0417);
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.encoded_body_len().unwrap(), 0);
+    assert_eq!(decoded.encode_body().unwrap(), bytes);
+    assert!(matches!(
+        CmsgQuestgiverStatusMultipleQuery::decode_body(&[0xEE]),
+        Err(QuestError::Read(ReadError::TrailingBytes { .. }))
+    ));
+}
+
+#[test]
+fn quest_poi_query_preserves_counted_raw_ids_and_duplicates() {
+    for (label, text, ids) in [
+        (
+            "empty",
+            include_str!("fixtures/spec_040/quest-poi-query-empty.hex"),
+            Vec::new(),
+        ),
+        (
+            "duplicates",
+            include_str!("fixtures/spec_040/quest-poi-query-duplicates.hex"),
+            vec![0x100, 0x200, 0x100],
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = CmsgQuestPoiQuery::new(ids).unwrap();
+        let decoded = CmsgQuestPoiQuery::decode_body(&bytes).unwrap();
+        assert_eq!(CmsgQuestPoiQuery::OPCODE, 0x01E3, "{label}");
+        assert_eq!(decoded, expected, "{label}");
+        assert_eq!(decoded.quest_ids(), expected.quest_ids(), "{label}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len(), "{label}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{label}");
+        assert_fixed_boundaries(&bytes, CmsgQuestPoiQuery::decode_body);
+    }
+}
+
+#[test]
+fn quest_poi_query_checks_count_feasibility_before_allocation() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_040/quest-poi-query-count-max-no-ids.hex"
+    ));
+    assert!(matches!(
+        CmsgQuestPoiQuery::decode_body(&bytes),
+        Err(QuestError::CountInfeasible {
+            field: "quest POI query IDs",
+            count,
+            needed,
+            remaining: 0,
+        }) if count == usize::try_from(u32::MAX).unwrap() && needed == count * 4
+    ));
+}
+
+#[test]
+fn questgiver_autolaunch_matches_empty_body_fixture() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_040/questgiver-autolaunch-empty.hex"
+    ));
+    let expected = CmsgQuestgiverQuestAutolaunch::new();
+    let decoded = CmsgQuestgiverQuestAutolaunch::decode_body(&bytes).unwrap();
+    assert_eq!(CmsgQuestgiverQuestAutolaunch::OPCODE, 0x0187);
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.encoded_body_len().unwrap(), 0);
+    assert_eq!(decoded.encode_body().unwrap(), bytes);
+    assert!(matches!(
+        CmsgQuestgiverQuestAutolaunch::decode_body(&[0xEE]),
+        Err(QuestError::Read(ReadError::TrailingBytes { .. }))
+    ));
+}
+
+#[test]
+fn questgiver_invalid_preserves_raw_reason_word() {
+    for (label, text, reason) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_040/questgiver-invalid-zero.hex"),
+            0,
+        ),
+        (
+            "raw",
+            include_str!("fixtures/spec_040/questgiver-invalid-raw.hex"),
+            0x0BAD_CAFE,
+        ),
+        (
+            "maximum",
+            include_str!("fixtures/spec_040/questgiver-invalid-max.hex"),
+            u32::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = SmsgQuestgiverQuestInvalid::new(reason);
+        let decoded = SmsgQuestgiverQuestInvalid::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgQuestgiverQuestInvalid::OPCODE, 0x018F, "{label}");
+        assert_eq!(decoded, expected, "{label}");
+        assert_eq!(decoded.reason(), reason, "{label}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), 4, "{label}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{label}");
+        assert_fixed_boundaries(&bytes, SmsgQuestgiverQuestInvalid::decode_body);
+    }
+}
+
+#[test]
+fn questgiver_cancel_matches_empty_body_fixture() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_040/questgiver-cancel-empty.hex"
+    ));
+    let expected = CmsgQuestgiverCancel::new();
+    let decoded = CmsgQuestgiverCancel::decode_body(&bytes).unwrap();
+    assert_eq!(CmsgQuestgiverCancel::OPCODE, 0x0190);
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.encoded_body_len().unwrap(), 0);
+    assert_eq!(decoded.encode_body().unwrap(), bytes);
+    assert!(matches!(
+        CmsgQuestgiverCancel::decode_body(&[0xEE]),
+        Err(QuestError::Read(ReadError::TrailingBytes { .. }))
+    ));
+}
+
+#[test]
+fn questlog_swap_preserves_both_raw_slot_bytes() {
+    for (label, text, slot1, slot2) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_040/questlog-swap-zero.hex"),
+            0,
+            0,
+        ),
+        (
+            "raw",
+            include_str!("fixtures/spec_040/questlog-swap-raw.hex"),
+            0xFE,
+            0x80,
+        ),
+        (
+            "maximum",
+            include_str!("fixtures/spec_040/questlog-swap-max.hex"),
+            u8::MAX,
+            u8::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = CmsgQuestLogSwapQuest::new(slot1, slot2);
+        let decoded = CmsgQuestLogSwapQuest::decode_body(&bytes).unwrap();
+        assert_eq!(CmsgQuestLogSwapQuest::OPCODE, 0x0193, "{label}");
+        assert_eq!(decoded, expected, "{label}");
+        assert_eq!(decoded.slot1(), slot1, "{label}");
+        assert_eq!(decoded.slot2(), slot2, "{label}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), 2, "{label}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{label}");
+        assert_fixed_boundaries(&bytes, CmsgQuestLogSwapQuest::decode_body);
+    }
+}
+
+#[test]
+fn quest_update_failed_preserves_raw_quest_id() {
+    for (label, text, quest_id) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_040/quest-update-failed-zero.hex"),
+            0,
+        ),
+        (
+            "raw",
+            include_str!("fixtures/spec_040/quest-update-failed-raw.hex"),
+            0x1234_5678,
+        ),
+        (
+            "maximum",
+            include_str!("fixtures/spec_040/quest-update-failed-max.hex"),
+            u32::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = SmsgQuestUpdateFailed::new(quest_id);
+        let decoded = SmsgQuestUpdateFailed::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgQuestUpdateFailed::OPCODE, 0x0196, "{label}");
+        assert_eq!(decoded, expected, "{label}");
+        assert_eq!(decoded.quest_id(), quest_id, "{label}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), 4, "{label}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{label}");
+        assert_fixed_boundaries(&bytes, SmsgQuestUpdateFailed::decode_body);
+    }
+}
+
+#[test]
+fn quest_update_failed_timer_preserves_raw_quest_id() {
+    for (label, text, quest_id) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_040/quest-update-failedtimer-zero.hex"),
+            0,
+        ),
+        (
+            "raw",
+            include_str!("fixtures/spec_040/quest-update-failedtimer-raw.hex"),
+            0x1234_5678,
+        ),
+        (
+            "maximum",
+            include_str!("fixtures/spec_040/quest-update-failedtimer-max.hex"),
+            u32::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = SmsgQuestUpdateFailedTimer::new(quest_id);
+        let decoded = SmsgQuestUpdateFailedTimer::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgQuestUpdateFailedTimer::OPCODE, 0x0197, "{label}");
+        assert_eq!(decoded, expected, "{label}");
+        assert_eq!(decoded.quest_id(), quest_id, "{label}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), 4, "{label}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{label}");
+        assert_fixed_boundaries(&bytes, SmsgQuestUpdateFailedTimer::decode_body);
+    }
+}
+
+#[test]
+fn questgiver_failed_preserves_unknown_raw_reason_word() {
+    for (label, text, quest_id, reason) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_040/questgiver-quest-failed-zero.hex"),
+            0,
+            0,
+        ),
+        (
+            "maximum",
+            include_str!("fixtures/spec_040/questgiver-quest-failed-max.hex"),
+            u32::MAX,
+            u32::MAX,
+        ),
+        (
+            "unknown-reason",
+            include_str!("fixtures/spec_040/questgiver-quest-failed-raw-reason.hex"),
+            0x1234_5678,
+            u32::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = SmsgQuestgiverQuestFailed::new(quest_id, reason);
+        let decoded = SmsgQuestgiverQuestFailed::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgQuestgiverQuestFailed::OPCODE, 0x0192, "{label}");
+        assert_eq!(decoded, expected, "{label}");
+        assert_eq!(decoded.quest_id(), quest_id, "{label}");
+        assert_eq!(decoded.reason(), reason, "{label}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), 8, "{label}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{label}");
+        assert_fixed_boundaries(&bytes, SmsgQuestgiverQuestFailed::decode_body);
+    }
 }
 
 #[test]
@@ -689,7 +1333,7 @@ fn quest_query_response_literal_matches_all_fixed_arrays_strings_and_raw_words()
         "fixtures/spec_040/quest-query-response-full-fields.hex"
     ));
     let expected = SmsgQuestQueryResponse {
-        quest_id: 0x0102_0304,
+        quest_id: 747,
         quest_method: u32::MAX,
         quest_level: 0xFFFF_FFFE,
         minimum_quest_level: u32::MAX,
@@ -818,51 +1462,54 @@ fn quest_query_response_literal_matches_all_fixed_arrays_strings_and_raw_words()
             },
         ],
         item_requirements: [
-            QuestItemRequirement {
-                item_id: 0xE100_0001,
-                item_count: 0xE100_0002,
-                item_display_id: 0xE100_0003,
+            QuestRequiredItem {
+                item_id: 4739,
+                item_count: 7,
             },
-            QuestItemRequirement {
-                item_id: 0xE200_0001,
-                item_count: 0xE200_0002,
-                item_display_id: 0xE200_0003,
+            QuestRequiredItem {
+                item_id: 4740,
+                item_count: 7,
             },
-            QuestItemRequirement {
-                item_id: 0xE300_0001,
-                item_count: 0xE300_0002,
-                item_display_id: 0xE300_0003,
-            },
-            QuestItemRequirement {
-                item_id: 0xE400_0001,
-                item_count: 0xE400_0002,
-                item_display_id: 0xE400_0003,
-            },
-            QuestItemRequirement {
-                item_id: 0xE500_0001,
-                item_count: 0xE500_0002,
-                item_display_id: 0xE500_0003,
-            },
-            QuestItemRequirement {
-                item_id: 0xE600_0001,
-                item_count: 0xE600_0002,
-                item_display_id: 0xE600_0003,
-            },
+            QuestRequiredItem::default(),
+            QuestRequiredItem::default(),
+            QuestRequiredItem::default(),
+            QuestRequiredItem::default(),
         ],
         objective_texts: [
-            wire_string(b"one"),
-            wire_string(b""),
+            wire_string(b"feather"),
+            wire_string(b"second item"),
             wire_string(b"three\xFE"),
-            wire_string(b"four"),
+            wire_string(b""),
         ],
     };
 
     let decoded = SmsgQuestQueryResponse::decode_body(&bytes).unwrap();
     assert_eq!(decoded, expected);
-    assert_eq!(expected.encoded_body_len().unwrap(), 447);
+    assert_eq!(expected.encoded_body_len().unwrap(), 434);
     assert_eq!(expected.encoded_body_len().unwrap(), bytes.len());
     assert_eq!(expected.encode_body().unwrap(), bytes);
     assert_quest_query_boundaries(&bytes);
+}
+
+#[test]
+fn quest_747_required_item_pairs_preserve_following_objective_text_alignment() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_040/quest-query-response-full-fields.hex"
+    ));
+    let decoded = SmsgQuestQueryResponse::decode_body(&bytes).unwrap();
+
+    assert_eq!(decoded.quest_id, 747);
+    assert_eq!(QuestRequiredItem::ENCODED_LEN, 8);
+    assert_eq!(QuestItemRequirement::ENCODED_LEN, 12);
+    assert_eq!(QuestGiverReward::ENCODED_LEN, 12);
+    assert_eq!(decoded.item_requirements[0].item_id, 4739);
+    assert_eq!(decoded.item_requirements[0].item_count, 7);
+    assert_eq!(decoded.item_requirements[1].item_id, 4740);
+    assert_eq!(decoded.item_requirements[1].item_count, 7);
+    assert_eq!(decoded.objective_texts[0], wire_string(b"feather"));
+    assert_eq!(decoded.objective_texts[1], wire_string(b"second item"));
+    assert_eq!(decoded.objective_texts[2], wire_string(b"three\xFE"));
+    assert_eq!(decoded.objective_texts[3], wire_string(b""));
 }
 
 #[test]
@@ -883,6 +1530,11 @@ fn quest_query_response_rejects_missing_final_terminator() {
 
 proptest! {
     #[test]
+    fn arbitrary_quest_update_add_item_bodies_accept_only_empty_input(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        prop_assert_eq!(SmsgQuestUpdateAddItem::decode_body(&bytes).is_ok(), bytes.is_empty());
+    }
+
+    #[test]
     fn arbitrary_quest_query_response_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
         if let Ok(value) = SmsgQuestQueryResponse::decode_body(&bytes) {
             let encoded = value.encode_body().unwrap();
@@ -892,8 +1544,152 @@ proptest! {
     }
 
     #[test]
+    fn arbitrary_questlog_full_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = SmsgQuestLogFull::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_quest_poi_query_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = CmsgQuestPoiQuery::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_quest_force_remove_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = SmsgQuestForceRemove::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_quest_poi_response_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = SmsgQuestPoiQueryResponse::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_completed_quests_query_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = CmsgQueryQuestsCompleted::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_completed_quests_response_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = SmsgQueryQuestsCompletedResponse::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_questgiver_status_multiple_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = SmsgQuestgiverStatusMultiple::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_questgiver_status_multiple_query_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = CmsgQuestgiverStatusMultipleQuery::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_questgiver_autolaunch_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = CmsgQuestgiverQuestAutolaunch::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_questgiver_cancel_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = CmsgQuestgiverCancel::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_questlog_swap_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = CmsgQuestLogSwapQuest::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_quest_update_failed_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = SmsgQuestUpdateFailed::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_quest_failed_timer_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = SmsgQuestUpdateFailedTimer::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_questgiver_invalid_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = SmsgQuestgiverQuestInvalid::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_questgiver_failed_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = SmsgQuestgiverQuestFailed::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
     fn arbitrary_questgiver_list_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
         if let Ok(value) = SmsgQuestgiverQuestList::decode_body(&bytes) {
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());
+        }
+    }
+
+    #[test]
+    fn arbitrary_questgiver_request_items_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = SmsgQuestgiverRequestItems::decode_body(&bytes) {
             let encoded = value.encode_body().unwrap();
             prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
             prop_assert_eq!(value.encoded_body_len().unwrap(), bytes.len());

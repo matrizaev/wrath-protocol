@@ -1,21 +1,24 @@
 # SPEC-041: Gossip and NPC dialog
 
-Status: **unimplemented as canonical full feature**. SPEC-070's two-message
-subset has provisional codecs; no owner-spec promotion or full compatibility
-claim.
+Status: **unimplemented as canonical full feature**. SPEC-070 and SPEC-071
+selected subsets have provisional codecs; no owner-spec promotion or full
+compatibility claim.
 
 **Planning/evidence status:** remaining source-backed contracts and explicit
 blocking research obligations remain; selected rows and evidence are recorded
-below and in the native dossier.
+below, in the fixture dossier, and in native review documents.
 
-## SPEC-070 provisional subset delivered
+## Provisional subsets delivered
 
-`CMSG_GOSSIP_HELLO` and `SMSG_GOSSIP_COMPLETE` are implemented under
-`src/world/messages/gossip/` and tested in `tests/spec_041.rs`. Independent
-synthetic body literals and source comparisons are indexed in
-[`tests/fixtures/spec_041/README.md`](../tests/fixtures/spec_041/README.md).
-Only these selected rows are provisional; full SPEC-041 acceptance, remaining
-rows, captures, fuzzing and build-12340 compatibility are not established.
+SPEC-070 provides `CMSG_GOSSIP_HELLO` and `SMSG_GOSSIP_COMPLETE`. SPEC-071 adds
+`CMSG_GOSSIP_SELECT_OPTION`, `SMSG_GOSSIP_MESSAGE`, `SMSG_NPC_TEXT_UPDATE`,
+`SMSG_GOSSIP_POI`, and `SMSG_PLAYERBINDERROR` under
+`src/world/messages/gossip/`; all are tested in
+`tests/spec_041.rs`. Independent synthetic body literals and source comparisons
+are indexed in [`tests/fixtures/spec_041/README.md`](../tests/fixtures/spec_041/README.md)
+and [`docs/evidence/spec-071-gossip-review.md`](../docs/evidence/spec-071-gossip-review.md).
+Remaining rows, captures, fuzzing, source-binding closure and full build-12340
+compatibility are not established.
 
 Prerequisites: [SPEC-040](SPEC-040-quests.md). Numeric implementation order still applies.
 
@@ -35,8 +38,8 @@ Encode and decode every independently admitted direction.
 | `0x017D` | `SMSG_GOSSIP_MESSAGE` | S→C | gt-layout |
 | `0x017E` | `SMSG_GOSSIP_COMPLETE` | S→C | gt-layout |
 | `0x0180` | `SMSG_NPC_TEXT_UPDATE` | S→C | gt-layout |
-| `0x0181` | `SMSG_NPC_WONT_TALK` | S→C | catalog-only |
-| `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | catalog-only |
+| `0x0181` | `SMSG_NPC_WONT_TALK` | S→C | reviewed catalog-only; no body codec for build 12340 |
+| `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | native-empty |
 | `0x0224` | `SMSG_GOSSIP_POI` | S→C | gt-layout |
 
 Excluded: socket/runtime/session orchestration, application conversions,
@@ -50,7 +53,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Gossip menu/item/quest counts and option records have exact icon/coded/money/string fields; selection includes menu/option IDs and code input only under its evidenced payload contract.
 - NPC text preserves the exact repeated probability/text/language/emote record count/order. POI flags/coordinates/icon/data/name and complete notifications are distinct shapes.
-- No menu availability, payment, password validation, NPC location, dialog scripting or application policy. Catalog-only NPC error/bind forms require native layout evidence.
+- No menu availability, payment, password validation, NPC location, dialog scripting or application policy. Catalog-only NPC error forms require native layout evidence.
 
 ## Protocol boundary
 
@@ -81,10 +84,9 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Handlers/NPCHandler.cpp`
 - `src/server/game/Server/Packets/NPCPackets.cpp`
 
-Blocking rows (2):
+Reviewed catalog-only disposition:
 
-- `0x0181` `SMSG_NPC_WONT_TALK` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x01B6` `SMSG_PLAYERBINDERROR` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x0181` `SMSG_NPC_WONT_TALK` — native endpoint review found no receiver/body path; ACore has catalog metadata only and pinned wowm has no declaration. Retained audit row is nonblocking for build 12340; do not infer an empty body or claim universal nonexistence. See [SPEC-071 triage](../docs/evidence/spec-071-catalog-reference-triage.md).
 
 Before implementation, inspect matching source declarations, Rust codecs/manual
 helpers and tests plus AzerothCore readers/writers; freeze reviewed field
@@ -127,10 +129,14 @@ all strict prefixes and trailing bytes. See
 
 Definition: `wow_message_parser/wowm/world/gossip/cmsg_gossip_select_option.wowm:12–22`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+Rust codec/re-export: `src/world/messages/gossip/select_option.rs`, facade
+`CmsgGossipSelectOption`; reference codec is
+`wow_world_messages/src/world/shared/cmsg_gossip_select_option_tbc_wrath.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Independent local fixtures: `S041-017C-CS-GOSSIP-SELECT-OPTION-NO-CODE` and
+`S041-017C-CS-GOSSIP-SELECT-OPTION-CODE`. Native sender and AzerothCore reader
+support a 16-byte fixed prefix with optional CString remainder; details and
+limits: [`SPEC-071 gossip review`](../docs/evidence/spec-071-gossip-review.md).
 
 ```text
 guid: Guid<u64>
@@ -144,10 +150,13 @@ optional tail unknown (review presence selector):
 
 Definition: `wow_message_parser/wowm/world/gossip/smsg_gossip_message.wowm:42–57`.
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_gossip_message.rs`.
+Rust codec/re-export: `src/world/messages/gossip/menu.rs`, facade
+`SmsgGossipMessage`; reference codec is
+`wow_world_messages/src/world/wrath/smsg_gossip_message.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Independent local fixtures: `S041-017D-SC-SMSG_GOSSIP_MESSAGE-MIXED-OPTIONS-QUESTS`
+and `S041-017D-SC-SMSG_GOSSIP_MESSAGE-EMPTY`. Native, AzerothCore and
+wow_messages field order was compared; no application count cap is applied.
 
 ```text
 guid: Guid<u64>
@@ -183,15 +192,35 @@ and trailing-byte rejection. See
 
 Definition: `wow_message_parser/wowm/world/gossip/smsg_npc_text_update.wowm:10–15`.
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_npc_text_update.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Provisional codec: `src/world/messages/gossip/npc_text_update.rs`.
+Independent fixture `S041-0180-SC-SMSG_NPC_TEXT_UPDATE-EIGHT-RECORDS` and
+native trace are documented in
+[`SPEC-071 gossip review`](../docs/evidence/spec-071-gossip-review.md).
+Native and AzerothCore establish raw `language:u32`; generated wow_messages
+reads `u8` and is incorrect for this field.
 
 ```text
 text_id: u32
 texts: NpcTextUpdate[8]
 ```
+
+### `SMSG_PLAYERBINDERROR` (S→C)
+
+Provisional codec: `src/world/messages/gossip/bind_error.rs`, facade type
+`SmsgPlayerBindError`. Independent fixture
+`S041-01B6-SC-PLAYERBINDERROR-EMPTY`; native route and source gaps are recorded
+in [`SPEC-071 gossip review`](../docs/evidence/spec-071-gossip-review.md).
+
+```text
+(empty body; native OnPlayerEvent branch reads no packet fields)
+```
+
+AzerothCore confirms catalog name/direction but has no matching writer in the
+searched game sources; wow_messages has no definition or codec. The build-12340
+client registers `0x01B6` to `OnPlayerEvent` and selects a branch that displays
+localized message ID `0x014A` without reading from the packet store. This is a
+provisional native-selected empty-body contract, not cross-source agreement or
+proof of native EOF policy.
 
 ### `SMSG_GOSSIP_POI` (S→C declaration)
 

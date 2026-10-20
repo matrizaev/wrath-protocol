@@ -1,6 +1,9 @@
 # SPEC-044: Chat, emotes and user-list messages
 
-Status: unimplemented.
+Status: **unimplemented as canonical full feature**. SPEC-071 delivers
+`CMSG_MESSAGECHAT`, `SMSG_MESSAGECHAT`, `CMSG_EMOTE`, `SMSG_EMOTE`,
+`CMSG_TEXT_EMOTE`, and `SMSG_TEXT_EMOTE` provisionally; no owner-spec promotion
+or full compatibility claim.
 
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
@@ -19,27 +22,27 @@ Encode and decode every independently admitted direction.
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
 | `0x008C` | `CMSG_GUILD_DEMOTE` | C→S | gt-layout |
-| `0x0095` | `CMSG_MESSAGECHAT` | C→S | gt-layout |
-| `0x0096` | `SMSG_MESSAGECHAT` | S→C | gt-layout |
+| `0x0095` | `CMSG_MESSAGECHAT` | C→S | SPEC-071 provisional raw-u32/conditional-CString body; native sender, AzerothCore reader, and wowm layout reviewed; native EOF remains unproven |
+| `0x0096` | `SMSG_MESSAGECHAT` | S→C | SPEC-071 provisional raw-value/conditional-route codec; native branch reads compared with AzerothCore/wowm; achievement u32 selected from matching references because native EOF policy is unknown |
 | `0x0097` | `CMSG_JOIN_CHANNEL` | C→S | gt-layout |
 | `0x0098` | `CMSG_LEAVE_CHANNEL` | C→S | gt-layout |
-| `0x0102` | `CMSG_EMOTE` | C→S | gt-layout |
-| `0x0103` | `SMSG_EMOTE` | S→C | gt-layout |
-| `0x0104` | `CMSG_TEXT_EMOTE` | C→S | gt-layout |
-| `0x0105` | `SMSG_TEXT_EMOTE` | S→C | gt-layout |
+| `0x0102` | `CMSG_EMOTE` | C→S | SPEC-071 provisional raw-u32 body from AzerothCore/wowm; native sender/EOF unproven |
+| `0x0103` | `SMSG_EMOTE` | S→C | SPEC-071 provisional 12-byte raw-u32/full-GUID body; native/AC/wowm agree; EOF unproven |
+| `0x0104` | `CMSG_TEXT_EMOTE` | C→S | SPEC-071 provisional 16-byte body; native/AC/wowm agree; EOF unproven |
+| `0x0105` | `SMSG_TEXT_EMOTE` | S→C | SPEC-071 provisional raw-byte name codec accepts both content-byte and NUL-inclusive counts evidenced by sources; strict body EOF is local policy |
 | `0x01CB` | `SMSG_NOTIFICATION` | S→C | gt-layout |
 | `0x0219` | `SMSG_CHAT_WRONG_FACTION` | S→C | gt-layout |
 | `0x0225` | `CMSG_CHAT_IGNORED` | C→S | gt-layout |
 | `0x0291` | `SMSG_CHAT_SERVER_MESSAGE`, `SMSG_SERVER_MESSAGE` | S→C | gt-layout |
-| `0x0299` | `SMSG_CHAT_NOT_IN_PARTY` | S→C | catalog-only |
+| `0x0299` | `SMSG_CHAT_NOT_IN_PARTY` | S→C | SPEC-071 provisional one-u32 raw-error codec; native dispatch branch reviewed; ACore catalog comment and no writer; wowm absent; EOF unproven |
 | `0x02A9` | `SMSG_CHAT_PLAYER_NOT_FOUND` | S→C | gt-layout |
 | `0x02FD` | `SMSG_CHAT_RESTRICTED` | S→C | gt-layout |
 | `0x032D` | `SMSG_CHAT_PLAYER_AMBIGUOUS` | S→C | gt-layout |
-| `0x0331` | `CMSG_CHAT_FILTERED` | C→S | catalog-only |
-| `0x0332` | `SMSG_EXPECTED_SPAM_RECORDS` | S→C | catalog-only |
+| `0x0331` | `CMSG_CHAT_FILTERED` | C→S | SPEC-071 provisional full-u64-GUID codec from native type-7 sender; ACore Handle_NULL and wowm absent |
+| `0x0332` | `SMSG_EXPECTED_SPAM_RECORDS` | S→C | SPEC-071 provisional raw-u32 signed-count/CString-list codec; native helper requires NUL within 512-byte wire span; wowm is 1.12-only; ACore has catalog only |
 | `0x033A` | `SMSG_DEFENSE_MESSAGE` | S→C | gt-layout |
 | `0x033D` | `SMSG_MOTD` | S→C | gt-layout |
-| `0x03B2` | `CMSG_GM_WHISPER` | C→S | catalog-only |
+| `0x03B2` | `CMSG_GM_WHISPER` | C→S | reviewed catalog-only; no body codec for build 12340 |
 | `0x03B3` | `SMSG_GM_MESSAGECHAT` | S→C | gt-layout |
 | `0x03F0` | `SMSG_USERLIST_ADD` | S→C | gt-layout |
 | `0x03F1` | `SMSG_USERLIST_REMOVE` | S→C | gt-layout |
@@ -57,7 +60,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - Chat type/language selects channel/recipient/monster-speaker/target-name/achievement and other direction-specific fields. Message byte-length/terminator coverage is explicit; addon-language bodies may not have ordinary text semantics.
 - Server chat messages distinguish sender/target GUIDs, names, chat tag and optional achievement/GM data. Client chat packets use their own target/channel fields, not a server-message parser in reverse.
 - Emote/text-emote and user-list updates have separate scalar/GUID/name/count forms. The server-message name alias retains opcode 0x0291.
-- No moderation, command parsing, whisper routing, chat permission, spam decisions or string normalization. Catalog-only filtered/spam/party notices need complete evidence.
+- No moderation, command parsing, whisper routing, chat permission, spam decisions or string normalization. Filtered-chat, spam-record, and party-notice bodies retain their individually reviewed raw fields and branches.
 
 ## Protocol boundary
 
@@ -88,17 +91,22 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Handlers/ChatHandler.cpp`
 - `src/server/game/Server/Packets/ChatPackets.cpp`
 
-Blocking rows (4):
+SPEC-071 provisional delivery from this owner backlog (3/4):
 
-- `0x0299` `SMSG_CHAT_NOT_IN_PARTY` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0331` `CMSG_CHAT_FILTERED` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0332` `SMSG_EXPECTED_SPAM_RECORDS` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03B2` `CMSG_GM_WHISPER` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x0299` `SMSG_CHAT_NOT_IN_PARTY` — one raw-u32 codec delivered; independent fixtures and exact dispatch-table path documented.
+- `0x0331` `CMSG_CHAT_FILTERED` — one full-GUID codec delivered from native guarded type-7 sender; independent fixtures included.
+- `0x0332` `SMSG_EXPECTED_SPAM_RECORDS` — raw signed-count/list codec delivered; native 512-byte per-string wire span confirmed through helper behavior; count feasibility precedes reservation.
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
+Reviewed catalog-only disposition:
+
+- `0x03B2` `CMSG_GM_WHISPER` — native candidate-name overlaps do not construct this opcode; AzerothCore is `STATUS_NEVER/Handle_NULL` and pinned wowm has no declaration. Retain audit row as nonblocking for build 12340; do not infer an empty body or universal nonexistence. See [SPEC-071 catalog/reference triage](../docs/evidence/spec-071-catalog-reference-triage.md).
+
+See [SPEC-071 catalog/reference triage](../docs/evidence/spec-071-catalog-reference-triage.md)
+for exact native locators and reference gaps. Before implementation, inspect
+matching source declarations, Rust codecs/manual helpers and tests plus
+AzerothCore readers/writers; freeze reviewed field tables and independent
+expected bytes. Resolve remaining ambiguity; do not declare coverage from round
+trips or opaque forwarding.
 Run all project quality gates, update coverage/fixture statuses, then move only
 this completed active spec to `implemented/`.
 
@@ -125,33 +133,37 @@ provenance. These are not independent local expected-byte fixtures.
 player_name: CString<NUL>
 ```
 
-### `CMSG_MESSAGECHAT` (C→S declaration)
+### `CMSG_MESSAGECHAT` (C→S, required by SPEC-071)
 
-Definition: `wow_message_parser/wowm/world/chat/cmsg_messagechat.wowm:44–55`.
+Provisional codec `CmsgMessageChat` in
+`src/world/messages/chat/message_chat.rs` preserves raw u32 chat type/language,
+conditionally owns a target CString for native raw types 7 and 17, and always
+owns a message CString. Native `Script_SendChatMessage`, AzerothCore's reader,
+and wowm/generated conditional layouts agree. Unknown chat types remain raw;
+no language/catalog/permission policy is applied. See
+[SPEC-071 emote/chat review](../docs/evidence/spec-071-emote-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_messagechat.rs`.
+Independent fixtures `S044-0095-CS-MESSAGECHAT-SAY/WHISPER/CHANNEL/UNKNOWN-TYPE`;
+test `client_message_chat_matches_native_conditional_layouts` exercises exact
+bodies, all strict prefixes, trailing bytes, and arbitrary input.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+### `SMSG_MESSAGECHAT` (S→C, required by SPEC-071)
 
-```text
-chat_type: ChatType<u32; numeric catalog>
-language: Language<u32; numeric catalog>
-if selector(chat_type; WHISPER):
-    target_player: CString<NUL>
-else if selector(chat_type; CHANNEL):
-    channel: CString<NUL>
-message: CString<NUL>
-```
-
-### `SMSG_MESSAGECHAT` (S→C declaration)
+Native parser `CGChat__ChatMessageReceived` (`0x0050BE70..0x0050C3BE`) and
+all conditional branches were reviewed against AzerothCore `ChatHandler::BuildChatPacket`
+and pinned wowm. Native reads through one tag byte; it does not establish EOF
+or trailing-byte policy. AzerothCore and wowm agree on an achievement u32 after
+the tag, so that suffix is selected for provisional complete-body decoding
+under source priority. Trailing-byte rejection is codec policy, not a native
+behavior claim. Details and limitations:
+[SPEC-071 emote/chat review](../docs/evidence/spec-071-emote-review.md).
 
 Definition: `wow_message_parser/wowm/world/chat/smsg_messagechat.wowm:116–164`.
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_messagechat.rs`.
+Rust provisional codec: `src/world/messages/chat/server_message.rs`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Independent synthetic fixtures: `S044-0096-SC-MESSAGECHAT-*`; see
+[`tests/fixtures/spec_044/README.md`](../tests/fixtures/spec_044/README.md).
 
 ```text
 chat_type: ChatType<u8; numeric catalog>
@@ -173,11 +185,23 @@ else if selector(chat_type; CHANNEL):
     target5: Guid<u64>
 else if selector(chat_type; SYSTEM, SAY, PARTY, RAID, GUILD, OFFICER, YELL, WHISPER, WHISPER_INFORM, EMOTE, TEXT_EMOTE, CHANNEL_JOIN, CHANNEL_LEAVE, CHANNEL_LIST, CHANNEL_NOTICE, CHANNEL_NOTICE_USER, AFK, DND, IGNORED, SKILL, LOOT, MONEY, OPENING, TRADESKILLS, PET_INFO, COMBAT_MISC_INFO, COMBAT_XP_GAIN, COMBAT_HONOR_GAIN, COMBAT_FACTION_CHANGE, RAID_LEADER, RAID_WARNING, FILTERED, BATTLEGROUND, BATTLEGROUND_LEADER, RESTRICTED, ARENA_POINTS, PARTY_LEADER):
     target6: Guid<u64>
-message: SizedCString<review prefix/terminator>
-tag: PlayerChatTag<u8; numeric catalog>
+message: SizedCString<reviewed u32 length includes final NUL>
+tag: raw u8
 if selector(chat_type; ACHIEVEMENT, GUILD_ACHIEVEMENT):
     achievement_id: u32
 ```
+
+Codec preserves raw values and applies no chat-type catalog or gameplay policy.
+Native GUID masks select conditional target names and native reads those names
+as u32-counted NUL byte strings. Common player/pet conditions align with
+AzerothCore; native suppresses a special high-GUID case that its generic
+non-player/non-pet predicate includes. Native behavior also overrides wowm
+`NamedGuid` CString form and nonzero-GUID rule where they disagree. Independent exact-byte
+tests cover generic/unknown, monster player/pet/special-GUID cases, battleground
+player/pet cases, foreign whisper, channel, and both achievement types; every
+strict prefix, trailing bytes, invalid selected-field presence, count
+feasibility, and arbitrary input. Native EOF policy and packet captures remain
+unproven.
 
 ### `CMSG_JOIN_CHANNEL` (C→S declaration)
 
@@ -210,63 +234,49 @@ channel_id: u32
 channel_name: CString<NUL>
 ```
 
-### `CMSG_EMOTE` (C→S declaration)
+### `CMSG_EMOTE` (C→S)
 
-Definition: `wow_message_parser/wowm/world/chat/cmsg_emote.wowm:1–5`.
+Provisional codec `CmsgEmote` in `src/world/messages/chat/emote.rs` preserves
+one raw u32 emote ID without catalog or gameplay checks. AzerothCore's packet
+reader and wowm/generated codec agree on four-byte little-endian width; native
+sender remains unproven. See [SPEC-071 emote review](../docs/evidence/spec-071-emote-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_emote.rs`.
+Fixtures `S044-0102-CS-EMOTE-ZERO/RAW/MAX`; test
+`emote_request_preserves_raw_u32_and_exact_body`.
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+### `SMSG_EMOTE` (S→C)
 
-```text
-emote: Emote<u32; numeric catalog>
-```
+Provisional codec `SmsgEmote` in `src/world/messages/chat/server_emote.rs`
+preserves one raw u32 emote ID followed by a full GUID (12 bytes). Native
+`OnPlayEmote`, AzerothCore writer, and wowm/generated codec agree on field
+order and width; no emote-catalog validation. See
+[SPEC-071 emote review](../docs/evidence/spec-071-emote-review.md).
 
-### `SMSG_EMOTE` (S→C declaration)
+Fixtures `S044-0103-SC-SERVER-EMOTE-ZERO/RAW/MAX`; test
+`server_emote_preserves_raw_u32_and_full_guid`.
 
-Definition: `wow_message_parser/wowm/world/chat/smsg_emote.wowm:1–6`.
+### `CMSG_TEXT_EMOTE` (C→S)
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_emote.rs`.
+Provisional codec `CmsgTextEmote` in `src/world/messages/chat/text_emote.rs`
+preserves two raw u32 words followed by one full GUID (16 bytes). Native
+`CGPlayer_C__SendTextEmote`, AzerothCore reader, and wowm/generated codec agree
+on field order and width; no text-emote enum validation or gameplay policy is
+applied. See [SPEC-071 emote review](../docs/evidence/spec-071-emote-review.md).
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Fixtures `S044-0104-CS-TEXT-EMOTE-ZERO/RAW/MAX`; test
+`text_emote_request_preserves_two_raw_words_and_full_guid`.
 
-```text
-emote: Emote<u32; numeric catalog>
-guid: Guid<u64>
-```
+### `SMSG_TEXT_EMOTE` (S→C)
 
-### `CMSG_TEXT_EMOTE` (C→S declaration)
-
-Definition: `wow_message_parser/wowm/world/chat/cmsg_text_emote.wowm:3–10`.
-
-Rust codec/re-export: `wow_world_messages/src/world/wrath/cmsg_text_emote.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-text_emote: TextEmote<u32; numeric catalog>
-emote: u32
-target: Guid<u64>
-```
-
-### `SMSG_TEXT_EMOTE` (S→C declaration)
-
-Definition: `wow_message_parser/wowm/world/chat/smsg_text_emote.wowm:1–8`.
-
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_text_emote.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-guid: Guid<u64>
-text_emote: TextEmote<u32; numeric catalog>
-emote: u32
-name: SizedCString<review prefix/terminator>
-```
+Provisional codec `SmsgTextEmote` in
+`src/world/messages/chat/server_text_emote.rs` preserves the GUID and two raw
+u32 values, then accepts both evidenced name-count conventions: count excludes
+NUL with terminal following, or includes final NUL. Native consumes exactly the
+count and passes its pointer onward without testing that boundary; AzerothCore
+and wowm/generated provide the two forms. Name bytes remain raw, with no UTF-8
+or source-specific size cap. Decoder's complete-body terminator/trailing policy
+is local and does not establish native EOF behavior. See
+[SPEC-071 emote review](../docs/evidence/spec-071-emote-review.md).
 
 ### `SMSG_NOTIFICATION` (S→C declaration)
 

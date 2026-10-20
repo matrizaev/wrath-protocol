@@ -10,7 +10,7 @@ below and in the fixture/native dossiers.
 
 ## SPEC-070 provisional subset delivered
 
-Ten selected faction, reputation, XP-log and level-up rows are implemented
+Eleven selected faction, reputation, exploration-XP, XP-log and level-up rows are implemented
 under `src/world/messages/progression/` and tested in `tests/spec_050.rs`.
 Independent synthetic body literals and source comparisons are indexed in
 [`tests/fixtures/spec_050/README.md`](../tests/fixtures/spec_050/README.md).
@@ -37,7 +37,7 @@ Encode and decode every independently admitted direction.
 | `0x0125` | `CMSG_SET_FACTION_ATWAR` | C→S | gt-layout |
 | `0x01D0` | `SMSG_LOG_XPGAIN` | S→C | gt-layout |
 | `0x01D4` | `SMSG_LEVELUP_INFO` | S→C | gt-layout |
-| `0x01F8` | `SMSG_EXPLORATION_EXPERIENCE` | S→C | gt-layout |
+| `0x01F8` | `SMSG_EXPLORATION_EXPERIENCE` | S→C | SPEC-071 provisional two-u32 codec; native, ACore and wowm agree; EOF unproven |
 | `0x02A5` | `SMSG_SET_FORCED_REACTIONS` | S→C | gt-layout |
 | `0x0313` | `SMSG_SET_FACTION_ATWAR` | S→C | native receiver; no matching source body path |
 | `0x0317` | `CMSG_SET_FACTION_INACTIVE` | C→S | gt-layout |
@@ -264,19 +264,17 @@ Native `OnPlayerEvent` reads 14 u32s for this opcode. AzerothCore
 values, and five stats: exact 56-byte body. See
 [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
 
-### `SMSG_EXPLORATION_EXPERIENCE` (S→C declaration)
+### `SMSG_EXPLORATION_EXPERIENCE` (S→C)
 
-Definition: `wow_message_parser/wowm/world/exp/smsg_exploration_experience.wowm:1–6`.
+Provisional codec `SmsgExplorationExperience` in
+`src/world/messages/progression/exploration_experience.rs` reads/writes two raw
+u32 words, area ID then experience. Native dispatch/body reads, AzerothCore
+sender and wowm/generated codec agree on exact eight-byte body. No area catalog
+validation; native EOF remains unproven. See
+[progression evidence review](../docs/evidence/spec-071-progression-review.md).
 
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_exploration_experience.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-area: Area<u32; numeric catalog>
-experience: u32
-```
+Fixtures `XP-EXPLORATION-ZERO/RAW/MAX`; test
+`exploration_experience_preserves_two_raw_words`.
 
 ### `SMSG_SET_FORCED_REACTIONS` (S→C declaration)
 

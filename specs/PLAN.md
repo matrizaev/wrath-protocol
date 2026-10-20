@@ -3,7 +3,7 @@
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
 admitted message direction. SPEC-001 through SPEC-036 are implemented and archived.
 SPEC-069 is implemented under its explicit approved out-of-order exception.
-SPEC-070's user-approved provisional out-of-order Rustshire slice is delivered locally: 75 selected codecs plus 57 reused, with canonical payload ownership retained by existing owners. Evidence maturity remains provisional. SPEC-071 is an approved, unimplemented full queued-Rustshire protocol slice, scheduled next before SPEC-037 begins.
+SPEC-070's out-of-order Rustshire slice added 75 codecs and reused 57, with canonical payload ownership retained. These rows require audit under the native-trace rule. SPEC-071 is an approved out-of-order slice, not complete, covering 73 messages named in queued-Rustshire audits (68 codec-work rows, two reviewed catalog-only dispositions, and three SPEC-034 reuses); each codec must have native-disassembly evidence establishing direction and body layout. It runs before SPEC-037.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
 nonblocking disposition. SPEC-017 covers25 admitted opcode rows /26 bodies and
 eight reviewed catalog-only / nonblocking rows. SPEC-018 adds shared movement
@@ -38,9 +38,9 @@ independent literals are in [its dossier](../tests/fixtures/spec_031/contracts.m
 SPEC-033 implements 15 admitted spellbook/talent opcode slots across 16
 directions and closes six bounded catalog-only rows; 50 independent synthetic
 bodies in 32 files and 23 public tests are indexed in
-[its dossier](../tests/fixtures/spec_033/README.md). `0x012A` remains provisional
-under SPEC-070. SPEC-070's bounded provisional delivery remains historical and
-did not itself close canonical owners or promote evidence automatically.
+[its dossier](../tests/fixtures/spec_033/README.md). `0x012A` remains an existing SPEC-070 codec requiring review under the
+current native-trace rule. SPEC-070's bounded delivery is historical and did
+not itself close canonical owners.
 SPEC-034 has since completed canonical native/source review and is archived.
 SPEC-035 is implemented and archived after review of all 21 owned opcode slots:
 all 21 directions have codecs, including source-admitted `0x01B3`; native client
@@ -149,16 +149,19 @@ Exact codec and receiver paths are indexed in
 | [SPEC-067](SPEC-067-umsg-and-catalog-boundaries.md) | UMSG and catalog boundary audit | 4 | 0 | 4 | unimplemented |
 | [SPEC-068](SPEC-068-full-dispatch-and-compatibility-gate.md) | Full directional dispatch and compatibility gate | 1 | 0 | 0 | unimplemented |
 | [SPEC-069](implemented/SPEC-069-login-account-credentials.md) | Login account credentials and dependency-free facade | 0 | 0 | 0 | implemented (approved out-of-order slice) |
-| [SPEC-070](implemented/SPEC-070-rustshire-provisional-message-slice.md) | Rustshire provisional world-message slice | 0 (ownership stays with canonical specs) | 0 | 0 | archived provisional delivery; 75 selected codecs, 57 reused; evidence maturity remains provisional |
-| [SPEC-071](SPEC-071-rustshire-queued-feature-protocol-slice.md) | Rustshire queued-feature protocol slice | 0 (ownership stays with canonical specs) | 0 | 0 | approved out-of-order plan; full RS-096–117 message union; unimplemented; scheduled next before SPEC-037 |
+| [SPEC-070](implemented/SPEC-070-rustshire-provisional-message-slice.md) | Rustshire world-message slice | 0 (ownership stays with canonical specs) | 0 | 0 | historical delivery of 75 codecs and 57 reuses; native-trace audit required |
+| [SPEC-071](SPEC-071-rustshire-queued-feature-protocol-slice.md) | Rustshire queued-feature protocol slice | 0 (ownership stays with canonical specs) | 0 | 0 | approved out-of-order slice; current public APIs and source findings recorded; native-trace gate blocks completion; scheduled before SPEC-037 |
 
 ## Coverage acceptance
 
-- Exactly one payload owner for each of 1,310 observed native-candidate world
-  slots and each of16 protocol8 login message/direction pairs, including native survey04. Shared framing,
-  crypto, compression, catalog, type and final-dispatch specs do not duplicate
-  ownership. SPEC-068 uniquely owns `0x04CD` because its child boundaries require
-  full typed dispatch; no other final-dispatch spec owns packet slots.
+- Exactly one payload owner for each native-disassembly-established world
+  message/direction and each of 16 protocol-8 login message/direction pairs,
+  including native survey 04. The legacy 1,310-slot reference inventory is not
+  the runtime count; source-only rows stay in documentation, not code. Shared
+  framing, crypto, compression, catalog, type and final-dispatch specs do not
+  duplicate ownership. SPEC-068 uniquely owns `0x04CD` because its child
+  boundaries require full typed dispatch; no other final-dispatch spec owns
+  packet slots.
 - 907 world slots have gtker candidate layouts; 403 do not. One source-backed
   slot has explicitly disputed direction. These counts describe evidence,
   not local support. Candidate MSG direction counts are never treated as proof.

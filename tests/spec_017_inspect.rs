@@ -7,7 +7,7 @@ use wrath_protocol::types::Guid;
 use wrath_protocol::world::framing::PreparedServerFrame;
 use wrath_protocol::world::messages::query::{InspectItem, QueryError, SmsgInspectResultsUpdate};
 use wrath_protocol::world::opcode::{
-    ClientOpcode, CodecStatus, EvidenceStatus, ServerOpcode, opcode_info, resolve_client_opcode,
+    ClientOpcode, CodecStatus, ServerOpcode, opcode_info, resolve_client_opcode,
     resolve_server_opcode,
 };
 
@@ -23,7 +23,6 @@ fn reviewed_query_catalog_rows_remain_metadata_without_guessed_codecs() {
         0x0004, 0x0005, 0x0006, 0x0007, 0x04a0, 0x04a1, 0x04f4, 0x04f5,
     ] {
         let info = opcode_info(opcode).unwrap();
-        assert_eq!(info.evidence_status(), EvidenceStatus::ReviewedCatalogOnly);
         assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
         assert!(resolve_client_opcode(ClientOpcode::new(opcode)).is_err());
         assert!(resolve_server_opcode(ServerOpcode::new(u16::try_from(opcode).unwrap())).is_err());

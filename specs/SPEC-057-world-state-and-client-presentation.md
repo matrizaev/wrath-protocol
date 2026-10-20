@@ -1,9 +1,15 @@
 # SPEC-057: World state, instances and client presentation
 
-Status: unimplemented.
+Status: **unimplemented as canonical full feature**. SPEC-071 delivers
+`CMSG_OPENING_CINEMATIC`, `SMSG_TRIGGER_CINEMATIC`,
+`CMSG_NEXT_CINEMATIC_CAMERA`, `CMSG_COMPLETE_CINEMATIC`, `SMSG_PLAY_MUSIC`, and
+`SMSG_PLAY_SOUND` provisionally; no owner-spec promotion or full compatibility
+claim.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** remaining source-backed candidate contracts and
+explicit blocking research obligations remain. See the
+[SPEC-071 cinematic review](../docs/evidence/spec-071-cinematic-review.md)
+and [fixture dossier](../tests/fixtures/spec_057/README.md).
 
 Prerequisites: [SPEC-056](SPEC-056-account-cache-and-client-settings.md). Numeric implementation order still applies.
 
@@ -25,16 +31,16 @@ Encode and decode every independently admitted direction.
 | `0x0047` | `SMSG_GAMESPEED_SET` | S→C | catalog-only |
 | `0x0048` | `CMSG_SERVERTIME` | C→S | catalog-only |
 | `0x0049` | `SMSG_SERVERTIME` | S→C | catalog-only |
-| `0x00F9` | `CMSG_OPENING_CINEMATIC` | C→S | catalog-only |
+| `0x00F9` | `CMSG_OPENING_CINEMATIC` | C→S | SPEC-071 provisional empty body from native-only sender; AC handler/wowm declaration absent |
 | `0x00FA` | `SMSG_TRIGGER_CINEMATIC` | S→C | gt-layout |
 | `0x00FB` | `CMSG_NEXT_CINEMATIC_CAMERA` | C→S | gt-layout |
 | `0x00FC` | `CMSG_COMPLETE_CINEMATIC` | C→S | gt-layout |
 | `0x01FD` | `CMSG_CHANGEPLAYER_DIFFICULTY` | C→S | catalog-only |
 | `0x020E` | `SMSG_CHANGEPLAYER_DIFFICULTY_RESULT` | S→C | catalog-only |
-| `0x0277` | `SMSG_PLAY_MUSIC` | S→C | gt-layout |
+| `0x0277` | `SMSG_PLAY_MUSIC` | S→C | SPEC-071 provisional raw-u32 codec; native/AC/wowm agree; EOF unproven |
 | `0x02C2` | `SMSG_INIT_WORLD_STATES` | S→C | gt-layout |
 | `0x02C3` | `SMSG_UPDATE_WORLD_STATE` | S→C | gt-layout |
-| `0x02D2` | `SMSG_PLAY_SOUND` | S→C | gt-layout |
+| `0x02D2` | `SMSG_PLAY_SOUND` | S→C | SPEC-071 provisional raw-u32 codec; native/AC/wowm agree; EOF unproven |
 | `0x02F4` | `SMSG_WEATHER` | S→C | gt-layout |
 | `0x02F5` | `SMSG_PLAY_TIME_WARNING` | S→C | catalog-only |
 | `0x0314` | `SMSG_GAMETIMEBIAS_SET` | S→C | catalog-only |
@@ -85,6 +91,9 @@ Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
 [COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+SPEC-071's first-login cinematic consumer review is recorded in
+[its evidence note](../docs/evidence/spec-071-cinematic-review.md). That narrow
+review does not complete SPEC-057 or promote its provisional rows.
 
 Additional reference locations to inspect, not claimed exhaustive evidence:
 
@@ -102,7 +111,7 @@ Blocking rows (18):
 - `0x0047` `SMSG_GAMESPEED_SET` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0048` `CMSG_SERVERTIME` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0049` `SMSG_SERVERTIME` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x00F9` `CMSG_OPENING_CINEMATIC` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x00F9` `CMSG_OPENING_CINEMATIC` — SPEC-071 provisional native-only empty-body codec; canonical source gap remains because AzerothCore has `STATUS_NEVER`/`Handle_NULL` and wowm has no declaration. See [cinematic review](../docs/evidence/spec-071-cinematic-review.md).
 - `0x01FD` `CMSG_CHANGEPLAYER_DIFFICULTY` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x020E` `SMSG_CHANGEPLAYER_DIFFICULTY_RESULT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x02F5` `SMSG_PLAY_TIME_WARNING` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
@@ -130,6 +139,18 @@ it tests any/all bits and its branch precedence. Optional tails and self-size
 coverage require field-specific review. Specialized types and nested records
 are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
 observations, not automatically valid input restrictions.
+
+### `CMSG_OPENING_CINEMATIC` (C→S)
+
+Provisional codec `CmsgOpeningCinematic` is an exact empty body based on native
+`Script_OpeningCinematic`, which writes opcode-only datastore before calling
+`ClientServices__Send`. AzerothCore registers `STATUS_NEVER`/`Handle_NULL`;
+pinned wowm has no declaration. Native-only evidence does not establish a
+Rustshire invocation or transport EOF policy. See
+[cinematic review](../docs/evidence/spec-071-cinematic-review.md).
+
+Fixture `S057-00F9-CS-OPENING-CINEMATIC-EMPTY`; test
+`cinematic_client_requests_are_distinct_empty_bodies`.
 
 ### `SMSG_TRIGGER_CINEMATIC` (S→C declaration)
 
@@ -170,18 +191,16 @@ provenance. These are not independent local expected-byte fixtures.
 (empty payload in this reference declaration; verify native applicability)
 ```
 
-### `SMSG_PLAY_MUSIC` (S→C declaration)
+### `SMSG_PLAY_MUSIC` (S→C)
 
-Definition: `wow_message_parser/wowm/world/world/smsg_play_music.wowm:3–7`.
+Provisional codec `SmsgPlayMusic` in
+`src/world/messages/presentation/audio.rs` reads/writes one raw u32 sound ID.
+Native receiver, AzerothCore sender, and wowm/generated codec agree on a
+four-byte body; no sound-kit catalog validation. See
+[audio evidence review](../docs/evidence/spec-071-audio-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-sound_id: u32
-```
+Fixtures `S057-0277-SC-PLAY-MUSIC-ZERO/RAW/MAX`; test
+`standalone_music_and_sound_preserve_raw_u32_ids`.
 
 ### `SMSG_INIT_WORLD_STATES` (S→C declaration)
 
@@ -213,18 +232,16 @@ provenance. These are not independent local expected-byte fixtures.
 state: WorldState
 ```
 
-### `SMSG_PLAY_SOUND` (S→C declaration)
+### `SMSG_PLAY_SOUND` (S→C)
 
-Definition: `wow_message_parser/wowm/world/world/smsg_play_sound.wowm:3–8`.
+Provisional codec `SmsgPlaySound` in
+`src/world/messages/presentation/audio.rs` reads/writes one raw u32 sound ID.
+Native receiver, AzerothCore sender, and wowm/generated codec agree on a
+four-byte body. Keep separate from `SMSG_PLAY_OBJECT_SOUND`, which carries a
+source GUID. See [audio evidence review](../docs/evidence/spec-071-audio-review.md).
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-sound_id: u32
-```
+Fixtures `S057-02D2-SC-PLAY-SOUND-ZERO/RAW/MAX`; test
+`standalone_music_and_sound_preserve_raw_u32_ids`.
 
 ### `SMSG_WEATHER` (S→C declaration)
 

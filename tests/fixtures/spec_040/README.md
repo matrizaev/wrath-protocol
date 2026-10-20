@@ -1,22 +1,67 @@
 # SPEC-040 quest fixtures
 
-Synthetic independent body literals for SPEC-070's provisional SPEC-040 subset.
+Synthetic independent body literals for SPEC-070/SPEC-071's provisional SPEC-040 subset.
 Target is unmodified WoW 3.3.5a build 12340; no frame headers or captures.
-Native-first review is recorded in [`docs/evidence/spec-070-native-review.md`](../../../docs/evidence/spec-070-native-review.md); source pins are wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6` and AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`. Public tests are in [`tests/spec_040.rs`](../../spec_040.rs).
+Native-first SPEC-070 review is recorded in [`docs/evidence/spec-070-native-review.md`](../../../docs/evidence/spec-070-native-review.md); the SPEC-071 quest codec review is in [`docs/evidence/spec-071-quest-review.md`](../../../docs/evidence/spec-071-quest-review.md); source pins are wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6` and AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`. Public tests are in [`tests/spec_040.rs`](../../spec_040.rs).
 
 | Fixture ID | File | Bytes | Message/direction | Literal intent |
 | --- | --- | ---: | --- | --- |
 | `S040-005C-CS-QUEST-QUERY-ID` | `quest-query-request.hex` | 4 | `CMSG_QUEST_QUERY`, C→S, `0x005C` | Raw quest ID; native sender, AC reader and wow_messages agree. |
-| `S040-005D-SC-QUEST-QUERY-FULL-TEMPLATE` | `quest-query-response-full-fields.hex` | 447 | `SMSG_QUEST_QUERY_RESPONSE`, S→C, `0x005D` | All fixed arrays, nine NUL strings, unequal records, high-bit raw words, signed-zero and NaN float bits. Native `ReceiveQuest`/`QuestCache__Unpack`, AC `PlayerMenu::SendQuestQueryResponse`, and wow_messages declaration reviewed. |
+| `S040-005D-SC-QUEST-QUERY-FULL-TEMPLATE` | `quest-query-response-full-fields.hex` | 434 | `SMSG_QUEST_QUERY_RESPONSE`, S→C, `0x005D` | Quest 747 with required-item pairs 4739 × 7 and 4740 × 7; following objective texts remain aligned. Also covers all fixed arrays, nine NUL strings, high-bit words, signed-zero and NaN bits. Native and AzerothCore establish 8-byte records; pinned wow_messages' shared 12-byte record is corrected under ORACLE-040-QUEST-QUERY-ITEM-WIDTH. |
 | `S040-0182-CS-QUESTGIVER-STATUS-QUERY` | `questgiver-status-query.hex` | 8 | `CMSG_QUESTGIVER_STATUS_QUERY`, C→S, `0x0182` | Full GUID; native sender, AC reader and wow_messages agree. |
 | `S040-0184-CS-QUESTGIVER-HELLO` | `questgiver-hello.hex` | 8 | `CMSG_QUESTGIVER_HELLO`, C→S, `0x0184` | Full GUID; native sender paths and wow_messages agree; AC reader consumes GUID. |
 | `S040-0186-CS-QUERY-QUEST-RAW-OCTET` | `questgiver-query-quest-raw-byte.hex` | 13 | `CMSG_QUESTGIVER_QUERY_QUEST`, C→S, `0x0186` | Full GUID, u32 ID and raw final octet. |
 | `S040-0189-CS-ACCEPT-QUEST-RAW-WORD` | `questgiver-accept-raw-word.hex` | 16 | `CMSG_QUESTGIVER_ACCEPT_QUEST`, C→S, `0x0189` | Full GUID, u32 ID and raw unknown u32. |
 | `S040-018A-CS-COMPLETE-QUEST` | `questgiver-complete-request.hex` | 12 | `CMSG_QUESTGIVER_COMPLETE_QUEST`, C→S, `0x018A` | Full GUID plus raw quest ID. |
+| `S040-018B-SC-REQUEST-ITEMS-ONE-RECORD` | `questgiver-request-items-one-record.hex` | 76 | `SMSG_QUESTGIVER_REQUEST_ITEMS`, S→C, `0x018B` | Native field order with both CStrings, six raw words, one required-item triple, and four-word tail. |
+| `S040-018B-SC-REQUEST-ITEMS-ZERO-RECORDS` | `questgiver-request-items-zero-records.hex` | 58 | `SMSG_QUESTGIVER_REQUEST_ITEMS`, S→C, `0x018B` | Zero count with all four trailing words. |
+| `S040-018B-SC-REQUEST-ITEMS-HIGHBIT-COUNT` | `questgiver-request-items-highbit-count.hex` | 58 | `SMSG_QUESTGIVER_REQUEST_ITEMS`, S→C, `0x018B` | Raw high-bit count preserved; native signed loop consumes no item records and proceeds to four-word tail. |
+| `S040-018B-SC-REQUEST-ITEMS-COUNT-MAX-NO-RECORDS` | `questgiver-request-items-count-max-no-records.hex` | 58 | `SMSG_QUESTGIVER_REQUEST_ITEMS`, S→C, `0x018B` | Maximum signed-positive u32 count rejected as infeasible before allocation. |
 | `S040-018C-CS-REQUEST-REWARD` | `questgiver-request-reward.hex` | 12 | `CMSG_QUESTGIVER_REQUEST_REWARD`, C→S, `0x018C` | Full GUID plus raw quest ID. |
 | `S040-018E-CS-CHOOSE-REWARD-RAW-INDEX` | `questgiver-choose-reward-raw-index.hex` | 16 | `CMSG_QUESTGIVER_CHOOSE_REWARD`, C→S, `0x018E` | Full GUID, quest ID and raw u32 reward index. |
 | `S040-0183-SC-QUESTGIVER-STATUS-U8` | `questgiver-status-raw-byte.hex` | 9 | `SMSG_QUESTGIVER_STATUS`, S→C, `0x0183` | Native/AC u8 status correction against wow_messages u32; unknown byte preserved. |
 | `S040-0191-SC-QUEST-COMPLETE-REWARDS` | `questgiver-quest-complete-rewards.hex` | 24 | `SMSG_QUESTGIVER_QUEST_COMPLETE`, S→C, `0x0191` | Six u32 reward fields; native and AC writer agree. |
+| `S040-0192-SC-QUEST-FAILED-ZERO` | `questgiver-quest-failed-zero.hex` | 8 | `SMSG_QUESTGIVER_QUEST_FAILED`, S→C, `0x0192` | Zero quest/reason words. |
+| `S040-0192-SC-QUEST-FAILED-MAX` | `questgiver-quest-failed-max.hex` | 8 | `SMSG_QUESTGIVER_QUEST_FAILED`, S→C, `0x0192` | Maximum raw quest ID and reason. |
+| `S040-0192-SC-QUEST-FAILED-RAW-REASON` | `questgiver-quest-failed-raw-reason.hex` | 8 | `SMSG_QUESTGIVER_QUEST_FAILED`, S→C, `0x0192` | Unknown all-ones reason retained; wowm enum is not used as wire validator. |
+| `S040-0197-SC-QUEST-FAILED-TIMER-ZERO` | `quest-update-failedtimer-zero.hex` | 4 | `SMSG_QUESTUPDATE_FAILEDTIMER`, S→C, `0x0197` | Zero quest ID. |
+| `S040-0197-SC-QUEST-FAILED-TIMER-RAW` | `quest-update-failedtimer-raw.hex` | 4 | `SMSG_QUESTUPDATE_FAILEDTIMER`, S→C, `0x0197` | Raw nonzero quest ID. |
+| `S040-0197-SC-QUEST-FAILED-TIMER-MAX` | `quest-update-failedtimer-max.hex` | 4 | `SMSG_QUESTUPDATE_FAILEDTIMER`, S→C, `0x0197` | Maximum quest ID. |
+| `S040-0196-SC-QUEST-UPDATE-FAILED-ZERO` | `quest-update-failed-zero.hex` | 4 | `SMSG_QUESTUPDATE_FAILED`, S→C, `0x0196` | Zero quest ID. |
+| `S040-0196-SC-QUEST-UPDATE-FAILED-RAW` | `quest-update-failed-raw.hex` | 4 | `SMSG_QUESTUPDATE_FAILED`, S→C, `0x0196` | Raw nonzero quest ID. |
+| `S040-0196-SC-QUEST-UPDATE-FAILED-MAX` | `quest-update-failed-max.hex` | 4 | `SMSG_QUESTUPDATE_FAILED`, S→C, `0x0196` | Maximum quest ID. |
+| `S040-0193-CS-QUESTLOG-SWAP-ZERO` | `questlog-swap-zero.hex` | 2 | `CMSG_QUESTLOG_SWAP_QUEST`, C→S, `0x0193` | Zero slot bytes. |
+| `S040-0193-CS-QUESTLOG-SWAP-RAW` | `questlog-swap-raw.hex` | 2 | `CMSG_QUESTLOG_SWAP_QUEST`, C→S, `0x0193` | Unknown/high-bit slot bytes retained. |
+| `S040-0193-CS-QUESTLOG-SWAP-MAX` | `questlog-swap-max.hex` | 2 | `CMSG_QUESTLOG_SWAP_QUEST`, C→S, `0x0193` | Maximum slot bytes. |
+| `S040-0190-CS-QUESTGIVER-CANCEL-EMPTY` | `questgiver-cancel-empty.hex` | 0 | `CMSG_QUESTGIVER_CANCEL`, C→S, `0x0190` | Empty body; ACore reader and wowm/generated agree; native sender unproven. |
+| `S040-0195-SC-QUESTLOG-FULL-EMPTY` | `questlog-full-empty.hex` | 0 | `SMSG_QUESTLOG_FULL`, S→C, `0x0195` | Empty ACore server writer and wowm/generated body; native leaf association unresolved. |
+| `S040-019A-SC-QUEST-UPDATE-ADD-ITEM-EMPTY` | `quest-update-add-item-empty.hex` | 0 | `SMSG_QUESTUPDATE_ADD_ITEM`, S→C, `0x019A` | Provisional empty body selected from pinned ACore writer; wowm declares two u32s, native receiver absent. |
+| `S040-018F-SC-QUEST-INVALID-ZERO` | `questgiver-invalid-zero.hex` | 4 | `SMSG_QUESTGIVER_QUEST_INVALID`, S→C, `0x018F` | Zero raw reason. |
+| `S040-018F-SC-QUEST-INVALID-RAW` | `questgiver-invalid-raw.hex` | 4 | `SMSG_QUESTGIVER_QUEST_INVALID`, S→C, `0x018F` | Unlisted raw reason preserved. |
+| `S040-018F-SC-QUEST-INVALID-MAX` | `questgiver-invalid-max.hex` | 4 | `SMSG_QUESTGIVER_QUEST_INVALID`, S→C, `0x018F` | Maximum raw reason. |
+| `S040-0187-CS-QUESTGIVER-AUTOLAUNCH-EMPTY` | `questgiver-autolaunch-empty.hex` | 0 | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH`, C→S, `0x0187` | Empty ACore reader/wowm request; native sender unproven. |
+| `S040-01E3-CS-QUEST-POI-QUERY-EMPTY` | `quest-poi-query-empty.hex` | 4 | `CMSG_QUEST_POI_QUERY`, C→S, `0x01E3` | Zero u32 count. |
+| `S040-01E3-CS-QUEST-POI-QUERY-DUPLICATES` | `quest-poi-query-duplicates.hex` | 16 | `CMSG_QUEST_POI_QUERY`, C→S, `0x01E3` | Three raw quest IDs; duplicate preserved. |
+| `S040-01E3-CS-QUEST-POI-QUERY-COUNT-MAX-NO-IDS` | `quest-poi-query-count-max-no-ids.hex` | 4 | `CMSG_QUEST_POI_QUERY`, C→S, `0x01E3` | Maximum declared count rejected as infeasible before allocation. |
+| `S040-0417-CS-QUESTGIVER-STATUS-MULTIPLE-QUERY-EMPTY` | `questgiver-status-multiple-query-empty.hex` | 0 | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY`, C→S, `0x0417` | Empty ACore reader/wowm request; native sender unproven. |
+| `S040-0418-SC-QUESTGIVER-STATUS-MULTIPLE-EMPTY` | `questgiver-status-multiple-empty.hex` | 4 | `SMSG_QUESTGIVER_STATUS_MULTIPLE`, S→C, `0x0418` | Zero u32 report count. |
+| `S040-0418-SC-QUESTGIVER-STATUS-MULTIPLE-SINGLE-RAW` | `questgiver-status-multiple-single-raw.hex` | 13 | `SMSG_QUESTGIVER_STATUS_MULTIPLE`, S→C, `0x0418` | Full nontrivial GUID and raw status octet. |
+| `S040-0418-SC-QUESTGIVER-STATUS-MULTIPLE-RECORDS` | `questgiver-status-multiple-records.hex` | 22 | `SMSG_QUESTGIVER_STATUS_MULTIPLE`, S→C, `0x0418` | Zero/max GUID and status values. |
+| `S040-0418-SC-QUESTGIVER-STATUS-MULTIPLE-COUNT-MAX-NO-RECORDS` | `questgiver-status-multiple-count-max-no-records.hex` | 4 | `SMSG_QUESTGIVER_STATUS_MULTIPLE`, S→C, `0x0418` | Maximum count rejected before allocation. |
+| `S040-0500-CS-QUERY-QUESTS-COMPLETED-EMPTY` | `query-quests-completed-empty.hex` | 0 | `CMSG_QUERY_QUESTS_COMPLETED`, C→S, `0x0500` | Empty request. |
+| `S040-0501-SC-QUERY-QUESTS-COMPLETED-EMPTY` | `query-quests-completed-response-empty.hex` | 4 | `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE`, S→C, `0x0501` | Zero u32 count. |
+| `S040-0501-SC-QUERY-QUESTS-COMPLETED-IDS` | `query-quests-completed-response-ids.hex` | 16 | `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE`, S→C, `0x0501` | Counted raw ID array preserves maximum/unknown values. |
+| `S040-0501-SC-QUERY-QUESTS-COMPLETED-COUNT-MAX-NO-IDS` | `query-quests-completed-response-count-max-no-ids.hex` | 4 | `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE`, S→C, `0x0501` | Maximum count rejected as infeasible before allocation. |
+| `S040-01E4-SC-QUEST-POI-RESPONSE-EMPTY` | `quest-poi-response-empty.hex` | 4 | `SMSG_QUEST_POI_QUERY_RESPONSE`, S→C, `0x01E4` | Zero quest count. |
+| `S040-01E4-SC-QUEST-POI-RESPONSE-EMPTY-LIST` | `quest-poi-response-empty-list.hex` | 12 | `SMSG_QUEST_POI_QUERY_RESPONSE`, S→C, `0x01E4` | One quest record with zero POIs. |
+| `S040-01E4-SC-QUEST-POI-RESPONSE-SINGLE-TWO-POINTS` | `quest-poi-response-single-two-points.hex` | 60 | `SMSG_QUEST_POI_QUERY_RESPONSE`, S→C, `0x01E4` | One POI with two raw coordinate pairs and nontrivial field words. |
+| `S040-01E4-SC-QUEST-POI-RESPONSE-MIXED-NESTING` | `quest-poi-response-mixed-nesting.hex` | 92 | `SMSG_QUEST_POI_QUERY_RESPONSE`, S→C, `0x01E4` | Two quests; empty and populated nested POI/point lists. |
+| `S040-01E4-SC-QUEST-POI-RESPONSE-QUEST-COUNT-MAX-NO-LISTS` | `quest-poi-response-quest-count-max-no-lists.hex` | 4 | `SMSG_QUEST_POI_QUERY_RESPONSE`, S→C, `0x01E4` | Maximum outer count rejected before allocation. |
+| `S040-01E4-SC-QUEST-POI-RESPONSE-POI-COUNT-MAX-NO-RECORDS` | `quest-poi-response-poi-count-max-no-records.hex` | 12 | `SMSG_QUEST_POI_QUERY_RESPONSE`, S→C, `0x01E4` | Maximum POI count rejected before allocation. |
+| `S040-01E4-SC-QUEST-POI-RESPONSE-POINT-COUNT-MAX-NO-POINTS` | `quest-poi-response-point-count-max-no-points.hex` | 44 | `SMSG_QUEST_POI_QUERY_RESPONSE`, S→C, `0x01E4` | Maximum point count rejected before allocation. |
+| `S040-021E-SC-QUEST-FORCE-REMOVE-ZERO` | `quest-force-remove-zero.hex` | 4 | `SMSG_QUEST_FORCE_REMOVE`, S→C, `0x021E` | Zero raw quest ID. |
+| `S040-021E-SC-QUEST-FORCE-REMOVE-RAW` | `quest-force-remove-raw.hex` | 4 | `SMSG_QUEST_FORCE_REMOVE`, S→C, `0x021E` | Raw nonzero quest ID. |
+| `S040-021E-SC-QUEST-FORCE-REMOVE-MAX` | `quest-force-remove-max.hex` | 4 | `SMSG_QUEST_FORCE_REMOVE`, S→C, `0x021E` | Maximum raw quest ID. |
 | `S040-0198-SC-QUEST-UPDATE-COMPLETE` | `quest-update-complete.hex` | 4 | `SMSG_QUESTUPDATE_COMPLETE`, S→C, `0x0198` | Raw quest ID only. |
 | `S040-0199-SC-QUEST-UPDATE-ADD-KILL` | `quest-update-add-kill.hex` | 24 | `SMSG_QUESTUPDATE_ADD_KILL`, S→C, `0x0199` | Four u32 fields plus full objective GUID. |
 | `S040-0185-SC-QUEST-LIST-EMPTY` | `questgiver-list-empty.hex` | 28 | `SMSG_QUESTGIVER_QUEST_LIST`, S→C, `0x0185` | Zero-entry list; native and AzerothCore field order. |
@@ -31,7 +76,7 @@ All files are literal body bytes, independently specified rather than codec
 output. The 255-entry fixture is the maximum count boundary with minimum-width
 records. Fixed-body tests compare constructed write values and check every strict
 prefix/trailing byte. The quest-template test covers every fixed array, raw
-float bits, arbitrary byte strings, all prefix boundaries and missing final NUL;
-arbitrary-input testing is not fuzz assurance. Template response, request/result
-records and status width are provisional rows only; full SPEC-040 remains
-incomplete.
+float bits, arbitrary byte strings, the quest-747 item/text alignment regression,
+all prefix boundaries and missing final NUL; arbitrary-input testing is not fuzz
+assurance. Template response, request/result records and status width are
+provisional rows only; full SPEC-040 remains incomplete.

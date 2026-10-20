@@ -157,11 +157,14 @@ impl DirectionEvidence {
     }
 }
 
-/// Payload-codec/admission state for a catalog record.
+/// Payload-codec availability for a catalog record.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub enum CodecStatus {
-    /// Payload codec is implemented for reviewed direction(s).
+    /// A public payload codec exists for the catalogued direction(s).
+    ///
+    /// Codec implementations must have native-disassembly evidence for direction
+    /// and body layout. This status carries no evidence-maturity metadata.
     Implemented,
     /// Catalog entry exists, but payload codec is not implemented.
     Unimplemented,
@@ -169,30 +172,6 @@ pub enum CodecStatus {
     Sentinel,
     /// Non-native extension excluded from this client target.
     ExcludedExtension,
-}
-
-/// Source-backed evidence state for a catalog record.
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
-#[must_use]
-pub enum EvidenceStatus {
-    /// Matching build-12340 declaration exists; native contract review remains
-    /// owned by the message feature.
-    LayoutCandidate,
-    /// `AzerothCore` catalog entry has no matching gtker declaration.
-    CatalogOnly,
-    /// Bounded native endpoint review admits no body codec for this target.
-    ///
-    /// A reference candidate may still exist. This disposition is not payload
-    /// coverage or proof of universal nonexistence; new native evidence reopens it.
-    ReviewedCatalogOnly,
-    /// Candidate payload exists, but each message direction needs review.
-    DirectionReviewRequired,
-    /// Known reference correction must be applied by the owning message codec.
-    CorrectionRequired,
-    /// At least one direction conflicts; disputed directions remain blocked.
-    DirectionDisputed,
-    /// No payload evidence applies to sentinel or extension records.
-    NotApplicable,
 }
 
 /// Numeric client/server identity retained in typed errors.
@@ -214,7 +193,6 @@ pub struct OpcodeInfo {
     aliases: &'static [&'static str],
     direction: DirectionEvidence,
     codec_status: CodecStatus,
-    evidence_status: EvidenceStatus,
 }
 
 impl OpcodeInfo {
@@ -222,18 +200,16 @@ impl OpcodeInfo {
         opcode: u16,
         canonical_name: &'static str,
         direction: DirectionEvidence,
-        evidence_status: EvidenceStatus,
     ) -> Self {
-        Self::native_with_aliases(opcode, canonical_name, &[], direction, evidence_status)
+        Self::native_with_aliases(opcode, canonical_name, &[], direction)
     }
 
     const fn implemented(
         opcode: u16,
         canonical_name: &'static str,
         direction: DirectionEvidence,
-        evidence_status: EvidenceStatus,
     ) -> Self {
-        Self::implemented_with_aliases(opcode, canonical_name, &[], direction, evidence_status)
+        Self::implemented_with_aliases(opcode, canonical_name, &[], direction)
     }
 
     const fn implemented_with_aliases(
@@ -241,7 +217,6 @@ impl OpcodeInfo {
         canonical_name: &'static str,
         aliases: &'static [&'static str],
         direction: DirectionEvidence,
-        evidence_status: EvidenceStatus,
     ) -> Self {
         Self {
             opcode,
@@ -249,7 +224,6 @@ impl OpcodeInfo {
             aliases,
             direction,
             codec_status: CodecStatus::Implemented,
-            evidence_status,
         }
     }
 
@@ -258,7 +232,6 @@ impl OpcodeInfo {
         canonical_name: &'static str,
         aliases: &'static [&'static str],
         direction: DirectionEvidence,
-        evidence_status: EvidenceStatus,
     ) -> Self {
         Self {
             opcode,
@@ -266,7 +239,6 @@ impl OpcodeInfo {
             aliases,
             direction,
             codec_status: CodecStatus::Unimplemented,
-            evidence_status,
         }
     }
 
@@ -288,19 +260,14 @@ impl OpcodeInfo {
         self.aliases
     }
 
-    /// Returns directional source evidence, not native-message admission.
+    /// Returns catalogued direction claims, not native-message admission.
     pub const fn direction(&self) -> DirectionEvidence {
         self.direction
     }
 
-    /// Returns payload-codec/admission status.
+    /// Returns payload-codec availability.
     pub const fn codec_status(&self) -> CodecStatus {
         self.codec_status
-    }
-
-    /// Returns source-layout and review status.
-    pub const fn evidence_status(&self) -> EvidenceStatus {
-        self.evidence_status
     }
 }
 
@@ -328,9 +295,9 @@ pub fn opcode_info(opcode: u32) -> Option<&'static OpcodeInfo> {
     }
 }
 
-/// Resolves a client opcode to metadata only when catalog direction is
-/// established and its payload codec is implemented. This is not native
-/// admission proof or typed payload dispatch.
+/// Resolves a client opcode to metadata when catalog direction is established
+/// and a public payload codec exists. This is not native-admission proof or
+/// typed payload dispatch.
 ///
 /// # Errors
 ///
@@ -344,9 +311,9 @@ pub fn resolve_client_opcode(opcode: ClientOpcode) -> Result<&'static OpcodeInfo
     )
 }
 
-/// Resolves a server opcode to metadata only when catalog direction is
-/// established and its payload codec is implemented. This is not native
-/// admission proof or typed payload dispatch.
+/// Resolves a server opcode to metadata when catalog direction is established
+/// and a public payload codec exists. This is not native-admission proof or
+/// typed payload dispatch.
 ///
 /// # Errors
 ///

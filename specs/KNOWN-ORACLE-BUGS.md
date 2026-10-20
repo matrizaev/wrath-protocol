@@ -1361,7 +1361,7 @@ Owner: [SPEC-032](implemented/SPEC-032-combat-spell-and-threat-logs.md). Pinned 
 flag. Native build-12340 shared handler `0x006D3840` reads optional f32 groups
 when that flag is nonzero: two floats for HitInfo bit `0x01`, two for `0x04`,
 and six for `0x20`. AzerothCore `Unit::SendSpellNonMeleeDamageLog`,
-`Unit.cpp:6740–6774`, writes extension flag from those HitInfo bits but leaves
+`Unit.cpp:6740–6785`, writes extension flag from those HitInfo bits but leaves
 corresponding float writes commented out. Preserve raw HitInfo/flag; do not
 assume the ordinary zero-flag body has a tail. Native/source review is in
 [SPEC-070 evidence](../docs/evidence/spec-070-native-review.md). The
@@ -2074,6 +2074,40 @@ regression `S040-0183-SC-QUESTGIVER-STATUS-U8` uses GUID
 [`tests/fixtures/spec_040/README.md`](../tests/fixtures/spec_040/README.md).
 No packet capture claimed.
 
+## ORACLE-040-QUEST-QUERY-ITEM-WIDTH: quest objective items are pairs
+
+Owner: [SPEC-040](SPEC-040-quests.md). The cached native build-12340
+`QuestCache__Unpack` (`0x007F70E0..0x007F73FF`) performs two u32 reads for
+each of six required-item records at `0x007F73A7..0x007F73CE`, then reads four
+objective strings at `0x007F73D0..0x007F73F6`. This establishes 6 × 8-byte
+records followed immediately by four NUL-terminated strings.
+
+Pinned AzerothCore `PlayerMenu::SendQuestQueryResponse`,
+`Entities/Creature/GossipDef.cpp:634–641`, writes only `RequiredItemId` and
+`RequiredItemCount` for each of six records, then four objective-text strings.
+The sources agree. Pinned wow_messages `smsg_quest_query_response.wowm:147`
+reuses `QuestItemRequirement`; its shared definition in
+`world/quest/smsg_questgiver_request_item.wowm:1–5` has item ID, count, and
+display ID. The generated response reader decodes six 12-byte records and its
+size method accounts for `6 * 12`, shifting objective-text parsing by 24 bytes.
+The Rustshire-pinned protocol revision
+`c9c89aad75291fdfe04bfdc2a8f12699b83c8f63` likewise uses this shared 12-byte
+type in `template_response.rs` and declares a 396-byte fixed body; the corrected
+model uses a separate 8-byte type and 372-byte fixed body.
+No independent message-specific wow_messages byte fixture was found; its
+`to_test_case_string` formatter is not such a fixture. That shared three-word
+layout is valid in questgiver request-items/offer-reward messages, not in
+quest-query objective requirements.
+
+Decision: model `SMSG_QUEST_QUERY_RESPONSE` required items separately as
+`QuestRequiredItem { item_id, item_count }` (8 bytes). Preserve 12-byte
+`QuestItemRequirement` and `QuestGiverReward` records in their other contexts.
+Independent synthetic fixture and public regression
+`S040-005D-SC-QUEST-QUERY-FULL-TEMPLATE` /
+`quest_747_required_item_pairs_preserve_following_objective_text_alignment`
+verify quest 747 pairs 4739 × 7 and 4740 × 7 plus following text alignment. No
+packet capture or native EOF behavior is claimed.
+
 ## ORACLE-029-CORPSE-DELAY-MILLISECONDS: delay word is milliseconds
 
 Owner: [SPEC-029](implemented/SPEC-029-death-and-resurrection.md); implemented
@@ -2199,3 +2233,93 @@ These are evidence/fixture requirements for future implementation in numeric
 spec order. No world or reputation codecs may bypass the active spec. Mark a
 regression implemented only when its production codec and public-byte tests
 exist and pass without ignored references; retain its fixture ID and provenance.
+
+## ORACLE-041-NPC-TEXT-LANGUAGE-WIDTH: native field is u32, generated field is u8
+
+Owner: [SPEC-041](SPEC-041-gossip-and-npc-dialog.md). Pins: AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`, and native build 12340 SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+
+- Native `ReceiveNPCText` (`0x00635210..0x0063522A`) passes the input buffer to
+  `DBCache__NPCText__AddItems` (`0x0067D270..0x0067D464`) in single-record mode.
+  `AddItems` reads the text ID as u32, then calls `NPCText__Unpack`
+  (`0x0098E2C0..0x0098E3E9`) on the same reader. Unpack loops exactly eight
+  alternatives. Per alternative it reads f32 probability, two NUL strings, a
+  four-byte word, then three pairs of four-byte words. Native helper
+  `0x0047B3C0` checks four bytes, loads u32, and advances its cursor by four.
+  `NPCText__Pack` (`0x0098E1F0..0x0098E2BF`) independently writes a four-byte
+  value after the two strings and before the three pairs.
+- AzerothCore `WorldSession::HandleNpcTextQueryOpcode`,
+  `Handlers/QueryHandler.cpp:286–357`, names that field `Language` and writes
+  it as u32. Pinned wow_messages
+  `world/gossip/smsg_npc_text_update.wowm` declares `Language`, but generated
+  Wrath `world/wrath/npc_text_update.rs::NpcTextUpdate::read` reads only u8.
+  Native receive-path widths and exercised AzerothCore writer agree; generated
+  field width is wrong.
+
+Contract correction: preserve `language:u32` without enum filtering. Independent
+fixture `S041-0180-SC-SMSG_NPC_TEXT_UPDATE-EIGHT-RECORDS` and full call-path
+notes are in [the SPEC-071 gossip review](../docs/evidence/spec-071-gossip-review.md)
+and [fixture dossier](../tests/fixtures/spec_041/README.md). Static code does
+not establish packet captures or trailing-byte/EOF policy.
+
+## ORACLE-049-PET-RENAME-DECLINED-TAIL: wowm omits five client strings
+
+Owner: [SPEC-049](SPEC-049-pets-and-stables.md). Pins: AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`, and native build 12340 SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+
+- Native `CGPetInfo__PetRename` (`0x005D4A00..0x005D4AC8`) writes full GUID,
+  NUL-terminated name, and one-byte selector. For nonnull declined-name input,
+  it writes selector 1 followed by exactly five strings; null input writes zero.
+- AzerothCore `WorldSession::HandlePetRename`,
+  `Handlers/PetHandler.cpp:819–909`, reads the same conditional five strings.
+- Pinned wowm `world/pet/cmsg_pet_rename.wowm:8–14` declares GUID, CString,
+  and Bool, but omits the five strings. Its generated Wrath codec is therefore
+  incomplete for native client request branch.
+- Wire contract follows directly observed native and matching exercised server
+  parsing: full u64 GUID, CString, raw selector u8, five CStrings iff selector
+  is nonzero. Preserve raw nonzero selector and name bytes; do not impose name
+  policy in codec.
+
+Independent fixtures `S049-0177-PET-RENAME-SINGLE`, `-MAX-GUID`, and `-INCLUDED`
+and public regression `pet_rename_matches_native_conditional_declined_name_layout`
+are tracked in [SPEC-049 fixtures](../tests/fixtures/spec_049/README.md).
+Synthetic bodies do not establish captures or native EOF behavior.
+
+## ORACLE-040-QUEST-FAILED-RAW-REASON: generated enum narrows raw u32
+
+Owner: [SPEC-040](SPEC-040-quests.md). Pins: AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`, and native build 12340 SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+
+- Native `OnQuestGiverEvent` registers `0x0192` on a shared handler. Cached
+  dispatcher/table interpretation does not reconcile opcode `0x0192` with a
+  specific leaf. `CGPlayer_C__OnQuestGiverQuestFailed` is a candidate reader
+  consuming two u32 words, but its opcode-specific attribution is not proven.
+  Do not count this as native corroboration.
+- AzerothCore `WorldSession::SendQuestFailed` stores raw `FailureReason` in a
+  u32 packet field and writes quest ID plus reason as two u32 values. Its source
+  comments list 50 and 74 among reasons, in addition to other values absent
+  from pinned wowm's enum.
+- `SMSG_QUESTGIVER_QUEST_INVALID` (`0x018F`) uses same wowm
+  `QuestFailedReason` u32 enum. AzerothCore `Player::SendCanTakeQuestResponse`
+  assigns that enum to a four-byte packet field and writes it raw.
+- Pinned wowm declares u32 enum; generated Wrath readers convert through
+  `TryFrom`, rejecting values not named in catalog. This is narrower than
+  AzerothCore's raw-u32 fields/writers. Native leaf associations for both
+  messages remain evidence gaps.
+
+Contract corrections selected provisionally from AzerothCore plus wowm:
+preserve raw u32 reason for `0x018F`; preserve both words as raw u32 for
+`0x0192` (exact body length eight bytes). Independent fixtures
+`S040-018F-SC-QUEST-INVALID-ZERO/RAW/MAX` and
+`S040-0192-SC-QUEST-FAILED-ZERO/MAX/RAW-REASON`, plus regressions
+`questgiver_invalid_preserves_raw_reason_word` and
+`questgiver_failed_preserves_unknown_raw_reason_word`, are tracked in
+[SPEC-040 fixtures](../tests/fixtures/spec_040/README.md) and [quest evidence
+review](../docs/evidence/spec-071-quest-review.md). Synthetic bytes do not
+establish captures or native EOF behavior.

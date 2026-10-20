@@ -22,8 +22,8 @@ use wrath_protocol::world::movement::info::{
     MovementInfoFields, TransportMovement,
 };
 use wrath_protocol::world::opcode::{
-    ClientOpcode, CodecStatus, DirectionClaim, EvidenceStatus, ServerOpcode, opcode_info,
-    resolve_client_opcode, resolve_server_opcode,
+    ClientOpcode, CodecStatus, DirectionClaim, ServerOpcode, opcode_info, resolve_client_opcode,
+    resolve_server_opcode,
 };
 
 type TestResult = Result<(), Box<dyn Error>>;
@@ -480,7 +480,6 @@ fn catalog_only_vehicle_candidates_remain_unimplemented_in_both_resolvers() -> T
         let info = opcode_info(u32::from(opcode)).ok_or("catalog entry")?;
         assert_eq!(info.canonical_name(), name);
         assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
-        assert_eq!(info.evidence_status(), EvidenceStatus::ReviewedCatalogOnly);
         let (expected_client, expected_server) = if client_to_server {
             (DirectionClaim::Catalogued, DirectionClaim::NotIndicated)
         } else {

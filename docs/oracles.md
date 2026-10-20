@@ -47,13 +47,14 @@ required, but apply this binding evidence hierarchy:
    native evidence or applicable AzerothCore code. Review
    [known defects](../specs/KNOWN-ORACLE-BUGS.md) before adopting a candidate.
 
-Native evidence that directly contradicts either source controls the wire
+Native disassembly must establish each implemented codec's direction and body
+layout. Native evidence that directly contradicts either source controls the wire
 contract; record source defects/disagreements rather than treating them as an
-unresolved tie. If native evidence is silent or incomplete, use AzerothCore
-before wow_messages. If the applicable native behavior remains materially
-ambiguous and the source evidence cannot resolve it under this hierarchy, pause
-the affected codec; do not guess. Independent hand-constructed fixtures test a
-chosen contract, but do not prove its native correctness.
+unresolved tie. AzerothCore and wow_messages may corroborate native findings or
+guide research when native paths are unclear, but neither can establish a codec
+contract in place of native evidence. If native direction or layout remains
+unestablished, block the affected codec. Independent hand-constructed fixtures
+test a chosen contract, but do not prove its native correctness.
 - When either source lacks the relevant path, record that absence, supporting
   evidence and the contract decision; do not claim two-source agreement. If this
   leaves layout, direction or native applicability ambiguous, obtain independent
@@ -71,21 +72,18 @@ This is a mandatory **manual evidence-review gate**. No automated oracle-review
 checker is currently implemented. Normal builds/tests remain independent of
 ignored reference checkouts; preserve evidence and literal fixtures locally.
 
-### Approved SPEC-070 and SPEC-071 provisional exceptions
+### SPEC-070 and SPEC-071 native-trace review
 
-SPEC-070 and SPEC-071 are the only currently approved exceptions to numeric
-execution order and mandatory two-source review, and each exception covers only
-its exact listed rows. For SPEC-070's 75 new message types and every SPEC-071
-row enumerated for queued Rustshire SPEC-096–117, review available cached
-build-12340 client endpoints/functions first. Where native evidence does not establish a body
-detail, use matching pinned AzerothCore evidence before wow_messages; use
-wow_messages only for remaining gaps. Native observations control over either
-source. Record missing paths, unreviewed code, source disagreements, and every
-fixture's derivation in the relevant spec dossier and canonical owner evidence.
-Provisional implementation is not two-source agreement, native confirmation, or
-promoted compatibility. Keep rows visibly provisional until later review. These
-exceptions do not relax validation, bounds, exact-byte tests, lint policy, or
-source-independence from normal builds.
+SPEC-070 and SPEC-071 are bounded exceptions to numeric execution order only;
+they receive no exception from the native-trace requirement. For every codec,
+review cached build-12340 client disassembly and establish direction and body
+layout directly. AzerothCore and wow_messages may corroborate or guide that
+research, but cannot replace missing native evidence. Record exact functions,
+trace limits, source findings, and fixture derivations in the relevant spec and
+canonical-owner dossier. A missing native trace blocks the affected codec and
+spec completion; it is not represented as a runtime maturity state. All
+validation, bounds, exact-byte tests, lint policy, and build isolation remain
+required.
 
 ## gtker / wow_messages
 

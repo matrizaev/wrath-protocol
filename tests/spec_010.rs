@@ -3,9 +3,8 @@
 use std::collections::HashSet;
 
 use wrath_protocol::world::opcode::{
-    ClientOpcode, CodecStatus, DirectionClaim, EvidenceStatus, OpcodeError, OpcodeValue,
-    PacketDirection, ServerOpcode, opcode_catalog, opcode_info, resolve_client_opcode,
-    resolve_server_opcode,
+    ClientOpcode, CodecStatus, DirectionClaim, OpcodeError, OpcodeValue, PacketDirection,
+    ServerOpcode, opcode_catalog, opcode_info, resolve_client_opcode, resolve_server_opcode,
 };
 
 const CATALOG_FIXTURE: &str = include_str!("fixtures/spec_010/catalog.tsv");
@@ -40,7 +39,16 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             format!("{:?}", info.direction().server_to_client()),
             fields[4]
         );
-        assert_eq!(format!("{:?}", info.evidence_status()), fields[5]);
+        assert!(matches!(
+            fields[5],
+            "LayoutCandidate"
+                | "CatalogOnly"
+                | "ReviewedCatalogOnly"
+                | "DirectionReviewRequired"
+                | "CorrectionRequired"
+                | "DirectionDisputed"
+                | "NotApplicable"
+        ));
         assert_eq!(format!("{:?}", info.codec_status()), fields[6]);
         assert!(seen_values.insert(info.opcode()));
         assert!(seen_names.insert(info.canonical_name()));
@@ -51,48 +59,97 @@ fn complete_catalog_matches_independent_metadata_fixture() {
     }
     assert_eq!(seen_values.len(), 1_310);
     assert_eq!(seen_names.len(), 1_314);
+    assert_eq!(fixture_evidence_count("LayoutCandidate"), 823);
+    assert_eq!(fixture_evidence_count("CatalogOnly"), 327);
+    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 59);
+    assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 25);
+    assert_eq!(fixture_evidence_count("CorrectionRequired"), 75);
+    assert_eq!(fixture_evidence_count("DirectionDisputed"), 1);
     assert_eq!(
         catalog
             .iter()
-            .filter(|info| info.evidence_status() == EvidenceStatus::LayoutCandidate)
+            .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        823
+        571
     );
     assert_eq!(
         catalog
             .iter()
-            .filter(|info| info.evidence_status() == EvidenceStatus::CatalogOnly)
+            .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        333
+        739
     );
-    assert_eq!(
-        catalog
-            .iter()
-            .filter(|info| info.evidence_status() == EvidenceStatus::ReviewedCatalogOnly)
-            .count(),
-        53
-    );
-    assert_eq!(
-        catalog
-            .iter()
-            .filter(|info| info.evidence_status() == EvidenceStatus::DirectionReviewRequired)
-            .count(),
-        25
-    );
-    assert_eq!(
-        catalog
-            .iter()
-            .filter(|info| info.evidence_status() == EvidenceStatus::CorrectionRequired)
-            .count(),
-        75
-    );
-    assert_eq!(
-        catalog
-            .iter()
-            .filter(|info| info.evidence_status() == EvidenceStatus::DirectionDisputed)
-            .count(),
-        1
-    );
+    assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
+        let fields: Vec<_> = line.split('|').collect();
+        fields[5] != "ReviewedCatalogOnly" || fields[6] == "Unimplemented"
+    }));
+}
+
+#[test]
+fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
+    let available: Vec<_> = opcode_catalog()
+        .filter(|info| info.codec_status() == CodecStatus::Implemented)
+        .collect();
+    assert_eq!(available.len(), 571);
+
+    for info in available {
+        if info.direction().client_to_server() == DirectionClaim::Catalogued {
+            assert_eq!(
+                resolve_client_opcode(ClientOpcode::new(u32::from(info.opcode()))).unwrap(),
+                info,
+                "client opcode {:#06X}",
+                info.opcode()
+            );
+        }
+        if info.direction().server_to_client() == DirectionClaim::Catalogued {
+            assert_eq!(
+                resolve_server_opcode(ServerOpcode::new(info.opcode())).unwrap(),
+                info,
+                "server opcode {:#06X}",
+                info.opcode()
+            );
+        }
+    }
+}
+
+#[test]
+fn public_codec_availability_does_not_depend_on_fixture_evidence() {
+    for opcode in [
+        0x001D, 0x00F9, 0x014F, 0x019A, 0x01B6, 0x020D, 0x0313, 0x0475,
+    ] {
+        let info = opcode_info(opcode).unwrap();
+        assert_eq!(info.codec_status(), CodecStatus::Implemented);
+        match info.direction().client_to_server() {
+            DirectionClaim::Catalogued => {
+                assert_eq!(
+                    resolve_client_opcode(ClientOpcode::new(opcode)).unwrap(),
+                    info
+                );
+            }
+            DirectionClaim::NotIndicated => {
+                assert_eq!(
+                    info.direction().server_to_client(),
+                    DirectionClaim::Catalogued
+                );
+                assert_eq!(
+                    resolve_server_opcode(ServerOpcode::new(u16::try_from(opcode).unwrap()))
+                        .unwrap(),
+                    info
+                );
+            }
+            _ => {
+                assert_eq!(
+                    info.direction().client_to_server(),
+                    DirectionClaim::Catalogued
+                );
+                assert_eq!(
+                    resolve_client_opcode(ClientOpcode::new(opcode)).unwrap(),
+                    info
+                );
+            }
+        }
+        assert_ne!(fixture_evidence_status(opcode), "");
+    }
 }
 
 #[test]
@@ -224,7 +281,7 @@ fn native_teleport_server_direction_closes_reviewed_client_candidate() {
         info.direction().server_to_client(),
         DirectionClaim::Catalogued
     );
-    assert_eq!(info.evidence_status(), EvidenceStatus::CorrectionRequired);
+    assert_eq!(fixture_evidence_status(0x00C5), "CorrectionRequired");
     assert!(matches!(
         resolve_client_opcode(ClientOpcode::new(0x00C5)),
         Err(OpcodeError::WrongDirection {
@@ -329,17 +386,14 @@ fn sentinels_and_custom_extensions_are_not_native_packets() {
 }
 
 #[test]
-fn target_cast_rows_are_reviewed_catalog_only_without_codecs() {
+fn target_cast_rows_remain_unimplemented_with_reviewed_fixture_dispositions() {
     for (opcode, name) in [
         (0x03D0, "CMSG_TARGET_CAST"),
         (0x03D1, "CMSG_TARGET_SCRIPT_CAST"),
     ] {
         let reviewed = opcode_info(opcode).unwrap();
         assert_eq!(reviewed.canonical_name(), name);
-        assert_eq!(
-            reviewed.evidence_status(),
-            EvidenceStatus::ReviewedCatalogOnly
-        );
+        assert_eq!(fixture_evidence_status(opcode), "ReviewedCatalogOnly");
         assert_eq!(reviewed.codec_status(), CodecStatus::Unimplemented);
     }
 }
@@ -450,7 +504,7 @@ fn spec_033_admitted_opcodes_resolve_and_exclusions_are_reviewed() {
 
     for opcode in [0x0201, 0x0213, 0x0466, 0x0467, 0x04C3] {
         let info = opcode_info(opcode).unwrap();
-        assert_eq!(info.evidence_status(), EvidenceStatus::ReviewedCatalogOnly);
+        assert_eq!(fixture_evidence_status(opcode), "ReviewedCatalogOnly");
         assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
         assert!(matches!(
             resolve_client_opcode(ClientOpcode::new(opcode)),
@@ -459,7 +513,7 @@ fn spec_033_admitted_opcodes_resolve_and_exclusions_are_reviewed() {
     }
 
     let reset = opcode_info(0x04FA).unwrap();
-    assert_eq!(reset.evidence_status(), EvidenceStatus::ReviewedCatalogOnly);
+    assert_eq!(fixture_evidence_status(0x04FA), "ReviewedCatalogOnly");
     assert_eq!(reset.codec_status(), CodecStatus::Unimplemented);
     assert!(matches!(
         resolve_server_opcode(ServerOpcode::new(0x04FA)),
@@ -468,7 +522,7 @@ fn spec_033_admitted_opcodes_resolve_and_exclusions_are_reviewed() {
 }
 
 #[test]
-fn catalog_boundary_and_candidate_statuses_are_explicit() {
+fn catalog_boundary_and_fixture_evidence_are_explicit() {
     let mut catalog = opcode_catalog();
     let first = catalog.next().unwrap();
     let last = catalog.last().unwrap();
@@ -477,15 +531,12 @@ fn catalog_boundary_and_candidate_statuses_are_explicit() {
     assert_eq!(last.canonical_name(), "SMSG_MULTIPLE_MOVES");
 
     let catalog_only = opcode_info(0x0003).unwrap();
-    assert_eq!(catalog_only.evidence_status(), EvidenceStatus::CatalogOnly);
+    assert_eq!(fixture_evidence_status(0x0003), "CatalogOnly");
     assert_eq!(catalog_only.codec_status(), CodecStatus::Unimplemented);
 
     let reviewed_ghost = opcode_info(0x01E5).unwrap();
     assert_eq!(reviewed_ghost.canonical_name(), "CMSG_GHOST");
-    assert_eq!(
-        reviewed_ghost.evidence_status(),
-        EvidenceStatus::ReviewedCatalogOnly
-    );
+    assert_eq!(fixture_evidence_status(0x01E5), "ReviewedCatalogOnly");
     assert_eq!(reviewed_ghost.codec_status(), CodecStatus::Unimplemented);
 
     let reviewed_resurrect_failed = opcode_info(0x0252).unwrap();
@@ -493,10 +544,7 @@ fn catalog_boundary_and_candidate_statuses_are_explicit() {
         reviewed_resurrect_failed.canonical_name(),
         "SMSG_RESURRECT_FAILED"
     );
-    assert_eq!(
-        reviewed_resurrect_failed.evidence_status(),
-        EvidenceStatus::ReviewedCatalogOnly
-    );
+    assert_eq!(fixture_evidence_status(0x0252), "ReviewedCatalogOnly");
     assert_eq!(
         reviewed_resurrect_failed.codec_status(),
         CodecStatus::Unimplemented
@@ -506,10 +554,7 @@ fn catalog_boundary_and_candidate_statuses_are_explicit() {
     // pinned wow_messages has declarations for both response opcodes.
     for opcode in [0x005B, 0x0244] {
         let corrected = opcode_info(opcode).unwrap();
-        assert_eq!(
-            corrected.evidence_status(),
-            EvidenceStatus::CorrectionRequired
-        );
+        assert_eq!(fixture_evidence_status(opcode), "CorrectionRequired");
         assert_eq!(corrected.codec_status(), CodecStatus::Implemented);
     }
 
@@ -524,6 +569,28 @@ fn catalog_boundary_and_candidate_statuses_are_explicit() {
         DirectionClaim::Catalogued
     );
     assert_eq!(ack.codec_status(), CodecStatus::Implemented);
+}
+
+fn fixture_evidence_count(status: &str) -> usize {
+    CATALOG_FIXTURE
+        .lines()
+        .skip(1)
+        .filter(|line| line.split('|').nth(5) == Some(status))
+        .count()
+}
+
+#[expect(
+    clippy::unwrap_used,
+    reason = "reviewed catalog fixture contains every catalogued opcode"
+)]
+fn fixture_evidence_status(opcode: u32) -> &'static str {
+    let prefix = format!("{opcode:04X}|");
+    CATALOG_FIXTURE
+        .lines()
+        .skip(1)
+        .find(|line| line.starts_with(&prefix))
+        .and_then(|line| line.split('|').nth(5))
+        .unwrap()
 }
 
 fn parse_names(value: &str) -> Vec<&str> {

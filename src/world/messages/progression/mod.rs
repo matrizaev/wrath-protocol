@@ -2,6 +2,7 @@
 
 pub use self::error::ProgressionError;
 pub use self::experience::{SmsgLevelUpInfo, SmsgLogXpGain};
+pub use self::exploration_experience::SmsgExplorationExperience;
 pub use self::faction_requests::{
     CmsgSetFactionAtwar, CmsgSetFactionInactive, CmsgSetWatchedFaction,
 };
@@ -16,6 +17,7 @@ pub use self::types::{
 
 mod error;
 mod experience;
+mod exploration_experience;
 mod faction_requests;
 mod faction_state;
 mod types;

@@ -465,12 +465,28 @@ honor, talent, arena points. AzerothCore `QuestGiverQuestComplete::Write`,
 fixed sequence: 26 leading 32-bit words including the f32 honor multiplier;
 4 reward pairs, 6 choice-reward pairs; three u32 arrays of five reputation
 entries; map ID, two f32 coordinates and point option; five NUL-terminated
-strings; 4 four-u32 objectives; 6 two-u32 item requirements; and four
-NUL-terminated objective strings. This matches wow_messages
-`smsg_quest_query_response.wowm:93–151` and AzerothCore
-`PlayerMenu::SendQuestQueryResponse`, `GossipDef.cpp:507–644`, including fixed array cardinalities and no count prefixes. AzerothCore
-hidden-reward handling writes zero values in fixed slots; it does not change
-layout. String terminators delimit text fields.
+strings; 4 four-u32 objectives; 6 pairs of u32 item ID/count words; and four
+NUL-terminated objective strings. In the cached disassembly, the six-item loop
+at `0x007F73A7..0x007F73CE` calls the u32 reader twice per record; the four
+objective strings follow at `0x007F73D0..0x007F73F6`.
+
+AzerothCore `PlayerMenu::SendQuestQueryResponse`,
+`GossipDef.cpp:634–641`, independently writes `RequiredItemId` and
+`RequiredItemCount` for each of six slots, then writes the four objective-text
+C strings. This establishes a 48-byte required-item array and immediate text
+alignment. Native and AzerothCore agree on this layout. Pinned wow_messages
+`smsg_quest_query_response.wowm:147` reuses `QuestItemRequirement`, whose shared
+record at `smsg_questgiver_request_item.wowm:1–5` and generated helper contains
+three u32 words (item ID, count, display ID); its generated response reader and
+size calculation therefore consume 72 bytes here and conflict with both higher-
+priority sources. Do not propagate that shared type into this message. The
+three-word records remain correct for questgiver request-items and offer-reward
+messages; `QuestGiverReward` in quest details also remains 12 bytes.
+
+Other fixed arrays/cardinalities and no-count-prefix fields match the selected
+sources. AzerothCore hidden-reward handling writes zero values in fixed slots;
+it does not change layout. String terminators delimit text fields. Cached
+static disassembly is not a capture and does not establish packet EOF behavior.
 
 ## Reviewed client cast sender and spell-start/go receivers
 
@@ -539,43 +555,62 @@ for mixed records/constructor invariants are in `tests/spec_031.rs`.
 ## Reviewed non-melee spell-damage log
 
 `SMSG_SPELLNONMELEEDAMAGELOG` (`0x0250`) receiver
-`OnSpellNonMeleeDamageLog` (`0x006D3C10..0x006D3C22`) calls shared parser
-`0x006D3840..0x006D3C0F` with extension mode 0. Native reads packed target and
-attacker GUIDs; u32 spell, damage, overkill; u8 school; u32 absorb and resist;
-u8 periodic flag and unused byte; u32 blocked and hit-info; then u8 extension
-flag. If extension flag is nonzero, native reads f32 pairs for hit-info bits
-`0x01` and `0x04`, plus six f32s for bit `0x20`. Matches core
-`smsg_spellnonmeleedamagelog.wowm:21–40` except omitted conditional float tail;
-tracked as `ORACLE-032-NONMELEE-LOG-EXTENSION`. AzerothCore
-`Unit::SendSpellNonMeleeDamageLog`, `Unit.cpp:6740–6774`, writes same base
-fields and flag, but leaves debug-float writes commented out while still setting
-flag from debug hit-info bits. Body base is 32 bytes plus packed GUIDs (34–50);
-conditional tail adds 8, 8, and/or 24 bytes when extension flag is nonzero and
-corresponding hit-info bits are set. Provisional codec:
-`src/world/messages/combat_log/non_melee_damage.rs`; ten independent literal
-bodies cover extension-zero suppression, unknown HitInfo bits, and all known
-selector combinations (`S032-0250-SC-NONMELEE-*`, indexed in
-`tests/fixtures/spec_032/README.md`).
-Public exact-byte, every-prefix/trailing, constructor, and arbitrary-input tests
-are in `tests/spec_032.rs`; no capture or fuzz assurance is claimed.
+`OnSpellNonMeleeDamageLog` (`0x006D3C10..0x006D3C22`) passes its data-store
+pointer and mode `0` to shared parser
+`unlabeled_SMSG_SPELLNONMELEEDAMAGELOG_body`
+(`0x006D3840..0x006D3C0F`; retained at
+`.upstream/native-12340/spec-070/functions/006D3840_unlabeled_SMSG_SPELLNONMELEEDAMAGELOG_body_registered-receiver-subhandler.asm`).
+Native reads packed target and attacker GUIDs, then `u32 spell`, `u32 damage`,
+`u32 overkill`, `u8 school`, `u32 absorbed`, `u32 resisted`, `u8 periodic_log`,
+`u8 unused`, `u32 blocked`, `u32 hit_info`, and `u8 extend_flag`. Calls at
+`0x006D3853` and `0x006D385D` reach packed-GUID reader `0x0076DC20`; scalar
+reader calls begin at `0x006D386D` and continue through `0x006D3906`.
+With `extend_flag == 0`, parser skips all debug floats even if hit-info bits
+are set. Any nonzero extension flag enables independent groups: two f32 words
+for hit-info bit `0x01`, two for `0x04`, and six for `0x20`; reads are at
+`0x006D3B4E..0x006D3BE8`. Native instructions establish these reads, not EOF
+or trailing-byte policy.
+
+AzerothCore `Unit::SendSpellNonMeleeDamageLog`, `Unit.cpp:6740–6785`, writes
+same base order and derives extension flag from the three debug hit-info bits,
+but leaves all conditional float writes commented out. Pinned wowm
+`world/spell/smsg_spellnonmeleedamagelog.wowm:21–40` declares same base and
+extension flag, no float tail. Native wins; discrepancy is tracked as
+`ORACLE-032-NONMELEE-LOG-EXTENSION`. Body base is 32 bytes plus two packed
+GUIDs (34–50 bytes); conditional tail adds 8, 8, and/or 24 bytes when extension
+is nonzero and corresponding bits are set. Provisional codec:
+`src/world/messages/combat_log/non_melee_damage.rs`. Ten independent literals
+cover extension-zero suppression, unknown HitInfo bits, and all known selector
+combinations (`S032-0250-SC-NONMELEE-*`; see
+`tests/fixtures/spec_032/README.md`). Test
+`all_extension_selector_combinations_match_independent_literal_bodies` checks
+exact bytes, all prefixes/trailing bytes, and constructor coupling;
+`arbitrary_non_melee_damage_bodies_remain_bounded` adds arbitrary-input
+coverage. Complete-body trailing rejection is codec policy, not native EOF
+proof. No capture or fuzz assurance claimed.
 
 ## Reviewed initial spells, level-up, and clear-target messages
 
 `SMSG_INITIAL_SPELLS` (`0x012A`) receiver `OnInitialSpells`
-(`0x006DF050..0x006DF19D`) reads u8 header, u16 spell count, then count entries
-of u32 spell ID + u16 unknown; then u16 cooldown count and count entries of u32
-spell ID, u16 item ID, u16 category, u32 cooldown, u32 category cooldown.
-AzerothCore `Player::SendInitialSpells`, `Player.cpp:2793–2892`, writes same
-sequence. Matches wow_messages; body length is `5 + 6 * spell_count + 16 *
-cooldown_count`. Native interprets category-cooldown high bit as an application
-flag and masks it for internal use; codec retains raw u32 bits. Counts are
-u16; body length is `5 + 6 * spell_count + 16 * cooldown_count`, with maximum
-1,441,775 bytes. The provisional codec is
-`src/world/messages/spellbook/initial_spells.rs`; four independent literals
-and public tests are indexed in `tests/fixtures/spec_033/README.md` and
-`tests/spec_033.rs`. AzerothCore initializes cooldown count from map size then
-filters entries while writing; preserve the count-driven native body contract,
-not that operational mismatch.
+(`0x006DF050..0x006DF19D`; retained at
+`.upstream/native-12340/spec-070/native-paths/0x006DF050_OnInitialSpells.asm`)
+reads raw u8 header at `0x006DF060`, u16 spell count at `0x006DF06D`, then
+count entries of u32 spell ID and u16 unknown (`0x006DF0E5`, `0x006DF0F7`).
+It reads u16 cooldown count at `0x006DF109`, then each u32 spell ID, u16 item
+ID, u16 category, u32 cooldown, and u32 category cooldown at
+`0x006DF11E..0x006DF14A`. The handler tests category-cooldown high bit and
+masks it for internal use at `0x006DF14F..0x006DF172`; codec retains raw u32.
+Pinned AzerothCore `Player::SendInitialSpells` (`Player.cpp:2789–2882`) and
+wowm `world/spell/smsg_initial_spells.wowm:54–63` agree on all body widths and
+order. AzerothCore initializes cooldown count from map size then filters
+entries while writing; preserve native count-driven body parsing, not that
+operational mismatch. Body length is `5 + 6 * spell_count + 16 * cooldown_count`,
+maximum 1,441,775 bytes. The provisional codec is
+`src/world/messages/spellbook/initial_spells.rs`; four independent literals and
+public tests are indexed in `tests/fixtures/spec_033/README.md` and
+`tests/spec_033.rs`. The tests cover exact fields, all prefixes/trailing bytes,
+infeasible counts, maximum u16 counts, and arbitrary input. No capture or
+native EOF claim.
 
 `SMSG_LEVELUP_INFO` (`0x01D4`) routes through `OnPlayerEvent` opcode lookup
 tables (`0x006E4190..0x006E42EF`): index `0x01D4 - 0x0112 = 0xC2` selects case

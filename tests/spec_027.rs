@@ -11,7 +11,7 @@ use wrath_protocol::world::messages::gameobject::{
     SmsgDestructibleBuildingDamage, SmsgGameObjectCustomAnimation, SmsgGameObjectDespawnAnimation,
     SmsgGameObjectPageText, SmsgGameObjectResetState, SmsgPlayObjectSound, SpellId,
 };
-use wrath_protocol::world::opcode::{CodecStatus, DirectionClaim, EvidenceStatus, opcode_info};
+use wrath_protocol::world::opcode::{CodecStatus, DirectionClaim, opcode_info};
 
 #[expect(
     clippy::expect_used,
@@ -180,10 +180,6 @@ fn opcode_catalog_matches_reviewed_gameobject_directions_and_disposition() {
     }
 
     let catalog_only = opcode_info(0x0014).unwrap();
-    assert_eq!(
-        catalog_only.evidence_status(),
-        EvidenceStatus::ReviewedCatalogOnly
-    );
     assert_eq!(catalog_only.codec_status(), CodecStatus::Unimplemented);
     assert_eq!(
         catalog_only.direction().client_to_server(),
