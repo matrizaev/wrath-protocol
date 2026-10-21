@@ -21,7 +21,7 @@ pub struct CmsgQuestQuery {
 
 impl CmsgQuestQuery {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x005C;
+    pub const OPCODE: u32 = 0x005C;
 
     /// Decodes one complete 4-byte body.
     ///
@@ -66,7 +66,7 @@ pub struct CmsgQuestgiverStatusQuery {
 
 impl CmsgQuestgiverStatusQuery {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0182;
+    pub const OPCODE: u32 = 0x0182;
 
     /// Decodes one complete 8-byte body.
     ///
@@ -111,7 +111,7 @@ pub struct CmsgQuestgiverHello {
 
 impl CmsgQuestgiverHello {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0184;
+    pub const OPCODE: u32 = 0x0184;
 
     /// Decodes one complete 8-byte body.
     ///
@@ -160,7 +160,7 @@ pub struct CmsgQuestgiverQueryQuest {
 
 impl CmsgQuestgiverQueryQuest {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0186;
+    pub const OPCODE: u32 = 0x0186;
 
     /// Decodes one complete 13-byte body.
     ///
@@ -213,7 +213,7 @@ pub struct CmsgQuestgiverAcceptQuest {
 
 impl CmsgQuestgiverAcceptQuest {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0189;
+    pub const OPCODE: u32 = 0x0189;
 
     /// Decodes one complete 16-byte body.
     ///
@@ -264,7 +264,7 @@ pub struct CmsgQuestgiverCompleteQuest {
 
 impl CmsgQuestgiverCompleteQuest {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x018A;
+    pub const OPCODE: u32 = 0x018A;
 
     /// Decodes one complete 12-byte body.
     ///
@@ -313,7 +313,7 @@ pub struct CmsgQuestgiverRequestReward {
 
 impl CmsgQuestgiverRequestReward {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x018C;
+    pub const OPCODE: u32 = 0x018C;
 
     /// Decodes one complete 12-byte body.
     ///
@@ -364,7 +364,7 @@ pub struct CmsgQuestgiverChooseReward {
 
 impl CmsgQuestgiverChooseReward {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x018E;
+    pub const OPCODE: u32 = 0x018E;
 
     /// Decodes one complete 16-byte body.
     ///

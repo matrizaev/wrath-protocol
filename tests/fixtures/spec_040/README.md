@@ -1,6 +1,6 @@
 # SPEC-040 quest fixtures
 
-Synthetic independent body literals for SPEC-070/SPEC-071's SPEC-040 subset; not packet captures. Native-derived rows are identified individually. SPEC-071's bounded source-consensus exception accepts `0x018B`, `0x018D`, `0x018F`, and `0x0192` layouts despite native opcode-routing discrepancies; it does not claim native association. See [SPEC-071 quest review](../../../docs/evidence/spec-071-quest-review.md).
+Synthetic independent body literals for admitted SPEC-040 quest codecs; not packet captures. Native-derived rows are identified individually. SPEC-071's bounded source-consensus exception accepts `0x018B`, `0x018D`, `0x018F`, and `0x0192` layouts despite native opcode-routing discrepancies; it does not claim native association. See [SPEC-071 quest review](../../../docs/evidence/spec-071-quest-review.md) and [SPEC-040 review](../../../docs/evidence/spec-040-review.md).
 Target is unmodified WoW 3.3.5a build 12340; no frame headers or captures.
 Native-first SPEC-070 review is recorded in [`docs/evidence/spec-070-native-review.md`](../../../docs/evidence/spec-070-native-review.md); the SPEC-071 quest codec review is in [`docs/evidence/spec-071-quest-review.md`](../../../docs/evidence/spec-071-quest-review.md); source pins are wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6` and AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`. Public tests are in [`tests/spec_040.rs`](../../spec_040.rs).
 
@@ -33,16 +33,9 @@ Native-first SPEC-070 review is recorded in [`docs/evidence/spec-070-native-revi
 | `S040-0196-SC-QUEST-UPDATE-FAILED-ZERO` | `quest-update-failed-zero.hex` | 4 | `SMSG_QUESTUPDATE_FAILED`, S→C, `0x0196` | Zero quest ID. |
 | `S040-0196-SC-QUEST-UPDATE-FAILED-RAW` | `quest-update-failed-raw.hex` | 4 | `SMSG_QUESTUPDATE_FAILED`, S→C, `0x0196` | Raw nonzero quest ID. |
 | `S040-0196-SC-QUEST-UPDATE-FAILED-MAX` | `quest-update-failed-max.hex` | 4 | `SMSG_QUESTUPDATE_FAILED`, S→C, `0x0196` | Maximum quest ID. |
-| `S040-0193-CS-QUESTLOG-SWAP-ZERO` | `questlog-swap-zero.hex` | 2 | `CMSG_QUESTLOG_SWAP_QUEST`, C→S, `0x0193` | Zero slot bytes. |
-| `S040-0193-CS-QUESTLOG-SWAP-RAW` | `questlog-swap-raw.hex` | 2 | `CMSG_QUESTLOG_SWAP_QUEST`, C→S, `0x0193` | Unknown/high-bit slot bytes retained. |
-| `S040-0193-CS-QUESTLOG-SWAP-MAX` | `questlog-swap-max.hex` | 2 | `CMSG_QUESTLOG_SWAP_QUEST`, C→S, `0x0193` | Maximum slot bytes. |
-| `S040-0190-CS-QUESTGIVER-CANCEL-EMPTY` | `questgiver-cancel-empty.hex` | 0 | `CMSG_QUESTGIVER_CANCEL`, C→S, `0x0190` | Source-selected empty body; native sender/body trace untraced. |
-| `S040-0195-SC-QUESTLOG-FULL-EMPTY` | `questlog-full-empty.hex` | 0 | `SMSG_QUESTLOG_FULL`, S→C, `0x0195` | Source-selected empty body; native dispatcher route observed, full fallback body trace untraced. |
-| `S040-019A-SC-QUEST-UPDATE-ADD-ITEM-EMPTY` | `quest-update-add-item-empty.hex` | 0 | `SMSG_QUESTUPDATE_ADD_ITEM`, S→C, `0x019A` | Provisional empty body selected from ACore; wowm declares two u32s, native receiver/body trace untraced. |
 | `S040-018F-SC-QUEST-INVALID-ZERO` | `questgiver-invalid-zero.hex` | 4 | `SMSG_QUESTGIVER_QUEST_INVALID`, S→C, `0x018F` | Zero raw reason under accepted source consensus; native opcode/body association remains discrepant. |
 | `S040-018F-SC-QUEST-INVALID-RAW` | `questgiver-invalid-raw.hex` | 4 | `SMSG_QUESTGIVER_QUEST_INVALID`, S→C, `0x018F` | Unlisted raw reason preserved under accepted source consensus; native opcode/body association remains discrepant. |
 | `S040-018F-SC-QUEST-INVALID-MAX` | `questgiver-invalid-max.hex` | 4 | `SMSG_QUESTGIVER_QUEST_INVALID`, S→C, `0x018F` | Maximum raw reason under accepted source consensus; native opcode/body association remains discrepant. |
-| `S040-0187-CS-QUESTGIVER-AUTOLAUNCH-EMPTY` | `questgiver-autolaunch-empty.hex` | 0 | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH`, C→S, `0x0187` | Source-selected empty request; native sender/body trace untraced. |
 | `S040-01E3-CS-QUEST-POI-QUERY-EMPTY` | `quest-poi-query-empty.hex` | 4 | `CMSG_QUEST_POI_QUERY`, C→S, `0x01E3` | Zero u32 count. |
 | `S040-01E3-CS-QUEST-POI-QUERY-DUPLICATES` | `quest-poi-query-duplicates.hex` | 16 | `CMSG_QUEST_POI_QUERY`, C→S, `0x01E3` | Three raw quest IDs; duplicate preserved. |
 | `S040-01E3-CS-QUEST-POI-QUERY-COUNT-MAX-NO-IDS` | `quest-poi-query-count-max-no-ids.hex` | 4 | `CMSG_QUEST_POI_QUERY`, C→S, `0x01E3` | Maximum declared count rejected as infeasible before allocation. |
@@ -75,11 +68,18 @@ Native-first SPEC-070 review is recorded in [`docs/evidence/spec-070-native-revi
 | `S040-018D-SC-QUEST-OFFER-EMPTY` | `questgiver-offer-empty.hex` | 139 | `SMSG_QUESTGIVER_OFFER_REWARD`, S→C, `0x018D` | Empty counted lists, zero words and empty strings. |
 | `S040-018D-SC-QUEST-OFFER-ALL-FIELDS` | `questgiver-offer-all-fields.hex` | 202 | `SMSG_QUESTGIVER_OFFER_REWARD`, S→C, `0x018D` | Two emotes, choice/item records, raw reward tail and float bits; wowdecomp and AzerothCore agree on layout; accepted under SPEC-071 exception despite native binding discrepancy. |
 
+| `S040-019B-CS-QUEST-CONFIRM-ACCEPT` | `quest-confirm-accept-request.hex` | 4 | `CMSG_QUEST_CONFIRM_ACCEPT`, C→S, `0x019B` | Pending quest ID, exact u32. |
+| `S040-019C-SC-QUEST-CONFIRM-ACCEPT` | `quest-confirm-accept-response.hex` | 15 | `SMSG_QUEST_CONFIRM_ACCEPT`, S→C, `0x019C` | Quest ID, non-UTF8 NUL title, full player GUID; native 1024-byte buffer boundary tested separately. |
+| `S040-019D-CS-PUSH-QUEST-TO-PARTY` | `quest-push-to-party-request.hex` | 4 | `CMSG_PUSHQUESTTOPARTY`, C→S, `0x019D` | Raw quest ID, exact u32. |
+| `S040-0276-CS-QUEST-PUSH-RESULT` | `quest-push-result-client-to-server.hex` | 13 | `MSG_QUEST_PUSH_RESULT`, C→S, `0x0276` | Full GUID, quest ID, unknown result octet. |
+| `S040-0276-SC-QUEST-PUSH-RESULT` | `quest-push-result-server-to-client.hex` | 9 | `MSG_QUEST_PUSH_RESULT`, S→C, `0x0276` | Full GUID, raw result octet; no client-only quest ID. |
+
 All files are literal body bytes, independently specified rather than codec
 output. The 255-entry fixture is the maximum count boundary with minimum-width
 records. Fixed-body tests compare constructed write values and check every strict
 prefix/trailing byte. The quest-template test covers every fixed array, raw
 float bits, arbitrary byte strings, the quest-747 item/text alignment regression,
-all prefix boundaries and missing final NUL; arbitrary-input testing is not fuzz
-assurance. Template response, request/result records and status width are
-provisional rows only; full SPEC-040 remains incomplete.
+all prefix boundaries and missing final NUL. Quest-confirm title boundary test
+covers 1023-byte content acceptance and 1024-byte rejection against native's
+1024-byte buffer including NUL. Arbitrary-input testing is not fuzz assurance.
+Rows lacking an admitted native body contract have no accepted body fixture; eight rows have final reviewed catalog-only dispositions, plus pre-existing `0x0489`. All 41 SPEC-040 opcode slots now have final dispositions. See the completed [evidence dossier](../../../docs/evidence/spec-040-review.md).

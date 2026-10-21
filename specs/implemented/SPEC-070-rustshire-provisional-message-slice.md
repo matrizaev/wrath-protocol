@@ -1,6 +1,6 @@
 # SPEC-070 — Rustshire world-message slice
 
-**Status:** Historical delivery record; native-trace audit required under the current rule. The bounded slice added 75 codecs and reused 57 existing codecs, with tests. That delivery does not establish that native disassembly directly proves every codec's direction and body layout. SPEC-033 through SPEC-039 were later implemented and archived after canonical reviews; current numeric work resumes at SPEC-040. Archiving did not transfer canonical opcode ownership.
+**Status:** Historical delivery record; native-trace audit required under the current rule. The bounded slice added 75 codecs and reused 57 existing codecs, with tests. That delivery does not establish that native disassembly directly proves every codec's direction and body layout. SPEC-033 through SPEC-040 were later implemented and archived after canonical reviews; current numeric work resumes at SPEC-041. Archiving did not transfer canonical opcode ownership.
 
 **Delivery class:** Historical consumer-enablement work. Runtime availability is binary and carries no source-maturity label. Native disassembly must establish direction and body layout before a codec is accepted as implemented.
 

@@ -11,7 +11,7 @@ pub struct CmsgQueryQuestsCompleted;
 
 impl CmsgQueryQuestsCompleted {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0500;
+    pub const OPCODE: u32 = 0x0500;
 
     /// Creates the request.
     pub const fn new() -> Self {

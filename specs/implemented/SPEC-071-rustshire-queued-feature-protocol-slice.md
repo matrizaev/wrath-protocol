@@ -1,6 +1,6 @@
 # SPEC-071 — Rustshire queued-feature protocol slice
 
-**Status:** Implemented as bounded out-of-order slice. All 64 retained codec-work rows are delivered, with three SPEC-034 reuses and two reviewed catalog-only dispositions. Four quest rows (`0x0187`, `0x0190`, `0x0193`, `0x019A`) remain explicitly deferred—not absent—and remain canonical SPEC-040 obligations. User approved a bounded source-consensus exception for `0x018B`, `0x018D`, `0x018F`, and `0x0192`: pinned wowdecomp body layouts agree with matching AzerothCore 3.3.5 writers, so existing codecs are accepted despite native table routing those registered opcodes to no-read returns and assigning readers to adjacent slots. This accepts body layouts, not native opcode/body association or absence. Native-driven corrections for `0x02C6` and reused `0x0191` remain implemented. Exhaustive per-row trace, exact opcode census, full Rustshire binding inventory, `0x0205` coverage reconciliation, and capture/client/fuzz assurance are outside this slice; no complete native-compatibility claim. Canonical-owner completion remains separate. See [SPEC-071 evidence ledger](../../docs/evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint). Runtime `CodecStatus` reports codec availability only. Eight SPEC-044/SPEC-049 owner-backlog rows remain outside retained scope. User-approved out-of-order slice.
+**Status:** Implemented as bounded out-of-order slice. All 64 retained codec-work rows are delivered, with three SPEC-034 reuses and two reviewed catalog-only dispositions. Four quest rows (`0x0187`, `0x0190`, `0x0193`, `0x019A`) were explicitly deferred—not declared absent—and assigned to canonical SPEC-040. SPEC-040 has since resolved them as reviewed catalog-only/nonblocking dispositions; see its [final evidence dossier](../../docs/evidence/spec-040-review.md). User approved a bounded source-consensus exception for `0x018B`, `0x018D`, `0x018F`, and `0x0192`: pinned wowdecomp body layouts agree with matching AzerothCore 3.3.5 writers, so existing codecs are accepted despite native table routing those registered opcodes to no-read returns and assigning readers to adjacent slots. This accepts body layouts, not native opcode/body association or absence. Native-driven corrections for `0x02C6` and reused `0x0191` remain implemented. Exhaustive per-row trace, exact opcode census, full Rustshire binding inventory, `0x0205` coverage reconciliation, and capture/client/fuzz assurance are outside this slice; no complete native-compatibility claim. Canonical-owner completion remains separate. See [SPEC-071 evidence ledger](../../docs/evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint). Runtime `CodecStatus` reports codec availability only. Eight SPEC-044/SPEC-049 owner-backlog rows remain outside retained scope. User-approved out-of-order slice.
 **Canonical ownership:** Existing feature specs retain ownership of every
 opcode. SPEC-071 covers protocol messages established as required by queued
 Rustshire SPEC-096–117 and the current audits; it does not complete or transfer
@@ -8,8 +8,8 @@ any canonical owner.
 
 **Historical requested order:** SPEC-036 was implemented and archived, then
 SPEC-071 ran before SPEC-037. Numeric work resumed at SPEC-037 after this bounded
-out-of-order slice; SPEC-037 through SPEC-039 are now complete and current
-numeric work resumes at SPEC-040. This schedule does not authorize reverting,
+out-of-order slice; SPEC-037 through SPEC-040 are now complete and current
+numeric work resumes at SPEC-041. This schedule does not authorize reverting,
 rewriting, or modifying the completed SPEC-036 implementation.
 
 **Coverage target:** Deliver codecs for audit-named rows except the four
@@ -20,9 +20,9 @@ User approved one bounded exception: for `0x018B`, `0x018D`, `0x018F`, and
 3.3.5 writers agree, while recording native opcode/body-routing discrepancies
 without claiming native association or absence. This exception does not alter
 evidence priority for other work. Exhaustive native-row tracing, catalog census,
-and full compatibility audit are outside this slice. The four deferred quest
-rows remain canonical SPEC-040 obligations and are not absence findings. This
-covers protocol dependencies, not Rustshire gameplay, persistence, session
+and full compatibility audit are outside this slice. The four deferrals were not absence findings in this slice; canonical SPEC-040
+later resolved them as reviewed catalog-only/nonblocking for build 12340 without
+claiming universal absence. This covers protocol dependencies, not Rustshire gameplay, persistence, session
 wiring, or client acceptance.
 
 ## Goal
@@ -309,9 +309,11 @@ rows unless already delivered by the canonical owner.
 
 ### User-approved scope deferrals — not retained SPEC-071 rows
 
-These four rows are excluded from SPEC-071 by explicit user direction, not by
-an absence finding. All remain canonical SPEC-040 protocol obligations; current
-runtime APIs remain canonical-owner follow-ups; their deferral is not an absence finding.
+These four rows were excluded from SPEC-071 by explicit user direction, not by
+an absence finding. Canonical SPEC-040 has since completed native/source review
+and closed them as reviewed catalog-only/nonblocking for build 12340, without
+claiming universal absence. The per-row notes below preserve the SPEC-071-time
+checkpoint and are superseded by the [final SPEC-040 dossier](../../docs/evidence/spec-040-review.md).
 
 | Opcode | Message | Direction | Deferred disposition |
 | --- | --- | --- | --- |
@@ -320,13 +322,15 @@ runtime APIs remain canonical-owner follow-ups; their deferral is not an absence
 | `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S | Native sender/body untraced; ACore/wowm declare two u8 fields; no absence claim. |
 | `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C | Native receiver/body untraced; ACore empty writer and wowm two-u32 declaration conflict; no absence claim. |
 
-`SMSG_QUESTUPDATE_ADD_ITEM` remains a canonical SPEC-040 follow-up. Native
-receiver/body remains untraced; the current public codec remains provisional.
-Reviewed immediate hits are not packet paths; objective counts remain
-application state, not inferred from an unreviewed packet name.
+At the SPEC-071 checkpoint, `SMSG_QUESTUPDATE_ADD_ITEM` remained a canonical
+follow-up and its public codec was provisional. Canonical SPEC-040 later removed
+the guessed codec and fixture: native body evidence remains unestablished, while
+AzerothCore's empty writer conflicts with wowm's two-u32 body. See the final
+[SPEC-040 dossier](../../docs/evidence/spec-040-review.md).
 All retained quest rows named by the audit are in scope; resolve their wire
 layouts from protocol evidence without requiring source-binding proof of each
-use. The four approved deferrals above remain canonical SPEC-040 obligations.
+use. The four deferrals above are now closed by SPEC-040 as catalog-only/nonblocking,
+without universal-absence claims.
 
 ### Shared action-bar, exploration, and settings rows — canonical owners SPEC-050 / SPEC-056
 

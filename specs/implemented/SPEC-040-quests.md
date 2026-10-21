@@ -1,25 +1,27 @@
 # SPEC-040: Quest messages
 
-Status: **unimplemented as canonical full feature**. SPEC-070's bounded
-16-message subset has provisional codecs; no owner-spec promotion or full
-compatibility claim.
+Status: **implemented**. All 41 opcode slots have final dispositions: 33
+directional codec contracts across 32 slots, plus nine reviewed
+catalog-only/nonblocking slots. No full compatibility claim.
 
-**Planning/evidence status:** remaining source-backed contracts and explicit
-blocking research obligations remain; provisional subset details and evidence
-are recorded below and in the native dossier.
+**Evidence status:** source/native review and bounded row dispositions complete.
+Checkpoint and per-row findings:
+[docs/evidence/spec-040-review.md](../../docs/evidence/spec-040-review.md).
 
-Prerequisites: [SPEC-039](implemented/SPEC-039-mail.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-039](SPEC-039-mail.md). Numeric implementation order applies.
 
-## SPEC-070 provisional subset delivered
+## Implemented quest message codecs
 
-These 16 rows are implemented under `src/world/messages/quest/` and covered by
-`tests/spec_040.rs`: `CMSG_QUEST_QUERY`, `SMSG_QUEST_QUERY_RESPONSE`, questgiver
-status query/status/hello/list/query/details/accept/complete/request-reward/
-offer/choose-reward, questgiver completion, and quest-update complete/add-kill.
+All admitted directions are implemented under `src/world/messages/quest/` and
+covered by `tests/spec_040.rs`: `CMSG_QUEST_QUERY`,
+`SMSG_QUEST_QUERY_RESPONSE`, questgiver status query/status/hello/list/query/
+details/accept/complete/request-reward/offer/choose-reward, questgiver
+completion, quest updates, quest push/confirm, POI, and completed-quest messages.
 Independent synthetic body literals, source comparisons, and fixture IDs are in
-[`tests/fixtures/spec_040/README.md`](../tests/fixtures/spec_040/README.md).
-The selected rows remain provisional; remaining SPEC-040 rows, full feature
-acceptance, fuzzing, captures, and compatibility are not established.
+[`tests/fixtures/spec_040/README.md`](../../tests/fixtures/spec_040/README.md).
+Rows without admitted build-12340 body contracts remain catalog-only and are
+not represented by empty codecs. Fuzz assurance, captures, and full compatibility
+are not established.
 
 ## Goal
 
@@ -32,9 +34,9 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x002A` | `CMSG_FLAG_QUEST` | C→S | catalog-only |
-| `0x002B` | `CMSG_FLAG_QUEST_FINISH` | C→S | catalog-only |
-| `0x002C` | `CMSG_CLEAR_QUEST` | C→S | catalog-only |
+| `0x002A` | `CMSG_FLAG_QUEST` | C→S catalog metadata | reviewed catalog-only / nonblocking; native/source disposition in evidence dossier |
+| `0x002B` | `CMSG_FLAG_QUEST_FINISH` | C→S catalog metadata | reviewed catalog-only / nonblocking; native/source disposition in evidence dossier |
+| `0x002C` | `CMSG_CLEAR_QUEST` | C→S catalog metadata | reviewed catalog-only / nonblocking; native/source disposition in evidence dossier |
 | `0x005C` | `CMSG_QUEST_QUERY` | C→S | gt-layout |
 | `0x005D` | `SMSG_QUEST_QUERY_RESPONSE` | S→C | gt-layout |
 | `0x0182` | `CMSG_QUESTGIVER_STATUS_QUERY` | C→S | gt-layout |
@@ -42,7 +44,7 @@ Encode and decode every independently admitted direction.
 | `0x0184` | `CMSG_QUESTGIVER_HELLO` | C→S | gt-layout |
 | `0x0185` | `SMSG_QUESTGIVER_QUEST_LIST` | S→C | gt-layout |
 | `0x0186` | `CMSG_QUESTGIVER_QUERY_QUEST` | C→S | gt-layout |
-| `0x0187` | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` | C→S | Deferred from amended SPEC-071 scope by user direction; sender/body remains untraced; canonical owner obligation remains |
+| `0x0187` | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` | C→S catalog metadata | reviewed catalog-only / nonblocking; wowm/ACore empty candidates lack admitted native endpoint/body contract |
 | `0x0188` | `SMSG_QUESTGIVER_QUEST_DETAILS` | S→C | gt-layout |
 | `0x0189` | `CMSG_QUESTGIVER_ACCEPT_QUEST` | C→S | gt-layout |
 | `0x018A` | `CMSG_QUESTGIVER_COMPLETE_QUEST` | C→S | gt-layout |
@@ -51,28 +53,28 @@ Encode and decode every independently admitted direction.
 | `0x018D` | `SMSG_QUESTGIVER_OFFER_REWARD` | S→C | SPEC-071 user-approved bounded exception accepts wowdecomp and ACore 3.3.5 matching body; registered native callback returns unhandled without reads and table selects reader `0x006D0AB0` from unregistered slot `0x018C`. Native opcode/body association remains discrepant; no absence claim |
 | `0x018E` | `CMSG_QUESTGIVER_CHOOSE_REWARD` | C→S | gt-layout |
 | `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | SPEC-071 user-approved bounded exception accepts matching wowdecomp/ACore 3.3.5 one-u32 body; native registered callback returns unhandled and table selects reader `0x006CD7C0` from unregistered slot `0x018E`. Native opcode/body association remains discrepant; no absence claim |
-| `0x0190` | `CMSG_QUESTGIVER_CANCEL` | C→S | Deferred from amended SPEC-071 scope by user direction; sender/body remains untraced; canonical owner obligation remains |
+| `0x0190` | `CMSG_QUESTGIVER_CANCEL` | C→S catalog metadata | reviewed catalog-only / nonblocking; wowm empty candidate and ACore no-read handler lack native endpoint/body contract |
 | `0x0191` | `SMSG_QUESTGIVER_QUEST_COMPLETE` | S→C | User-approved correction under SPEC-071: native route reads quest ID and raw failure-reason u32 (8 bytes); wowdecomp body agrees at target address but reconstructed switch associates it with `0x0192`. ACore/wowm six-u32 reward body is not native-compatible |
 | `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | SPEC-071 user-approved bounded exception accepts matching wowdecomp/ACore 3.3.5 two-u32 body; native registered callback returns unhandled and table selects its reader `0x006CDA70` for `0x0191`. Native opcode/body association remains discrepant; no absence claim |
-| `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S | Deferred from amended SPEC-071 scope by user direction; sender/body remains untraced; canonical owner obligation remains |
-| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | Native dispatcher fallback reaches handled return with no datastore reads; ACore/wowm empty body; EOF remains untraced |
-| `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | SPEC-071 provisional raw-u32 quest-ID codec from native/wowm; no ACore writer found |
-| `0x0197` | `SMSG_QUESTUPDATE_FAILEDTIMER` | S→C | SPEC-071 provisional raw-u32 quest-ID codec; native/AC/wowm compared |
+| `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S catalog metadata | reviewed catalog-only / nonblocking; two-u8 wowm/ACore candidate lacks native sender trace |
+| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C catalog metadata | reviewed catalog-only / nonblocking; native dispatch reaches unsupported error path without body read; empty source candidate not admitted |
+| `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | implemented under SPEC-071 owner review: native/wowm raw-u32 quest ID; no ACore writer found |
+| `0x0197` | `SMSG_QUESTUPDATE_FAILEDTIMER` | S→C | implemented under SPEC-071 owner review: raw-u32 quest ID; native/ACore/wowm compared |
 | `0x0198` | `SMSG_QUESTUPDATE_COMPLETE` | S→C | gt-layout |
 | `0x0199` | `SMSG_QUESTUPDATE_ADD_KILL` | S→C | gt-layout |
-| `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C | Deferred from amended SPEC-071 scope by user direction, not an absence finding. Native direction/body remains untraced; direct-handler census does not prove universal absence. ACore empty writer conflicts with wowm two-u32 candidate; current codec remains provisional pending canonical owner review |
-| `0x019B` | `CMSG_QUEST_CONFIRM_ACCEPT` | C→S | gt-layout |
-| `0x019C` | `SMSG_QUEST_CONFIRM_ACCEPT` | S→C | gt-layout |
-| `0x019D` | `CMSG_PUSHQUESTTOPARTY` | C→S | gt-layout |
-| `0x01E3` | `CMSG_QUEST_POI_QUERY` | C→S | SPEC-071 provisional count+u32-ID codec; native sender confirms count+IDs; ACore/wowm agree |
-| `0x01E4` | `SMSG_QUEST_POI_QUERY_RESPONSE` | S→C | SPEC-071 provisional nested counted codec; native/AC/wowm layouts agree |
-| `0x021E` | `SMSG_QUEST_FORCE_REMOVE` | S→C | SPEC-071 provisional raw-u32 codec from native/wowm; no ACore writer; EOF unproven |
-| `0x0276` | `MSG_QUEST_PUSH_RESULT` | C↔S | gt-layout; MSG review |
-| `0x0417` | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` | C→S | SPEC-071 provisional empty-body codec; native opcode-only senders confirm empty body; ACore/wowm agree |
-| `0x0418` | `SMSG_QUESTGIVER_STATUS_MULTIPLE` | S→C | Native explicit branch and counted u64/u8 reader traced through return; codec remains provisional; EOF untraced |
+| `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C catalog metadata | reviewed catalog-only / nonblocking; native body absent; ACore empty writer conflicts with wowm 8-byte candidate |
+| `0x019B` | `CMSG_QUEST_CONFIRM_ACCEPT` | C→S | Native sender + ACore reader + wowm agree: quest ID u32; `S040-019B-CS-QUEST-CONFIRM-ACCEPT` |
+| `0x019C` | `SMSG_QUEST_CONFIRM_ACCEPT` | S→C | Native reader + ACore writer + wowm agree: u32, NUL title (native buffer allows 1023 content bytes), full u64 GUID; `S040-019C-SC-QUEST-CONFIRM-ACCEPT` |
+| `0x019D` | `CMSG_PUSHQUESTTOPARTY` | C→S | Native sender + ACore reader + wowm agree: quest ID u32; `S040-019D-CS-PUSH-QUEST-TO-PARTY` |
+| `0x01E3` | `CMSG_QUEST_POI_QUERY` | C→S | implemented under SPEC-071 owner review: native count+u32 IDs; ACore/wowm agree |
+| `0x01E4` | `SMSG_QUEST_POI_QUERY_RESPONSE` | S→C | implemented under SPEC-071 owner review: native/ACore/wowm nested counted layout |
+| `0x021E` | `SMSG_QUEST_FORCE_REMOVE` | S→C | implemented under SPEC-071 owner review: native/wowm raw-u32 body; no ACore writer; native EOF unproven |
+| `0x0276` | `MSG_QUEST_PUSH_RESULT` | C↔S | Native C→S: GUID + quest ID u32 + result u8 (13 bytes); S→C: GUID + result u8 (9 bytes). wowm omits C→S quest ID; `S040-0276-CS/SC-QUEST-PUSH-RESULT` |
+| `0x0417` | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` | C→S | implemented under SPEC-071 owner review: native opcode-only senders; ACore/wowm agree empty body |
+| `0x0418` | `SMSG_QUESTGIVER_STATUS_MULTIPLE` | S→C | implemented; native explicit branch and counted u64/u8 reader traced through return; native EOF untraced |
 | `0x0489` | `CMSG_START_QUEST` | C→S | reviewed catalog-only; no build-12340 sender/body codec; retained audit row is nonblocking |
-| `0x0500` | `CMSG_QUERY_QUESTS_COMPLETED` | C→S | SPEC-071 provisional empty-body codec; native opcode-only sender confirms empty body; ACore/wowm agree |
-| `0x0501` | `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE` | S→C | SPEC-071 provisional count+raw-u32-ID codec; native reader, ACore writer, wowm agree |
+| `0x0500` | `CMSG_QUERY_QUESTS_COMPLETED` | C→S | implemented under SPEC-071 owner review: native opcode-only sender; ACore/wowm agree empty body |
+| `0x0501` | `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE` | S→C | implemented under SPEC-071 owner review: native count+raw-u32 IDs; ACore/wowm agree |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -80,12 +82,13 @@ reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Quest dialog/detail/request-items/offer-reward messages retain full NPC GUIDs, result fields, counted reward/cost/item/objective/emote records, localized strings and Wrath-specific flags/tails.
 - Quest status and push-result forms distinguish client/server directions and known enum selectors. POI nested counts and completed-quest responses preserve exact ID widths and record boundaries.
 - Template response ownership follows the message table rather than duplicating codecs in the generic query feature. Share compatible nested structures without collapsing different field orders.
+- Public opcode constants follow direction width: client-originated `CMSG`/client-side `MSG` values use `u32`; server-originated `SMSG` values use `u16`.
 - No quest availability, progress, faction/level eligibility, reward choice validity or game-content lookup. Debug/obsolete quest commands stay visible until independently evidenced or excluded.
 
 ## Protocol boundary
@@ -96,12 +99,12 @@ or eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
 - Independent fixtures for every dialog shape, no/one/multiple reward and cost entries, different emotes and all status/push-result tails.
-- Use multi-point/multi-POI quests to expose nested-count drift; test maximum count representations and missing strings. The provisional quest-list codec includes a feasible 255-entry u8 boundary regression.
+- Use multi-point/multi-POI quests to expose nested-count drift; test maximum count representations and missing strings. The quest-list codec includes a feasible 255-entry u8 boundary regression.
 - Regression: quest 747 (`4739 × 7`, `4740 × 7`) must decode as two item/count pairs, with following objective texts still aligned; see `S040-005D-SC-QUEST-QUERY-FULL-TEMPLATE`.
 - Regression: failure/nonexistent quest forms must not decode as success with an empty objective list.
 
@@ -111,7 +114,7 @@ Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+[COVERAGE.md](../COVERAGE.md); registration status is not a wire-validity rule.
 
 Additional reference locations to inspect, not claimed exhaustive evidence:
 
@@ -119,25 +122,33 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Server/Packets/QuestPackets.cpp`
 - `src/server/game/Quests`
 
-Blocking rows (3):
+Final catalog-only dispositions (8 rows, plus `0x0489`):
 
-- `0x002A` `CMSG_FLAG_QUEST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x002B` `CMSG_FLAG_QUEST_FINISH` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x002C` `CMSG_CLEAR_QUEST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x002A` `CMSG_FLAG_QUEST` — no native sender/body contract; literal hits are local UI/constants.
+- `0x002B` `CMSG_FLAG_QUEST_FINISH` — no native sender/body contract; literal hits are connection arithmetic/state.
+- `0x002C` `CMSG_CLEAR_QUEST` — no native sender/body contract; local clear helpers are not packets.
+- `0x0187` `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` — empty wowm/ACore candidates; no native body contract.
+- `0x0190` `CMSG_QUESTGIVER_CANCEL` — empty wowm/ACore candidates; no native endpoint/body contract.
+- `0x0193` `CMSG_QUESTLOG_SWAP_QUEST` — matching two-u8 source candidate; no native sender contract.
+- `0x0195` `SMSG_QUESTLOG_FULL` — native registration reaches unsupported error route without body read; empty source candidate not admitted.
+- `0x019A` `SMSG_QUESTUPDATE_ADD_ITEM` — native body not established; ACore empty writer conflicts with wowm two-u32 body.
+
+Exact literal-hit dispositions, per-source findings, native ranges and limits are
+in [the final evidence dossier](../../docs/evidence/spec-040-review.md). Rows stay
+visible in catalog/coverage inventories and are not codecs or empty-body claims.
 
 Reviewed SPEC-071 catalog-only disposition: `0x0489` `CMSG_START_QUEST` remains
 in the audit/coverage union, but no native client sender/body path was found;
 the native header alias is `CMSG_QUERY_QUEST_COMPLETION_NPCS`, AzerothCore is
 `STATUS_NEVER/Handle_NULL`, and pinned wowm has no declaration. Treat it as
 nonblocking for build 12340, not as an empty-body codec or proof of universal
-nonexistence. See [SPEC-071 quest review](../docs/evidence/spec-071-quest-review.md).
+nonexistence. See [SPEC-071 quest review](../../docs/evidence/spec-071-quest-review.md).
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
-Run all project quality gates, update coverage/fixture statuses, then move only
-this completed active spec to `implemented/`.
+All rows now have final dispositions; admitted directions have typed codecs and
+independent fixtures, and catalog-only rows have bounded evidence records. Source
+conflicts and native trace limits remain explicit in the dossier and oracle
+records; do not upgrade them into protocol claims. Do not declare compatibility
+from round trips or opaque forwarding. SPEC-040 is archived after current quality gates, coverage status, and fixture links are verified.
 
 ## Source-layout candidate appendix
 
@@ -146,7 +157,7 @@ behavior. Scalars are little-endian unless framing/field evidence says
 otherwise. `mask predicate` retains the source selector names; review whether
 it tests any/all bits and its branch precedence. Optional tails and self-size
 coverage require field-specific review. Specialized types and nested records
-are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
+are indexed in [WIRE-TYPES.md](../WIRE-TYPES.md). Source constants/ranges are
 observations, not automatically valid input restrictions.
 
 ### `CMSG_QUEST_QUERY` (C→S declaration)
@@ -167,7 +178,7 @@ build-12340 cache instance uses opcode `0x005C` with optional context-GUID flag
 zero, so generic sender skips its conditional u64 write. AzerothCore
 `WorldSession::HandleQuestQueryOpcode`, `QuestHandler.cpp:237–247`, reads one u32.
 Matches pinned wow_messages; body length 4 bytes. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUEST_QUERY_RESPONSE` (S→C declaration)
 
@@ -230,8 +241,8 @@ display-ID word, immediately followed by four objective-text strings. Their
 record in this message only. Questgiver dialog requirement/reward records and
 `QuestGiverReward` remain three-word records. The other fixed arrays have no
 count prefixes; hidden-reward policy zeroes fixed fields only. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md) and
-[ORACLE-040-QUEST-QUERY-ITEM-WIDTH](KNOWN-ORACLE-BUGS.md#oracle-040-quest-query-item-width-quest-objective-items-are-pairs).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md) and
+[ORACLE-040-QUEST-QUERY-ITEM-WIDTH](../KNOWN-ORACLE-BUGS.md#oracle-040-quest-query-item-width-quest-objective-items-are-pairs).
 
 ### `CMSG_QUESTGIVER_STATUS_QUERY` (C→S declaration)
 
@@ -249,7 +260,7 @@ guid: Guid<u64>
 Native `CGPlayer_C__UpdateQuestStatus` sends full u64 GUID; AzerothCore
 `HandleQuestgiverStatusQueryOpcode`, `QuestHandler.cpp:36–39`, reads one
 `ObjectGuid`. Matches pinned wow_messages. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUESTGIVER_STATUS` (S→C declaration)
 
@@ -269,7 +280,7 @@ Pinned wow_messages declares status u32, but AzerothCore
 `PlayerMenu::SendQuestGiverStatus`, `GossipDef.cpp:378–385`, writes u8 and native
 `CGPlayer_C__OnQuestGiverStatus` (`0x006D11C0..0x006D1227`) reads u8 after full
 u64 GUID. Use u8 status; track as ORACLE-040-QUESTGIVER-STATUS. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_QUESTGIVER_HELLO` (C→S declaration)
 
@@ -287,7 +298,7 @@ guid: Guid<u64>
 Native `CGPlayer_C__TalkToQuestUnit` sends full u64 GUID; AzerothCore
 `HandleQuestgiverHelloOpcode`, `QuestHandler.cpp:79–82`, reads one
 `ObjectGuid`. Matches pinned wow_messages. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUESTGIVER_QUEST_LIST` (S→C declaration)
 
@@ -316,7 +327,7 @@ range 0..32; pinned AzerothCore `PlayerMenu::SendQuestGiverQuestList`,
 to u8. Treat source/native UI count observations as non-wire caps. Independent
 fixture `S040-0185-SC-QUEST-LIST-255-EMPTY-ENTRIES` exercises the maximum
 feasible u8 count; it is synthetic, not normal application output or a capture.
-See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+See [SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_QUESTGIVER_QUERY_QUEST` (C→S declaration)
 
@@ -336,21 +347,16 @@ unknown1: u8
 Native sender emits full u64 GUID, u32 quest ID, and u8 value 1. AzerothCore
 `HandleQuestgiverQueryQuestOpcode`, `QuestHandler.cpp:203–209`, reads those
 three fields. Preserve final byte raw. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` (C→S)
 
-Provisional codec `CmsgQuestgiverQuestAutolaunch` in
-`src/world/messages/quest/autolaunch.rs` has empty body. ACore reader and
-wowm/generated codec agree; native sender path remains unproven. See
-[quest evidence review](../docs/evidence/spec-071-quest-review.md).
-
-Fixture `S040-0187-CS-QUESTGIVER-AUTOLAUNCH-EMPTY`; test
-`questgiver_autolaunch_matches_empty_body_fixture`.
-
-```text
-(empty body)
-```
+No body codec admitted. wowm/generated and AzerothCore contain empty-body
+candidates, but indexed native reports contain no sender/registration trace;
+that does not prove universal absence. The isolated `0x0187` immediate is in an
+unrelated error-display path, not packet construction. Preserve catalog
+metadata; do not claim empty-body validity. See [SPEC-040 evidence
+checkpoint](../../docs/evidence/spec-040-review.md).
 
 ### `SMSG_QUESTGIVER_QUEST_DETAILS` (S→C declaration)
 
@@ -398,7 +404,7 @@ then fields and count-prefixed reward/emote arrays in declared order. Native
 records 3-u32 reward elements, three 5-u32 arrays, and 2-u32 emotes. Pinned
 AzerothCore `PlayerMenu::SendQuestGiverQuestDetails`, `GossipDef.cpp:404–503`,
 writes the same body; hidden-reward zero values do not alter layout. See
-[SPEC-070 review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 review](../../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_QUESTGIVER_ACCEPT_QUEST` (C→S declaration)
 
@@ -418,7 +424,7 @@ unk1: u32
 Native sender emits full u64 GUID, quest ID u32, and raw unknown u32.
 AzerothCore `HandleQuestgiverAcceptQuestOpcode`, `QuestHandler.cpp:113–118`,
 reads same field sequence. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `CMSG_QUESTGIVER_COMPLETE_QUEST` (C→S declaration)
 
@@ -437,7 +443,7 @@ quest_id: u32
 Native `CGPlayer_C__CompleteQuest` sends full u64 GUID and u32 quest ID;
 AzerothCore `HandleQuestgiverCompleteQuest`, `QuestHandler.cpp:478–484`, reads
 same. Matches pinned wow_messages. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUESTGIVER_REQUEST_ITEMS` (S→C declaration)
 
@@ -477,7 +483,7 @@ branches; high-bit counts skip item records. Reader buffer sizes are not protoco
 limits. The codec preserves raw count/words and checks count feasibility before
 allocation. Independent zero-, one-record, high-bit-count, and maximum-positive-
 count fixtures test it; native EOF policy remains unproven. See
-[full source review](../docs/evidence/spec-071-quest-review.md).
+[full source review](../../docs/evidence/spec-071-quest-review.md).
 
 ### `CMSG_QUESTGIVER_REQUEST_REWARD` (C→S declaration)
 
@@ -496,7 +502,7 @@ quest_id: u32
 Native `CGPlayer_C__GiveQuestItems` sends full u64 GUID and u32 quest ID;
 AzerothCore `HandleQuestgiverRequestRewardOpcode`, `QuestHandler.cpp:355–360`,
 reads same. Matches pinned wow_messages. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUESTGIVER_OFFER_REWARD` (S→C declaration)
 
@@ -543,7 +549,7 @@ write/read this body in the declared order. Native table selects the reader from
 unregistered slot `0x018C`; registered `0x018D` returns without reads. SPEC-071's
 bounded user-approved source-consensus exception accepts this body for `0x018D`
 without claiming native opcode/body association. Its four-emote data bound is
-not a codec count cap. See [SPEC-071 quest review](../docs/evidence/spec-071-quest-review.md).
+not a codec count cap. See [SPEC-071 quest review](../../docs/evidence/spec-071-quest-review.md).
 
 ### `CMSG_QUESTGIVER_CHOOSE_REWARD` (C→S declaration)
 
@@ -563,7 +569,7 @@ reward: u32
 Native sender emits full u64 GUID and two u32 values. AzerothCore
 `HandleQuestgiverChooseRewardOpcode`, `QuestHandler.cpp:250–254`, reads same
 layout; reward eligibility/range is application policy. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUESTGIVER_QUEST_INVALID` (S→C)
 
@@ -573,8 +579,8 @@ and ACore agree on a one-u32 body; native table selects that reader from
 unregistered slot `0x018E`, while registered `0x018F` returns without reads.
 SPEC-071's bounded user-approved source-consensus exception accepts the layout
 without claiming native opcode/body association. Generated enum narrowing is
-documented in [ORACLE-040](KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason)
-and [quest evidence review](../docs/evidence/spec-071-quest-review.md).
+documented in [ORACLE-040](../KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason)
+and [quest evidence review](../../docs/evidence/spec-071-quest-review.md).
 
 Fixtures `S040-018F-SC-QUEST-INVALID-ZERO/RAW/MAX`; test
 `questgiver_invalid_preserves_raw_reason_word`.
@@ -585,17 +591,11 @@ reason: raw u32
 
 ### `CMSG_QUESTGIVER_CANCEL` (C→S)
 
-Provisional codec `CmsgQuestgiverCancel` in
-`src/world/messages/quest/cancel.rs` has an empty body. AzerothCore handler and
-wowm/generated codec agree; native sender path remains unproven. See
-[quest evidence review](../docs/evidence/spec-071-quest-review.md).
-
-Fixture `S040-0190-CS-QUESTGIVER-CANCEL-EMPTY`; test
-`questgiver_cancel_matches_empty_body_fixture`.
-
-```text
-(empty body)
-```
+No body codec admitted. AzerothCore handler and wowm/generated codec provide
+empty-body candidates, but indexed native reports contain no sender trace; that
+does not prove universal absence. No empty-body fixture is retained as an
+accepted expectation. See
+[SPEC-040 evidence checkpoint](../../docs/evidence/spec-040-review.md).
 
 ### `SMSG_QUESTGIVER_QUEST_COMPLETE` (S→C declaration)
 
@@ -620,8 +620,8 @@ opcode `0x0191` routes to `0x006CDA70`, which reads quest ID plus raw
 failure-reason u32. wowdecomp's body at that address agrees, although its
 reconstructed switch assigns the leaf to `0x0192`; ACore/wowm six-u32 layout is
 not used for `0x0191`. Runtime codec follows the native 8-byte route. See
-[ORACLE-040](KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason) and
-[SPEC-071 quest review](../docs/evidence/spec-071-quest-review.md).
+[ORACLE-040](../KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason) and
+[SPEC-071 quest review](../../docs/evidence/spec-071-quest-review.md).
 
 ### `SMSG_QUESTGIVER_QUEST_FAILED` (S→C)
 
@@ -632,8 +632,8 @@ raw u32 values. wowdecomp and ACore establish a two-word body for source opcode
 registered `0x0192` returns without reads. SPEC-071's bounded user-approved
 source-consensus exception accepts the body for `0x0192` without claiming native
 association. wowm's reason enum omits ACore-listed values. See
-[ORACLE-040-QUEST-FAILED-RAW-REASON](KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason)
-and [quest evidence review](../docs/evidence/spec-071-quest-review.md).
+[ORACLE-040-QUEST-FAILED-RAW-REASON](../KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason)
+and [quest evidence review](../../docs/evidence/spec-071-quest-review.md).
 
 Fixtures `S040-0192-SC-QUEST-FAILED-ZERO/MAX/RAW-REASON`; test
 `questgiver_failed_preserves_unknown_raw_reason_word`.
@@ -645,39 +645,27 @@ reason: raw u32
 
 ### `CMSG_QUESTLOG_SWAP_QUEST` (C→S)
 
-Provisional codec `CmsgQuestLogSwapQuest` in
-`src/world/messages/quest/swap.rs` preserves two raw slot bytes. AzerothCore
-reader and wowm/generated codec agree; native sender path was not established.
-See [quest evidence review](../docs/evidence/spec-071-quest-review.md).
-
-Fixtures `S040-0193-CS-QUESTLOG-SWAP-ZERO/RAW/MAX`; test
-`questlog_swap_preserves_both_raw_slot_bytes`.
-
-```text
-slot1: raw u8
-slot2: raw u8
-```
+wowm and AzerothCore declare two raw u8 slot values. Complete native literal
+review finds five references, all UI error/event, source-line, or object-pointer
+uses; no native sender/body contract is established. No codec or body fixture
+is exposed. Final bounded disposition: reviewed catalog-only/nonblocking. See
+[final evidence dossier](../../docs/evidence/spec-040-review.md).
 
 ### `SMSG_QUESTLOG_FULL` (S→C)
 
-Provisional codec `SmsgQuestLogFull` in
-`src/world/messages/quest/log_full.rs` has an empty body. AzerothCore writer and
-wowm/generated codec agree; native leaf association remains unresolved. See
-[quest evidence review](../docs/evidence/spec-071-quest-review.md).
-
-Fixture `S040-0195-SC-QUESTLOG-FULL-EMPTY`; test
-`questlog_full_matches_empty_body_fixture`.
-
-```text
-(empty body)
-```
+Native registration routes `0x0195` through `OnQuestGiverEvent`; selector 8
+calls `CGGameUI__DisplayError(0xA6)` and returns without reading body. AzerothCore
+and wowm declare empty bodies, but this native error route does not establish
+empty-body validity or framing. Final bounded disposition: reviewed
+catalog-only/nonblocking; no codec or guessed empty fixture. See
+[final evidence dossier](../../docs/evidence/spec-040-review.md).
 
 ### `SMSG_QUESTUPDATE_FAILED` (S→C)
 
 Provisional codec `SmsgQuestUpdateFailed` in
 `src/world/messages/quest/update_failed.rs` carries one raw u32 quest ID.
 Native `OnQuestUpdate` consumes that word; wowm/generated codec agrees, but no
-matching AzerothCore sender was found. See [quest evidence review](../docs/evidence/spec-071-quest-review.md).
+matching AzerothCore sender was found. See [quest evidence review](../../docs/evidence/spec-071-quest-review.md).
 
 Fixtures `S040-0196-SC-QUEST-UPDATE-FAILED-ZERO/RAW/MAX`; test
 `quest_update_failed_preserves_raw_quest_id`.
@@ -691,7 +679,7 @@ quest_id: raw u32
 Provisional codec `SmsgQuestUpdateFailedTimer` in
 `src/world/messages/quest/failed_timer.rs` carries one raw u32 quest ID.
 Native `OnQuestUpdate`, AzerothCore writer, and wowm/generated codec agree.
-See [quest evidence review](../docs/evidence/spec-071-quest-review.md).
+See [quest evidence review](../../docs/evidence/spec-071-quest-review.md).
 
 Fixtures `S040-0197-SC-QUEST-FAILED-TIMER-ZERO/RAW/MAX`; test
 `quest_update_failed_timer_preserves_raw_quest_id`.
@@ -716,7 +704,7 @@ quest_id: u32
 Native `OnQuestUpdate` reads quest ID u32 for opcode `0x0198`; dispatcher branch
 adds no reads. AzerothCore `QuestUpdateComplete::Write`, `QuestPackets.cpp:20–25`,
 writes only QuestId. Body length 4 bytes. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUESTUPDATE_ADD_KILL` (S→C declaration)
 
@@ -739,66 +727,49 @@ Native `OnQuestUpdate` reads the common quest ID u32, then creature entry,
 current count, required count as three u32s, and full u64 objective GUID.
 AzerothCore `QuestUpdateAddKill::Write`, `QuestPackets.cpp:78–86`, writes same
 fields. Body length 24 bytes. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_QUESTUPDATE_ADD_ITEM` (S→C)
 
-Native review does not establish a `0x019A` receiver, direction, or body layout.
-The direct-handler census reviewed 597 `ClientServices__SetMessageHandler`
-calls with no `0x019A` registration; `OnQuestUpdate` routes `0x0196`–`0x0199`
-and `0x046F`. Seven immediate hits were reviewed; UI, static-data, cache, and
-local helper paths do not establish a packet body, and one helper path remains
-unresolved. This does not prove universal receiver absence. wowdecomp has no
-handler/use beyond its opcode declaration. Among non-native layout candidates,
-AzerothCore's empty writer outranks wowm's two-u32 declaration, but source
-priority cannot replace the native-proof gate. Keep the source comparison and
-`S040-019A-SC-QUEST-UPDATE-ADD-ITEM-EMPTY` fixture in research documentation;
-current runtime codec/type/opcode references violate the native-trace gate.
-Removal or native correction needs approved owner scheduling; no runtime change
-was made. See
-the [SPEC-071 quest review](../docs/evidence/spec-071-quest-review.md) and
-[catalog/reference triage](../docs/evidence/spec-071-catalog-reference-triage.md).
+Native review finds no `0x019A` message-handler registration or body reader;
+`OnQuestUpdate` routes `0x0196`–`0x0199` and `0x046F`. The literal at
+`0x006B08E2` calls `CGGameUI__DisplayError(0x19A)` in
+`ClientConnection__HandleLogoutResponse`. AzerothCore's zero-byte writer
+conflicts with wowm's two-u32 declaration. Neither source candidate is native
+wire evidence. Final bounded disposition: reviewed catalog-only/nonblocking;
+no codec or guessed fixture. See [final evidence dossier](../../docs/evidence/spec-040-review.md).
 
-### `CMSG_QUEST_CONFIRM_ACCEPT` (C→S declaration)
+### `CMSG_QUEST_CONFIRM_ACCEPT` (C→S)
 
-Definition: `wow_message_parser/wowm/world/quest/cmsg_quest_confirm_accept.wowm:3–7`.
+`CmsgQuestConfirmAccept` in `src/world/messages/quest/confirm_accept.rs` is
+one raw u32 quest ID, 4 bytes. Native `Script_ConfirmAcceptQuest`
+(`0x0058C910`) puts pending quest ID after opcode `0x019B` and sends; CDataStore
+`Put(uint32_t)` writes four bytes. AzerothCore
+`QuestConfirmAcceptClient::Read` and pinned wowm agree. Independent fixture
+`S040-019B-CS-QUEST-CONFIRM-ACCEPT`; test
+`confirm_accept_push_party_and_directional_push_results_match_native_bodies`.
 
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
+### `SMSG_QUEST_CONFIRM_ACCEPT` (S→C)
 
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+`SmsgQuestConfirmAccept` in `confirm_accept.rs` reads u32 quest ID, NUL-
+terminated title bytes, then full u64 GUID. Native registered reader
+`Packet_SMSG_QUEST_CONFIRM_ACCEPT` (`0x006CBC50`) and AzerothCore writer agree
+with wowm. Native handler passes `0x400` at `0x006CBC71` to `GetString`
+(`0x0047B480`); helper advances read position beyond datastore when bound
+exhausts without NUL. NUL must fit within 1024 bytes, so codec enforces 1023
+maximum title-content bytes. Do not impose wow_messages generated UTF-8 or its
+268-byte maximum. Trace proves terminator consumption, not EOF policy. Independent fixture
+`S040-019C-SC-QUEST-CONFIRM-ACCEPT` includes non-UTF8 title bytes; tests cover
+all strict prefixes/trailing bytes and 1023/1024-byte title boundaries.
 
-```text
-quest_id: u32
-```
+### `CMSG_PUSHQUESTTOPARTY` (C→S)
 
-### `SMSG_QUEST_CONFIRM_ACCEPT` (S→C declaration)
-
-Definition: `wow_message_parser/wowm/world/quest/smsg_quest_confirm_accept.wowm:3–9`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-quest_id: u32
-quest_title: CString<NUL>
-guid: Guid<u64>
-```
-
-### `CMSG_PUSHQUESTTOPARTY` (C→S declaration)
-
-Definition: `wow_message_parser/wowm/world/quest/cmsg_pushquesttoparty.wowm:3–7`.
-
-Rust codec/re-export: locate matching Wrath re-export/manual codec before implementation.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
-
-```text
-quest_id: u32
-```
+`CmsgPushQuestToParty` in `src/world/messages/quest/push_to_party.rs` is one
+raw u32 quest ID, 4 bytes. Native `CGPlayer_C::PushQuestToParty`
+(`0x006D4F00`) puts opcode `0x019D`, quest ID, and sends; CDataStore's u32
+writer establishes width. AzerothCore reader and wowm agree. Independent
+fixture `S040-019D-CS-PUSH-QUEST-TO-PARTY`; same focused test above checks
+strict prefixes and trailing bytes.
 
 ### `CMSG_QUEST_POI_QUERY` (C→S)
 
@@ -806,7 +777,7 @@ Provisional codec `CmsgQuestPoiQuery` in
 `src/world/messages/quest/poi_query.rs` encodes u32 count plus ordered raw u32
 quest IDs. ACore reader and wowm agree; native sender is unproven. ACore's
 25-quest application cap is not a wire limit. Decoder validates count
-feasibility before allocation. See [quest evidence review](../docs/evidence/spec-071-quest-review.md).
+feasibility before allocation. See [quest evidence review](../../docs/evidence/spec-071-quest-review.md).
 
 Fixtures `S040-01E3-CS-QUEST-POI-QUERY-EMPTY/DUPLICATES` and
 `S040-01E3-CS-QUEST-POI-QUERY-COUNT-MAX-NO-IDS`; tests
@@ -825,7 +796,7 @@ Provisional codec `SmsgQuestPoiQueryResponse` and records `QuestPoiList`,
 `src/world/messages/quest/poi_response.rs` decode nested quest, POI, and point
 counts. Native reader, ACore writer, and wowm agree on layout. Raw map/objective/
 unknown/coordinate words remain unfiltered. All nested counts are checked for
-feasibility before reservation. See [quest evidence review](../docs/evidence/spec-071-quest-review.md).
+feasibility before reservation. See [quest evidence review](../../docs/evidence/spec-071-quest-review.md).
 
 Fixtures `S040-01E4-SC-QUEST-POI-RESPONSE-EMPTY/EMPTY-LIST/SINGLE-TWO-POINTS/MIXED-NESTING`
 and per-level count-max infeasible fixtures; tests
@@ -844,31 +815,37 @@ Provisional codec `SmsgQuestForceRemove` in
 `src/world/messages/quest/force_remove.rs` reads and writes one raw u32 quest
 ID. Native handler and wowm agree; AzerothCore catalog comment also lists a u32
 quest ID, but no server writer was found. Native EOF remains unproven. See
-[quest evidence review](../docs/evidence/spec-071-quest-review.md).
+[quest evidence review](../../docs/evidence/spec-071-quest-review.md).
 
 Fixtures `S040-021E-SC-QUEST-FORCE-REMOVE-ZERO/RAW/MAX`; test
 `quest_force_remove_preserves_raw_u32_and_exact_four_byte_body`.
 
-### `MSG_QUEST_PUSH_RESULT` (C↔S candidate declaration)
+### `MSG_QUEST_PUSH_RESULT` (C↔S)
 
-Definition: `wow_message_parser/wowm/world/quest/msg_quest_push_result.wowm:49–54`.
-
-Rust codec/re-export: `wow_world_messages/src/world/wrath/msg_quest_push_result.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Direction-specific codecs in `src/world/messages/quest/push_result.rs`:
 
 ```text
-guid: Guid<u64>
-message: QuestPartyMessage<u8; numeric catalog>
+C→S: guid: u64, quest_id: u32, result: u8       # 13 bytes
+S→C: guid: u64, result: u8                      # 9 bytes
 ```
+
+Native client senders at `CGQuestInfo::QuestGiverFinished` (`0x0058CA70`) and
+`CGPlayer_C` quest response code serialize the 13-byte form. Native registered
+server-to-client handler `Packet_Group_9` routes `0x0276` to the
+`OnPlayerEvent` path, which reads only full GUID and result octet. AzerothCore
+separates 13-byte `QuestPushResultClient::Read` and 9-byte `QuestPushResult::Write`.
+Pinned wowm Wrath's shared bidirectional message omits the client-only quest ID;
+that body matches S→C only. Preserve arbitrary result octets instead of
+narrowing to source enums. Independent fixtures
+`S040-0276-CS-QUEST-PUSH-RESULT` and `S040-0276-SC-QUEST-PUSH-RESULT`; tests
+cover exact bytes, lengths, strict prefixes and trailing bytes.
 
 ### `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` (C→S)
 
 Provisional codec `CmsgQuestgiverStatusMultipleQuery` in
 `src/world/messages/quest/status_multiple_query.rs` has empty body. ACore
 handler and wowm agree; native sender path remains unproven. See
-[quest evidence review](../docs/evidence/spec-071-quest-review.md).
+[quest evidence review](../../docs/evidence/spec-071-quest-review.md).
 
 Fixture `S040-0417-CS-QUESTGIVER-STATUS-MULTIPLE-QUERY-EMPTY`; test
 `questgiver_status_multiple_query_matches_empty_fixture`.
@@ -884,7 +861,7 @@ Provisional codec `SmsgQuestgiverStatusMultiple` and raw record
 u32 count plus full-GUID/u8 records. ACore and wowm agree; cached native reader
 shape is compatible, but opcode-to-leaf association remains unresolved. The
 codec preserves status octets and imposes no application count cap. See
-[quest evidence review](../docs/evidence/spec-071-quest-review.md).
+[quest evidence review](../../docs/evidence/spec-071-quest-review.md).
 
 Fixtures `S040-0418-SC-QUESTGIVER-STATUS-MULTIPLE-EMPTY/SINGLE-RAW/RECORDS` and
 `S040-0418-SC-QUESTGIVER-STATUS-MULTIPLE-COUNT-MAX-NO-RECORDS`; tests
@@ -901,7 +878,7 @@ statuses: { npc: full Guid<u64>, raw status: u8 }[count]
 Provisional codec `CmsgQueryQuestsCompleted` in
 `src/world/messages/quest/completed_query.rs` has empty body. ACore handler and
 wowm agree; native sender path is unproven. See
-[quest evidence review](../docs/evidence/spec-071-quest-review.md).
+[quest evidence review](../../docs/evidence/spec-071-quest-review.md).
 
 Fixture `S040-0500-CS-QUERY-QUESTS-COMPLETED-EMPTY`; test
 `completed_quests_query_matches_empty_body_fixture`.
@@ -916,7 +893,7 @@ Provisional codec `SmsgQueryQuestsCompletedResponse` in
 `src/world/messages/quest/completed_response.rs` encodes u32 count followed by
 raw u32 quest IDs. Native reader, ACore writer, and wowm agree. Decoder checks
 count feasibility before allocation. See
-[quest evidence review](../docs/evidence/spec-071-quest-review.md).
+[quest evidence review](../../docs/evidence/spec-071-quest-review.md).
 
 Fixtures `S040-0501-SC-QUERY-QUESTS-COMPLETED-EMPTY/IDS` and
 `S040-0501-SC-QUERY-QUESTS-COMPLETED-COUNT-MAX-NO-IDS`; tests

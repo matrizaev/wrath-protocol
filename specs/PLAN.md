@@ -1,9 +1,9 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-039 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-040 are implemented and archived.
 SPEC-069 is implemented under its explicit approved out-of-order exception.
-SPEC-070's out-of-order Rustshire slice added 75 codecs and reused 57, with canonical payload ownership retained. These rows require audit under the native-trace rule. SPEC-071 is an implemented approved out-of-order slice retaining 69 of 73 messages named in queued-Rustshire audits (64 codec-work rows, two reviewed catalog-only dispositions, and three SPEC-034 reuses). Four quest rows (`0x0187`, `0x0190`, `0x0193`, `0x019A`) are deferred—not declared absent—and remain canonical SPEC-040 obligations. A user-approved bounded source-consensus exception accepts wowdecomp/AzerothCore body layouts for `0x018B`, `0x018D`, `0x018F`, and `0x0192` despite native routing discrepancies. Exhaustive native trace and census work remain outside the slice; no full-compatibility claim. SPEC-071 ran before SPEC-037.
+SPEC-070's out-of-order Rustshire slice added 75 codecs and reused 57, with canonical payload ownership retained. These rows require audit under the native-trace rule. SPEC-071 is an implemented approved out-of-order slice retaining 69 of 73 messages named in queued-Rustshire audits (64 codec-work rows, two reviewed catalog-only dispositions, and three SPEC-034 reuses). Canonical SPEC-040 is now implemented and archived: all 41 slots resolve to 33 directional codecs across 32 codec-bearing slots and nine reviewed catalog-only/nonblocking slots. See [SPEC-040 evidence](../docs/evidence/spec-040-review.md). Native/source exceptions and compatibility limits remain explicit. The SPEC-071 bounded source-consensus exception applies only to `0x018B`, `0x018D`, `0x018F`, and `0x0192`. See [SPEC-040 evidence](../docs/evidence/spec-040-review.md). SPEC-071 ran before SPEC-037.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
 nonblocking disposition. SPEC-017 covers25 admitted opcode rows /26 bodies and
 eight reviewed catalog-only / nonblocking rows. SPEC-018 adds shared movement
@@ -46,7 +46,7 @@ SPEC-035 is implemented and archived after review of all 21 owned opcode slots:
 all 21 directions have codecs, including source-admitted `0x01B3`; native client
 receiver behavior for B3 remains unestablished. SPEC-036 is implemented and
 archived with 22 admitted opcode slots / 23 directional codecs and one reviewed
-catalog-only disposition. SPEC-071 is implemented and archived; SPEC-037 is implemented and archived with all 12 trade directions/codecs and 44 independent fixtures. SPEC-038 is implemented and archived with 14 opcode rows / 15 directional codecs, 28 opcode-scoped fixture files containing 24 distinct exact-byte bodies, and 11 public tests. SPEC-039 implements 13 mail opcode slots / 14 directional codecs, 28 independent body fixtures and 22 public tests; native/source review records send-order, result-tail, mail-list-width and ignored-size corrections. Numeric work resumes at SPEC-040. SPEC-040–068
+catalog-only disposition. SPEC-071 is implemented and archived; SPEC-037 is implemented and archived with all 12 trade directions/codecs and 44 independent fixtures. SPEC-038 is implemented and archived with 14 opcode rows / 15 directional codecs, 28 opcode-scoped fixture files containing 24 distinct exact-byte bodies, and 11 public tests. SPEC-039 implements 13 mail opcode slots / 14 directional codecs, 28 independent body fixtures and 22 public tests; native/source review records send-order, result-tail, mail-list-width and ignored-size corrections. SPEC-040 is implemented and archived; numeric work resumes at SPEC-041. SPEC-041–068
 remain **unimplemented**. The complete
 build-12340 catalog remains the final target.
 
@@ -119,7 +119,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-037](implemented/SPEC-037-trade.md) | Trade messages | 12 | 0 | 0 | implemented; 12 directional codecs, 44 independent fixtures, ten public tests including structured update properties; native/source review complete; client opcode constants `u32`, server `u16`, body lengths fallible; no fuzz or capture assurance |
 | [SPEC-038](implemented/SPEC-038-auctions.md) | Auction messages | 14 | 0 | 0 | implemented; 15 directional codecs, 28 opcode-scoped fixture files / 24 distinct exact-byte bodies, 11 public tests; native/source review complete; ORACLE-038 records native bidder-notification width, command-result tails and pending-sales string bound; no fuzz/capture/EOF assurance |
 | [SPEC-039](implemented/SPEC-039-mail.md) | Mail messages | 13 | 0 | 0 | implemented; 14 directional codecs, 28 independent fixtures, 22 public tests; native/source review complete; no fuzz/capture/EOF assurance |
-| [SPEC-040](SPEC-040-quests.md) | Quest messages | 41 | 0 | 4 | unimplemented |
+| [SPEC-040](implemented/SPEC-040-quests.md) | Quest messages | 41 | 0 | 0 | implemented; 33 directional codecs across 32 codec-bearing slots, nine reviewed catalog-only/nonblocking slots; 66 independent fixtures; evidence dossier complete |
 | [SPEC-041](SPEC-041-gossip-and-npc-dialog.md) | Gossip and NPC dialog | 8 | 0 | 2 | unimplemented |
 | [SPEC-042](SPEC-042-groups-and-raids.md) | Groups and raids | 58 | 0 | 9 | unimplemented |
 | [SPEC-043](SPEC-043-social-contacts-and-who.md) | Social contacts and who queries | 24 | 0 | 1 | unimplemented |

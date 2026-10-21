@@ -13,6 +13,11 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, wow_messages
 `b1c71b8bd108823bca952f16c6f83a7ad33b9648`. wowdecomp is an address-tagged
 reconstruction; candidate paths were checked against pinned client instructions.
 
+This dossier preserves SPEC-071's bounded review history. Its former provisional
+`0x0187`, `0x0190`, `0x0193`, `0x0195`, and `0x019A` codec/fixture references
+are superseded by canonical SPEC-040 review; current APIs, blockers, and evidence
+status are in [SPEC-040 checkpoint](spec-040-review.md).
+
 ## Native `OnQuestGiverEvent` dispatcher audit
 
 Cached registration instructions at `0x006E85C7..0x006E866F` register opcodes

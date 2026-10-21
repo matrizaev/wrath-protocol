@@ -2067,7 +2067,7 @@ static code does not prove server captures or strict EOF/trailing-byte policy.
 
 ## ORACLE-040-QUESTGIVER-STATUS: Status width is u8
 
-Owner: [SPEC-040](SPEC-040-quests.md). Pinned wow_messages
+Owner: [SPEC-040](implemented/SPEC-040-quests.md). Pinned wow_messages
 `world/quest/smsg_questgiver_status.wowm:3–6` declares a full GUID and u32
 `QuestGiverStatus`.
 
@@ -2087,7 +2087,7 @@ No packet capture claimed.
 
 ## ORACLE-040-QUEST-QUERY-ITEM-WIDTH: quest objective items are pairs
 
-Owner: [SPEC-040](SPEC-040-quests.md). The cached native build-12340
+Owner: [SPEC-040](implemented/SPEC-040-quests.md). The cached native build-12340
 `QuestCache__Unpack` (`0x007F70E0..0x007F73FF`) performs two u32 reads for
 each of six required-item records at `0x007F73A7..0x007F73CE`, then reads four
 objective strings at `0x007F73D0..0x007F73F6`. This establishes 6 × 8-byte
@@ -2335,7 +2335,7 @@ bytes. Static evidence establishes no capture or EOF/unread-suffix claim.
 
 ## ORACLE-040-QUEST-FAILED-RAW-REASON: generated enum narrows raw u32
 
-Owner: [SPEC-040](SPEC-040-quests.md). Pins: AzerothCore
+Owner: [SPEC-040](implemented/SPEC-040-quests.md). Pins: AzerothCore
 `015976f5298ad374c4e6f8a8d22665946cb4ec32`, wow_messages
 `c649e09477528a36472f8c05baff60c0fc7db4d6`, and native build 12340 SHA-256
 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.

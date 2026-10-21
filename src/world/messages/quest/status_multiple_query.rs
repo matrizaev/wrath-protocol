@@ -11,7 +11,7 @@ pub struct CmsgQuestgiverStatusMultipleQuery;
 
 impl CmsgQuestgiverStatusMultipleQuery {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0417;
+    pub const OPCODE: u32 = 0x0417;
 
     /// Creates the request.
     pub const fn new() -> Self {

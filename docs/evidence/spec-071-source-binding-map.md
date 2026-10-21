@@ -1,11 +1,13 @@
 # SPEC-071 source-binding map — research checkpoint
 
 **Status: partial evidence ledger; SPEC-071 delivery implemented under bounded user-approved scope exception.** Source-binding inventory and native opcode census remain incomplete and are not claimed as complete.
-Four quest rows (`0x0187`, `0x0190`, `0x0193`, `0x019A`) are explicitly
-deferred from SPEC-071. This is not an all-source/native-absence finding; all
-remain canonical SPEC-040 obligations. This document retains their partial
-traces and does not claim the exhaustive SPEC-116 binding inventory is complete
-or that every retained message has an observed invocation.
+Four quest rows (`0x0187`, `0x0190`, `0x0193`, `0x019A`) were explicitly
+deferred from SPEC-071. This checkpoint's deferral was not an all-source/native-
+absence finding. Canonical SPEC-040 has since resolved all four as reviewed
+catalog-only/nonblocking for build 12340, without claiming universal absence;
+see the [final SPEC-040 evidence dossier](spec-040-review.md). This document
+retains their partial traces and does not claim the exhaustive SPEC-116 binding
+inventory is complete or that every retained message has an observed invocation.
 
 ## Pinned inputs
 

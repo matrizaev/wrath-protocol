@@ -69,6 +69,16 @@ pub enum QuestError {
         /// Remaining input bytes.
         remaining: usize,
     },
+    /// A NUL-terminated field exceeds a native fixed-buffer limit.
+    #[error("quest field {field} has {length} content bytes; native maximum is {maximum}")]
+    StringTooLong {
+        /// Bounded string field name.
+        field: &'static str,
+        /// Observed content length, or minimum over-limit length when NUL is outside native buffer.
+        length: usize,
+        /// Maximum content length accepted by the native fixed buffer.
+        maximum: usize,
+    },
     /// Encoded quest body length arithmetic overflowed.
     #[error("quest body length overflow for {field}")]
     LengthOverflow {

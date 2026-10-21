@@ -192,7 +192,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x0273, "SMSG_STABLE_RESULT", S2C),
     OpcodeInfo::native(0x0274, "CMSG_STABLE_REVIVE_PET", C2S),
     OpcodeInfo::native(0x0275, "CMSG_STABLE_SWAP_PET", C2S),
-    OpcodeInfo::native(0x0276, "MSG_QUEST_PUSH_RESULT", BOTH_UNREVIEWED),
+    OpcodeInfo::implemented(0x0276, "MSG_QUEST_PUSH_RESULT", BOTH),
     OpcodeInfo::implemented(0x0277, "SMSG_PLAY_MUSIC", S2C),
     OpcodeInfo::implemented(0x0278, "SMSG_PLAY_OBJECT_SOUND", S2C),
     OpcodeInfo::implemented(0x0279, "CMSG_REQUEST_PET_INFO", C2S),

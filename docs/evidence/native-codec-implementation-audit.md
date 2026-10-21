@@ -1,6 +1,6 @@
 # Native trace completion ledger: partial codec review
 
-Audit baseline: commit `98c65a1` (`Remove runtime evidence status and document native codec gate`). Native addresses refer to the pinned [build-12340 disassembly](../../.upstream/native-12340/client-12340.text.disassembly.txt); image SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+Audit baseline: commit `98c65a1` (`Remove runtime evidence status and document native codec gate`). This ledger is a historical snapshot; its runtime paths and unresolved states are superseded for SPEC-040 rows by the current [SPEC-040 evidence checkpoint](spec-040-review.md). Native addresses refer to the pinned [build-12340 disassembly](../../.upstream/native-12340/client-12340.text.disassembly.txt); image SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
 
 ## Trace rule
 
@@ -23,15 +23,17 @@ native census. Counts such as 1,310 catalog slots, 571 public rows, or 562
 implemented coverage rows remain unverified and must not be reported as native
 counts. Census work is separate from the SPEC-071 per-row audit.
 
-## Deferred SPEC-071 rows and adjacent trace gaps
+## SPEC-071 deferrals at audit checkpoint and adjacent trace gaps
 
 The separate `0x01B3 SMSG_TRAINER_BUY_SUCCEEDED` row below is SPEC-035 work,
 not part of SPEC-071's amended 64 codec-work rows.
 
-The following four quest rows are deferred from SPEC-071 by explicit
-user-approved scope amendment. Their paths remain untraced—not confirmed native
-gaps—and the amendment is not an absence finding. Canonical SPEC-040 obligations
-remain. The `0x01B3` row is a separate SPEC-035 trace gap.
+At this ledger's checkpoint, four quest rows were deferred from SPEC-071 by
+explicit user-approved scope amendment; those deferrals were not absence findings.
+Canonical SPEC-040 has since resolved them as reviewed catalog-only/nonblocking
+for build 12340; see the [final SPEC-040 dossier](spec-040-review.md). The table
+preserves checkpoint-era runtime paths, including provisional codecs later
+removed. The `0x01B3` row remains a separate SPEC-035 trace gap.
 
 | Opcode | Direction / message | Runtime codec | Trace state |
 | --- | --- | --- | --- |
@@ -51,7 +53,7 @@ body layouts. User approved a bounded SPEC-071 exception accepting those source
 layouts while retaining native opcode/body routing as discrepant. Native-driven
 corrections for reused SPEC-040 `0x0191` and SPEC-049 `0x02C6` remain in force.
 
-| Opcode | Native route/body evidence | Current runtime status |
+| Opcode | Native route/body evidence | Status at this ledger checkpoint |
 | --- | --- | --- |
 | `0x018B` `SMSG_QUESTGIVER_REQUEST_ITEMS` | Registered callback returns 0 without reads; body reader `0x006D08F0` is selected by unregistered table slot `0x018A`; wowdecomp switch and ACore writer associate its layout with `0x018B`. | Existing body accepted by bounded source-consensus exception; native association remains discrepant. |
 | `0x018D` `SMSG_QUESTGIVER_OFFER_REWARD` (existing owner row) | Registered callback returns 0 without reads; offer-reward reader `0x006D0AB0` is selected by unregistered table slot `0x018C`; wowdecomp switch and ACore writer associate its layout with `0x018D`. | Existing body accepted by bounded source-consensus exception; native association remains discrepant. |
@@ -60,10 +62,12 @@ corrections for reused SPEC-040 `0x0191` and SPEC-049 `0x02C6` remain in force.
 | `0x0192` `SMSG_QUESTGIVER_QUEST_FAILED` | Registered callback returns 0 without reads; wowdecomp's two-u32 leaf is selected by native table for `0x0191`; ACore writer agrees with the `0x0192` source layout. | Two-u32 body accepted by bounded source-consensus exception; native association remains discrepant. |
 | `0x02C6` `SMSG_PET_ACTION_FEEDBACK` | Receiver reads u8, then u32 iff feedback is 2 or 3, through handled return; wowdecomp at same address agrees. | Codec corrected to raw feedback byte plus selector-matched optional u32. |
 
-`0x019A` remains a SPEC-040 follow-up outside amended SPEC-071 scope. No native
-direction/body trace is established; reviewed handler census and literal hits
-do not prove absence. Its current runtime API remains provisional and no runtime
-change was authorized here.
+At this ledger checkpoint, `0x019A` remained a SPEC-040 follow-up outside
+amended SPEC-071 scope; its reviewed handler census and literal hits did not
+prove absence, and its runtime API was provisional. Canonical SPEC-040 later
+removed that codec and fixture: native body remains unestablished, and the
+AzerothCore empty writer conflicts with wowm's two-u32 body. See the [final
+SPEC-040 dossier](spec-040-review.md).
 
 SPEC-071 is implemented under its bounded user-approved scope and source-
 consensus exception. This ledger remains a partial native-trace record; exact

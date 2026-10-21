@@ -20,7 +20,7 @@ and [`docs/evidence/spec-071-gossip-review.md`](../docs/evidence/spec-071-gossip
 Remaining rows, captures, fuzzing, source-binding closure and full build-12340
 compatibility are not established.
 
-Prerequisites: [SPEC-040](SPEC-040-quests.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-040](implemented/SPEC-040-quests.md). Numeric implementation order still applies.
 
 ## Goal
 

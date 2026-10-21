@@ -16,7 +16,7 @@ pub struct CmsgQuestPoiQuery {
 
 impl CmsgQuestPoiQuery {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x01E3;
+    pub const OPCODE: u32 = 0x01E3;
 
     /// Creates a request, rejecting counts not representable by wire u32.
     ///
