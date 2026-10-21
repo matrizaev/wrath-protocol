@@ -39,9 +39,12 @@ Every inventory row must resolve to one of two final dispositions:
 - **Admitted wire message/direction:** implement typed encode/decode codecs for
   every evidenced direction and conditional layout.
 - **Reviewed catalog-only / nonblocking:** retain opcode metadata and evidence,
-  but do not implement a message codec because no build-12340 wire endpoint or
-  body contract is admitted after the bounded review below. This closes that
-  row for feature completion; it is not codec coverage.
+  but do not implement a message codec because bounded review does not admit a
+  build-12340 body contract. A native sender or receiver may exist; its path
+  must be reviewed and adjudicated before this disposition is allowed. If that
+  review still establishes no body contract, the row closes for feature
+  completion without implying an empty body or absence of traffic. This is not
+  codec coverage.
 
 An **unresolved candidate** is a provisional research status, not a third final
 disposition. It blocks implementing that row's codec and completing the owning
@@ -64,9 +67,12 @@ native disassembly > wowdecomp > AzerothCore > wow_messages; source discrepancie
 must be explicitly adjudicated, not left as competing protocol contracts. A
 matching native sender/receiver path, body reader/writer, capture, or other
 concrete build-specific wire evidence prevents exclusion until its contract is
-reviewed. Unexamined material indirect paths or source-positive leads requiring
-native follow-up remain open research obligations that block codec work and
-feature completion, not final dispositions.
+reviewed. Review means tracing and adjudicating the evidence; it need not resolve
+body shape when the native path does not establish one. A fully reviewed row may
+therefore close as catalog-only/nonblocking while retaining that evidence gap.
+Unexamined material indirect paths or source-positive leads requiring native
+follow-up remain open research obligations that block codec work and feature
+completion, not final dispositions.
 
 Absence from any one source, `STATUS_NEVER`, `Handle_NULL`, an obsolete/unused
 name, or absence from a supplementary parser is never sufficient alone. The
@@ -147,11 +153,13 @@ Before implementing a message:
    IDs, plus every catalog-only disposition's evidence and limitations. Automated evidence-review
    enforcement does not yet exist; never describe this manual gate as automated.
 
-Missing native direction or body-layout evidence blocks codec implementation
-and feature completion. Document research gaps without encoding them as runtime
-availability states. A documented catalog-only/nonblocking disposition closes the row
-without asserting absolute nonexistence; an admitted message still requires
-native trace evidence for direction and body layout.
+Missing native direction or body-layout evidence blocks codec implementation.
+It blocks feature completion while the row remains unresolved. Once bounded
+review requirements are met and the row is documented as reviewed
+catalog-only/nonblocking, that row no longer blocks feature completion; this
+does not assert absolute nonexistence or infer a body shape. Document research
+gaps without encoding them as runtime availability states. An admitted message
+still requires native trace evidence for direction and body layout.
 Missing server handlers, `STATUS_NEVER`, `STATUS_UNHANDLED`, names containing
 `OBSOLETE`/`UNUSED`, and absence from gtker are not sufficient exclusion evidence
 on their own. Apply the bounded disposition criteria above before removing any

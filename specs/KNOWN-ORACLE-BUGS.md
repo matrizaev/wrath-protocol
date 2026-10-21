@@ -2247,7 +2247,7 @@ exist and pass without ignored references; retain its fixture ID and provenance.
 
 ## ORACLE-041-NPC-TEXT-LANGUAGE-WIDTH: native field is u32, generated field is u8
 
-Owner: [SPEC-041](SPEC-041-gossip-and-npc-dialog.md). Pins: AzerothCore
+Owner: [SPEC-041](implemented/SPEC-041-gossip-and-npc-dialog.md). Pins: AzerothCore
 `015976f5298ad374c4e6f8a8d22665946cb4ec32`, wow_messages
 `c649e09477528a36472f8c05baff60c0fc7db4d6`, and native build 12340 SHA-256
 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
@@ -2271,9 +2271,40 @@ Owner: [SPEC-041](SPEC-041-gossip-and-npc-dialog.md). Pins: AzerothCore
 
 Contract correction: preserve `language:u32` without enum filtering. Independent
 fixture `S041-0180-SC-SMSG_NPC_TEXT_UPDATE-EIGHT-RECORDS` and full call-path
-notes are in [the SPEC-071 gossip review](../docs/evidence/spec-071-gossip-review.md)
+notes are in [the final SPEC-041 review](../docs/evidence/spec-041-gossip-review.md)
 and [fixture dossier](../tests/fixtures/spec_041/README.md). Static code does
 not establish packet captures or trailing-byte/EOF policy.
+
+## ORACLE-041-GOSSIP-RECORD-RAW-VALUES: generated quest level narrows and flags reject native octets
+
+Owner: [SPEC-041](implemented/SPEC-041-gossip-and-npc-dialog.md). Pins: native
+build 12340 SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`, wowdecomp
+`b1c71b8bd108823bca952f16c6f83a7ad33b9648`, AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`.
+
+- Native `CGGossipInfo__OnGossipMessage` (`0x0058B1B0..0x0058B395`) reads
+  quest level as u32 and stores it in the client's 32-bit level field. It reads
+  `coded` and `repeatable` as raw u8 values without 0/1 validation; the option
+  selection path tests only coded bit 0, while repeatable is used as a nonzero
+  truth value. wowdecomp `GossipInfo.cpp:209–266` and `GossipInfo.h:10–25`
+  reconstruct these raw field types and assignments.
+- AzerothCore `PlayerMenu::SendGossipMenu` (`Entities/Creature/GossipDef.cpp:197`)
+  writes level as signed int32 and emits boolean octets from bool fields, hence
+  canonical 0/1 output. Pinned wowm declares `Level32`, `Bool coded`, and
+  `Bool repeatable`; generated `GossipItem::read` and `QuestItem::read` reject
+  bool octets other than 0/1, and `QuestItem::read` narrows level to the u8-backed
+  `Level` type. Those generated semantics do not match native raw receive
+  behavior for noncanonical flag octets or high level bits.
+
+Contract correction: store and encode quest level as raw u32, and preserve both
+flag octets as raw u8. Independent fixture
+`S041-017D-SC-SMSG_GOSSIP_MESSAGE-MIXED-OPTIONS-QUESTS` exercises coded bytes
+`0x81`/`0x02`, repeatable `0x80`, and level `0xA1B2C3D4`. The full source/native
+comparison is in the [SPEC-041 dossier](../docs/evidence/spec-041-gossip-review.md)
+and [fixture index](../tests/fixtures/spec_041/README.md). These are synthetic
+wire tests, not captured traffic.
 
 ## ORACLE-049-PET-RENAME-DECLINED-TAIL: wowm omits five client strings
 

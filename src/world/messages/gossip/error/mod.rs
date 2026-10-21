@@ -27,15 +27,25 @@ pub enum GossipError {
         #[source]
         source: TryReserveError,
     },
-    /// A collection count does not fit its native count field.
+    /// A collection count exceeds the native-supported maximum for its field.
     #[error("gossip field {field} count {count} exceeds maximum {maximum}")]
     CountTooLarge {
         /// Counted field name.
         field: &'static str,
         /// Requested element count.
         count: usize,
-        /// Maximum count representable by the wire field.
+        /// Maximum supported count for this field.
         maximum: u32,
+    },
+    /// String content exceeds the native client's destination capacity.
+    #[error("gossip field {field} string length {length} exceeds maximum {maximum}")]
+    StringTooLong {
+        /// String field name.
+        field: &'static str,
+        /// Content length excluding the wire terminator.
+        length: usize,
+        /// Maximum content length excluding the wire terminator.
+        maximum: usize,
     },
     /// Declared count cannot fit even the minimum bytes per record.
     #[error(
@@ -50,14 +60,6 @@ pub enum GossipError {
         needed: usize,
         /// Remaining input bytes.
         remaining: usize,
-    },
-    /// A one-byte boolean contains a value other than zero or one.
-    #[error("gossip field {field} has invalid boolean octet {value:#04x}")]
-    InvalidBoolean {
-        /// Boolean field name.
-        field: &'static str,
-        /// Rejected raw octet.
-        value: u8,
     },
     /// Encoded body length arithmetic overflowed.
     #[error("gossip body length overflow for {field}")]

@@ -386,7 +386,12 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x017D, "SMSG_GOSSIP_MESSAGE", S2C),
     OpcodeInfo::implemented(0x017E, "SMSG_GOSSIP_COMPLETE", S2C),
     OpcodeInfo::implemented(0x017F, "CMSG_NPC_TEXT_QUERY", C2S),
-    OpcodeInfo::implemented(0x0180, "SMSG_NPC_TEXT_UPDATE", S2C),
+    OpcodeInfo::implemented_with_aliases(
+        0x0180,
+        "SMSG_NPC_TEXT_UPDATE",
+        &["SMSG_QUERY_NPC_TEXT_RESPONSE"],
+        S2C,
+    ),
     OpcodeInfo::native(0x0181, "SMSG_NPC_WONT_TALK", S2C),
     OpcodeInfo::implemented(0x0182, "CMSG_QUESTGIVER_STATUS_QUERY", C2S),
     OpcodeInfo::implemented(0x0183, "SMSG_QUESTGIVER_STATUS", S2C),
@@ -440,7 +445,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x01B3, "SMSG_TRAINER_BUY_SUCCEEDED", S2C),
     OpcodeInfo::implemented(0x01B4, "SMSG_TRAINER_BUY_FAILED", S2C),
     OpcodeInfo::implemented(0x01B5, "CMSG_BINDER_ACTIVATE", C2S),
-    OpcodeInfo::implemented(0x01B6, "SMSG_PLAYERBINDERROR", S2C),
+    OpcodeInfo::native(0x01B6, "SMSG_PLAYERBINDERROR", S2C),
     OpcodeInfo::implemented(0x01B7, "CMSG_BANKER_ACTIVATE", C2S),
     OpcodeInfo::implemented(0x01B8, "SMSG_SHOW_BANK", S2C),
 ];

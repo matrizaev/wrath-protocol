@@ -182,9 +182,11 @@ specs or establish captures, server production, or native EOF behavior.
   12340. The complete native handler map has no `0x0181` receiver registration;
   focused opcode evidence search finds no native packet-context reference.
   AzerothCore has catalog metadata only (`STATUS_NEVER/server`) and no writer;
-  wowm has no declaration. This is not an empty-body codec or proof of universal
-  nonexistence. Reopen if a native endpoint or complete selected-source layout
-  is found.
+  wowm has no declaration. Final SPEC-041 review adjudicated all six material
+  native immediate hits and retains this as reviewed catalog-only/nonblocking;
+  see the [final dossier](spec-041-gossip-review.md). This is not an empty-body
+  codec or proof of universal nonexistence. Reopen if new native endpoint or
+  complete selected-source layout evidence appears.
 
 ## Disposition
 

@@ -4,7 +4,8 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-040 are implemented and archived. SPEC-039 and SPEC-040 local gates pass; both completed specs are ready for
+reuse them. SPEC-001 through SPEC-041 are implemented and archived. SPEC-039,
+SPEC-040, and SPEC-041 local gates pass; completed specs are ready for
 independent review. Earlier independent review remains pending for SPEC-027
 through SPEC-035 and SPEC-038. SPEC-069 is complete under its
 explicit order exception. Hosted CI and fuzz assurance remain unavailable. This
@@ -47,8 +48,8 @@ source-consensus exceptions remain limited to `0x018B`, `0x018D`, `0x018F`, and
 `0x0192`; no native opcode association is claimed for those rows. See
 [SPEC-040 review](evidence/spec-040-review.md) and its
 [fixture dossier](../tests/fixtures/spec_040/README.md).
-`0x0181` and `0x0489` remain separately reviewed catalog-only/nonblocking
-rows. Eight additional SPEC-044/SPEC-049 owner-backlog rows remain outside
+`0x0181`, `0x01B6`, and `0x0489` remain separately reviewed
+catalog-only/nonblocking rows. Eight additional SPEC-044/SPEC-049 owner-backlog rows remain outside
 retained scope; four have public codecs (`0x0299`, `0x0331`, `0x0332`, `0x001D`),
 while `0x03B2`, `0x001C`, `0x0274`, and `0x047B` have reviewed catalog-only
 dispositions. Native corrections make runtime `0x02C6` match the conditional
@@ -56,10 +57,16 @@ spell-ID tail and `0x0191` match the native two-u32 quest-ID/failure-reason
 route. SPEC-071 itself changed no catalog entries. See the [per-row evidence
 ledger](evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint).
 Keep source findings in owner specs/dossiers, not runtime availability states.
-Unnamed future messages are out of scope. SPEC-071 and SPEC-036 through SPEC-040
-are archived; numeric work resumes at SPEC-041. New test guidance calls for
-labeled tables/proptest at first actual decoder-test use, not speculative
-dependencies in this bootstrap.
+Unnamed future messages are out of scope. SPEC-071 and SPEC-036 through SPEC-041
+are archived; numeric work resumes at SPEC-042. SPEC-041 admits six gossip/NPC
+codecs and closes `0x0181` and `0x01B6` as reviewed catalog-only/nonblocking
+rows; its eleven independent fixtures, native/source comparisons, 32-option
+clamp/cursor behavior, u32 NPC-text language and quest-level corrections, raw
+gossip flag octets, and evidence limits are
+recorded in [the evidence dossier](evidence/spec-041-gossip-review.md)
+and [fixture index](../tests/fixtures/spec_041/README.md). New test guidance
+calls for labeled tables/proptest at first actual decoder-test use, not
+speculative dependencies in this bootstrap.
 
 SPEC-016 is implemented and archived. Fourteen reviewed liveness, logout,
 time/speed, time-sync and movie bodies have public exact-byte/error/property
@@ -225,7 +232,7 @@ assurance remain unavailable.
 | SPEC-007 login framing and dispatch | `login::framing` | Pure client/server prefix and exact decoders for all16 directional pairs; message-specific checked boundaries, static owned enums, direct codec encoding and typed child errors |
 | SPEC-008 SRP and login-integrity boundary | `crypto::login` | Public wow_srp role adapters; fixed parameter/credential/public-key validation; redacted live-state diagnostics; caller-owned integrity and 2FA evidence |
 | SPEC-009 shared wire primitives | `types::{guid,calendar,vector,packed,u48,string}` | Lossless GUID/float/calendar/vector/U48/packed-word representations; distinct NUL and u32-sized-NUL strings; typed bounds/errors; public exact-byte tests |
-| SPEC-010 world opcode catalog | `world::opcode` | 1,310 named slots, four aliases, raw client-u32/server-u16 wrappers, evidence/status metadata, typed direction resolution; no payload dispatch |
+| SPEC-010 world opcode catalog | `world::opcode` | 1,310 named slots, five runtime aliases, raw client-u32/server-u16 wrappers, evidence/status metadata, typed direction resolution; no payload dispatch |
 | SPEC-011 world framing | `world::framing` | Pure client/server prefix and exact decoders; canonical plaintext preparation; checked u16/23-bit bounds; raw opcodes; native client accepts marked extended headers for nonminimal sizes |
 | SPEC-012 Wrath header cryptography | `crypto::header`, `world::framing::encrypted` | Public wow_srp proof transitions; redacted role-specific halves; prepare-before-encrypt sealing; fixed-storage incremental decrypt progress; header-only crypto and terminal malformed-header errors |
 | SPEC-013 compression/envelopes | `compression`, `world::envelope` | Implemented bounded pure-Rust zlib and typed outer boundaries for compressed update/movement bodies; object-update child body is implemented by SPEC-026, movement children remain owned by their message specs |
@@ -255,7 +262,7 @@ assurance remain unavailable.
 | SPEC-038 auctions | `world::messages::auction` | 14 admitted opcode rows / 15 directional codecs, 28 opcode-scoped fixture files containing 24 distinct synthetic body literals, and 11 public tests. Native/source review complete; ORACLE-038 records bidder-notification width, command-result tails and 255-byte pending-sales string bound. Count/string/record bounds, raw values and `F32Bits` preservation covered. Fuzz, capture, native EOF and hosted-CI assurance unavailable. [fixtures/native review](../tests/fixtures/spec_038/README.md) · [archived spec](../specs/implemented/SPEC-038-auctions.md) |
 | SPEC-039 mail | `world::messages::mail` | 13 opcode slots / 14 directional codecs, 28 independent synthetic bodies and 22 public tests. Native/source review complete; send-mail slot/GUID order and u64/u8 suffix, result-tail selectors, mail-list sender branches, ignored record size, 118-byte attachments and f32 query/notification layouts corrected. Full u8 count maxima, u32 count feasibility and arbitrary-input tests covered. `make check` passes locally; no fuzz, capture, native EOF, native execution, hosted-CI or independent-review claim. [fixture/native dossier](../tests/fixtures/spec_039/README.md) · [archived spec](../specs/implemented/SPEC-039-mail.md) |
 | SPEC-040 quests | `world::messages::quest` | 33 directional codecs across 32 codec-bearing slots; nine reviewed catalog-only/nonblocking slots; 66 independent fixture files and 51 public tests. All 41 owned slots have final dispositions. Includes native/source-reviewed `0x019B`, `0x019C`, `0x019D`, direction-specific `0x0276`, and native confirm-title buffer boundary. `make check` passes: nightly format, all-target/all-feature Clippy, all-feature tests/doctests including architecture, and warning-denied rustdoc. Fuzz, captures, native EOF, hosted CI, and compatibility remain unestablished; ready for independent review. [fixtures](../tests/fixtures/spec_040/README.md), [evidence](evidence/spec-040-review.md) |
-| SPEC-041 gossip subset (SPEC-070 provisional) | `world::messages::gossip` | Two selected rows; native-backed full-GUID hello and zero-body gossip-complete notification, two independent literals and three public tests. Full SPEC-041 remains evidence-blocked; captures, fuzz and compatibility unestablished. [fixtures](../tests/fixtures/spec_041/README.md) |
+| SPEC-041 gossip and NPC dialog | `world::messages::gossip` | Six admitted body codecs / six directions; two reviewed catalog-only rows (`0x0181`, `0x01B6`); eleven independent synthetic body fixtures and public exact-byte/property tests. Native/source dossier closes all eight rows; option count follows native-clamped 32-record cursor; quest count caps at fixed native storage of 32; option/NPC-text/quest-title/POI CStrings enforce content maxima 2047/2999/511/63 on decode, encode, and length. NPC-text language and quest level remain u32; gossip coded/repeatable octets remain raw. The `0x01B6` receiver branch was traced; no body/EOF contract is admitted and no empty-body claim is made. `make check` passes locally: nightly format, all-target/all-feature Clippy, all-feature tests/doctests including architecture, warning-denied rustdoc. Fuzz infrastructure/smoke run, hosted CI, captures, client execution, native EOF, and full compatibility remain unestablished. [archived spec](../specs/implemented/SPEC-041-gossip-and-npc-dialog.md); [evidence](evidence/spec-041-gossip-review.md); [fixtures](../tests/fixtures/spec_041/README.md) |
 | SPEC-050 faction/XP subset (SPEC-070 provisional) | `world::messages::progression` | Ten selected codecs, 26 independent body literals and eight public tests; native u32 reputation indices/records, raw toggle/rank octets, bounded lists, selector branches and fixed 14-u32 level-up. 0x0313 relies on native-only receiver evidence. Full SPEC-050, captures and fuzz assurance remain open. [fixtures](../tests/fixtures/spec_050/README.md) |
 | SPEC-056 client-settings/account-data subset (SPEC-070 provisional) | `world::messages::client_settings` | Eight selected codecs, 19 independent literals and six public tests; raw low-eight-bit cache-mask semantics, full GUID selection, fixed tutorial words, bounded zlib streams and zero-size opaque tails. Full SPEC-056, captures and fuzz assurance remain open. [fixtures](../tests/fixtures/spec_056/README.md) |
 | SPEC-069 login account credentials (approved out-of-order slice) | `crypto::login` | Canonical usernames; randomized verifier provisioning; borrowed verifier/salt and fixed challenge parameter observations |
@@ -434,7 +441,7 @@ public framing tests, 11 SPEC-012 public header-crypto/framing tests, 10 SPEC-01
 public zlib/envelope tests, 17 SPEC-014 public auth/addon tests, 10 SPEC-069
 public credential API tests, and 15 SPEC-015 public character-screen fixture/property
 tests, plus 13 SPEC-016 liveness/native-disposition tests, 10 SPEC-023 public
-fixture/property tests, ten SPEC-024 vehicle public tests, 21 SPEC-030 spell-casting tests, 57 SPEC-032 combat-log tests, and 23 SPEC-033 spellbook tests, plus 51 SPEC-040 quest tests. SPEC-001–040 and
+fixture/property tests, ten SPEC-024 vehicle public tests, 21 SPEC-030 spell-casting tests, 57 SPEC-032 combat-log tests, and 23 SPEC-033 spellbook tests, plus 51 SPEC-040 quest tests. SPEC-001–041 and
 SPEC-069 are archived. SPEC-019 adds28 public movement-body tests and one
 doctest, with local `make check` passing. SPEC-020 adds33 public tests and one
 doctest, with all98 owned rows resolved and local gates passing.

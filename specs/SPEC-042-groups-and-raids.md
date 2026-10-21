@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-041](SPEC-041-gossip-and-npc-dialog.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-041](implemented/SPEC-041-gossip-and-npc-dialog.md). Numeric implementation order still applies.
 
 ## Goal
 

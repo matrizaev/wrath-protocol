@@ -37,8 +37,10 @@ bounds, directions, errors, evidence and completion. Additional requirements:
   UMSG candidates retain unresolved claims until message-specific review. For a
   one-sided MSG candidate, the unclaimed direction remains `Unresolved`, not
   `NotIndicated`/`WrongDirection`. Disputed claims remain distinct from both.
-- Keep the four named aliases at `0x01E0`, `0x0291`, `0x02B9`, and `0x02BA` on
-  their single numeric records; aliases are not duplicate opcode entries.
+- Keep the four cross-catalog aliases at `0x01E0`, `0x0291`, `0x02B9`, and
+  `0x02BA` on their single numeric records; aliases are not duplicate opcode
+  entries. SPEC-041 adds native-internal name `SMSG_QUERY_NPC_TEXT_RESPONSE`
+  as an alias of `SMSG_NPC_TEXT_UPDATE` at `0x0180`.
 - Client header opcodes remain raw `u32`; server header opcodes remain raw
   `u16`. Unknown client values above `0xFFFF` are not narrowed.
 - `NULL_OPCODE` `0x0000` and `NUM_MSG_TYPES` `0x0521` are sentinels. TC9 slots
@@ -65,9 +67,9 @@ with exact direction/layout trace locators. Research-only candidates remain in
 documentation, never in runtime code.
 
 - `complete_catalog_matches_independent_metadata_fixture` checks all 1,310
-  values/names, uniqueness, all four aliases, codec availability counts, and
-  the fixture's research-only findings.
-- `four_aliases_share_single_numeric_records` checks each alias's canonical name
+  values/names, uniqueness, all five runtime aliases, codec availability counts,
+  and the fixture's research-only findings.
+- `five_aliases_share_single_numeric_records` checks each alias's canonical name
   and shared numeric slot directly.
 - `client_and_server_opcodes_keep_distinct_wire_widths` checks full-width
   unknown client values including `0x0001_0000` and `u32::MAX`, plus unknown
@@ -110,7 +112,9 @@ Catalog comparison reviewed:
 At the pinned revisions, AzerothCore names every slot `0x0001..=0x051E`;
 all 1,310 values and canonical names match the coverage snapshot. gtker maps
 907 slots: 903 names match exactly, while four alternate names are retained as
-aliases. The other 403 slots remain catalog-only, not excluded. `Opcodes.h` places the TC9
+cross-catalog aliases. The native internal `SMSG_QUERY_NPC_TEXT_RESPONSE` name
+for `0x0180` is additionally retained as a source-derived alias by SPEC-041.
+The other 403 slots remain catalog-only, not excluded. `Opcodes.h` places the TC9
 extensions after `0x051E`, then defines `NUM_MSG_TYPES`; its `NULL_OPCODE` is a
 separate sentinel. The handler-table bounds are implementation details, not a
 client wire-width cap.

@@ -9,8 +9,10 @@ any canonical owner.
 **Historical requested order:** SPEC-036 was implemented and archived, then
 SPEC-071 ran before SPEC-037. Numeric work resumed at SPEC-037 after this bounded
 out-of-order slice; SPEC-037 through SPEC-040 are now complete and current
-numeric work resumes at SPEC-041. This schedule does not authorize reverting,
-rewriting, or modifying the completed SPEC-036 implementation.
+numeric work resumes at SPEC-042. This archive records the earlier SPEC-071
+slice; final SPEC-041 dispositions supersede its gossip/NPC-dialog rows. This
+schedule does not authorize reverting, rewriting, or modifying the completed
+SPEC-036 implementation.
 
 **Coverage target:** Deliver codecs for audit-named rows except the four
 user-deferred quest rows and two reviewed catalog-only dispositions. General
@@ -211,7 +213,7 @@ SPEC-017 `CMSG_NPC_TEXT_QUERY` (`0x017F`).
 | `0x015A` | `CMSG_REPOP_REQUEST` | C→S | Required; native sender writes one normalized u8, sends, cleans up, and returns; server receive/EOF remain untraced |
 | `0x0101` | `CMSG_STANDSTATECHANGE` | C→S | Required |
 | `0x029D` | `SMSG_STANDSTATE_UPDATE` | S→C | Required |
-| `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | Required by audit; provisional empty-body codec; native registered dispatch path returns without datastore reads; EOF untraced; no matching AzerothCore writer or wow_messages definition |
+| `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | Final SPEC-041 disposition: reviewed catalog-only/nonblocking; provisional codec withdrawn because no writer/body contract or EOF policy establishes empty-body validity; [final dossier](../../docs/evidence/spec-041-gossip-review.md) |
 
 Reuse existing SPEC-029 death/resurrection, SPEC-022 transfer/bind, and gossip
 codecs. `SMSG_PLAYERBOUND`, `SMSG_BINDPOINTUPDATE`, healer activation and related

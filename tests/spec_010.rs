@@ -58,10 +58,10 @@ fn complete_catalog_matches_independent_metadata_fixture() {
         assert_eq!(opcode_info(u32::from(value)), Some(*info));
     }
     assert_eq!(seen_values.len(), 1_310);
-    assert_eq!(seen_names.len(), 1_314);
+    assert_eq!(seen_names.len(), 1_315);
     assert_eq!(fixture_evidence_count("LayoutCandidate"), 820);
-    assert_eq!(fixture_evidence_count("CatalogOnly"), 324);
-    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 67);
+    assert_eq!(fixture_evidence_count("CatalogOnly"), 323);
+    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 68);
     assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 23);
     assert_eq!(fixture_evidence_count("CorrectionRequired"), 75);
     assert_eq!(fixture_evidence_count("DirectionDisputed"), 1);
@@ -70,14 +70,14 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        596
+        595
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        714
+        715
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -90,7 +90,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 596);
+    assert_eq!(available.len(), 595);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {
@@ -114,9 +114,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
 
 #[test]
 fn public_codec_availability_does_not_depend_on_fixture_evidence() {
-    for opcode in [
-        0x001D, 0x00F9, 0x014F, 0x019C, 0x01B6, 0x020D, 0x0313, 0x0475,
-    ] {
+    for opcode in [0x001D, 0x00F9, 0x014F, 0x019C, 0x020D, 0x0313, 0x0475] {
         let info = opcode_info(opcode).unwrap();
         assert_eq!(info.codec_status(), CodecStatus::Implemented);
         match info.direction().client_to_server() {
@@ -153,8 +151,13 @@ fn public_codec_availability_does_not_depend_on_fixture_evidence() {
 }
 
 #[test]
-fn four_aliases_share_single_numeric_records() {
+fn five_aliases_share_single_numeric_records() {
     let cases = [
+        (
+            0x0180,
+            "SMSG_NPC_TEXT_UPDATE",
+            "SMSG_QUERY_NPC_TEXT_RESPONSE",
+        ),
         (0x01E0, "CMSG_SET_SHEATHED", "CMSG_SETSHEATHED"),
         (0x0291, "SMSG_CHAT_SERVER_MESSAGE", "SMSG_SERVER_MESSAGE"),
         (0x02B9, "CMSG_SHOWING_HELM", "CMSG_TOGGLE_HELM"),

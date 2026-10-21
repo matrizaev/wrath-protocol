@@ -5,6 +5,9 @@ use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 use crate::types::{F32Bits, Vector2, WireCString};
 
+const POI_NAME_MAX_CONTENT_BYTES: usize = 63;
+const POI_NAME_MAX_WIRE_BYTES: usize = 64;
+
 /// Gossip point-of-interest projection.
 ///
 /// Body contains flags, two little-endian f32 coordinates, icon, data, then a
@@ -34,7 +37,7 @@ impl SmsgGossipPoi {
     /// Decodes one complete point-of-interest body.
     ///
     /// # Errors
-    /// Returns truncation, malformed `CString`, or trailing-byte errors.
+    /// Returns truncation, missing/overlong `CString`, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GossipError> {
         let mut reader = Reader::new(input);
         let flags = reader.read_u32_le()?;
@@ -44,7 +47,7 @@ impl SmsgGossipPoi {
         ]);
         let icon = reader.read_u32_le()?;
         let data = reader.read_u32_le()?;
-        let bytes = WireCString::read_terminated_bytes(&mut reader)?;
+        let bytes = reader.c_string_with_wire_limit(POI_NAME_MAX_WIRE_BYTES)?;
         let location_name = WireCString::try_from_bytes(bytes)?;
         reader.finish()?;
         Ok(Self {
@@ -59,8 +62,16 @@ impl SmsgGossipPoi {
     /// Returns exact encoded body length.
     ///
     /// # Errors
-    /// Returns `CString` or checked-size errors.
+    /// Returns native string-limit or checked-size errors.
     pub fn encoded_body_len(&self) -> Result<usize, GossipError> {
+        let content_length = self.location_name.as_bytes().len();
+        if content_length > POI_NAME_MAX_CONTENT_BYTES {
+            return Err(GossipError::StringTooLong {
+                field: "gossip POI location name",
+                length: content_length,
+                maximum: POI_NAME_MAX_CONTENT_BYTES,
+            });
+        }
         Self::FIXED_LEN
             .checked_add(self.location_name.encoded_nul_len()?)
             .ok_or(GossipError::LengthOverflow {
@@ -74,7 +85,7 @@ impl SmsgGossipPoi {
     /// partial buffer.
     ///
     /// # Errors
-    /// Returns `CString`, checked-size, or output-allocation errors.
+    /// Returns native string-limit, checked-size, or output-allocation errors.
     pub fn encode_body(&self) -> Result<Vec<u8>, GossipError> {
         let body_len = self.encoded_body_len()?;
         let mut writer = Writer::with_capacity(body_len)?;

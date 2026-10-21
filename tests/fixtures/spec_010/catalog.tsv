@@ -382,7 +382,7 @@
 017D|SMSG_GOSSIP_MESSAGE||NotIndicated|Catalogued|LayoutCandidate|Implemented
 017E|SMSG_GOSSIP_COMPLETE||NotIndicated|Catalogued|LayoutCandidate|Implemented
 017F|CMSG_NPC_TEXT_QUERY||Catalogued|NotIndicated|LayoutCandidate|Implemented
-0180|SMSG_NPC_TEXT_UPDATE||NotIndicated|Catalogued|LayoutCandidate|Implemented
+0180|SMSG_NPC_TEXT_UPDATE|SMSG_QUERY_NPC_TEXT_RESPONSE|NotIndicated|Catalogued|LayoutCandidate|Implemented
 0181|SMSG_NPC_WONT_TALK||NotIndicated|Catalogued|ReviewedCatalogOnly|Unimplemented
 0182|CMSG_QUESTGIVER_STATUS_QUERY||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0183|SMSG_QUESTGIVER_STATUS||NotIndicated|Catalogued|LayoutCandidate|Implemented
@@ -436,7 +436,7 @@
 01B3|SMSG_TRAINER_BUY_SUCCEEDED||NotIndicated|Catalogued|LayoutCandidate|Implemented
 01B4|SMSG_TRAINER_BUY_FAILED||NotIndicated|Catalogued|LayoutCandidate|Implemented
 01B5|CMSG_BINDER_ACTIVATE||Catalogued|NotIndicated|LayoutCandidate|Implemented
-01B6|SMSG_PLAYERBINDERROR||NotIndicated|Catalogued|CatalogOnly|Implemented
+01B6|SMSG_PLAYERBINDERROR||NotIndicated|Catalogued|ReviewedCatalogOnly|Unimplemented
 01B7|CMSG_BANKER_ACTIVATE||Catalogued|NotIndicated|LayoutCandidate|Implemented
 01B8|SMSG_SHOW_BANK||NotIndicated|Catalogued|LayoutCandidate|Implemented
 01B9|CMSG_BUY_BANK_SLOT||Catalogued|NotIndicated|LayoutCandidate|Implemented

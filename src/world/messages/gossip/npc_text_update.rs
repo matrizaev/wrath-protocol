@@ -7,6 +7,9 @@ use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 use crate::types::{F32Bits, WireCString};
 
+const NPC_TEXT_MAX_CONTENT_BYTES: usize = 2999;
+const NPC_TEXT_MAX_WIRE_BYTES: usize = 3000;
+
 /// One delay/emote pair in an NPC-text record.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
@@ -59,7 +62,8 @@ impl SmsgNpcTextUpdate {
     /// Decodes one complete eight-record response.
     ///
     /// The minimum 276-byte body is validated before reserving the fixed
-    /// records; each `CString` remains bounded by input remainder.
+    /// records. Native `GetString` uses a 3000-byte destination, so each string
+    /// must terminate within 3000 wire bytes (2999 content bytes).
     ///
     /// # Errors
     /// Returns truncation, allocation, malformed `CString`, or trailing-byte
@@ -101,7 +105,7 @@ impl SmsgNpcTextUpdate {
     /// Returns exact encoded body length.
     ///
     /// # Errors
-    /// Returns `CString` or checked-size errors.
+    /// Returns native string-limit or checked-size errors.
     pub fn encoded_body_len(&self) -> Result<usize, GossipError> {
         let mut length = Self::FIXED_PREFIX_LEN;
         for record in &self.texts {
@@ -109,7 +113,7 @@ impl SmsgNpcTextUpdate {
                 field: "NPC text fixed record fields",
             })?;
             for text in &record.texts {
-                length = add_string_length(length, text)?;
+                length = add_string_length(length, text, NPC_TEXT_MAX_CONTENT_BYTES)?;
             }
         }
         Ok(length)
@@ -121,7 +125,7 @@ impl SmsgNpcTextUpdate {
     /// partial buffer.
     ///
     /// # Errors
-    /// Returns `CString`, checked-size, or output-allocation errors.
+    /// Returns native string-limit, checked-size, or output-allocation errors.
     pub fn encode_body(&self) -> Result<Vec<u8>, GossipError> {
         let body_len = self.encoded_body_len()?;
         let mut writer = Writer::with_capacity(body_len)?;
@@ -160,7 +164,7 @@ fn read_record(reader: &mut Reader<'_>) -> Result<NpcTextRecord, GossipError> {
 }
 
 fn read_c_string(reader: &mut Reader<'_>) -> Result<WireCString, GossipError> {
-    let bytes = WireCString::read_terminated_bytes(reader)?;
+    let bytes = reader.c_string_with_wire_limit(NPC_TEXT_MAX_WIRE_BYTES)?;
     WireCString::try_from_bytes(bytes).map_err(GossipError::from)
 }
 
@@ -168,7 +172,19 @@ fn write_c_string(writer: &mut Writer, value: &WireCString) -> Result<(), Gossip
     value.write_terminated(writer).map_err(GossipError::from)
 }
 
-fn add_string_length(length: usize, value: &WireCString) -> Result<usize, GossipError> {
+fn add_string_length(
+    length: usize,
+    value: &WireCString,
+    maximum_content_bytes: usize,
+) -> Result<usize, GossipError> {
+    let content_length = value.as_bytes().len();
+    if content_length > maximum_content_bytes {
+        return Err(GossipError::StringTooLong {
+            field: "NPC text alternative",
+            length: content_length,
+            maximum: maximum_content_bytes,
+        });
+    }
     length
         .checked_add(value.encoded_nul_len()?)
         .ok_or(GossipError::LengthOverflow {

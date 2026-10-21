@@ -25,7 +25,7 @@ pub struct CmsgGossipSelectOption {
 
 impl CmsgGossipSelectOption {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x017C;
+    pub const OPCODE: u32 = 0x017C;
 
     const FIXED_LEN: usize = 16;
 
