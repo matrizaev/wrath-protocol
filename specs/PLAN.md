@@ -3,7 +3,7 @@
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
 admitted message direction. SPEC-001 through SPEC-036 are implemented and archived.
 SPEC-069 is implemented under its explicit approved out-of-order exception.
-SPEC-070's out-of-order Rustshire slice added 75 codecs and reused 57, with canonical payload ownership retained. These rows require audit under the native-trace rule. SPEC-071 is an approved out-of-order slice, not complete, retaining 69 of 73 messages named in queued-Rustshire audits (64 codec-work rows, two reviewed catalog-only dispositions, and three SPEC-034 reuses). Four quest rows (`0x0187`, `0x0190`, `0x0193`, `0x019A`) are deferred by user-approved scope amendment, not declared absent; canonical SPEC-040 ownership remains. Each retained codec requires native-disassembly evidence establishing direction and body layout. SPEC-071 runs before SPEC-037.
+SPEC-070's out-of-order Rustshire slice added 75 codecs and reused 57, with canonical payload ownership retained. These rows require audit under the native-trace rule. SPEC-071 is an implemented approved out-of-order slice retaining 69 of 73 messages named in queued-Rustshire audits (64 codec-work rows, two reviewed catalog-only dispositions, and three SPEC-034 reuses). Four quest rows (`0x0187`, `0x0190`, `0x0193`, `0x019A`) are deferred—not declared absent—and remain canonical SPEC-040 obligations. A user-approved bounded source-consensus exception accepts wowdecomp/AzerothCore body layouts for `0x018B`, `0x018D`, `0x018F`, and `0x0192` despite native routing discrepancies. Exhaustive native trace and census work remain outside the slice; no full-compatibility claim. SPEC-071 runs before SPEC-037.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
 nonblocking disposition. SPEC-017 covers25 admitted opcode rows /26 bodies and
 eight reviewed catalog-only / nonblocking rows. SPEC-018 adds shared movement
@@ -46,7 +46,7 @@ SPEC-035 is implemented and archived after review of all 21 owned opcode slots:
 all 21 directions have codecs, including source-admitted `0x01B3`; native client
 receiver behavior for B3 remains unestablished. SPEC-036 is implemented and
 archived with 22 admitted opcode slots / 23 directional codecs and one reviewed
-catalog-only disposition. SPEC-071 runs next, before SPEC-037. SPEC-037–068
+catalog-only disposition. SPEC-071 is implemented and archived; numeric work resumes at SPEC-037. SPEC-037–068
 remain **unimplemented**. The complete
 build-12340 catalog remains the final target.
 
@@ -150,7 +150,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-068](SPEC-068-full-dispatch-and-compatibility-gate.md) | Full directional dispatch and compatibility gate | 1 | 0 | 0 | unimplemented |
 | [SPEC-069](implemented/SPEC-069-login-account-credentials.md) | Login account credentials and dependency-free facade | 0 | 0 | 0 | implemented (approved out-of-order slice) |
 | [SPEC-070](implemented/SPEC-070-rustshire-provisional-message-slice.md) | Rustshire world-message slice | 0 (ownership stays with canonical specs) | 0 | 0 | historical delivery of 75 codecs and 57 reuses; native-trace audit required |
-| [SPEC-071](SPEC-071-rustshire-queued-feature-protocol-slice.md) | Rustshire queued-feature protocol slice | 0 (ownership stays with canonical specs) | 0 | 0 | approved out-of-order slice; current public APIs and source findings recorded; native-trace gate blocks completion; scheduled before SPEC-037 |
+| [SPEC-071](implemented/SPEC-071-rustshire-queued-feature-protocol-slice.md) | Rustshire queued-feature protocol slice | 0 (ownership stays with canonical specs) | 0 | 0 | implemented bounded slice; four approved source-consensus exceptions; exhaustive native audit remains outside scope |
 
 ## Coverage acceptance
 

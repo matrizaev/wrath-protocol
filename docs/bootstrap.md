@@ -36,28 +36,26 @@ native/source review; other SPEC-070 selections need review against current
 native-trace requirements and canonical-owner contracts. No captures,
 client execution, hosted CI, or fuzz assurance establish full build-12340
 compatibility. Canonical owner completion and Rustshire migration remain
-separate work; SPEC-036 loot/roll scope is implemented and archived. SPEC-071 is an approved out-of-order slice, not complete, retaining 69 of 73 rows named in Rustshire audits for SPEC-096–117 (64
-codec-work rows, two reviewed catalog-only dispositions, and three SPEC-034
-reuses). User-approved scope amendment defers quest rows `0x0187`, `0x0190`,
-`0x0193`, and `0x019A`; this is not a native-absence finding, and canonical
-SPEC-040 ownership remains. Each retained codec needs native-disassembly
-evidence establishing direction and body layout. `0x0181` and
-`0x0489` remain represented with reviewed catalog-only/nonblocking dispositions.
-Eight additional SPEC-044/SPEC-049 owner-backlog rows remain outside retained
-scope; four currently have public codecs (`0x0299`, `0x0331`, `0x0332`, `0x001D`), while
-`0x03B2`, `0x001C`, `0x0274`, and `0x047B` have reviewed catalog-only/nonblocking
-dispositions. Latest trace work completes sender/body paths for `0x02EA`,
-`0x0128`, `0x0129`, tutorial/settings requests, and `0x0499`/`0x049A`, alongside
-prior `0x0102` and `0x01F4` traces. The row-by-row audit remains incomplete.
-Native opcode/body-binding gaps remain for retained `0x018B`, `0x018F`, and
-`0x0192`, plus reused SPEC-040 `0x018D`; callbacks route these opcodes to
-unhandled returns without body reads, which does not prove empty bodies.
-User-approved canonical-owner corrections now make runtime `0x02C6` match the
-native conditional spell-ID tail and `0x0191` match the native two-u32
-quest-ID/failure-reason route. ACore/wowm source discrepancies remain recorded;
-no catalog entries changed. See the [per-row audit](evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint).
+separate work; SPEC-036 loot/roll scope is implemented and archived. SPEC-071
+is implemented as a bounded out-of-order slice, retaining 69 of 73 rows named
+in Rustshire audits (64 codec-work rows, two catalog-only dispositions, and
+three SPEC-034 reuses). Four quest rows (`0x0187`, `0x0190`, `0x0193`, `0x019A`)
+remain deferred and are not absence findings; canonical SPEC-040 ownership
+remains. User approved a bounded source-consensus exception accepting
+wowdecomp/AzerothCore 3.3.5 body layouts for `0x018B`, `0x018D`, `0x018F`, and
+`0x0192` despite native routing discrepancies; no native association or full
+compatibility claim. Exhaustive row audit, exact native opcode census, and full
+Rustshire binding inventory are outside SPEC-071. `0x0181` and `0x0489` remain
+reviewed catalog-only/nonblocking dispositions. Eight additional SPEC-044/
+SPEC-049 owner-backlog rows remain outside retained scope; four have public
+codecs (`0x0299`, `0x0331`, `0x0332`, `0x001D`), while `0x03B2`, `0x001C`,
+`0x0274`, and `0x047B` have reviewed catalog-only/nonblocking dispositions.
+Native corrections make runtime `0x02C6` match the conditional spell-ID tail
+and `0x0191` match the native two-u32 quest-ID/failure-reason route. No catalog
+entries changed. See the [per-row evidence ledger](evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint).
 Keep source findings in owner specs/dossiers, not runtime availability states.
-Unnamed future messages are out of scope. SPEC-071 runs before SPEC-037. New test guidance calls for
+Unnamed future messages are out of scope. SPEC-071 is archived; numeric work
+resumes at SPEC-037. New test guidance calls for
 labeled tables/proptest at first actual decoder-test use, not speculative
 dependencies in this bootstrap.
 

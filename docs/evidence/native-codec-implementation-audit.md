@@ -41,23 +41,23 @@ remain. The `0x01B3` row is a separate SPEC-035 trace gap.
 | `0x019A` | S→C `SMSG_QUESTUPDATE_ADD_ITEM` | `src/world/messages/quest/update_add_item.rs` | Deferred from SPEC-071; receiver/body trace untraced; no absence claim. |
 | `0x01B3` | S→C `SMSG_TRAINER_BUY_SUCCEEDED` | `src/world/messages/vendor/trainer_purchase.rs` | Receiver/body trace untraced. See [SPEC-035 dossier](../../tests/fixtures/spec_035/README.md). |
 
-## Retained quest dispatch gaps and corrected runtime layouts
+## SPEC-071 quest source-consensus exception and native routing discrepancies
 
-The four deferred quest rows above are not SPEC-071 closure obligations; their
-canonical-owner evidence gaps remain open. Retained `0x018B`, reused `0x018D`,
-`0x018F`, and `0x0192` rows have native opcode-to-leaf/body-association gaps:
-their registered `OnQuestGiverEvent` callback routes return 0 without datastore
-reads. This is not evidence of empty bodies. User-approved runtime corrections
-now match native routes for reused SPEC-040 `0x0191` and SPEC-049 `0x02C6`; the
-ACore/wowm differences remain recorded.
+The four deferred quest rows above remain canonical-owner follow-ups and are
+not absence findings. Registered `0x018B`, reused `0x018D`, `0x018F`, and
+`0x0192` routes return 0 without datastore reads; this is not evidence of empty
+bodies. wowdecomp and matching AzerothCore 3.3.5 writers agree on the existing
+body layouts. User approved a bounded SPEC-071 exception accepting those source
+layouts while retaining native opcode/body routing as discrepant. Native-driven
+corrections for reused SPEC-040 `0x0191` and SPEC-049 `0x02C6` remain in force.
 
 | Opcode | Native route/body evidence | Current runtime status |
 | --- | --- | --- |
-| `0x018B` `SMSG_QUESTGIVER_REQUEST_ITEMS` | Registered callback returns 0 without reads; body reader `0x006D08F0` is selected by unregistered table slot `0x018A`. | ACore/wowm-shaped API remains provisional; native binding unestablished. |
-| `0x018D` `SMSG_QUESTGIVER_OFFER_REWARD` (existing owner row) | Registered callback returns 0 without reads; offer-reward reader `0x006D0AB0` is selected by unregistered table slot `0x018C`. | Existing source-shaped owner API remains; native binding unestablished. |
-| `0x018F` `SMSG_QUESTGIVER_QUEST_INVALID` | Registered callback returns 0 without reads; wowdecomp's one-u32 leaf is selected by unregistered slot `0x018E`. | One-u32 API is a candidate, not native-verified. |
+| `0x018B` `SMSG_QUESTGIVER_REQUEST_ITEMS` | Registered callback returns 0 without reads; body reader `0x006D08F0` is selected by unregistered table slot `0x018A`; wowdecomp switch and ACore writer associate its layout with `0x018B`. | Existing body accepted by bounded source-consensus exception; native association remains discrepant. |
+| `0x018D` `SMSG_QUESTGIVER_OFFER_REWARD` (existing owner row) | Registered callback returns 0 without reads; offer-reward reader `0x006D0AB0` is selected by unregistered table slot `0x018C`; wowdecomp switch and ACore writer associate its layout with `0x018D`. | Existing body accepted by bounded source-consensus exception; native association remains discrepant. |
+| `0x018F` `SMSG_QUESTGIVER_QUEST_INVALID` | Registered callback returns 0 without reads; wowdecomp's one-u32 leaf is selected by unregistered slot `0x018E`; ACore writer agrees. | One-u32 body accepted by bounded source-consensus exception; native association remains discrepant. |
 | `0x0191` `SMSG_QUESTGIVER_QUEST_COMPLETE` (existing reuse) | Registered route selects `0x006CDA70`, which reads quest ID and raw failure-reason u32; wowdecomp body at that address agrees but reconstructed switch assigns it to `0x0192`. | Codec corrected to native 8-byte body; ACore/wowm six-u32 reward shape remains discrepant. |
-| `0x0192` `SMSG_QUESTGIVER_QUEST_FAILED` | Registered callback returns 0 without reads; wowdecomp's two-u32 leaf is selected by native table for `0x0191`. | Two-u32 API is a candidate, not native-verified. |
+| `0x0192` `SMSG_QUESTGIVER_QUEST_FAILED` | Registered callback returns 0 without reads; wowdecomp's two-u32 leaf is selected by native table for `0x0191`; ACore writer agrees with the `0x0192` source layout. | Two-u32 body accepted by bounded source-consensus exception; native association remains discrepant. |
 | `0x02C6` `SMSG_PET_ACTION_FEEDBACK` | Receiver reads u8, then u32 iff feedback is 2 or 3, through handled return; wowdecomp at same address agrees. | Codec corrected to raw feedback byte plus selector-matched optional u32. |
 
 `0x019A` remains a SPEC-040 follow-up outside amended SPEC-071 scope. No native
@@ -65,10 +65,12 @@ direction/body trace is established; reviewed handler census and literal hits
 do not prove absence. Its current runtime API remains provisional and no runtime
 change was authorized here.
 
-SPEC-071 is not complete. No source-disagreement table can replace the native
-trace gate or canonical-owner review. The user-directed source order is native
-disassembly, pinned wowdecomp, AzerothCore, then wow_messages; source silence
-never establishes native absence.
+SPEC-071 is implemented under its bounded user-approved scope and source-
+consensus exception. This ledger remains a partial native-trace record; exact
+opcode census and exhaustive row audit are outside SPEC-071, not proven complete.
+General source priority remains native disassembly, pinned wowdecomp, AzerothCore,
+then wow_messages, except the four explicitly approved quest layouts above.
+Source silence never establishes native absence.
 
 The `0x0325 SMSG_PET_DISMISS_SOUND` registration, u32/three-f32 reads, and
 handler path through return are traced in [pet review](spec-071-pet-review.md).

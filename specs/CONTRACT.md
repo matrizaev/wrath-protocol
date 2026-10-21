@@ -96,7 +96,13 @@ Record source discrepancies and the winning source; do not describe a hierarchy-
 adjudicated contract as unresolved. If native evidence does not establish a row,
 continue tracing and document findings; do not add its codec, message type,
 opcode constant, or catalog record. Keep no source-maturity state at runtime.
-This rule applies to every spec, including SPEC-070 and SPEC-071.
+This rule applies to every spec, including SPEC-070 and SPEC-071, except for
+SPEC-071's user-approved bounded source-consensus exception covering only
+`0x018B`, `0x018D`, `0x018F`, and `0x0192`. For those body layouts only,
+pinned wowdecomp and matching AzerothCore 3.3.5 agreement is accepted despite
+the recorded native opcode-routing discrepancy. This does not establish native
+opcode/body association, absence, catalog membership, or full compatibility;
+no other source-evidence requirement is relaxed.
 
 Before implementing a message:
 

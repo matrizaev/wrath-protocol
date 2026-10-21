@@ -2345,12 +2345,15 @@ Owner: [SPEC-040](SPEC-040-quests.md). Pins: AzerothCore
   switch associates several leaves with neighboring opcode values. This is an
   opcode-to-leaf discrepancy; native instructions control registration and
   routing, while matching reads at the same function address are corroborated.
-- AzerothCore and wowm provide one-u32 candidate for `0x018F`, two-u32 candidate
-  for `0x0192`, and six-u32 reward candidate for `0x0191`. Native routing does
-  not establish bodies for `0x018F` or `0x0192`; do not call those established
-  layout conflicts. Native `0x0191` does select a two-u32 reader, conflicting
-  with the six-u32 owner codec/source candidate. Do not assign field names to
-  the two native words without further evidence.
+- wowdecomp and matching AzerothCore 3.3.5 writers agree on body layouts for
+  `0x018B` (request-items), `0x018D` (offer-reward), `0x018F` (one-u32 invalid),
+  and `0x0192` (quest ID plus reason). Native registered routes do not select
+  those readers and instead return without datastore reads; the native table
+  selects corresponding readers from adjacent slots. User approved a bounded
+  SPEC-071 exception accepting these four source-consensus layouts while
+  retaining the native opcode/body discrepancy. This does not establish native
+  binding or absence. Native `0x0191` does select a two-u32 reader, conflicting
+  with ACore/wowm's six-u32 reward body. Keep the native-selected `0x0191` codec.
 - Pinned wowm generated readers convert `QuestFailedReason` through `TryFrom`
   and reject unnamed values in their source-shaped candidate. That narrowing
   remains a source-quality issue; it cannot establish native opcode binding or
@@ -2359,12 +2362,13 @@ Owner: [SPEC-040](SPEC-040-quests.md). Pins: AzerothCore
 The corrected `0x0191` runtime codec follows the native registered two-u32
 route: quest ID plus raw failure-reason word, as identified by wowdecomp's body
 at the same address. ACore/wowm six-u32 reward shape is retained only as a
-source-disagreement witness and rejected by the exact-body decoder. The current
-`0x018F` one-u32 and `0x0192` two-u32 codecs remain provisional candidates, not
-proven native layouts. Fixtures
+source-disagreement witness and rejected by the exact-body decoder. Under the
+bounded SPEC-071 exception, `0x018F` one-u32 and `0x0192` two-u32 source-consensus
+layouts are accepted, without claiming native opcode association. The same
+exception covers `0x018B` and `0x018D`. Fixtures
 `S040-018F-SC-QUEST-INVALID-ZERO/RAW/MAX`,
 `S040-0192-SC-QUEST-FAILED-ZERO/MAX/RAW-REASON`,
 `S040-0191-SC-QUEST-COMPLETE-NATIVE-ZERO/RAW-WORDS/MAX`, and
-`S040-0191-SC-QUEST-COMPLETE-ACORE-SIX-U32-SOURCE-WITNESS` exercise current
-candidate bodies and explicit mismatch. Static evidence establishes no captures
-or native EOF/trailing-byte policy.
+`S040-0191-SC-QUEST-COMPLETE-ACORE-SIX-U32-SOURCE-WITNESS` exercise accepted
+source-consensus bodies and the explicit `0x0191` mismatch. Static evidence
+establishes no captures or native EOF/trailing-byte policy.

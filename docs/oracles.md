@@ -80,17 +80,18 @@ ignored reference checkouts; preserve evidence and literal fixtures locally.
 
 ### SPEC-070 and SPEC-071 native-trace review
 
-SPEC-070 and SPEC-071 are bounded exceptions to numeric execution order only;
-they receive no exception from the native-trace requirement. For every codec,
+SPEC-070 is a scheduling exception only. SPEC-071 has one additional,
+user-approved bounded source-consensus exception for body layouts of `0x018B`,
+`0x018D`, `0x018F`, and `0x0192`: pinned wowdecomp and matching AzerothCore
+3.3.5 agree despite native opcode-routing discrepancies. This exception accepts
+those layouts only; it does not establish native opcode/body association,
+absence, or full compatibility, and does not generalize. For other codecs,
 review cached build-12340 disassembly first, then pinned wowdecomp, AzerothCore,
-and wow_messages in priority order. Native instructions must establish direction
-and body layout directly; wowdecomp is a high-trust aid, not a substitute for
-that trace. Record source disagreements with the winning evidence identified,
-plus exact functions, trace limits, and fixture derivations in the relevant spec
-and canonical-owner dossier. A missing native trace blocks the affected codec
-and spec completion; it is not represented as a runtime maturity state. All
-validation, bounds, exact-byte tests, lint policy, and build isolation remain
-required.
+and wow_messages in priority order. Record source disagreements, exact functions,
+trace limits, and fixture derivations in the relevant spec and canonical-owner
+dossier. Missing native evidence remains a blocker unless an explicit bounded
+exception is approved; no runtime maturity state. All validation, bounds,
+exact-byte tests, lint policy, and build isolation remain required.
 
 ## gtker / wow_messages
 

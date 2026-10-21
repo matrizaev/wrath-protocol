@@ -46,14 +46,14 @@ Encode and decode every independently admitted direction.
 | `0x0188` | `SMSG_QUESTGIVER_QUEST_DETAILS` | S→C | gt-layout |
 | `0x0189` | `CMSG_QUESTGIVER_ACCEPT_QUEST` | C→S | gt-layout |
 | `0x018A` | `CMSG_QUESTGIVER_COMPLETE_QUEST` | C→S | gt-layout |
-| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | ACore/wowm candidate and provisional codec retained; registered native callback returns unhandled without reads. Native table selects `0x006D08F0` reader from unregistered slot `0x018A`; opcode/body association unresolved |
+| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | SPEC-071 user-approved bounded exception accepts wowdecomp and ACore 3.3.5 matching body; registered native callback returns unhandled without reads and table selects reader `0x006D08F0` from unregistered slot `0x018A`. Native opcode/body association remains discrepant; no absence claim |
 | `0x018C` | `CMSG_QUESTGIVER_REQUEST_REWARD` | C→S | gt-layout |
-| `0x018D` | `SMSG_QUESTGIVER_OFFER_REWARD` | S→C | Existing source-shaped codec; registered native callback returns unhandled without reads. Native byte table selects offer-reward leaf from unregistered slot `0x018C`; opcode/body association unresolved |
+| `0x018D` | `SMSG_QUESTGIVER_OFFER_REWARD` | S→C | SPEC-071 user-approved bounded exception accepts wowdecomp and ACore 3.3.5 matching body; registered native callback returns unhandled without reads and table selects reader `0x006D0AB0` from unregistered slot `0x018C`. Native opcode/body association remains discrepant; no absence claim |
 | `0x018E` | `CMSG_QUESTGIVER_CHOOSE_REWARD` | C→S | gt-layout |
-| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | Registered native callback returns unhandled without datastore reads; body not established. wowdecomp/ACore/wowm one-u32 candidates are not bound by native table; see ORACLE-040-QUEST-FAILED-RAW-REASON |
+| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | SPEC-071 user-approved bounded exception accepts matching wowdecomp/ACore 3.3.5 one-u32 body; native registered callback returns unhandled and table selects reader `0x006CD7C0` from unregistered slot `0x018E`. Native opcode/body association remains discrepant; no absence claim |
 | `0x0190` | `CMSG_QUESTGIVER_CANCEL` | C→S | Deferred from amended SPEC-071 scope by user direction; sender/body remains untraced; canonical owner obligation remains |
 | `0x0191` | `SMSG_QUESTGIVER_QUEST_COMPLETE` | S→C | User-approved correction under SPEC-071: native route reads quest ID and raw failure-reason u32 (8 bytes); wowdecomp body agrees at target address but reconstructed switch associates it with `0x0192`. ACore/wowm six-u32 reward body is not native-compatible |
-| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | Registered native callback returns unhandled without datastore reads; body not established. wowdecomp/ACore/wowm two-u32 candidates are not bound by native table; see ORACLE-040-QUEST-FAILED-RAW-REASON |
+| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | SPEC-071 user-approved bounded exception accepts matching wowdecomp/ACore 3.3.5 two-u32 body; native registered callback returns unhandled and table selects its reader `0x006CDA70` for `0x0191`. Native opcode/body association remains discrepant; no absence claim |
 | `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S | Deferred from amended SPEC-071 scope by user direction; sender/body remains untraced; canonical owner obligation remains |
 | `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | Native dispatcher fallback reaches handled return with no datastore reads; ACore/wowm empty body; EOF remains untraced |
 | `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | SPEC-071 provisional raw-u32 quest-ID codec from native/wowm; no ACore writer found |
@@ -467,14 +467,16 @@ flags3: u32
 flags4: u32
 ```
 
-SPEC-071 review selects this field layout against native reader
-`OnQuestGiverEvent` → `0x006D08F0` and AzerothCore
-`PlayerMenu::SendQuestGiverRequestItems` (`GossipDef.cpp:752–840`). Native count
-loop uses signed branches; high-bit counts skip item records. Reader buffer sizes
-are not protocol limits. A provisional codec preserves raw count and words,
-checks signed-positive count feasibility before allocation, and has independent
-zero-, one-record, high-bit-count, and maximum-positive-count fixtures. Native
-EOF policy remains unproven; see
+wowdecomp's `OnQuestGiverRequestItems` body at `0x006D08F0` and AzerothCore
+`PlayerMenu::SendQuestGiverRequestItems` (`GossipDef.cpp:752–840`) agree on this
+field layout. Native table selects that reader from unregistered slot `0x018A`,
+while registered `0x018B` returns without reads. SPEC-071's bounded
+user-approved source-consensus exception accepts the layout for `0x018B` without
+claiming native opcode/body association. The shared reader uses signed loop
+branches; high-bit counts skip item records. Reader buffer sizes are not protocol
+limits. The codec preserves raw count/words and checks count feasibility before
+allocation. Independent zero-, one-record, high-bit-count, and maximum-positive-
+count fixtures test it; native EOF policy remains unproven. See
 [full source review](../docs/evidence/spec-071-quest-review.md).
 
 ### `CMSG_QUESTGIVER_REQUEST_REWARD` (C→S declaration)
@@ -535,12 +537,13 @@ reward_reputations: u32[5]
 reward_reputations_override: u32[5]
 ```
 
-Native `OnQuestGiverChooseReward` reads full NPC GUID, quest ID, two CStrings,
-u8 auto-finish, flags/suggested-player u32s, count-prefixed emote and reward
-arrays, then scalar rewards and three fixed five-u32 arrays in declared order.
-Pinned AzerothCore `PlayerMenu::SendQuestGiverOfferReward`,
-`GossipDef.cpp:659–748`, writes the same body. Its four-emote data bound is not
-a native codec count cap. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+wowdecomp's `OnQuestGiverOfferReward` reader at `0x006D0AB0` and pinned
+AzerothCore `PlayerMenu::SendQuestGiverOfferReward`, `GossipDef.cpp:647–749`,
+write/read this body in the declared order. Native table selects the reader from
+unregistered slot `0x018C`; registered `0x018D` returns without reads. SPEC-071's
+bounded user-approved source-consensus exception accepts this body for `0x018D`
+without claiming native opcode/body association. Its four-emote data bound is
+not a codec count cap. See [SPEC-071 quest review](../docs/evidence/spec-071-quest-review.md).
 
 ### `CMSG_QUESTGIVER_CHOOSE_REWARD` (C→S declaration)
 
@@ -564,10 +567,13 @@ layout; reward eligibility/range is application policy. See
 
 ### `SMSG_QUESTGIVER_QUEST_INVALID` (S→C)
 
-Provisional codec `SmsgQuestgiverQuestInvalid` in
-`src/world/messages/quest/invalid.rs` preserves raw u32 reason word. ACore and
-wowm agree on four-byte width; generated enum narrowing and unresolved native
-leaf mapping are documented in [ORACLE-040](KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason)
+Codec `SmsgQuestgiverQuestInvalid` in
+`src/world/messages/quest/invalid.rs` preserves raw u32 reason word. wowdecomp
+and ACore agree on a one-u32 body; native table selects that reader from
+unregistered slot `0x018E`, while registered `0x018F` returns without reads.
+SPEC-071's bounded user-approved source-consensus exception accepts the layout
+without claiming native opcode/body association. Generated enum narrowing is
+documented in [ORACLE-040](KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason)
 and [quest evidence review](../docs/evidence/spec-071-quest-review.md).
 
 Fixtures `S040-018F-SC-QUEST-INVALID-ZERO/RAW/MAX`; test
@@ -609,17 +615,23 @@ talent_reward: u32
 arena_point_reward: u32
 ```
 
-Native `OnQuestGiverQuestComplete` reads six u32s in declared order. AzerothCore
-`QuestGiverQuestComplete::Write`, `QuestPackets.cpp:27–34`, writes same 24-byte
-body. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+Despite the symbolic name and source-shaped 24-byte candidate, native registered
+opcode `0x0191` routes to `0x006CDA70`, which reads quest ID plus raw
+failure-reason u32. wowdecomp's body at that address agrees, although its
+reconstructed switch assigns the leaf to `0x0192`; ACore/wowm six-u32 layout is
+not used for `0x0191`. Runtime codec follows the native 8-byte route. See
+[ORACLE-040](KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason) and
+[SPEC-071 quest review](../docs/evidence/spec-071-quest-review.md).
 
 ### `SMSG_QUESTGIVER_QUEST_FAILED` (S→C)
 
-Provisional codec `SmsgQuestgiverQuestFailed` in
-`src/world/messages/quest/failure.rs` preserves quest ID and failure reason
-as raw u32 values. AzerothCore writer and wowm establish two words; native
-common-handler leaf mapping remains unresolved, and wowm's reason enum omits
-AzerothCore-listed values. See
+Codec `SmsgQuestgiverQuestFailed` in
+`src/world/messages/quest/failure.rs` preserves quest ID and failure reason as
+raw u32 values. wowdecomp and ACore establish a two-word body for source opcode
+`0x0192`; native routes that reader from registered opcode `0x0191`, while
+registered `0x0192` returns without reads. SPEC-071's bounded user-approved
+source-consensus exception accepts the body for `0x0192` without claiming native
+association. wowm's reason enum omits ACore-listed values. See
 [ORACLE-040-QUEST-FAILED-RAW-REASON](KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason)
 and [quest evidence review](../docs/evidence/spec-071-quest-review.md).
 

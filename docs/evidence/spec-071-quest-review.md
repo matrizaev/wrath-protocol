@@ -1,5 +1,11 @@
 # SPEC-071 quest response evidence
 
+SPEC-071 uses a user-approved bounded source-consensus exception for
+`0x018B`, `0x018D`, `0x018F`, and `0x0192`: wowdecomp reconstructed body and
+matching AzerothCore 3.3.5 writer agree, so existing layouts are accepted despite
+the native registered dispatcher routing discrepancies below. This does not
+claim native opcode/body association or absence.
+
 Pins: native build-12340 SHA-256
 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
 AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, wow_messages
@@ -329,13 +335,12 @@ address as a native/wowdecomp layout conflict.
   one `QuestFailedReason` u32. Generated Wrath codec validates enum through
   `TryFrom`; retain raw u32 to avoid narrowing values accepted by the ACore
   field/writer.
-- ACore and wowm declare one u32, matching the reconstructed one-u32 leaf but
-  not establishing the native `0x018F` body. Preserve this as an opcode-binding
-  evidence gap, not a proven native layout conflict. Keep the existing codec
-  provisional; do not claim native validation.
-  Fixtures `S040-018F-SC-QUEST-INVALID-ZERO/RAW/MAX` and test
-  `questgiver_invalid_preserves_raw_reason_word` exercise the source-selected
-  shape, not native proof.
+- ACore and wowm declare one u32, matching the reconstructed one-u32 leaf.
+  Under the user-approved bounded SPEC-071 exception, accept this source-
+  consensus body layout. Native opcode binding remains discrepant; do not call
+  it natively validated or absent. Fixtures
+  `S040-018F-SC-QUEST-INVALID-ZERO/RAW/MAX` and test
+  `questgiver_invalid_preserves_raw_reason_word` exercise the selected shape.
 
 ## `SMSG_QUESTGIVER_QUEST_FAILED` (`0x0192`, S→C)
 
@@ -359,13 +364,13 @@ address as a native/wowdecomp layout conflict.
   raw values. Keep reason as u32; see
   [ORACLE-040-QUEST-FAILED-RAW-REASON](../../specs/KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason).
 - AzerothCore and wowm declare two u32 words for `0x0192`, as does the
-  reconstructed body function at `0x006CDA70`; however native routing does not
-  select that function for opcode `0x0192`. Keep this shape provisional and
-  record opcode binding as unproven. No native field names or body contract are
-  established for `0x0192` by this callback.
-  Independent fixtures `S040-0192-SC-QUEST-FAILED-ZERO/MAX/RAW-REASON` and
-  public test `questgiver_failed_preserves_unknown_raw_reason_word` cover zero,
-  maximum, unlisted reason, every strict prefix, and trailing data.
+  reconstructed body function at `0x006CDA70`; native routing selects that
+  function for `0x0191`, not `0x0192`. Under the user-approved bounded SPEC-071
+  exception, accept the source-consensus two-u32 layout for `0x0192`, while
+  retaining native opcode binding as discrepant and unproven. Independent
+  fixtures `S040-0192-SC-QUEST-FAILED-ZERO/MAX/RAW-REASON` and public test
+  `questgiver_failed_preserves_unknown_raw_reason_word` cover zero, maximum,
+  unlisted reason, every strict prefix, and trailing data.
 
 ## Existing SPEC-040 reuse affected by dispatcher trace: `0x0191`
 
@@ -430,7 +435,7 @@ rejection of the lower-source 24-byte shape.
   `quest_update_failed_timer_preserves_raw_quest_id` exercise exact bytes,
   strict prefixes, and trailing data.
 
-## `SMSG_QUESTGIVER_REQUEST_ITEMS` (`0x018B`, S→C) — provisional source-shaped codec; native binding unresolved
+## `SMSG_QUESTGIVER_REQUEST_ITEMS` (`0x018B`, S→C) — accepted source-consensus body; native binding discrepancy
 
 - `0x018B` is registered to `OnQuestGiverEvent`, but its native byte-table
   slot selects default return `0x006D7FE9`, with no datastore reads. The body
@@ -454,16 +459,16 @@ rejection of the lower-source 24-byte shape.
   are not codec validation rules; preserve raw u32 values. The two CStrings and
   count/items remain bounded by input feasibility, with checked arithmetic
   before allocation or iteration.
-- Provisional source-shaped codec contract: full GUID and quest ID; two
-  NUL-terminated byte strings; six raw u32 words; raw u32 item count;
-  `QuestItemRequirement` triples (three u32 words each); four trailing raw u32
-  words. The codec's high-bit-count handling follows the signed branch of the
-  unregistered `0x018A` reader but is not established for `0x018B`. Positive
-  counts are checked against remaining record-plus-tail bytes before allocation;
-  native string buffer sizes are not adopted as limits. `auto_finish`, money,
-  flags, and catalog fields remain raw.
-- Provisional public codec: `world::messages::quest::SmsgQuestgiverRequestItems`
-  under canonical SPEC-040. Independent fixture IDs
+- Accepted body contract under the bounded SPEC-071 exception: full GUID and
+  quest ID; two NUL-terminated byte strings; six raw u32 words; raw u32 item
+  count; `QuestItemRequirement` triples (three u32 words each); four trailing
+  raw u32 words. The high-bit-count behavior follows the shared reader
+  reconstruction/native function at `0x006D08F0`; binding that reader to
+  `0x018B` is the explicit source-consensus exception. Positive counts are
+  checked against remaining record-plus-tail bytes before allocation; native
+  string buffer sizes are not adopted as limits. Raw values remain unvalidated.
+- Public codec: `world::messages::quest::SmsgQuestgiverRequestItems` under
+  canonical SPEC-040. Independent fixture IDs
   `S040-018B-SC-REQUEST-ITEMS-ONE-RECORD`, `...-ZERO-RECORDS`,
   `...-HIGHBIT-COUNT`, and `...-COUNT-MAX-NO-RECORDS`; public regression
   `questgiver_request_items_preserves_candidate_signed_count_branch_and_fields`.
@@ -475,6 +480,23 @@ rejection of the lower-source 24-byte shape.
 - No capture, server emission from unmodified native-client traffic, or native
   EOF policy is established. Static native reads establish field operations and
   branch behavior only.
+
+## `SMSG_QUESTGIVER_OFFER_REWARD` (`0x018D`, S→C) — accepted source-consensus body; native binding discrepancy
+
+- Native registered opcode `0x018D` takes the no-read default return. Native
+  table selects body reader `0x006D0AB0` from unregistered slot `0x018C`.
+  wowdecomp's reconstructed switch associates the reader with `0x018D`.
+- The reader consumes full GUID, quest ID, two CStrings, u8 auto-finish, raw
+  flags and suggested-player words, counted emotes, counted choice/item rewards,
+  then fixed reward words and three five-u32 arrays. AzerothCore
+  `PlayerMenu::SendQuestGiverOfferReward` (`GossipDef.cpp:647–749`) and wowm's
+  3.3.5 declaration agree on field order and widths.
+- Under the user-approved bounded SPEC-071 exception, accept the existing
+  `SmsgQuestgiverOfferReward` body. Native opcode/body association remains
+  discrepant; no native absence or compatibility claim. Fixtures
+  `S040-018D-SC-QUEST-OFFER-EMPTY/ALL-FIELDS` and public codec tests cover
+  exact bytes, counts, truncation, and trailing input. Native EOF/unread-suffix
+  behavior remains unestablished.
 
 ## `SMSG_QUESTUPDATE_ADD_ITEM` (`0x019A`, S→C) — deferred from SPEC-071; provisional empty-body codec
 
