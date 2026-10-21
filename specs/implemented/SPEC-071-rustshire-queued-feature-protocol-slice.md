@@ -8,8 +8,8 @@ any canonical owner.
 
 **Historical requested order:** SPEC-036 was implemented and archived, then
 SPEC-071 ran before SPEC-037. Numeric work resumed at SPEC-037 after this bounded
-out-of-order slice; SPEC-037 and SPEC-038 are now complete and current numeric
-work resumes at SPEC-039. This schedule does not authorize reverting,
+out-of-order slice; SPEC-037 through SPEC-039 are now complete and current
+numeric work resumes at SPEC-040. This schedule does not authorize reverting,
 rewriting, or modifying the completed SPEC-036 implementation.
 
 **Coverage target:** Deliver codecs for audit-named rows except the four

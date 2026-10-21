@@ -29,6 +29,8 @@ pub mod inventory;
 pub mod liveness;
 /// Loot requests, result-selected response bodies and item records.
 pub mod loot;
+/// Mail list, send/action, notification, and next-mail-time bodies.
+pub mod mail;
 /// Monster/transport paths and spline speed, state and completion bodies.
 pub mod monster_movement;
 /// Reviewed movement controls and explicitly assigned metadata requests.

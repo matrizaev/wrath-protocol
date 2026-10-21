@@ -8,7 +8,7 @@ compatibility claim.
 blocking research obligations remain; provisional subset details and evidence
 are recorded below and in the native dossier.
 
-Prerequisites: [SPEC-039](SPEC-039-mail.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-039](implemented/SPEC-039-mail.md). Numeric implementation order still applies.
 
 ## SPEC-070 provisional subset delivered
 

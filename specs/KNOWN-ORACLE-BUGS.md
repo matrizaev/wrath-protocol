@@ -2428,3 +2428,53 @@ Opcode-scoped fixtures `S038-025B-SC-SUCCESS-BID-READ`,
 [SPEC-038 dossier](../tests/fixtures/spec_038/README.md).
 Native callbacks establish reads, not packet framing, captures, or EOF/trailing
 policy. Public complete-body codecs reject trailing bytes by repository contract.
+
+## ORACLE-039: Mail field order, selector tails, and record widths
+
+Owner: [SPEC-039](implemented/SPEC-039-mail.md). Pins: native build-12340 image
+SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
+wowdecomp `b1c71b8bd108823bca952f16c6f83a7ad33b9648`, AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`.
+
+- Native `Script_SendMail` (`0x00570910`) writes each attachment as slot u8
+  then full item GUID, and suffix as money u32, COD u32, u64, u8. Pinned
+  wow_messages declares/writes item GUID before slot and two u32 suffix words.
+  AzerothCore `HandleSendMail` corroborates native slot/GUID order and u64/u8
+  suffix. Regression fixtures `S039-0238-CS-SEND-ZERO/ONE` pin independent
+  exact bytes and both attachment-count branches.
+- Native `CGMailInfo__OnMailCommandResult` (`0x005717B0`) reads equipment error
+  whenever result is 1; otherwise action 2 has item words only for result 0 or
+  21. wow_messages gives item words to every non-equipment action-2 result;
+  AzerothCore `Player::SendMailResult` writes them for all action-2 results
+  except equipment error. Native branch wins. The `S039-0239-SC-*` fixtures
+  cover item success/expired, equipment error under two actions, no-tail errors,
+  success, and unknown raw selectors.
+- Native `CGMailInfo__OnMailListResult` (`0x00571C50`) treats sender type 0 as
+  GUID, types 1–5 as u32 identity, and values above 5 as no identity. wowm's
+  enum omits type 1 and unknowns and models type 5 as `Item`; AzerothCore's
+  calendar type 1 sender is u32. Native branch is preserved as raw selector.
+- Each native mail-list attachment is 118 bytes: seven
+  `(enchant ID,duration,charges)` u32 triples, u32 item count, then remaining
+  fixed words and final byte. wowm/generated reverse enchantment order and use
+  u8 item count (generated size 115); AzerothCore writer matches native. The
+  native parser reads but ignores per-record u16 size; wow_messages computes
+  size minus two while AzerothCore's formula overcounts by four. No declared
+  size is treated as boundary. `S039-023B-SC-*` fixtures retain BEEF size,
+  type 1/5/6 branches, raw fields, and two attachments.
+- Native return-to-sender writer appends original sender GUID omitted from
+  wowm; AzerothCore reads/skips it. Native delete paths send varying raw final
+  u32 values, while AzerothCore skips it despite the wowm field name
+  `mail_template_id`. The codec preserves these raw words.
+- Native `MSG_QUERY_NEXT_MAIL_TIME` reads raw u32 sender/type/stationery words
+  inside 24-byte records and f32 time words; enum-shaped wow_messages helpers
+  narrow values. AzerothCore's no-unread sentinel is `-DAY` (`0xC7A8C000`),
+  and its writer emits at most two records; native stores at most three. Tests
+  preserve the sentinel and unknown type without imposing the application cap.
+
+The complete per-opcode trace and source comparison are in the
+[SPEC-039 native dossier](../tests/fixtures/spec_039/native-cases.md); independent
+literal IDs and lengths are in its [fixture index](../tests/fixtures/spec_039/README.md).
+Static handlers establish reads/writes, not captures, EOF policy or packet
+framing. Local codecs reject trailing bytes by complete-body contract; unread
+native suffix tolerance is not claimed.

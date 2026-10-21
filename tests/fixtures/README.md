@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**1,125 `.hex` files across 49 specs; count includes all current fixture files. Fixtures are synthetic or research artifacts, not necessarily native captures or codec tests. There are 49 spec directories, 47 with `.hex` fixtures; SPEC-023 contributes 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
+**1,153 `.hex` files across 50 specs; count includes all current fixture files. Fixtures are synthetic or research artifacts, not necessarily native captures or codec tests. There are 50 spec directories, 48 with `.hex` fixtures; SPEC-023 contributes 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -86,6 +86,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-044](spec_044/README.md) | Five SPEC-071 provisional chat/emote codecs; 18 independent literals and nine public tests; CMSG_EMOTE native sender confirmed, server EOF policy unproven |
 | [SPEC-037](spec_037/README.md) | Complete trade-message body fixtures, status-selector matrix, variable extended-update records, native source review and ten public tests, including structured update properties |
 | [SPEC-038](spec_038/README.md) | Complete: 14 opcode rows / 15 directional codecs, 28 opcode-scoped fixture files containing 24 distinct body literals, 11 public tests; native bidder-notification, command-result and pending-string corrections documented |
+| [SPEC-039](spec_039/README.md) | Complete: 13 opcode slots / 14 directional codecs, 28 independent body fixtures, 22 public tests; native send order/result tails, raw sender selectors, ignored mail-record size, 118-byte attachments and query sentinel documented |
 | [SPEC-050](spec_050/README.md) | Eleven SPEC-070/SPEC-071 provisional codecs; 29 independent literals, nine public tests, raw reputation/XP fields and count-bound checks; full SPEC-050 remains incomplete |
 | [SPEC-056](spec_056/README.md) | Eight SPEC-070 provisional codecs; 19 independent literals and six public tests, including low-eight-bit cache-mask correction and bounded account-data zlib branches; full SPEC-056 remains incomplete |
 | [SPEC-057](spec_057/README.md) | Four provisional cinematic bodies plus standalone music/sound; eight literal files, ten indexed fixture cases and four public tests; native-only opening-cinematic body and EOF gaps remain |
