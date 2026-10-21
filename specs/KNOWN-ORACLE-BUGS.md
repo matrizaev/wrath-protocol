@@ -2383,3 +2383,48 @@ exception covers `0x018B` and `0x018D`. Fixtures
 `S040-0191-SC-QUEST-COMPLETE-ACORE-SIX-U32-SOURCE-WITNESS` exercise accepted
 source-consensus bodies and the explicit `0x0191` mismatch. Static evidence
 establishes no captures or native EOF/trailing-byte policy.
+
+## ORACLE-038: Auction notification width and command-result tails
+
+Owner: [SPEC-038](implemented/SPEC-038-auctions.md). Pins: native build-12340
+image SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
+wowdecomp `b1c71b8bd108823bca952f16c6f83a7ad33b9648`, AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`.
+
+- Native `CGAuctionHouse__OnBidderNotification` (`0x005A0480`) reads two u32s,
+one full u64 GUID, then four u32s: exactly 32 bytes. Matching ACore
+`WorldSession::SendAuctionBidderNotification` writes four u32s after GUID.
+Pinned wowm 3.3.5 `smsg_auction_bidder_notification.wowm` instead declares
+five u32s after GUID, implying 36 bytes. Native read sequence controls; the
+library preserves all four words and does not impose source enum policy.
+- Native `CGAuctionHouse__OnAuctionCommandResult` (`0x0059FFB0`) reads the fixed
+three-u32 prefix. Result 0/action 2 adds u32; result 1 adds u32; result 5 reads
+full GUID plus two u32s. Initialized jump table at `0x005A0444` maps selector 5
+to parser `0x005A023B` (8-byte helper plus two 4-byte helpers) and selector 6
+to no-read fallback `0x005A0428`; selectors above 13 also use no-tail fallback.
+Pinned wowm 3.3.5 models only result-1 inventory tail and omits native result-0
+and result-5 branches. ACore `SendAuctionCommandResult` writes only fixed words
+plus a successful-action u32, and has no result-5 GUID/word writer; it is not
+proof that native branch is absent. Native control flow controls local layout.
+- Native `CGAuctionHouse__OnOwnerPendingSalesList` (`0x0059E880`) passes
+  `0x100` destination capacity for each of two strings and uses two 256-byte
+  buffers. `CDataStore::GetString` (`0x0047B480`) bounds the read by that
+  capacity, so complete strings fit at most 255 content bytes plus NUL.
+  wowdecomp reconstructs `char subject[256]` and `char body[256]`; wowm's
+  `CString` declaration has no destination-size annotation. AzerothCore's
+  pending-sales response is count-zero and commented record writer cannot
+  corroborate this bound. The codec enforces native receiver capacity.
+- Native `MSG_AUCTION_HELLO` reads GUID/u32/u8; search sender, owner/bidder/pending
+request senders, list result readers, owner/removed notifications, and pending
+sales reader are reviewed in [`native-cases.md`](../tests/fixtures/spec_038/native-cases.md).
+Opcode-scoped fixtures `S038-025B-SC-SUCCESS-BID-READ`,
+`S038-025B-SC-SUCCESS-OTHER-ACTION-READ`,
+`S038-025B-SC-INVENTORY-ERROR-READ`, `S038-025B-SC-HIGHER-BID-READ`,
+`S038-025B-SC-SELECTOR-6-NO-TAIL-READ`,
+`S038-025B-SC-UNKNOWN-RESULT-READ`,
+`S038-025E-SC-BIDDER-NOTIFICATION-READ`, and
+`S038-0490-SC-MAX-STRINGS-READ` retain independent exact body expectations in the
+[SPEC-038 dossier](../tests/fixtures/spec_038/README.md).
+Native callbacks establish reads, not packet framing, captures, or EOF/trailing
+policy. Public complete-body codecs reject trailing bytes by repository contract.

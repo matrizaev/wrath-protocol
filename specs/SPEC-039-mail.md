@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-038](SPEC-038-auctions.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-038](implemented/SPEC-038-auctions.md). Numeric implementation order still applies.
 
 ## Goal
 

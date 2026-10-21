@@ -76,4 +76,4 @@ Reusable extracts were generated from the existing pinned PE/disassembly by `.up
 
 ## Status index
 
-Coverage rows and opcode links are in [`COVERAGE.md`](../COVERAGE.md); the roadmap lists SPEC-038 as next numeric owner. See the [fixture index](../../tests/fixtures/README.md) and [project oracle policy](../../docs/oracles.md).
+Coverage rows and opcode links are in [`COVERAGE.md`](../COVERAGE.md); SPEC-038 has since completed, and SPEC-039 is next numeric owner. See the [fixture index](../../tests/fixtures/README.md) and [project oracle policy](../../docs/oracles.md).

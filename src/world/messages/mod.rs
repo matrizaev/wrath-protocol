@@ -1,5 +1,7 @@
 //! Typed build-12340 world message payloads.
 
+/// Reviewed build-12340 auction requests, results, and notifications.
+pub mod auction;
 /// Authentication exchange and contextual addon negotiation messages.
 pub mod authentication;
 /// Character-screen and character-service message bodies.

@@ -1,6 +1,6 @@
 # SPEC-070 — Rustshire world-message slice
 
-**Status:** Historical delivery record; native-trace audit required under the current rule. The bounded slice added 75 codecs and reused 57 existing codecs, with tests. That delivery does not establish that native disassembly directly proves every codec's direction and body layout. SPEC-033 through SPEC-037 were later implemented and archived after canonical reviews; numeric work resumed at SPEC-037 and now continues at SPEC-038. Archiving did not transfer canonical opcode ownership.
+**Status:** Historical delivery record; native-trace audit required under the current rule. The bounded slice added 75 codecs and reused 57 existing codecs, with tests. That delivery does not establish that native disassembly directly proves every codec's direction and body layout. SPEC-033 through SPEC-038 were later implemented and archived after canonical reviews; current numeric work resumes at SPEC-039. Archiving did not transfer canonical opcode ownership.
 
 **Delivery class:** Historical consumer-enablement work. Runtime availability is binary and carries no source-maturity label. Native disassembly must establish direction and body layout before a codec is accepted as implemented.
 
@@ -27,8 +27,8 @@ Current acceptance gaps:
 - Rustshire provider migration and consumer integration remain Rustshire-owned
   and unverified here. Preserve opcode-first selection, unmatched behavior, and
   no fallback after decode errors.
-- Full protocol coverage remains open. SPEC-001–037 are implemented and
-  archived; numeric work resumes at SPEC-038. The 75-row slice covers only
+- Full protocol coverage remains open. SPEC-001–038 are implemented and
+  archived; numeric work resumes at SPEC-039. The 75-row slice covers only
   selected operational messages.
 
 ## Goal
@@ -139,8 +139,8 @@ Canonical-owner completion remains separate from codec availability. SPEC-031–
 were later completed and archived after their source/native reviews; SPEC-034
 promoted its ten selected inventory bodies, SPEC-035 its nine selected vendor
 bodies, and SPEC-036 its six loot codecs plus complete loot/roll scope, while
-numbered work resumed at SPEC-037; SPEC-037 is now complete and numeric order
-continues at SPEC-038. Do not move a parent spec to `implemented/`
+numbered work resumed at SPEC-037; SPEC-037 and SPEC-038 are now complete and numeric order
+continues at SPEC-039. Do not move a parent spec to `implemented/`
 solely because its Rustshire subset landed.
 
 ## Approval record
