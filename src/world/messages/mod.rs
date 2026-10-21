@@ -55,6 +55,8 @@ pub mod spell_state;
 pub mod spellbook;
 /// Taxi node queries, activation paths, masks and mount notifications.
 pub mod taxi;
+/// Trade requests, status selectors, and extended item updates.
+pub mod trade;
 /// World transfers, teleports, ACKs and bind-location metadata.
 pub mod transfer;
 /// Reviewed vehicle control and vehicle-record message bodies.

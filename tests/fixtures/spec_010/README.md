@@ -24,7 +24,9 @@ vehicle-body rows and three more `ReviewedCatalogOnly` dispositions after source
 and native review. SPEC-026 marks A9 implemented with `CorrectionRequired`
 evidence (native selector-1 and POSITION-width overrides) and AA implemented
 with `LayoutCandidate` evidence; both retain their reviewed S→C catalog claims. This differs from `CatalogOnly`, which merely records absence
-of a matching gtker declaration. Neither catalog-only status is codec coverage.
+of a matching gtker declaration. Neither catalog-only status is codec coverage. SPEC-037 marks all twelve trade
+rows (`0x0116–0x0121`) implemented after native/source review; the independent
+codec-status snapshot changes do not alter their catalog direction/evidence columns.
 
 `tests/spec_010.rs` compares every row against the public production catalog,
 checks each numeric slot once, checks aliases do not create duplicate names, and

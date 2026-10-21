@@ -6,9 +6,10 @@ opcode. SPEC-071 covers protocol messages established as required by queued
 Rustshire SPEC-096–117 and the current audits; it does not complete or transfer
 any canonical owner.
 
-**Requested order exception:** SPEC-036 is implemented and archived. Implement
-SPEC-071 next, before SPEC-037 begins; numeric work resumes at SPEC-037 after
-this bounded out-of-order slice. This schedule does not authorize reverting,
+**Historical requested order:** SPEC-036 was implemented and archived, then
+SPEC-071 ran before SPEC-037. Numeric work resumed at SPEC-037 after this bounded
+out-of-order slice; SPEC-037 is now complete and current numeric work resumes at
+SPEC-038. This schedule does not authorize reverting,
 rewriting, or modifying the completed SPEC-036 implementation.
 
 **Coverage target:** Deliver codecs for audit-named rows except the four

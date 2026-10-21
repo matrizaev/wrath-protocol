@@ -159,8 +159,8 @@ inflated-prefix handling and records the correction in `P013-CM-GUID-BOUNDARIES`
 
 ## ORACLE-037: Open-window tail and close-result width
 
-Owner: [SPEC-037](SPEC-037-trade.md).
-Reference status: defective at the pinned message revision; local codec unimplemented.
+Owner: [SPEC-037](implemented/SPEC-037-trade.md).
+Reference status: defective at the pinned message revision; local correction is implemented and covered by independent public fixtures.
 
 - gtker `world/trade/smsg_trade_status.wowm` and
   `world/wrath/smsg_trade_status.rs::{read_inner,write_into_vec,size}` omit the
@@ -175,8 +175,9 @@ Reference status: defective at the pinned message revision; local codec unimplem
   **panics** on target-error octets other than 0/1 (`invalid integer for bool: 254`
   for FE), rather than preserving them or returning a typed error. AC explicitly
   writes uint32 result, uint8 target-error,
-  uint32 category. Retain all bits of those non-layout scalars. An unknown
-  inventory-result value does not select an unknown tail or justify narrowing.
+  uint32 limited-item ID (native passes it to the item DB lookup). Retain all
+  bits of those non-layout scalars. An unknown inventory-result value does not
+  select an unknown tail or justify narrowing.
 
 Required independent regressions:
 
@@ -186,15 +187,25 @@ TRADE-CLOSE-RAW: 0c 00 00 00 04 01 00 00 fe 88 77 66 55
 ```
 
 The first carries trade ID 11223344. The second carries inventory result
-00000104 (not 04), target-error FE and category 55667788. They are synthetic
-representation tests, not claims that native servers emit those raw values.
-[Tracked dossier](../tests/fixtures/spec_037/README.md) supplies 30 positive/error
-files covering all known status values 0..23, their exact tail classes,
-truncation/trailing and full-width unsupported selectors. Extended trade update
-list/count boundaries and remaining client messages still require research.
-Temporary public-API probing reproduced the short OPEN_WINDOW write, loss of
-high inventory-result bits and the FE Bool panic. Catching that panic in an
-external research probe is not a production wrapper design or lint exception.
+00000104 (not 04), target-error FE and limited-item ID 55667788. They are
+synthetic representation tests, not claims that native servers emit those raw
+values.
+Native build-12340 `CGTradeInfo__OnTradeStatus` and its initialized selector
+and jump tables establish status-1 full GUID, status-2 trade ID, status-12
+u32/u8/u32, and status-22/23 slot tails. Direct PE table extraction corrected
+an earlier provisional inversion: selector 11 is no-tail; selector 12 takes the
+close tail. This agrees with wowdecomp, AzerothCore and applicable WPP; no
+native status-layout discrepancy remains.
+
+SPEC-037 implements the correction and all eleven other trade rows. Its tracked
+dossier contains 44 independent fixtures, including all status/error cases,
+all client request bodies, and zero/one/two-record extended updates. Native
+extended-update input is a 21-byte prefix plus zero or more 73-byte records to
+the enclosing message end; fixed-seven wow_messages/AC output is not a native
+validity cap. Full source review and evidence limits are in
+[the dossier](../tests/fixtures/spec_037/README.md). Temporary public-API probing
+reproduced the reference's short OPEN_WINDOW write, narrowed inventory result,
+and FE Bool panic; panic catching was limited to external research.
 
 ## ORACLE-014: Auth response shapes and addon records
 

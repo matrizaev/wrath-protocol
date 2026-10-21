@@ -1,9 +1,9 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-036 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-037 are implemented and archived.
 SPEC-069 is implemented under its explicit approved out-of-order exception.
-SPEC-070's out-of-order Rustshire slice added 75 codecs and reused 57, with canonical payload ownership retained. These rows require audit under the native-trace rule. SPEC-071 is an implemented approved out-of-order slice retaining 69 of 73 messages named in queued-Rustshire audits (64 codec-work rows, two reviewed catalog-only dispositions, and three SPEC-034 reuses). Four quest rows (`0x0187`, `0x0190`, `0x0193`, `0x019A`) are deferred—not declared absent—and remain canonical SPEC-040 obligations. A user-approved bounded source-consensus exception accepts wowdecomp/AzerothCore body layouts for `0x018B`, `0x018D`, `0x018F`, and `0x0192` despite native routing discrepancies. Exhaustive native trace and census work remain outside the slice; no full-compatibility claim. SPEC-071 runs before SPEC-037.
+SPEC-070's out-of-order Rustshire slice added 75 codecs and reused 57, with canonical payload ownership retained. These rows require audit under the native-trace rule. SPEC-071 is an implemented approved out-of-order slice retaining 69 of 73 messages named in queued-Rustshire audits (64 codec-work rows, two reviewed catalog-only dispositions, and three SPEC-034 reuses). Four quest rows (`0x0187`, `0x0190`, `0x0193`, `0x019A`) are deferred—not declared absent—and remain canonical SPEC-040 obligations. A user-approved bounded source-consensus exception accepts wowdecomp/AzerothCore body layouts for `0x018B`, `0x018D`, `0x018F`, and `0x0192` despite native routing discrepancies. Exhaustive native trace and census work remain outside the slice; no full-compatibility claim. SPEC-071 ran before SPEC-037.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
 nonblocking disposition. SPEC-017 covers25 admitted opcode rows /26 bodies and
 eight reviewed catalog-only / nonblocking rows. SPEC-018 adds shared movement
@@ -46,7 +46,7 @@ SPEC-035 is implemented and archived after review of all 21 owned opcode slots:
 all 21 directions have codecs, including source-admitted `0x01B3`; native client
 receiver behavior for B3 remains unestablished. SPEC-036 is implemented and
 archived with 22 admitted opcode slots / 23 directional codecs and one reviewed
-catalog-only disposition. SPEC-071 is implemented and archived; numeric work resumes at SPEC-037. SPEC-037–068
+catalog-only disposition. SPEC-071 is implemented and archived; SPEC-037 is implemented and archived with all 12 trade directions/codecs and 44 independent fixtures. Numeric work resumes at SPEC-038. SPEC-038–068
 remain **unimplemented**. The complete
 build-12340 catalog remains the final target.
 
@@ -115,8 +115,8 @@ Exact codec and receiver paths are indexed in
 | [SPEC-033](implemented/SPEC-033-spellbooks-talents-and-skills.md) | Spellbooks, talents, glyphs and skills | 21 | 0 | 0 | implemented; 15 admitted slots / 16 directions, six bounded catalog-only dispositions; local `make check` passes |
 | [SPEC-034](implemented/SPEC-034-inventory-and-equipment.md) | Inventory, equipment and item services | 41 | 0 | 0 | implemented; 37 codecs; four reviewed catalog-only/nonblocking dispositions; all row contracts reviewed |
 | [SPEC-035](implemented/SPEC-035-vendors-banks-and-trainers.md) | Vendors, banks, trainers and auctions | 21 | 0 | 0 | implemented; 21 directions/codecs; inventory list uses `try_new` plus explicit empty/items enum; B3 source-admitted, native receiver absent; `make check` passes; independent review pending |
-| [SPEC-036](implemented/SPEC-036-loot-and-rolls.md) | Loot and rolls | 23 | 0 | 0 | implemented; 23 directional codecs, one reviewed catalog-only disposition; SPEC-071 follows |
-| [SPEC-037](SPEC-037-trade.md) | Trade messages | 12 | 0 | 0 | unimplemented |
+| [SPEC-036](implemented/SPEC-036-loot-and-rolls.md) | Loot and rolls | 23 | 0 | 0 | implemented; 23 directional codecs and one reviewed catalog-only disposition; SPEC-071 ran before SPEC-037 |
+| [SPEC-037](implemented/SPEC-037-trade.md) | Trade messages | 12 | 0 | 0 | implemented; 12 directional codecs, 44 independent fixtures, ten public tests including structured update properties; native/source review complete; client opcode constants `u32`, server `u16`, body lengths fallible; no fuzz or capture assurance |
 | [SPEC-038](SPEC-038-auctions.md) | Auction messages | 14 | 0 | 0 | unimplemented |
 | [SPEC-039](SPEC-039-mail.md) | Mail messages | 13 | 0 | 0 | unimplemented |
 | [SPEC-040](SPEC-040-quests.md) | Quest messages | 41 | 0 | 4 | unimplemented |
