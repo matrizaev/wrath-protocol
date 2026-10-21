@@ -14,45 +14,51 @@ details; the reference repositories are:
 | `.upstream/wow_messages` | [gtker/wow_messages](https://github.com/gtker/wow_messages), or the inspected [matrizaev fork](https://github.com/matrizaev/wow_messages) |
 | `.upstream/wow_srp` | [gtker/wow_srp](https://github.com/gtker/wow_srp) |
 | `.upstream/wrath-rs` | [Victov/wrath-rs](https://github.com/Victov/wrath-rs) |
+| `.upstream/wowdecomp` | [SatyPardus/wowdecomp](https://github.com/SatyPardus/wowdecomp) |
 
 No reference checkout is required to build or run normal tests. Never commit
 these local references or edit them as part of work in this repository.
 Record the actual checked-out Git revisions in each spec's evidence.
 
-## Mandatory two-source implementation review
+## Mandatory source hierarchy and comparison
 
 Before implementing or changing any login/world codec or framing rule, inspect
-**native build-12340 evidence, AzerothCore, and wow_messages** for each message,
-admitted direction and conditional layout. Compare both source projects as
-required, but apply this binding evidence hierarchy:
+**native build-12340 evidence, wowdecomp, AzerothCore, and wow_messages** for
+each message, direction, and conditional layout. Compare all four sources and
+apply this binding evidence hierarchy:
 
-1. **Native build-12340 evidence is highest authority.** Applicable
-   instruction-level disassembly of the original client sender/receiver and
-   independently verified native captures outrank either source. Follow observed
-   native reads/writes when they directly establish the field order, widths,
-   selectors, branches, or direction. Record exact function ranges and
-   instructions/helper calls. A symbol, opcode literal, registration, cached
-   index, or unreviewed disassembly locator alone is not wire proof. Static
-   disassembly does not prove packet captures, frame boundaries, EOF policy, or
+1. **Original-client build-12340 disassembly is highest authority.** Follow
+   sender/receiver control flow and helper instructions when they establish
+   field order, widths, selectors, branches, or direction. Independently verified
+   native captures are direct evidence for bytes and boundaries actually
+   observed, but do not establish unobserved variants. Record exact function
+   ranges and instructions/helper calls. A symbol, opcode literal, registration,
+   cached index, or unreviewed disassembly locator alone is not wire proof.
+   Static disassembly does not prove captures, frame boundaries, EOF policy, or
    behavior outside observed paths.
-2. **AzerothCore is second priority.** When applicable native evidence does not
-   establish a detail, prefer matching, exercised build-12340 packet readers and
-   writers over wow_messages. Trace serialization/parsing through packet
-   classes, shared records, and ByteBuffer helpers; comments and opcode
-   registration alone are insufficient. AzerothCore can still contain defects
-   or server policy; never promote gameplay restrictions, resource caps, or
-   custom extensions into native wire validity.
-3. **wow_messages is third priority.** Use declarations, generated/manual
-   readers and writers, size calculations, and tests to fill gaps not settled by
-   native evidence or applicable AzerothCore code. Review
-   [known defects](../specs/KNOWN-ORACLE-BUGS.md) before adopting a candidate.
+2. **Pinned wowdecomp is second priority.** Its build-12340 reconstruction is a
+   high-trust research source for locating and understanding client paths. When
+   disassembly is silent, use it before server/source or generated codec
+   evidence to guide the native trace. Reconstruction, offsets, names, and enums
+   remain secondary to original instructions and do not alone satisfy the
+   required native direction/body-layout gate.
+3. **AzerothCore is third priority.** When higher-priority native and
+   wowdecomp evidence does not establish a detail, prefer matching, exercised
+   build-12340 packet readers/writers over wow_messages. Trace serialization and
+   parsing through packet classes, shared records, and ByteBuffer helpers;
+   comments and opcode registration alone are insufficient. AzerothCore can
+   contain defects or server policy; never promote gameplay restrictions,
+   resource caps, or custom extensions into native wire validity.
+4. **wow_messages is fourth priority.** Use declarations, generated/manual
+   readers and writers, size calculations, and tests for remaining comparison
+   evidence. Review [known defects](../specs/KNOWN-ORACLE-BUGS.md) before adopting
+   any candidate.
 
 Native disassembly must establish each implemented codec's direction and body
-layout. Native evidence that directly contradicts either source controls the wire
-contract; record source defects/disagreements rather than treating them as an
-unresolved tie. AzerothCore and wow_messages may corroborate native findings or
-guide research when native paths are unclear, but neither can establish a codec
-contract in place of native evidence. If native direction or layout remains
+layout. When sources disagree, apply the hierarchy and record lower-priority
+source discrepancies; do not call an adjudicated disagreement unresolved
+protocol truth. wowdecomp, AzerothCore, and wow_messages may guide native-path
+research, but none can replace the required original-client trace. If native direction or layout remains
 unestablished, block the affected codec. Independent hand-constructed fixtures
 test a chosen contract, but do not prove its native correctness.
 - When either source lacks the relevant path, record that absence, supporting
@@ -76,12 +82,13 @@ ignored reference checkouts; preserve evidence and literal fixtures locally.
 
 SPEC-070 and SPEC-071 are bounded exceptions to numeric execution order only;
 they receive no exception from the native-trace requirement. For every codec,
-review cached build-12340 client disassembly and establish direction and body
-layout directly. AzerothCore and wow_messages may corroborate or guide that
-research, but cannot replace missing native evidence. Record exact functions,
-trace limits, source findings, and fixture derivations in the relevant spec and
-canonical-owner dossier. A missing native trace blocks the affected codec and
-spec completion; it is not represented as a runtime maturity state. All
+review cached build-12340 disassembly first, then pinned wowdecomp, AzerothCore,
+and wow_messages in priority order. Native instructions must establish direction
+and body layout directly; wowdecomp is a high-trust aid, not a substitute for
+that trace. Record source disagreements with the winning evidence identified,
+plus exact functions, trace limits, and fixture derivations in the relevant spec
+and canonical-owner dossier. A missing native trace blocks the affected codec
+and spec completion; it is not represented as a runtime maturity state. All
 validation, bounds, exact-byte tests, lint policy, and build isolation remain
 required.
 
@@ -124,16 +131,16 @@ assurance is required for delegated calls. Our codec/lint rules remain strict.
 ## AzerothCore
 
 Use `.upstream/azerothcore-wotlk`. Its matching 3.3.5 packet handlers and
-`ByteBuffer` provide second-priority operational evidence for server-side wire
-read/write order and semantics where applicable native build-12340 evidence does
-not establish the detail. AzerothCore is not a complete machine-readable
+`ByteBuffer` provide third-priority operational evidence for server-side wire
+read/write order and semantics where native build-12340 and wowdecomp evidence
+do not establish the detail. AzerothCore is not a complete machine-readable
 protocol catalog and is not proof of client behavior for every path.
 
 ## Supplemental parser evidence
 
 TrinityCore [WowPacketParser](https://github.com/TrinityCore/WowPacketParser),
 reviewed revision `bdb1f22f134a7b324b689aa0462677d7b5125dea`, supplements but
-never replaces mandatory wow_messages/AzerothCore comparison. The research
+never replaces the mandatory native > wowdecomp > AzerothCore > wow_messages comparison. The research
 checkout is temporary and not needed for normal tests. Record its exact
 build-12340 numeric opcode mapping and applicable parser version branch,
 functions, differences and rationale beside any saved fixture.
@@ -146,7 +153,7 @@ and does not automatically close a material native ambiguity.
 ## Supplemental client and server research
 
 Additional read-only research pins, not normal build dependencies or replacements
-for mandatory two-source review:
+for mandatory four-source hierarchy review:
 
 | Repository | Revision | Inspected evidence and limitations |
 | --- | --- | --- |
@@ -156,6 +163,7 @@ for mandatory two-source review:
 | [binana](https://github.com/thunderbrewhq/binana) | `722143ab4d4d007e05ca7e40b5403ceabd7f2cbf` | `profile/3.3.5a-windows-386` symbol/type catalog. Addresses locate original functions; names/prototypes are not disassembly or wire layouts. |
 | [REA](https://github.com/morluto/rea) | npm package `rea-agents@6.5.0`; registry integrity retained in the local manifest | Static GNU objdump observations, a Ghidra 12.1.4 dossier for the `0x00464830` auth-challenge candidate, and complete batch pseudocode for all 915 existing heuristic seed addresses (915 success, 0 errors). See the [local native-cache README](../.upstream/native-12340/README.md), [candidate pseudocode index](../.upstream/native-12340/rea/protocol-candidate-pseudocode.jsonl), [address-to-source index](../.upstream/native-12340/rea/protocol-candidate-origins.jsonl), and [complete Evidence bundle](../.upstream/native-12340/rea/protocol-candidate-evidence.json). The seed set is not exhaustive; no wire layout is inferred. The auth dossier still has an unresolved call target, unknown PDB load state, and partial call-relationship coverage. |
 | [WoW335a reverse-engineering journey](https://github.com/Sylian1337/WoW335a-Reverse-Engineering-Journey) | `0bcd3981e1e08241971f4f3f43f66a3fa9019df7` | Progress notes name reversed compound/movement handlers, but inspected notes do not supply those function bodies. Do not count a “reversed” progress label as inspected code. |
+| [wowdecomp](https://github.com/SatyPardus/wowdecomp) | `b1c71b8bd108823bca952f16c6f83a7ad33b9648` | Second-priority, high-trust address-tagged C++ reconstruction of build-12340 client, including networking and message paths. Reconstructed code may differ from original binary. Use it to guide tracing where disassembly is silent; verify relied-on behavior against native instructions. Source code, offsets, names and opcode enums alone do not establish wire layouts, packet boundaries, or EOF policy. |
 
 Useful binana original-client VA locators (Windows x86 profile):
 

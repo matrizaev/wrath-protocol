@@ -88,13 +88,13 @@ remain the wire-layout record.
 
 - Row admission status: admitted wire message/direction, reviewed catalog-only/nonblocking, or unresolved/blocking:
 - Catalog-only layouts, disputed directions and native-build applicability:
-- Mandatory per-message/direction comparison of both wow_messages and AzerothCore, including conditional branches and helpers:
+- Mandatory per-message/direction comparison of wowdecomp, AzerothCore, and wow_messages against native evidence, including conditional branches and helpers:
 - Exact revisions/functions, agreement/disagreement, chosen contract and rationale:
-- Evidence hierarchy and chosen source: native build-12340 evidence first; matching exercised AzerothCore second; wow_messages third. Record any gaps/reasons:
+- Evidence hierarchy and chosen source: native build-12340 disassembly first; pinned wowdecomp second; matching exercised AzerothCore third; wow_messages fourth. Native trace remains required. Record any gaps/reasons:
 - Missing source paths, supporting evidence and decision; independent native evidence resolving any remaining ambiguity:
 - Reviewed resolution and required independent evidence for each blocker:
 - Known-oracle-defect IDs and named local byte regressions:
-- Manual two-source review completed; automation must not be claimed unless implemented:
+- Manual four-source hierarchy review completed; automation must not be claimed unless implemented:
 - Required project checks from `AGENTS.md` and `make check`, including architecture tests:
 - Decoder arbitrary-input tests, fuzz target/smoke run, and explicitly reported unavailable infrastructure:
 - Coverage statuses, reviewed field tables and local fixture IDs to update:

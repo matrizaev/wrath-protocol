@@ -1,6 +1,6 @@
 # SPEC-071 — Rustshire queued-feature protocol slice
 
-**Status:** Native-trace audit required; not complete. Public codecs currently exist for all 68 codec-work rows; two additional audit-named rows have reviewed catalog-only/nonblocking dispositions. Runtime `CodecStatus` reports codec availability only and exposes no source-maturity label. Under the current rule, each codec's direction and body layout must be established by native disassembly; current source-only rows do not satisfy this gate. Canonical-owner completion and full native compatibility remain separate. All 29 audit-named messages remain represented (24 codec implementations, three existing SPEC-034 reuses, and two reviewed catalog-only rows). Eight separate SPEC-044/SPEC-049 owner-backlog rows are outside this 68-row inventory; four have public codecs, four have reviewed catalog-only/nonblocking dispositions. User-approved out-of-order slice.
+**Status:** Blocked; not complete. User approved bounded SPEC-071 scope amendment: defer quest opcodes `0x0187`, `0x0190`, `0x0193`, and `0x019A` from this slice. This is not a native-absence finding; all four remain canonical SPEC-040 protocol obligations and stay documented. Retained scope has 64 codec-work rows (44 base plus 20 audit-named codecs), three SPEC-034 reuses, and two catalog-only rows; 25 audit-named messages remain in scope, four are deferred. Public APIs still exist for all 68 pre-amendment codec candidates, but deferred APIs do not count toward SPEC-071. Native audit remains non-exhaustive. Native/source review found mismatches for `0x02C6` and reused SPEC-040 `0x0191`; user approved canonical-owner corrections under this slice, now implemented. `0x02C6` decodes a raw u32 spell ID iff feedback is 2 or 3. Native numeric opcode `0x0191` routes to a two-u32 quest-ID/failure-reason reader; wowdecomp body agrees at that address despite its reconstructed switch mapping the reader to `0x0192`, while ACore/wowm use six reward u32s. Retained `0x018B`, `0x018F`, and `0x0192` still lack native opcode/body association; do not infer empty bodies or alter candidates without more evidence. Detailed findings: [SPEC-071 native evidence audit](../docs/evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint). Runtime `CodecStatus` reports codec availability only, not evidence maturity. Canonical-owner completion and full native compatibility remain separate. Eight separate SPEC-044/SPEC-049 owner-backlog rows remain outside retained scope; four have public codecs, four have reviewed catalog-only/nonblocking dispositions. User-approved out-of-order slice.
 **Canonical ownership:** Existing feature specs retain ownership of every
 opcode. SPEC-071 covers protocol messages established as required by queued
 Rustshire SPEC-096–117 and the current audits; it does not complete or transfer
@@ -12,11 +12,16 @@ this bounded out-of-order slice. This schedule does not authorize reverting,
 rewriting, or modifying the completed SPEC-036 implementation.
 
 **Coverage target:** Message rows named by the local Rustshire queued specs and
-both starter-protocol audits, except a row confirmed absent from native
-build-12340 disassembly, pinned AzerothCore (including opcode catalogs), and
-pinned wow_messages. Remove such rows from this slice and record reviewed search
-evidence. Reuse existing typed codecs and implement retained rows only after
-native disassembly establishes direction and body layout. Only unnamed future requirements are otherwise deferred
+both starter-protocol audits, except rows confirmed absent after reviewed
+native build-12340 disassembly, pinned wowdecomp, pinned AzerothCore (including
+opcode catalogs), and pinned wow_messages comparison, plus explicitly approved
+bounded scope amendments. Apply priority native > wowdecomp > AzerothCore >
+wow_messages; lower-source silence or disagreement cannot override positive
+native evidence. This user-approved amendment defers `0x0187`, `0x0190`,
+`0x0193`, and `0x019A` from SPEC-071 without claiming native absence; their
+canonical SPEC-040 obligations remain. Reuse existing typed codecs and
+implement retained rows only after native disassembly establishes direction
+and body layout. Only unnamed future requirements are otherwise deferred
 outside this slice. This covers protocol dependencies, not Rustshire gameplay,
 persistence, session wiring, or client acceptance.
 
@@ -25,11 +30,14 @@ persistence, session wiring, or client acceptance.
 Provide protocol codecs for retained message rows named by the queued Rustshire
 progression audits, RS-096 through RS-117, without Rustshire-owned packet
 layouts, opcodes, provider fallbacks, or codec copies. Audit-named rows remain
-required regardless of source binding unless review confirms absence from all
-three pinned source families: native disassembly, AzerothCore (including opcode
-catalogs), and wow_messages. Remove all-source-absent rows and record search
-evidence. Unknown additional messages not named by the current audits are
-outside this slice and require later scope amendment.
+required regardless of source binding unless review confirms absence after
+native disassembly, pinned wowdecomp, AzerothCore (including opcode catalogs),
+and wow_messages review in priority order, or an explicit bounded scope
+amendment is approved. This amendment defers `0x0187`, `0x0190`, `0x0193`, and
+`0x019A` from SPEC-071 only; it does not claim those opcodes absent from build
+12340 or remove canonical SPEC-040 ownership. Unknown additional messages not
+named by the current audits are outside this slice and require later scope
+amendment.
 
 A public codec is available only after native disassembly establishes its
 direction and body layout. `CodecStatus` reports public codec availability;
@@ -65,8 +73,8 @@ specs remain canonical owners.
 | **111 — Enhancements/secondary stats** | Reuse SPEC-034 socket request/result and enchant timers, plus object/stat/effect/log codecs. No new socket codec if current SPEC-034 implementation is available. |
 | **112 — Containers/ammunition** | Reuse SPEC-034 container, ground-item and ammunition codecs plus SPEC-030 projectile/ammo records. No unique missing container codec. |
 | **113 — Heirlooms/equipment sets** | Reuse SPEC-034 equipment-set list/save/saved/use/result codecs and scaling/XP projections. Implement equipment-set deletion. |
-| **114 — Quest items/loot/gameobjects** | Reuse SPEC-036 item-loot and ordinary money-loot codecs, SPEC-034 item/container, SPEC-027 gameobject and existing SPEC-040 quest/gossip codecs. Implement the additional quest feedback, item-progress and status rows below. |
-| **115 — Quest conditions/chains/events** | Reuse SPEC-040 quest and SPEC-050 reputation/XP codecs. Implement all audit-named quest timer/log/POI/history/status, launch/failure/forced-removal rows and exploration-XP notification below. |
+| **114 — Quest items/loot/gameobjects** | Reuse SPEC-036 item-loot and ordinary money-loot codecs, SPEC-034 item/container, SPEC-027 gameobject and existing SPEC-040 quest/gossip codecs. Implement retained quest feedback and status rows below; `0x019A` is explicitly deferred. |
+| **115 — Quest conditions/chains/events** | Reuse SPEC-040 quest and SPEC-050 reputation/XP codecs. Implement retained audit-named quest timer/log/POI/history/status/failure/forced-removal rows and exploration-XP notification below; `0x0187`, `0x0190`, and `0x0193` are explicitly deferred. |
 | **116 — Required starter scripts** | Reuse all earlier families. Implement all audit-named creature speech, emote input/result, standalone sound/music and cinematic rows below. Newly discovered, unnamed messages require later scope amendment. |
 | **117 — Full starter acceptance** | Reuse all audit-named RS-096–116 protocol requirements. Unnamed future discoveries are outside this slice; no additional “starter complete” opcode. |
 | **AI-07 — Autonomous bot leveling** | Reuse existing movement/object/combat/XP/item representations. Audit found no unique wire codec requirement; this independent track adds no selected message. |
@@ -93,47 +101,83 @@ record. Implement correction under canonical SPEC-040 ownership, with regression
 `S040-005D-SC-QUEST-QUERY-FULL-TEMPLATE` for quest 747 and aligned following
 texts. Preserve three-word questgiver records, including `QuestItemRequirement`
 and `QuestGiverReward`. This fixes an existing required dependency; it does not
-add a new message row or change the 68 codec-work-row count. Evidence details:
+add a new message row or change the 64 retained codec-work-row count. Evidence details:
 [ORACLE-040-QUEST-QUERY-ITEM-WIDTH](KNOWN-ORACLE-BUGS.md#oracle-040-quest-query-item-width-quest-objective-items-are-pairs).
 
 ## SPEC-071 message rows
 
-Every message row named in either Rustshire audit is required unless review
-confirms that row absent from all three source families: native build-12340
-disassembly, pinned AzerothCore (including opcode catalogs), and pinned
-wow_messages. Remove an all-source-absent row from this slice and record the
-audited paths/search evidence. Catalog-only presence counts as present; missing
-native body evidence alone does not qualify. All audit rows remain represented. Two rows (`0x0181`, `0x0489`) have bounded
-reviewed catalog-only/nonblocking dispositions rather than body codecs; no row
-is removed. Only messages not named by the audits are otherwise conditional and
-out of scope pending a future scope amendment. Do not invent application limits
-or copy gameplay policy into native wire validity.
+Every retained message row named in either Rustshire audit is required unless
+review confirms absence after all four sources are checked in priority order:
+native build-12340 disassembly, pinned wowdecomp, pinned AzerothCore (including
+opcode catalogs), and pinned wow_messages. A user-approved bounded amendment
+defers `0x0187`, `0x0190`, `0x0193`, and `0x019A` from SPEC-071; this is not an
+all-source-absence or native-absence disposition, and canonical SPEC-040
+ownership remains. Record all four as deferred and keep their evidence. Two
+other rows (`0x0181`, `0x0489`) retain reviewed catalog-only/nonblocking
+dispositions without body codecs. Do not invent application limits or copy
+gameplay policy into native wire validity.
 
 ### Current public API inventory; native-trace audit pending
 
-Counts cover 44 base codec-work rows plus 24 audit-named new-codec rows, for 68
-codec-work rows. Two other audit-named messages have reviewed catalog-only
-nonblocking dispositions; three audit-named SPEC-034 reuses are separate and do
-not add new codec work. The table records current public API presence, not acceptance under the native
-trace gate. A row counts as implemented only when native disassembly establishes
-its direction and body layout. Source gaps remain documented and must not be
-encoded as runtime availability states.
+Retained counts cover 44 base codec-work rows plus 20 audit-named new-codec
+rows, for 64 codec-work rows. Four additional audit-named quest rows are
+explicitly deferred by user-approved amendment; their existing public APIs are
+not counted in this SPEC-071 inventory. Two other audit-named messages have
+reviewed catalog-only/nonblocking dispositions; three audit-named SPEC-034
+reuses are separate and do not add new codec work. The table records current
+public API presence, not acceptance under the native trace gate. A row counts as
+implemented only when native disassembly establishes its direction and body
+layout. Source gaps remain documented and must not be encoded as runtime
+availability states.
 
 | Canonical owner | Work rows | Delivered | Pending rows |
 | --- | ---: | ---: | --- |
 | SPEC-041 gossip | 5 | 5 | — (plus catalog-only `0x0181`) |
 | SPEC-043 social/stand state | 2 | 2 | — |
-| SPEC-040 quests | 17 | 17 | — (plus catalog-only `0x0489`) |
+| SPEC-040 quests | 13 | 13 | — (plus catalog-only `0x0489`; four rows deferred) |
 | SPEC-044 chat/emotes | 6 | 6 | — |
 | SPEC-049 pets | 21 | 21 | — |
 | SPEC-050 progression | 1 | 1 | — |
 | SPEC-056 client settings/UI | 10 | 10 | — |
 | SPEC-057 presentation | 6 | 6 | — |
-| **Total codec work** | **68** | **68** | **0** |
+| **Total retained codec work** | **64** | **64** | **0** |
+
+### Native evidence audit checkpoint
+
+The 64-row table above counts retained public codec availability, not
+completed native traces. The four deferred rows (`0x0187`, `0x0190`, `0x0193`,
+`0x019A`) remain untraced; their explicit scope disposition is not evidence of
+native absence. This checkpoint is not an exhaustive row-by-row audit. Native sender/body traces for
+`0x0102` and `0x01F4` are complete; no server-side parser/EOF behavior is
+established for either.
+The `0x0096` parser branches, including conditional achievement u32 suffix for
+raw types `0x30`/`0x31`, were followed through return. EOF/trailing-byte policy
+remains untraced. Full native paths for `0x01B6`, `0x02AF`, `0x0475`, and
+`0x0195` reach handled returns without datastore reads; this does not establish
+transport EOF or trailing-byte policy.
+
+Registered `OnQuestGiverEvent` routes for retained `0x018B`, `0x018F`, and
+`0x0192`, plus reused SPEC-040 `0x018D`, select unhandled returns without
+datastore reads; this establishes neither empty bodies nor layouts. Native table
+selects request-items leaf `0x006D08F0` from unregistered slot `0x018A` and
+offer-reward leaf `0x006D0AB0` from unregistered slot `0x018C`. Native and
+wowdecomp body reads agree at matching quest leaf addresses, but reconstructed
+opcode switches differ from native table routing. The `0x02C6` runtime codec
+now models the native/wowdecomp conditional u32 tail for feedback values 2/3.
+Reused SPEC-040 `0x0191` now follows its native two-u32 route as quest ID plus
+raw failure reason; ACore/wowm six-reward-u32 shape remains discrepant. The
+deferred `0x019A` remains canonical-owner follow-up. Details and trace limits
+are in quest/pet reviews. No catalog entries changed.
+
+For `0x0325`, reviewed disassembly records registration and u32 plus three-f32
+reads through handled return. For `0x0418`, it records an explicit dispatcher
+branch and counted u64/u8 loop through handled return. EOF/trailing-byte details
+remain untraced. Source, fixture, and test findings are indexed in the native
+audit link above. Static disassembly is not packet-capture evidence.
 
 The separate eight-row canonical-owner backlog consists of SPEC-044 chat rows
 `0x0299`, `0x0331`, `0x0332`, `0x03B2` and SPEC-049 pet rows `0x001C`,
-`0x001D`, `0x0274`, `0x047B`; these are not part of the 68-row codec-work count.
+`0x001D`, `0x0274`, `0x047B`; these are not part of the 64-row retained codec-work count.
 Four currently have public codecs (`0x0299`, `0x0331`, `0x0332`, `0x001D`);
 the other four (`0x03B2`, `0x001C`, `0x0274`, `0x047B`) have reviewed
 catalog-only/nonblocking dispositions with no empty-body claim. The four public
@@ -158,10 +202,10 @@ SPEC-017 `CMSG_NPC_TEXT_QUERY` (`0x017F`).
 
 | Opcode | Message | Direction | Requirement |
 | --- | --- | --- | --- |
-| `0x015A` | `CMSG_REPOP_REQUEST` | C→S | Required |
+| `0x015A` | `CMSG_REPOP_REQUEST` | C→S | Required; native sender writes one normalized u8, sends, cleans up, and returns; server receive/EOF remain untraced |
 | `0x0101` | `CMSG_STANDSTATECHANGE` | C→S | Required |
 | `0x029D` | `SMSG_STANDSTATE_UPDATE` | S→C | Required |
-| `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | Required by audit; native empty-body codec delivered provisionally; no matching AzerothCore writer or wow_messages definition |
+| `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | Required by audit; provisional empty-body codec; native registered dispatch path returns without datastore reads; EOF untraced; no matching AzerothCore writer or wow_messages definition |
 
 Reuse existing SPEC-029 death/resurrection, SPEC-022 transfer/bind, and gossip
 codecs. `SMSG_PLAYERBOUND`, `SMSG_BINDPOINTUPDATE`, healer activation and related
@@ -183,7 +227,7 @@ canonical owner.
 | `0x00B0` | `SMSG_ITEM_COOLDOWN` | S→C | Required; reuse SPEC-034 |
 | `0x0113` | `SMSG_OPEN_CONTAINER` | S→C | Required; reuse SPEC-034 |
 | `0x0137` | `SMSG_EQUIPMENT_SET_SAVED` | S→C | Required; reuse SPEC-034 |
-| `0x013E` | `CMSG_DELETEEQUIPMENT_SET` | C→S | Required; implement if not otherwise delivered |
+| `0x013E` | `CMSG_DELETEEQUIPMENT_SET` | C→S | Required; native sender writes one packed GUID, sends, performs local cleanup, and returns; server receive/EOF remain untraced |
 | `0x01D3` | `CMSG_WRAP_ITEM` | C→S | Required; reuse SPEC-034 |
 | `0x01EA` | `SMSG_ITEM_TIME_UPDATE` | S→C | Required; reuse SPEC-034 |
 | `0x01EB` | `SMSG_ITEM_ENCHANT_TIME_UPDATE` | S→C | Required; reuse SPEC-034 |
@@ -203,30 +247,30 @@ Existing pet-cast and totem bodies are reused: `CMSG_PET_CAST_SPELL`
 
 | Opcode | Message | Direction | Requirement |
 | --- | --- | --- | --- |
-| `0x0052` | `CMSG_PET_NAME_QUERY` | C→S | Required; exact 12-byte pet-number/full-GUID codec delivered provisionally under SPEC-049 |
-| `0x0053` | `SMSG_PET_NAME_QUERY_RESPONSE` | S→C | Required; raw query-response/conditional-name codec delivered provisionally under SPEC-049 |
-| `0x0174` | `CMSG_PET_SET_ACTION` | C→S | Required; 16/24-byte codec delivered provisionally under SPEC-049 |
-| `0x0175` | `CMSG_PET_ACTION` | C→S | Required; fixed 20-byte codec delivered provisionally under SPEC-049 |
-| `0x0176` | `CMSG_PET_ABANDON` | C→S | Required; full-u64 codec delivered provisionally under SPEC-049 |
-| `0x0177` | `CMSG_PET_RENAME` | C→S | Required; conditional five-name tail codec delivered provisionally under SPEC-049; wowm omission tracked by ORACLE-049 |
-| `0x0178` | `SMSG_PET_NAME_INVALID` | S→C | Required; raw u32/CString/conditional five-name codec delivered provisionally under SPEC-049 |
-| `0x0179` | `SMSG_PET_SPELLS` | S→C | Required; provisional codec delivered under SPEC-049; native fields/layout reviewed; see [pet review](../docs/evidence/spec-071-pet-review.md) |
-| `0x017A` | `SMSG_PET_MODE` | S→C | Required; 12-byte raw GUID/state codec delivered provisionally under SPEC-049 |
-| `0x026B` | `CMSG_PET_CANCEL_AURA` | C→S | Required by audit; GUID/u32 codec delivered provisionally under SPEC-049; no application permission checks |
-| `0x0279` | `CMSG_REQUEST_PET_INFO` | C→S | Required; native empty sender/AzerothCore reader/wowm agree; delivered provisionally under SPEC-049 |
-| `0x02AF` | `SMSG_PET_BROKEN` | S→C | Required by audit; empty-body codec delivered provisionally from wowm; no ACore sender/native output proof |
-| `0x02C6` | `SMSG_PET_ACTION_FEEDBACK` | S→C | Required; raw-u8 codec delivered provisionally under SPEC-049 |
-| `0x02EA` | `CMSG_PET_STOP_ATTACK` | C→S | Required; full-u64 codec delivered provisionally under SPEC-049 |
-| `0x02F3` | `CMSG_PET_SPELL_AUTOCAST` | C→S | Required; 13-byte GUID/u32/bool codec delivered provisionally under SPEC-049 |
-| `0x0324` | `SMSG_PET_ACTION_SOUND` | S→C | Required by audit; full GUID + raw-u32 codec delivered provisionally under SPEC-049 |
-| `0x0325` | `SMSG_PET_DISMISS_SOUND` | S→C | Required by audit; 16-byte raw-u32/vector codec delivered provisionally under SPEC-049 |
-| `0x0475` | `SMSG_PET_RENAMEABLE` | S→C | Required; empty-body codec delivered provisionally under SPEC-049 from native no-read handler; no sender/EOF proof |
-| `0x0499` | `SMSG_PET_LEARNED_SPELL` | S→C | Required; raw-u32 codec delivered provisionally under SPEC-049 |
-| `0x049A` | `SMSG_PET_UNLEARNED_SPELL` | S→C | Required; raw-u32 codec delivered provisionally under SPEC-049 |
-| `0x04AA` | `SMSG_PET_GUIDS` | S→C | Required; checked u32-count GUID-array codec delivered provisionally under SPEC-049 |
+| `0x0052` | `CMSG_PET_NAME_QUERY` | C→S | Required; exact 12-byte pet-number/full-GUID codec delivered provisionally under SPEC-049; native sender body traced through return; server receive/EOF remain untraced |
+| `0x0053` | `SMSG_PET_NAME_QUERY_RESPONSE` | S→C | Required; raw query-response/conditional-name codec delivered provisionally under SPEC-049; native registration/body branches traced through handled return, EOF remains untraced |
+| `0x0174` | `CMSG_PET_SET_ACTION` | C→S | Required; both native senders (`SetAction` and `SetAutocast`) traced through return; one-pair 16-byte and conditional two-pair 24-byte codec delivered provisionally under SPEC-049; server receive/EOF remain untraced |
+| `0x0175` | `CMSG_PET_ACTION` | C→S | Required; four native sender paths traced through send/return with fixed 20-byte GUID/u32/GUID body; codec delivered provisionally under SPEC-049; server receive/EOF remain untraced |
+| `0x0176` | `CMSG_PET_ABANDON` | C→S | Required; native full-u64 sender and separate optional `0x026F` path traced through return; codec delivered provisionally under SPEC-049; server receive/EOF remain untraced |
+| `0x0177` | `CMSG_PET_RENAME` | C→S | Required; native sender's conditional five-name body traced through send and return; codec delivered provisionally under SPEC-049; wowm omission tracked by ORACLE-049; server receive/EOF remain separate |
+| `0x0178` | `SMSG_PET_NAME_INVALID` | S→C | Required; raw u32/CString/conditional five-name codec delivered provisionally under SPEC-049; native zero/nonzero selector paths traced through handled return, EOF remains untraced |
+| `0x0179` | `SMSG_PET_SPELLS` | S→C | Required; provisional codec delivered under SPEC-049; native zero-GUID and active paths traced through handled return; EOF remains untraced; see [pet review](../docs/evidence/spec-071-pet-review.md) |
+| `0x017A` | `SMSG_PET_MODE` | S→C | Required; 12-byte raw GUID/state codec delivered provisionally under SPEC-049; native GUID/state path traced through handled return, EOF remains untraced |
+| `0x026B` | `CMSG_PET_CANCEL_AURA` | C→S | Required by audit; native GUID/u32 sender branch traced through return; codec delivered provisionally under SPEC-049; no application permission checks; server receive/EOF remain untraced |
+| `0x0279` | `CMSG_REQUEST_PET_INFO` | C→S | Required; native empty sender branch traced through function return; AzerothCore reader/wowm agree; delivered provisionally under SPEC-049; server receive/EOF remain untraced |
+| `0x02AF` | `SMSG_PET_BROKEN` | S→C | Required by audit; provisional empty-body codec from wowm; native receiver path returns without datastore reads; EOF and Rustshire invocation untraced; no ACore sender found |
+| `0x02C6` | `SMSG_PET_ACTION_FEEDBACK` | S→C | Required; corrected under user-approved SPEC-049 review: raw feedback u8, plus raw spell-ID u32 iff feedback is 2 or 3; native/wowdecomp agree; one-byte ACore/wowm sources do not cover these branches; exact-byte branch fixtures added; see ORACLE-049-PET-ACTION-FEEDBACK-TAIL |
+| `0x02EA` | `CMSG_PET_STOP_ATTACK` | C→S | Required; native conditional full-u64 sender traced through function return; codec delivered provisionally under SPEC-049; server receive/EOF remain untraced |
+| `0x02F3` | `CMSG_PET_SPELL_AUTOCAST` | C→S | Required; native GUID/u32/normalized-bool sender traced through return; 13-byte codec delivered provisionally under SPEC-049; server receive/EOF remain untraced |
+| `0x0324` | `SMSG_PET_ACTION_SOUND` | S→C | Required by audit; full GUID + raw-u32 codec delivered provisionally under SPEC-049; native body path traced through handled return, EOF remains untraced |
+| `0x0325` | `SMSG_PET_DISMISS_SOUND` | S→C | Required by audit; provisional 16-byte raw-u32/vector codec; native registration/read path through handled return confirmed; EOF untraced |
+| `0x0475` | `SMSG_PET_RENAMEABLE` | S→C | Required; provisional empty-body codec; native receiver path returns without datastore reads; EOF and Rustshire invocation untraced |
+| `0x0499` | `SMSG_PET_LEARNED_SPELL` | S→C | Required; native registered branch reads one u32 and returns handled; raw-u32 codec delivered provisionally under SPEC-049; EOF remains untraced |
+| `0x049A` | `SMSG_PET_UNLEARNED_SPELL` | S→C | Required; native registered branch reads one u32 and returns handled; raw-u32 codec delivered provisionally under SPEC-049; EOF remains untraced |
+| `0x04AA` | `SMSG_PET_GUIDS` | S→C | Required; checked u32-count GUID-array codec delivered provisionally under SPEC-049; native count/loop paths traced through handled return, EOF remains untraced |
 
 Do not apply Hunter-only naming, stables, taming, or pet-talent behavior to
-starter demons/totems. All audit-named pet rows are in scope without requiring
+starter demons/totems. All retained audit-named pet rows are in scope without requiring
 the SPEC-116 content inventory to establish need. Review each wire layout and
 direction from protocol evidence; do not copy application permissions into
 codec validation.
@@ -242,49 +286,55 @@ rows unless already delivered by the canonical owner.
 
 | Opcode | Message | Direction | Requirement |
 | --- | --- | --- | --- |
-| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | Required; provisional codec delivered under SPEC-040; native field/count branch reviewed; EOF policy unproven; see [quest review](../docs/evidence/spec-071-quest-review.md) |
-| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | Required; raw-u32 reason codec delivered provisionally under SPEC-040 from ACore/wowm; native leaf association unresolved; enum narrowing tracked by ORACLE-040-QUEST-FAILED-RAW-REASON |
-| `0x0190` | `CMSG_QUESTGIVER_CANCEL` | C→S | Required; empty-body codec delivered provisionally under SPEC-040 from ACore/wowm; native sender unproven |
-| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | Required; 8-byte raw response selected provisionally from ACore/wowm under SPEC-040; native leaf association unresolved; enum narrowing tracked by ORACLE-040-QUEST-FAILED-RAW-REASON |
-| `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S | Required; two-raw-u8 codec delivered provisionally under SPEC-040 from ACore/wowm; native sender path unproven |
-| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | Required; empty-body codec delivered provisionally from ACore/wowm; native leaf association unresolved |
-| `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | Required by audit; raw-u32 codec delivered provisionally under SPEC-040 from native/wowm; no ACore writer found |
-| `0x0197` | `SMSG_QUESTUPDATE_FAILEDTIMER` | S→C | Required; raw-u32 timer-failure codec delivered provisionally under SPEC-040 |
-| `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C | Required; provisional empty-body codec delivered under SPEC-040 from selected ACore writer; wowm two-u32 conflict and missing native receiver remain documented; see [quest review](../docs/evidence/spec-071-quest-review.md) |
-| `0x01E3` | `CMSG_QUEST_POI_QUERY` | C→S | Required; count+raw-u32-ID codec delivered provisionally from ACore/wowm; native sender unproven; 25-quest ACore cap excluded as application policy |
-| `0x01E4` | `SMSG_QUEST_POI_QUERY_RESPONSE` | S→C | Required; nested counted POI codec delivered provisionally; native reader, ACore, wowm agree; EOF policy unproven |
+| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | Required; ACore/wowm source-shaped codec remains provisional. Registered native callback routes `0x018B` to unhandled return without reads; the `0x006D08F0` request-items leaf is selected by unregistered table slot `0x018A`; opcode/body association unresolved; see [quest review](../docs/evidence/spec-071-quest-review.md) |
+| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | Required; registered native callback returns unhandled without datastore reads, so body is unestablished. wowdecomp/ACore/wowm one-u32 candidates are not bound by native table; retain provisional codec pending owner review |
+| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | Required; registered native callback returns unhandled without datastore reads, so body is unestablished. wowdecomp/ACore/wowm two-u32 candidates are not bound by native table; retain provisional codec pending owner review |
+| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | Required; provisional empty-body codec; dispatcher fallback reaches handled return without datastore reads; EOF untraced |
+| `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | Required by audit; complete native `OnQuestUpdate` reader/return trace consumes one u32 only; provisional raw-u32 codec under SPEC-040/wowm; no ACore writer found; EOF untraced |
+| `0x0197` | `SMSG_QUESTUPDATE_FAILEDTIMER` | S→C | Required; complete native `OnQuestUpdate` reader/return trace consumes one u32 only; provisional raw-u32 codec under SPEC-040; EOF untraced |
+| `0x01E3` | `CMSG_QUEST_POI_QUERY` | C→S | Required; count+raw-u32-ID codec; native `CGQuestLog__Update` sender confirms count+IDs; ACore/wowm agree; 25-quest ACore cap excluded as application policy |
+| `0x01E4` | `SMSG_QUEST_POI_QUERY_RESPONSE` | S→C | Required; provisional nested counted POI codec; native reader, ACore, wowm agree; EOF trace untraced |
 | `0x021E` | `SMSG_QUEST_FORCE_REMOVE` | S→C | Required; raw-u32 codec delivered provisionally from native/wowm; ACore writer and EOF gaps retained |
-| `0x0417` | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` | C→S | Required; empty-body codec delivered provisionally from ACore/wowm; native sender unproven |
-| `0x0418` | `SMSG_QUESTGIVER_STATUS_MULTIPLE` | S→C | Required; count+full-GUID/raw-u8 codec delivered provisionally from ACore/wowm; native reader shape compatible but opcode-leaf association unresolved |
-| `0x0489` | `CMSG_START_QUEST` | C→S | Audit row retained; reviewed catalog-only/nonblocking for build 12340; no native sender/body codec |
-| `0x0187` | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` | C→S | Required by audit; empty-body codec delivered provisionally from ACore/wowm; native sender unproven |
-| `0x0500` | `CMSG_QUERY_QUESTS_COMPLETED` | C→S | Required; empty-body codec delivered provisionally from ACore/wowm; native sender unproven |
+| `0x0417` | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` | C→S | Required; empty-body codec; two native opcode-only senders confirm body; ACore/wowm agree |
+| `0x0418` | `SMSG_QUESTGIVER_STATUS_MULTIPLE` | S→C | Required; provisional count+full-GUID/raw-u8 codec; explicit dispatcher branch and count/u64/u8 loop followed through handled return; EOF untraced |
+| `0x0489` | `CMSG_START_QUEST` | C→S | Audit row retained as catalog-only/nonblocking; native sender/body trace untraced; no empty-body claim |
+| `0x0500` | `CMSG_QUERY_QUESTS_COMPLETED` | C→S | Required; empty-body codec; native `Script_QueryQuestsCompleted` sender confirms body; ACore/wowm agree |
 | `0x0501` | `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE` | S→C | Required; count+raw-u32-ID codec delivered provisionally; native reader, ACore writer, wowm agree |
 
-`SMSG_QUESTUPDATE_ADD_ITEM` has a delivered provisional empty-body codec,
-selected from the complete ACore writer under SPEC-071's evidence priority.
-This does not resolve native compatibility: no native receiver/body path was
-found, and wowm declares two u32s. Native compatibility and canonical-owner
-promotion remain blocked pending further review; do not count this row as
-unimplemented codec work. Reviewed immediate
-hits are not packet paths; objective counts remain application state, not
-inferred from an unreviewed packet name.
-All quest rows named by the audit are in scope; resolve their wire layouts from
-protocol evidence without requiring source-binding proof of each use.
+### User-approved scope deferrals — not retained SPEC-071 rows
+
+These four rows are excluded from SPEC-071 by explicit user direction, not by
+an absence finding. All remain canonical SPEC-040 protocol obligations; current
+runtime APIs remain provisional and unchanged.
+
+| Opcode | Message | Direction | Deferred disposition |
+| --- | --- | --- | --- |
+| `0x0187` | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` | C→S | Native sender/body untraced; ACore/wowm declare empty body; no absence claim. |
+| `0x0190` | `CMSG_QUESTGIVER_CANCEL` | C→S | Native sender/body untraced; ACore/wowm declare empty body; no absence claim. |
+| `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S | Native sender/body untraced; ACore/wowm declare two u8 fields; no absence claim. |
+| `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C | Native receiver/body untraced; ACore empty writer and wowm two-u32 declaration conflict; no absence claim. |
+
+`SMSG_QUESTUPDATE_ADD_ITEM` remains a canonical SPEC-040 follow-up. Native
+receiver/body remains untraced; the current public codec remains provisional.
+Reviewed immediate hits are not packet paths; objective counts remain
+application state, not inferred from an unreviewed packet name.
+All retained quest rows named by the audit are in scope; resolve their wire
+layouts from protocol evidence without requiring source-binding proof of each
+use. The four approved deferrals above remain canonical SPEC-040 obligations.
 
 ### Shared action-bar, exploration, and settings rows — canonical owners SPEC-050 / SPEC-056
 
 | Opcode | Message | Direction | Requirement |
 | --- | --- | --- | --- |
-| `0x0128` | `CMSG_SET_ACTION_BUTTON` | C→S | Required for player action-bar behavior; implemented provisionally under SPEC-056 |
-| `0x0129` | `SMSG_ACTION_BUTTONS` | S→C | Required for player action-bar projection; implemented provisionally under SPEC-056 with raw-u32 records |
-| `0x02BF` | `CMSG_SET_ACTIONBAR_TOGGLES` | C→S | Required by audit; raw-u8 codec delivered provisionally under SPEC-056 |
-| `0x01E0` | `CMSG_SET_SHEATHED` / `CMSG_SETSHEATHED` | C→S | Required ordinary weapon-state request |
-| `0x01F4` | `CMSG_ZONEUPDATE` | C→S | Required by audit; raw-u32 codec delivered provisionally under SPEC-056; native body evidence gap retained |
-| `0x01F8` | `SMSG_EXPLORATION_EXPERIENCE` | S→C | Required for RS-115/117 discovery XP; two-u32 codec delivered provisionally under SPEC-050 from native/AC/wowm; EOF unproven |
-| `0x00FE` | `CMSG_TUTORIAL_FLAG` | C→S | Required by audit; raw-u32 codec delivered provisionally under SPEC-056 |
-| `0x00FF` | `CMSG_TUTORIAL_CLEAR` | C→S | Required by audit; native empty-body codec delivered provisionally under SPEC-056 |
-| `0x0100` | `CMSG_TUTORIAL_RESET` | C→S | Required by audit; native empty-body codec delivered provisionally under SPEC-056 |
+| `0x0128` | `CMSG_SET_ACTION_BUTTON` | C→S | Required for player action-bar behavior; native sender writes u8 slot/u32 raw word and returns after send; implemented provisionally under SPEC-056 |
+| `0x0129` | `SMSG_ACTION_BUTTONS` | S→C | Required for player action-bar projection; native receiver branches through return: 0/1 read 144 u32s, 2/other selectors read no array; implemented provisionally under SPEC-056 with raw-u32 records; EOF remains untraced |
+| `0x02BF` | `CMSG_SET_ACTIONBAR_TOGGLES` | C→S | Required by audit; native sender writes one u8 and returns after send; raw-u8 codec delivered provisionally under SPEC-056 |
+| `0x01E0` | `CMSG_SET_SHEATHED` / `CMSG_SETSHEATHED` | C→S | Required ordinary weapon-state request; native sender writes one u32 and returns through both post-send paths |
+| `0x01F4` | `CMSG_ZONEUPDATE` | C→S | Required by audit; raw-u32 sender/body directly traced; provisional codec under SPEC-056; server receive/EOF untraced |
+| `0x01F8` | `SMSG_EXPLORATION_EXPERIENCE` | S→C | Required for RS-115/117 discovery XP; provisional two-u32 codec under SPEC-050 from native/AC/wowm; EOF trace untraced |
+| `0x00FE` | `CMSG_TUTORIAL_FLAG` | C→S | Required by audit; native sender conditionally writes one u32, sends on changed flag, and returns; raw-u32 codec delivered provisionally under SPEC-056 |
+| `0x00FF` | `CMSG_TUTORIAL_CLEAR` | C→S | Required by audit; native empty-body sender returns after send; codec delivered provisionally under SPEC-056 |
+| `0x0100` | `CMSG_TUTORIAL_RESET` | C→S | Required by audit; native empty-body sender returns after send; codec delivered provisionally under SPEC-056 |
 
 Reuse existing `SMSG_TUTORIAL_FLAGS` and account-data bodies; account-data blobs
 do not substitute for player or pet action-button messages. All audit-named
@@ -295,14 +345,14 @@ validation.
 
 | Opcode | Message | Direction | Requirement |
 | --- | --- | --- | --- |
-| `0x0096` | `SMSG_MESSAGECHAT` | S→C | Required; provisional raw-value/conditional-route codec delivered under SPEC-044; ACore/wowm achievement u32 selected because native EOF policy is unknown; complete-body trailing rejection is codec policy only |
-| `0x0103` | `SMSG_EMOTE` | S→C | Required for one-shot creature emotes; raw-u32/full-GUID codec delivered provisionally under SPEC-044 from native/AC/wowm agreement; EOF unproven |
-| `0x0095` | `CMSG_MESSAGECHAT` | C→S | Required; conditional target/message CString codec delivered provisionally under SPEC-044 from native sender, AzerothCore, and wowm agreement; raw selectors retained; EOF/invocation unproven |
-| `0x0102` | `CMSG_EMOTE` | C→S | Required; raw-u32 codec delivered provisionally under SPEC-044 from AzerothCore/wowm agreement; native sender/EOF unproven |
-| `0x0104` | `CMSG_TEXT_EMOTE` | C→S | Required; 16-byte codec delivered provisionally under SPEC-044 from native/AC/wowm agreement; EOF unproven |
-| `0x0105` | `SMSG_TEXT_EMOTE` | S→C | Required; dual count-convention raw-name codec delivered provisionally under SPEC-044; native accepts count-excluded and count-included NUL forms; EOF policy unproven; see [emote review](../docs/evidence/spec-071-emote-review.md) |
-| `0x0277` | `SMSG_PLAY_MUSIC` | S→C | Required; raw-u32 codec delivered provisionally under SPEC-057 from native/AC/wowm; EOF unproven |
-| `0x02D2` | `SMSG_PLAY_SOUND` | S→C | Required; raw-u32 codec delivered provisionally under SPEC-057 from native/AC/wowm; EOF unproven |
+| `0x0096` | `SMSG_MESSAGECHAT` | S→C | Required; provisional raw-value/conditional-route codec under SPEC-044; native parser branches including achievement u32 for raw types `0x30`/`0x31` followed through return; EOF/trailing-byte policy untraced; complete-body trailing rejection is codec policy only |
+| `0x0103` | `SMSG_EMOTE` | S→C | Required for one-shot creature emotes; provisional raw-u32/full-GUID codec from native/AC/wowm; EOF trace untraced |
+| `0x0095` | `CMSG_MESSAGECHAT` | C→S | Required; provisional conditional CString codec from native sender/ACore/wowm; raw selectors retained; EOF and invocation traces untraced |
+| `0x0102` | `CMSG_EMOTE` | C→S | Required; provisional raw-u32 codec; native sender/body confirmed; native server EOF and concrete Rustshire invocation untraced |
+| `0x0104` | `CMSG_TEXT_EMOTE` | C→S | Required; provisional 16-byte codec from native/AC/wowm; EOF trace untraced |
+| `0x0105` | `SMSG_TEXT_EMOTE` | S→C | Required; provisional dual count-convention raw-name codec under SPEC-044; native count handling is documented; EOF trace untraced; see [emote review](../docs/evidence/spec-071-emote-review.md) |
+| `0x0277` | `SMSG_PLAY_MUSIC` | S→C | Required; provisional raw-u32 codec under SPEC-057 from native/AC/wowm; EOF trace untraced |
+| `0x02D2` | `SMSG_PLAY_SOUND` | S→C | Required; provisional raw-u32 codec under SPEC-057 from native/AC/wowm; EOF trace untraced |
 | `0x00F9` | `CMSG_OPENING_CINEMATIC` | C→S | Required; empty-body codec delivered provisionally under SPEC-057 from native-only sender evidence; AC handler/wowm declaration absent; no invocation claim |
 | `0x00FA` | `SMSG_TRIGGER_CINEMATIC` | S→C | Required by audit; first-login body contract reviewed |
 | `0x00FB` | `CMSG_NEXT_CINEMATIC_CAMERA` | C→S | Required by audit; first-login response body reviewed |
@@ -357,18 +407,20 @@ not contracts; do not guess absent fields or booleans from names.
 
 For each selected row and admitted direction:
 
-1. Review reusable `.upstream/native-12340/` disassembly. It must directly
+1. Review reusable `.upstream/native-12340/` disassembly first. It must directly
    establish this codec's direction and body layout. Record exact client
    functions/instructions and what they prove; a symbol, opcode literal,
    registration, or unreviewed cache locator is not wire proof. Preserve cache
    artifacts and reproducible extraction details if new disassembly is required.
-2. Use matching exercised AzerothCore readers/writers and wow_messages only to
-   discover candidates and guide native research. Record exact source revisions,
-   functions, gaps and comparisons. Neither source can establish a codec or
-   substitute for missing native direction/layout evidence.
-3. Inspect `KNOWN-ORACLE-BUGS.md` and include all applicable named regressions.
-   A complete selected-source shape is required. Material unresolved layout,
-   selector, direction or native-applicability questions block the affected row.
+2. Review pinned wowdecomp second as a high-trust reconstruction and native-path
+   research aid. Use it to locate functions/branches, but do not let reconstructed
+   source replace original instructions or override them.
+3. Review matching exercised AzerothCore third and wow_messages fourth. Record
+   exact revisions, functions, gaps, and comparisons. Neither substitutes for
+   required native direction/body evidence. Adjudicate source discrepancies by
+   priority; do not label lower-source disagreement unresolved protocol truth.
+4. Inspect `KNOWN-ORACLE-BUGS.md` and include all applicable named regressions.
+   Gaps in selected native layout, direction, or applicability block the row.
 4. Hand-author independent exact-byte fixtures from the frozen contract.
    Synthetic fixtures do not prove native behavior and are not captures.
 5. Add a row to code only after native disassembly establishes its direction

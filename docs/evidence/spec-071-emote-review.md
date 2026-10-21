@@ -73,13 +73,14 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
 
 ## `CMSG_EMOTE` (`0x0102`, C→S)
 
-- Native review: `message-handler-excerpts.tsv` has receiver row `0x0103`
-  `SMSG_EMOTE` -> `OnPlayEmote` (`0x006CFE70`), not a client sender for
-  `0x0102`. The cached client send-call-site inventory identifies
-  `CGPlayer_C__SendTextEmote` (`0x006DD9E0`) for distinct opcode `0x0104`
-  `CMSG_TEXT_EMOTE`; no `0x0102` sender path was established. Other raw opcode
-  literals do not by themselves prove packet sends. Native body/EOF evidence
-  for `0x0102` remains absent.
+- Native sender trace: `CGAuctionHouse__OnAuctionCommandResult`
+  (`0x0059FFB0..0x005A0440`) initializes opcode `0x0102` at `0x005A019D`,
+  writes raw u32 value `3` through `Put(u32)` helper `0x0047B0A0` at
+  `0x005A01C4..0x005A01C9`, and calls `ClientServices::Send` at `0x005A01D5`.
+  It destroys the datastore and returns at `0x005A01F0`. Native body evidence:
+  one u32, four bytes. The distinct
+  `CGPlayer_C__SendTextEmote` path (`0x006DD9E0`) sends opcode `0x0104`, not
+  `0x0102`. Static code proves this sender path, not captures or EOF policy.
 - AzerothCore `Server/Packets/ChatPackets.h:39–48` defines `EmoteClient` with
   one `uint32 EmoteID`; `ChatPackets.cpp:28–32` reads only that word. The
   session handler `Handlers/ChatHandler.cpp:664–680` applies gameplay
@@ -88,17 +89,18 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
   declares one `Emote` value. The generated Wrath codec
   `wow_world_messages/src/world/wrath/cmsg_emote.rs` requires a four-byte body,
   reads one little-endian u32, then converts it to its enum. AzerothCore's
-  wire reader plus wowm agree on width/order; generated enum narrowing is not
-  copied because no native wire validity contract establishes such a limit.
+  wire reader plus wowm agree on width/order; native sender confirms that
+  width/order, while generated enum narrowing is not copied.
 - Contract: preserve exactly one raw little-endian u32 emote ID; no emote
   catalog, alive-state, spectator, or application eligibility validation.
-  Native client sender and EOF policy remain unproven; this is provisional
-  delivery under SPEC-071, not a full compatibility claim.
+  Native client sender confirms outbound shape; server-side EOF policy and
+  accepted-value domain remain untraced. This is provisional delivery under
+  SPEC-071, not a full compatibility claim.
 - Fixtures `S044-0102-CS-EMOTE-ZERO/RAW/MAX`; test
   `emote_request_preserves_raw_u32_and_exact_body` checks exact bytes, all
   strict prefixes, trailing bytes, and arbitrary input.
 
-## `SMSG_MESSAGECHAT` (`0x0096`, S→C) — provisional codec delivered; native EOF unproven
+## `SMSG_MESSAGECHAT` (`0x0096`, S→C) — native body path traced
 
 - Native `CGChat__OnMessageChat` (`0x0050EBA0..0x0050EBB3`, cached excerpt
   `message-handler-excerpts/0x0050EBA0_CGChat__OnMessageChat.asm`) delegates to
@@ -134,18 +136,20 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
   target-name selection and encoding; do not copy either reference abstraction
   where it differs.
 - Both AzerothCore and wowm append `u32 achievement_id` after tag for types
-  `0x30..=0x31`. Native parser returns after reading tag; this establishes no
-  following read, not packet EOF or rejection of trailing bytes. Native is
-  silent on body boundary. Following source priority, select matching reference
-  achievement suffix provisionally; complete decoder's trailing-byte rejection
-  is codec policy only. Preserve raw type/language/tag/ID; no capture, native
-  EOF, or full-compatibility claim.
+  `0x30..=0x31`. Full native disassembly trace confirms this suffix: those types
+  branch at `0x0050BFE8..0x0050BFF2`, read the counted message and tag, then read
+  one u32 at `0x0050C207` before joining common handling at `0x0050C1A7`.
+  Other branches do not take this read. The parser reaches handled returns at
+  `0x0050C36C` or `0x0050C3BD`; no later datastore reads occur. Native body
+  layout, including suffix condition, is traced. EOF/trailing-byte behavior
+  remains untraced; no capture claim.
 - Implementation/tests: `src/world/messages/chat/server_message.rs`; synthetic
   fixtures `S044-0096-SC-MESSAGECHAT-*`; tests
   `server_message_chat_matches_*`,
   `server_message_chat_preserves_conditional_target_name_predicates`,
   `server_message_chat_achievement_suffix_matches_sources`, and
-  `server_message_chat_checks_counted_text_before_allocation`.
+  `server_message_chat_checks_counted_text_before_allocation`. The independent
+  fixtures remain synthetic expected bytes, not captures.
 
 ## `CMSG_MESSAGECHAT` (`0x0095`, C→S)
 
@@ -156,7 +160,7 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
   message CString (`0x0050D85C..0x0050D865`) and sends at `0x0050D870`.
   `0x0047B300` writes `strlen + 1` bytes, including NUL. These instructions
   establish conditional target presence and exact field widths/order on this
-  native sender path. Native EOF policy is not established.
+  native sender path. Native EOF trace remains untraced.
 - AzerothCore `Handlers/ChatHandler.cpp:64–70,254–282` reads raw u32 type and
   language, conditionally reads target for whisper/channel, then reads message.
   It subsequently applies catalog, permissions, language, and message policy;
@@ -171,7 +175,7 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
   Independent literal fixtures `S044-0095-CS-MESSAGECHAT-SAY/WHISPER/CHANNEL/
   EMPTY-WHISPER/UNKNOWN-TYPE`; test `client_message_chat_matches_native_conditional_layouts`
   checks exact bytes, each truncation, trailing bytes, and arbitrary input.
-  The scripted/native send path does not establish Rustshire invocation.
+  Rustshire invocation trace remains untraced.
 
 ## `CMSG_TEXT_EMOTE` (`0x0104`, C→S)
 
@@ -195,7 +199,7 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
   `text_emote_request_preserves_two_raw_words_and_full_guid` checks exact
   values, all strict prefixes, trailing bytes, and arbitrary input. The
   `CMSG_EMOTE` native sender gap above does not apply to this separately
-  established request. Native EOF policy remains unproven.
+  established request. Native EOF trace remains untraced.
 
 ## `SMSG_EMOTE` (`0x0103`, S→C)
 
@@ -211,8 +215,7 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
   no emote-catalog validation. Fixtures
   `S044-0103-SC-SERVER-EMOTE-ZERO/RAW/MAX`; test
   `server_emote_preserves_raw_u32_and_full_guid` covers exact fields, strict
-  prefixes, trailing bytes, and arbitrary input. Native EOF policy and
-  Rustshire invocation remain unproven.
+  prefixes, trailing bytes, and arbitrary input. Native EOF and Rustshire invocation traces remain untraced.
 
 ## `SMSG_TEXT_EMOTE` (`0x0105`, S→C)
 

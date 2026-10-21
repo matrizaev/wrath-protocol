@@ -21,7 +21,7 @@ Encode and decode every independently admitted direction.
 | `0x001C` | `CMSG_PETGODMODE` | C→S | Reviewed catalog-only; no build-12340 sender/body codec; ACore Handle_NULL; wowm absent |
 | `0x001D` | `SMSG_PETGODMODE` | S→C | Native receiver reads one raw u8 and branches on zero; ACore catalog only and wowm absent; provisional codec/fixture delivered under SPEC-071 |
 | `0x0052` | `CMSG_PET_NAME_QUERY` | C→S | SPEC-071 provisional 12-byte pet-number/full-GUID codec; native/AC/wowm compared |
-| `0x0053` | `SMSG_PET_NAME_QUERY_RESPONSE` | S→C | SPEC-071 provisional raw pet number/name/timestamp/conditional-name codec; native/AC/wowm compared |
+| `0x0053` | `SMSG_PET_NAME_QUERY_RESPONSE` | S→C | SPEC-071 provisional raw pet number/name/timestamp/conditional-name codec; native registered reader traced through handled return; ACore/wowm compared |
 | `0x0173` | `SMSG_PET_TAME_FAILURE` | S→C | gt-layout |
 | `0x0174` | `CMSG_PET_SET_ACTION` | C→S | SPEC-071 provisional 16/24-byte GUID plus one/two pair codec; native/AC/wowm agree |
 | `0x0175` | `CMSG_PET_ACTION` | C→S | SPEC-071 provisional 20-byte full-GUID/raw-u32 codec; native/AC/wowm agree |
@@ -40,7 +40,7 @@ Encode and decode every independently admitted direction.
 | `0x0275` | `CMSG_STABLE_SWAP_PET` | C→S | gt-layout |
 | `0x0279` | `CMSG_REQUEST_PET_INFO` | C→S | gt-layout |
 | `0x02AF` | `SMSG_PET_BROKEN` | S→C | gt-layout |
-| `0x02C6` | `SMSG_PET_ACTION_FEEDBACK` | S→C | SPEC-071 provisional raw-u8 codec; native reader and ACore sender agree |
+| `0x02C6` | `SMSG_PET_ACTION_FEEDBACK` | S→C | User-approved SPEC-071 correction: raw feedback u8 plus raw spell-ID u32 iff value is 2 or 3; native and wowdecomp agree. ACore's located value-1 sender and wowm's one-u8 declaration do not cover conditional branches; see ORACLE-049-PET-ACTION-FEEDBACK-TAIL |
 | `0x02EA` | `CMSG_PET_STOP_ATTACK` | C→S | gt-layout |
 | `0x02F0` | `CMSG_PET_UNLEARN` | C→S | gt-layout |
 | `0x02F1` | `SMSG_PET_UNLEARN_CONFIRM` | S→C | gt-layout |
@@ -471,17 +471,22 @@ Fixture `S049-0475-PET-RENAMEABLE-EMPTY`; test
 
 ### `SMSG_PET_ACTION_FEEDBACK` (S→C)
 
-Provisional codec: `SmsgPetActionFeedback` in
-`src/world/messages/pet/action_feedback.rs`. Native handler reads one byte and
-branches on values 1–4; AzerothCore writer emits raw u8. Preserve other values;
-no gameplay/catalog validation. See
-[pet evidence review](../docs/evidence/spec-071-pet-review.md).
+Corrected codec: `SmsgPetActionFeedback` in
+`src/world/messages/pet/action_feedback.rs` preserves every raw feedback u8 and
+requires a raw u32 spell ID iff feedback is 2 or 3. The public constructor
+rejects mismatched selector/tail presence. Native handler and wowdecomp agree;
+AzerothCore's located one-byte writer call site sends feedback value 1 only,
+while wowm declares only u8. User approved this canonical SPEC-049 correction
+under SPEC-071. See [pet evidence review](../docs/evidence/spec-071-pet-review.md)
+and [ORACLE-049-PET-ACTION-FEEDBACK-TAIL](KNOWN-ORACLE-BUGS.md#oracle-049-pet-action-feedback-tail).
 
-Fixtures `S049-02C6-PET-ACTION-FEEDBACK-ZERO/KNOWN/RAW`; test
-`pet_action_feedback_preserves_raw_result_octet`.
+Fixtures `S049-02C6-PET-ACTION-FEEDBACK-ZERO/KNOWN/RAW/SPELL-ZERO/SPELL-MAX`
+cover no-tail values 0/4/255 and both native conditional branches, strict
+prefixes, trailing bytes, and spell-ID zero/maximum.
 
 ```text
-feedback: raw u8
+feedback: u8
+spell_id: u32 // iff feedback is 2 or 3
 ```
 
 ### `CMSG_PET_STOP_ATTACK` (C→S)

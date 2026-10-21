@@ -806,38 +806,76 @@ fn pet_guids_validate_count_and_match_independent_fixtures() {
 }
 
 #[test]
-fn pet_action_feedback_preserves_raw_result_octet() {
-    for (name, text, raw) in [
+fn pet_action_feedback_matches_native_conditional_spell_id_layout() {
+    for (name, text, raw, spell_id) in [
         (
             "zero",
             include_str!("fixtures/spec_049/pet-action-feedback-zero.hex"),
             0,
+            None,
         ),
         (
-            "known",
+            "known-no-tail",
             include_str!("fixtures/spec_049/pet-action-feedback-known.hex"),
             4,
+            None,
         ),
         (
-            "unknown",
+            "unknown-no-tail",
             include_str!("fixtures/spec_049/pet-action-feedback-raw.hex"),
             u8::MAX,
+            None,
+        ),
+        (
+            "feedback-two-zero-spell",
+            include_str!("fixtures/spec_049/pet-action-feedback-spell-zero.hex"),
+            2,
+            Some(0),
+        ),
+        (
+            "feedback-three-max-spell",
+            include_str!("fixtures/spec_049/pet-action-feedback-spell-max.hex"),
+            3,
+            Some(u32::MAX),
         ),
     ] {
         let bytes = fixture(text);
-        let expected = SmsgPetActionFeedback::new(raw);
+        let expected = SmsgPetActionFeedback::try_new(raw, spell_id).unwrap();
         let decoded = SmsgPetActionFeedback::decode_body(&bytes).unwrap();
         assert_eq!(SmsgPetActionFeedback::OPCODE, 0x02C6, "{name}");
         assert_eq!(decoded, expected, "{name}");
         assert_eq!(decoded.feedback(), raw, "{name}");
-        assert_eq!(decoded.encoded_body_len().unwrap(), 1, "{name}");
+        assert_eq!(decoded.spell_id(), spell_id, "{name}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len(), "{name}");
         assert_eq!(decoded.encode_body().unwrap(), bytes, "{name}");
-        assert!(SmsgPetActionFeedback::decode_body(&[]).is_err(), "{name}");
+        for end in 0..bytes.len() {
+            assert!(
+                SmsgPetActionFeedback::decode_body(&bytes[..end]).is_err(),
+                "{name}: prefix {end}"
+            );
+        }
         assert!(matches!(
-            SmsgPetActionFeedback::decode_body(&[raw, 0xEE]),
+            SmsgPetActionFeedback::decode_body(&[bytes.as_slice(), &[0xEE]].concat()),
             Err(PetError::Read(ReadError::TrailingBytes { .. }))
         ));
     }
+
+    assert!(matches!(
+        SmsgPetActionFeedback::try_new(2, None),
+        Err(PetError::InvalidFeedbackSpellIdPresence {
+            feedback: 2,
+            required: true,
+            present: false
+        })
+    ));
+    assert!(matches!(
+        SmsgPetActionFeedback::try_new(4, Some(1)),
+        Err(PetError::InvalidFeedbackSpellIdPresence {
+            feedback: 4,
+            required: false,
+            present: true
+        })
+    ));
 }
 
 #[test]

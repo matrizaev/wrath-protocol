@@ -2289,6 +2289,39 @@ and public regression `pet_rename_matches_native_conditional_declined_name_layou
 are tracked in [SPEC-049 fixtures](../tests/fixtures/spec_049/README.md).
 Synthetic bodies do not establish captures or native EOF behavior.
 
+## ORACLE-049-PET-ACTION-FEEDBACK-TAIL: native conditional spell ID
+
+Owner: [SPEC-049](SPEC-049-pets-and-stables.md). Pins: AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`, pinned wowdecomp
+`b1c71b8bd108823bca952f16c6f83a7ad33b9648`, and native build 12340 SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+
+- Native registration at `0x005D6E0E` maps `0x02C6` to
+  `CGPetInfo__OnPetActionFeedback` (`0x005D4DA0..0x005D4EAB`). It reads a u8
+  feedback value. Values 2 and 3 each read one u32 spell ID before handled
+  return; values 1 and 4, plus default values including zero, return without a
+  second datastore read. The original instructions are corroborated by
+  wowdecomp `Ui/PetInfo.cpp:406–446`, which identifies the conditional u32 as
+  `spellId` in both branches. Native EOF/trailing-byte policy is not established.
+- AzerothCore `Unit::SendPetActionFeedback`, `Entities/Unit/Unit.cpp:12993–
+  13001`, writes one u8. Its only located caller is
+  `Handlers/SpellHandler.cpp:633`, which sends `FEEDBACK_PET_DEAD = 1`; this
+  exercises a native one-byte branch but does not establish layouts for values
+  2 or 3.
+- Pinned wowm `world/pet/smsg_pet_action_feedback.wowm:10–16` declares one
+  `PetFeedback:u8` with values 1–4 and no conditional tail. This omits native
+  branches 2 and 3; ACore's located caller exercises only feedback value 1.
+
+Native-selected body contract: feedback u8, followed by raw u32 spell ID iff
+feedback is 2 or 3; other values consume no additional fields on the traced
+handler path. The corrected runtime codec preserves unknown feedback octets and
+protects selector/tail presence at construction. User approved this canonical
+SPEC-049 correction under SPEC-071. Fixtures
+`S049-02C6-PET-ACTION-FEEDBACK-ZERO/KNOWN/RAW/SPELL-ZERO/SPELL-MAX` cover all
+no-tail/conditional branches, exact sizes, every strict prefix, and trailing
+bytes. Static evidence establishes no capture or EOF/unread-suffix claim.
+
 ## ORACLE-040-QUEST-FAILED-RAW-REASON: generated enum narrows raw u32
 
 Owner: [SPEC-040](SPEC-040-quests.md). Pins: AzerothCore
@@ -2296,30 +2329,42 @@ Owner: [SPEC-040](SPEC-040-quests.md). Pins: AzerothCore
 `c649e09477528a36472f8c05baff60c0fc7db4d6`, and native build 12340 SHA-256
 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
 
-- Native `OnQuestGiverEvent` registers `0x0192` on a shared handler. Cached
-  dispatcher/table interpretation does not reconcile opcode `0x0192` with a
-  specific leaf. `CGPlayer_C__OnQuestGiverQuestFailed` is a candidate reader
-  consuming two u32 words, but its opcode-specific attribution is not proven.
-  Do not count this as native corroboration.
-- AzerothCore `WorldSession::SendQuestFailed` stores raw `FailureReason` in a
-  u32 packet field and writes quest ID plus reason as two u32 values. Its source
-  comments list 50 and 74 among reasons, in addition to other values absent
-  from pinned wowm's enum.
-- `SMSG_QUESTGIVER_QUEST_INVALID` (`0x018F`) uses same wowm
-  `QuestFailedReason` u32 enum. AzerothCore `Player::SendCanTakeQuestResponse`
-  assigns that enum to a four-byte packet field and writes it raw.
-- Pinned wowm declares u32 enum; generated Wrath readers convert through
-  `TryFrom`, rejecting values not named in catalog. This is narrower than
-  AzerothCore's raw-u32 fields/writers. Native leaf associations for both
-  messages remain evidence gaps.
+- Native `NetClient::ProcessMessage` (`0x00631FE0`) reads the u16 message ID
+  and passes that same value to the callback. `OnQuestGiverEvent`
+  (`0x006D7F10..0x006D7FED`) subtracts `0x0183` and indexes byte table
+  `0x006D8018..0x006D802A`. For registered opcode `0x0191`, native table
+  selects `0x006CDA70`, which reads two u32 words and returns handled. For
+  registered `0x018B`, `0x018D`, `0x018F`, and `0x0192`, native table selects
+  default return `0x006D7FE9` without datastore reads. These unhandled returns
+  do not establish empty bodies or packet boundaries.
+- Other table slots select request-items reader `0x006D08F0` at `0x018A`, offer-
+  reward reader `0x006D0AB0` at `0x018C`, one-u32 invalid leaf `0x006CD7C0` at
+  `0x018E`, and six-u32 complete leaf `0x006D1110` at `0x0190`. Those values
+  are not registered to this callback. Pinned wowdecomp's body code at these
+  addresses has the corresponding reads, but its reconstructed `Packet_Group_12`
+  switch associates several leaves with neighboring opcode values. This is an
+  opcode-to-leaf discrepancy; native instructions control registration and
+  routing, while matching reads at the same function address are corroborated.
+- AzerothCore and wowm provide one-u32 candidate for `0x018F`, two-u32 candidate
+  for `0x0192`, and six-u32 reward candidate for `0x0191`. Native routing does
+  not establish bodies for `0x018F` or `0x0192`; do not call those established
+  layout conflicts. Native `0x0191` does select a two-u32 reader, conflicting
+  with the six-u32 owner codec/source candidate. Do not assign field names to
+  the two native words without further evidence.
+- Pinned wowm generated readers convert `QuestFailedReason` through `TryFrom`
+  and reject unnamed values in their source-shaped candidate. That narrowing
+  remains a source-quality issue; it cannot establish native opcode binding or
+  override native routing.
 
-Contract corrections selected provisionally from AzerothCore plus wowm:
-preserve raw u32 reason for `0x018F`; preserve both words as raw u32 for
-`0x0192` (exact body length eight bytes). Independent fixtures
-`S040-018F-SC-QUEST-INVALID-ZERO/RAW/MAX` and
-`S040-0192-SC-QUEST-FAILED-ZERO/MAX/RAW-REASON`, plus regressions
-`questgiver_invalid_preserves_raw_reason_word` and
-`questgiver_failed_preserves_unknown_raw_reason_word`, are tracked in
-[SPEC-040 fixtures](../tests/fixtures/spec_040/README.md) and [quest evidence
-review](../docs/evidence/spec-071-quest-review.md). Synthetic bytes do not
-establish captures or native EOF behavior.
+The corrected `0x0191` runtime codec follows the native registered two-u32
+route: quest ID plus raw failure-reason word, as identified by wowdecomp's body
+at the same address. ACore/wowm six-u32 reward shape is retained only as a
+source-disagreement witness and rejected by the exact-body decoder. The current
+`0x018F` one-u32 and `0x0192` two-u32 codecs remain provisional candidates, not
+proven native layouts. Fixtures
+`S040-018F-SC-QUEST-INVALID-ZERO/RAW/MAX`,
+`S040-0192-SC-QUEST-FAILED-ZERO/MAX/RAW-REASON`,
+`S040-0191-SC-QUEST-COMPLETE-NATIVE-ZERO/RAW-WORDS/MAX`, and
+`S040-0191-SC-QUEST-COMPLETE-ACORE-SIX-U32-SOURCE-WITNESS` exercise current
+candidate bodies and explicit mismatch. Static evidence establishes no captures
+or native EOF/trailing-byte policy.

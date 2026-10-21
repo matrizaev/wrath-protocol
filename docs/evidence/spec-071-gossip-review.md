@@ -131,38 +131,39 @@ not resolve the complete SPEC-116 source-binding inventory. The retained
   `0x005AD452` pass `0x0181` to `FrameScript_SignalEvent` as UI event values;
   `0x006341C6` registers catalog metadata in `StaticDBLoadAll`; and
   `0x00711632` writes `0x0181` to a local output slot in
-  `CGGameObject_C_TypeBase__CanUseNow`. These paths establish no packet body or
-  native direction. The local output value's downstream use is not established.
+  `CGGameObject_C_TypeBase__CanUseNow`. These are reference observations, not a complete endpoint trace. Native
+direction/body status remains untraced; local output-value use also remains
+untraced.
 - Bounded disposition: retain the audit/catalog row, but treat it as
-  nonblocking catalog-only for build 12340. There is no native receive
-  registration/body path, ACore has catalog metadata only with `STATUS_NEVER`,
-  and wowm has no declaration. This does not prove universal nonexistence or an
-  empty body; no body codec is added. Reopen if a native endpoint or complete
-  selected-source layout is found.
+  nonblocking catalog-only for build 12340 pending complete trace. Native
+  endpoint trace remains untraced; ACore has catalog metadata only with
+  `STATUS_NEVER`, and wowm has no declaration. No nonexistence or empty-body
+  conclusion is made, and no body codec is added.
 
 ## `SMSG_PLAYERBINDERROR`, `0x01B6`, S→C
 
 - Native registration at `0x006E8890` maps `0x01B6` to `OnPlayerEvent`
-  (`0x006E2E90..0x006E418F`). In its dispatch, opcode `0x01B6` is normalized
-  from base `0x0112` to index `0xA4`; selector byte at `0x006E4298` is `0x0E`,
-  which selects jump-table target `0x006E3492`. This branch pushes message ID
-  `0x014A`, calls `0x005216F0`, and returns success without calling a
-  `CDataStore` read helper or consuming packet fields.
+  (`0x006E2E90..0x006E418F`). Dispatch subtracts base `0x0112`, giving index
+  `0xA4`; selector byte `0x0E` at `0x006E4298` selects jump-table target
+  `0x006E3492`. That branch calls local-event helper `0x005216F0` with event
+  `0x014A` and returns handled at `0x006E34AA`. No datastore read occurs on
+  this path. Native receiver consumes no body fields; EOF/trailing-byte policy
+  is not established.
 - AzerothCore `Opcodes.h:468` and `Opcodes.cpp:569` establish catalog name and
   server direction only. Full searched game-source tree contains no writer.
-  Pinned wow_messages has no declaration, codec, or test for this row. Native
-  handler path therefore supplies selected-source layout; no cross-source
-  agreement is claimed.
-- Contract: empty payload, zero body bytes. Exact independent synthetic fixture
-  `S041-01B6-SC-PLAYERBINDERROR-EMPTY` checks decode, encode, size, and a
-  forbidden trailing byte. Static code proves body reads on this handler path,
-  not packet EOF policy or capture bytes.
+  Pinned wow_messages has no declaration, codec, or test for this row. No
+  cross-source body confirmation exists; native trace only establishes that
+  this receiver path consumes no fields.
+- Native receiver path is traced through return and consumes no message-data
+  fields. AzerothCore has no writer in reviewed sources and wowm has no
+  declaration. Existing empty-body codec and fixture remain provisional: the
+  receiver trace does not establish native packet EOF or reject trailing bytes.
 
 ## Disposition
 
 Five required codecs delivered provisionally under canonical owner SPEC-041.
 All fixtures are independent synthetic literals, not client captures. Native
 body-path review establishes NPC-text `Language:u32`, correcting wow_messages'
-u8 field, and the empty `SMSG_PLAYERBINDERROR` body. Static disassembly does not
-prove captures or EOF policy. `SMSG_NPC_WONT_TALK` remains retained as a
+u8 field, and that the `SMSG_PLAYERBINDERROR` receiver consumes no body fields.
+Static disassembly does not prove captures, body EOF, or trailing-byte policy. `SMSG_NPC_WONT_TALK` remains retained as a
 reviewed catalog-only, nonblocking audit row.

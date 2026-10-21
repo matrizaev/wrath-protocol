@@ -23,10 +23,10 @@ Encode and decode every independently admitted direction.
 | --- | --- | --- | --- |
 | `0x008C` | `CMSG_GUILD_DEMOTE` | C→S | gt-layout |
 | `0x0095` | `CMSG_MESSAGECHAT` | C→S | SPEC-071 provisional raw-u32/conditional-CString body; native sender, AzerothCore reader, and wowm layout reviewed; native EOF remains unproven |
-| `0x0096` | `SMSG_MESSAGECHAT` | S→C | SPEC-071 provisional raw-value/conditional-route codec; native branch reads compared with AzerothCore/wowm; achievement u32 selected from matching references because native EOF policy is unknown |
+| `0x0096` | `SMSG_MESSAGECHAT` | S→C | SPEC-071 provisional raw-value/conditional-route codec; native parser branches, return paths, and achievement u32 suffix for raw types `0x30`/`0x31` traced; native EOF/trailing-byte policy remains unknown |
 | `0x0097` | `CMSG_JOIN_CHANNEL` | C→S | gt-layout |
 | `0x0098` | `CMSG_LEAVE_CHANNEL` | C→S | gt-layout |
-| `0x0102` | `CMSG_EMOTE` | C→S | SPEC-071 provisional raw-u32 body from AzerothCore/wowm; native sender/EOF unproven |
+| `0x0102` | `CMSG_EMOTE` | C→S | SPEC-071 provisional raw-u32 body; native sender writes one u32; server EOF unproven |
 | `0x0103` | `SMSG_EMOTE` | S→C | SPEC-071 provisional 12-byte raw-u32/full-GUID body; native/AC/wowm agree; EOF unproven |
 | `0x0104` | `CMSG_TEXT_EMOTE` | C→S | SPEC-071 provisional 16-byte body; native/AC/wowm agree; EOF unproven |
 | `0x0105` | `SMSG_TEXT_EMOTE` | S→C | SPEC-071 provisional raw-byte name codec accepts both content-byte and NUL-inclusive counts evidenced by sources; strict body EOF is local policy |

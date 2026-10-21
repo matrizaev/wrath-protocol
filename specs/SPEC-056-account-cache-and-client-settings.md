@@ -388,10 +388,11 @@ action_bar: raw u8
 ### `CMSG_ZONEUPDATE` (C→S)
 
 Provisional codec: `CmsgZoneUpdate` in
-`src/world/messages/client_settings/zone_update.rs`. AzerothCore reads one raw
-u32; pinned wowm declares one `Area` but its attached test vectors are tagged
-1.12-only. Native cached opcode references do not establish a reviewed packet
-body. Preserve raw u32 without area-catalog validation; see the
+`src/world/messages/client_settings/zone_update.rs`. Native
+`AreaListSendZoneUpdate` (`0x0078EE30..0x0078EEA2`) writes the opcode and one
+raw u32 zone ID before sending; AzerothCore reads one u32. Pinned wowm declares
+one `Area`, but attached tests are tagged 1.12-only. Preserve raw u32 without
+area-catalog validation. Native server receive/EOF remains untraced; see the
 [SPEC-071 client-settings review](../docs/evidence/spec-071-client-settings-review.md).
 
 ```text

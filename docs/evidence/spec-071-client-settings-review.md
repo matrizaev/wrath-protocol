@@ -2,9 +2,10 @@
 
 Scope: `CMSG_REPOP_REQUEST` (`0x015A`), `CMSG_DELETEEQUIPMENT_SET`
 (`0x013E`), `CMSG_SET_SHEATHED` (`0x01E0`), `CMSG_SET_ACTION_BUTTON`
-(`0x0128`), and `SMSG_ACTION_BUTTONS` (`0x0129`). These required rows are
-implemented provisionally under SPEC-056. This review does not complete
-SPEC-056 or SPEC-071.
+(`0x0128`), `SMSG_ACTION_BUTTONS` (`0x0129`), `CMSG_SET_ACTIONBAR_TOGGLES`
+(`0x02BF`), tutorial requests (`0x00FE`, `0x00FF`, `0x0100`), and
+`CMSG_ZONEUPDATE` (`0x01F4`). These required rows are implemented provisionally
+under SPEC-056. This review does not complete SPEC-056 or SPEC-071.
 
 ## Pinned inputs
 
@@ -16,6 +17,9 @@ SPEC-056 or SPEC-071.
   `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 - `wow_messages` revision:
   `c649e09477528a36472f8c05baff60c0fc7db4d6`.
+- Supplemental build-12340 reconstruction: `wowdecomp` revision
+  `b1c71b8bd108823bca952f16c6f83a7ad33b9648`; `// OFFSET` source locations
+  were checked against the pinned client instructions below.
 
 ## `CMSG_REPOP_REQUEST`
 
@@ -23,8 +27,10 @@ SPEC-056 or SPEC-071.
   opcode `0x015A` at `0x006D2978`; at `0x006D299B..0x006D29A5`, compares its
   byte argument with zero, normalizes it to `0`/`1`, and passes that byte to
   native buffer helper `0x0047AFE0`. The helper stores one byte at
-  `0x0047B021..0x0047B027`. This proves one emitted octet, normalized from a
-  boolean argument; it does not establish the argument's semantic name.
+  `0x0047B021..0x0047B027`. It sends at `0x006D29B1`, performs local cleanup,
+  and returns at `0x006D29DF` with no further body writes. This proves
+  one emitted octet, normalized from a boolean argument; it does not establish
+  the argument's semantic name.
 - AzerothCore `WorldSession::HandleRepopRequestOpcode` in
   `src/server/game/Handlers/MiscHandler.cpp:59–64` calls
   `recv_data.read_skip<uint8>()`, independently establishing one consumed
@@ -44,7 +50,9 @@ SPEC-056 or SPEC-071.
 - Native `CGEquipmentManager__DeleteEquipmentSet`,
   `0x005AE260..0x005AE37A`, constructs opcode `0x013E` at
   `0x005AE2F4..0x005AE2FC`, passes the set's two 32-bit halves to
-  `0x0076DD00`, then sends the resulting message at `0x005AE31E`.
+  `0x0076DD00`, then sends the resulting message at `0x005AE31E`, performs local event and
+  cleanup work, and returns at `0x005AE37A` without further packet-body
+  writes.
 - The helper path `0x0076DD00 -> 0x0076DC80` iterates eight byte positions,
   tests each GUID octet, builds a mask, emits selected bytes, then emits the
   mask (`0x0076DCA2..0x0076DCE5`); this is packed-GUID encoding, not a full u64.
@@ -64,7 +72,9 @@ SPEC-056 or SPEC-071.
   opcode `0x01E0` at `0x0073704A`; loads the state word from object offset
   `0xB5C`, passes it through native four-byte buffer helper `0x0047B0A0` at
   `0x00737071..0x00737087`, and sends the message at `0x00737087`.
-- `0x0047B0A0` stores four bytes at `0x0047B0DE..0x0047B0E7`.
+- `0x0047B0A0` stores four bytes at `0x0047B0DE..0x0047B0E7`. After send, the
+  handler performs local state updates and returns at `0x007370BB` or
+  `0x007370C8`; neither path writes further body fields.
 - AzerothCore `WorldPackets::Combat::SetSheathed::Read` in
   `src/server/game/Server/Packets/CombatPackets.cpp:20–23` reads
   `CurrentSheathState` as `uint32`.
@@ -82,8 +92,10 @@ SPEC-056 or SPEC-071.
   `0x005AA3FF` with the slot and `CDataStore::Put(u32)` at `0x005AA40F` with
   the raw action-bar word, then sends through `0x006B0B50`. Helper signatures
   are pinned in `.upstream/native-12340/binana-profile/symbol/datastore/func.sym`.
-  Native also range-checks local slot indices against 144; this is client
-  application behavior, not added as a codec restriction.
+  After send and local notification/cleanup, the handler returns at
+  `0x005AA465` with no further body writes. Native also range-checks local slot
+  indices against 144; this is client application behavior, not added as a
+  codec restriction.
 - AzerothCore `WorldSession::HandleSetActionButtonOpcode`,
   `src/server/game/Handlers/MiscHandler.cpp:899–903`, reads `button:u8` then
   `packetData:u32`. `Player.h:235–236` defines action as low 24 bits and type
@@ -105,7 +117,10 @@ SPEC-056 or SPEC-071.
   reads; behaviors 0 and 1 enter a 144-iteration loop (`0x006D87B9..0x006D87D1`)
   using `CDataStore::Get(u32)` at `0x006D87C6`. Other values return before
   reading records (`0x006D87B3`). The loop passes raw words to
-  `CGActionBar__SetAction` at `0x006D883C`.
+  `CGActionBar__SetAction` at `0x006D883C`. Behavior 2 reaches handled return
+  at `0x006D87AA` without array reads; values 0/1 complete the 144-word path and
+  return at `0x006D886E`; other values return at that same epilog before array
+  reads. No path reads further body fields after its listed layout.
 - AzerothCore `Player::SendActionButtons`,
   `src/server/game/Entities/Player/Player.cpp:5717–5744`, writes behavior u8
   and, for its documented states 0/1, 144 raw `packedData` u32 words; state 2
@@ -127,7 +142,7 @@ SPEC-056 or SPEC-071.
 - Contract for known behaviors: 0/1 => behavior u8 + 144 little-endian u32
   words (577 bytes); 2 => behavior u8 only (1 byte). Other behavior octets are
   preserved with no array, following native's branch, but native handler
-  disassembly does not establish packet EOF/trailing-byte policy. Complete-body
+  packet EOF/trailing-byte trace remains untraced. Complete-body
   codec rejects trailing bytes. Independent fixtures
   `S056-0129-ACTION-BUTTONS-CLEAR`, `S056-0129-ACTION-BUTTONS-SET-144`, and
   `S056-0129-ACTION-BUTTONS-UNKNOWN`; public test
@@ -140,7 +155,8 @@ SPEC-056 or SPEC-071.
   opcode `0x02BF` at `0x005A82CF`, computes four client UI toggle bits, writes
   one byte through `CDataStore::Put(u8)` at `0x005A82F5`, then sends through
   `0x006B0B50`. Native construction only shows this UI path's values; codec
-  does not enforce a low-four-bit mask.
+  does not enforce a low-four-bit mask. After send and cleanup, it returns at
+  `0x005A832E` without further body writes.
 - AzerothCore `WorldSession::HandleSetActionBarToggles`,
   `MiscHandler.cpp:952–966`, reads `u8` and stores raw value. Pinned wowm
   `cmsg_set_actionbar_toggles.wowm:3–6` and generated shared codec
@@ -158,56 +174,61 @@ SPEC-056 or SPEC-071.
   `CharacterHandler.cpp:1310–1323`, reads u32; pinned wowm and generated
   `wow_world_messages/src/world/shared/cmsg_tutorial_flag_vanilla_tbc_wrath.rs`
   agree on width. No wowm `test` fixture is attached. The handler's tutorial
-  indexing is application policy.
-  Exact body: one little-endian u32; fixtures `S056-00FE-TUTORIAL-FLAG-ZERO/RAW/MAX`.
+  indexing is application policy. Changed flags send and return at
+  `0x00530502` with no further body writes; the already-flagged branch exits
+  without sending. Exact body: one little-endian u32; fixtures
+  `S056-00FE-TUTORIAL-FLAG-ZERO/RAW/MAX`.
 - `CMSG_TUTORIAL_CLEAR` (`0x00FF`): native `CGTutorial__ClearTutorials`,
   `0x00530510..0x00530622`, constructs opcode at `0x005305D0`, calls the u32
   helper for opcode metadata at `0x005305EA`, then sends at `0x005305F6` with no
   body-field writes. AzerothCore `HandleTutorialClear`,
   `CharacterHandler.cpp:1326–1328`, ignores body; wowm and generated
   `wow_world_messages/src/world/shared/cmsg_tutorial_clear_vanilla_tbc_wrath.rs`
-  declare an empty body. No wowm `test` fixture is attached.
+  declare an empty body. After send and cleanup, it returns at `0x00530621`
+  without further body writes. No wowm `test` fixture is attached.
 - `CMSG_TUTORIAL_RESET` (`0x0100`): native `CGTutorial__ResetTutorials`,
   `0x00530630..0x005306F3`, constructs opcode at `0x00530696`, calls the u32
   helper at `0x005306B8`, then sends at `0x005306C4` with no body-field writes.
   AzerothCore `HandleTutorialReset`, `CharacterHandler.cpp:1332–1334`, ignores
   body; wowm and generated
   `wow_world_messages/src/world/shared/cmsg_tutorial_reset_vanilla_tbc_wrath.rs`
-  declare an empty body. No wowm `test` fixture is attached.
+  declare an empty body. After send and cleanup, it returns at `0x005306F2`
+  without further body writes. No wowm `test` fixture is attached.
 - Each empty-request declaration has no attached wowm `test` fixture. Local
-  complete-body decoders require zero bytes and reject trailing data; static
-  send paths do not establish native EOF policy. Fixtures
+  complete-body decoders require zero bytes and reject trailing data; native EOF
+  policy remains untraced. Fixtures
   `S056-00FF-TUTORIAL-CLEAR-EMPTY` and
   `S056-0100-TUTORIAL-RESET-EMPTY` freeze the independent empty literals.
 
 ## `CMSG_ZONEUPDATE`
 
-- Reviewed cached native opcode-literal references at `0x004230C9` and
-  `0x00469226`; neither is admitted as packet evidence. The latter passes
-  `0x01F4` to `SSyncObject__Wait` at `0x00774690` with a lock pointer, showing a
-  timeout-like literal in a synchronization path. The former passes `0x01F4`
-  through helper `0x004284E0`, whose indirect target at `0x009DF264` is not
-  resolved in reviewed evidence. Neither establishes a packet buffer, body
-  read/write, direction, or boundary; remaining opcode-literal matches are
-  arithmetic/data references. No native zone-update sender/receiver contract
-  is claimed.
+- Native `AreaListSendZoneUpdate` (`0x0078EE30..0x0078EEA2`) checks its zone
+  argument at `0x0078EE39..0x0078EE3B`; zero returns without sending. For
+  nonzero values, it pushes opcode `0x01F4` at `0x0078EE3D` and calls native
+  `CDataStore::Put(u32)` helper `0x0047B0A0` at `0x0078EE5F`. It then pushes
+  the zone argument and calls the same four-byte writer at `0x0078EE68`, sends
+  through `ClientServices::Send` (`0x006B0B50`) at `0x0078EE74`, and returns at
+  `0x0078EEA2`. The helper's native instructions write one dword and advance
+  the datastore cursor by four. Caller `AreaListUpdateReverbForLocation`
+  (`0x0078EEB0..0x0078F01C`) passes `zoneId` at `0x0078F00F` and returns
+  normally. This establishes a C→S body of one raw little-endian u32; zero
+  argument is a sender-side no-send condition, not a decoder validity rule.
+- Pinned `wowdecomp` `WoW/Source/WorldClient/AreaList.cpp` tags both functions
+  with matching `// OFFSET` values and reconstructs the same conditional,
+  opcode, zone-ID write, send, and caller. This source corroborates the native
+  trace; original instructions control.
 - AzerothCore `WorldSession::HandleZoneUpdateOpcode`,
-  `MiscHandler.cpp:521–533`, reads one `uint32` into `newZone`; subsequent
-  handling logs it and sets a deferred zone-update flag. Contract layout is
-  exactly one u32. No application area membership check is applied in codec.
+  `MiscHandler.cpp:521–533`, reads one `uint32` into `newZone`. Its later
+  handling is application behavior, not codec validation.
 - Pinned wowm `world/client_set/cmsg_zoneupdate.wowm:3–7` declares one
-  `Area` field and marks message as shared across 1.12, 2.4.3, and 3.3.5.
-  Attached wowm test cases are explicitly `versions = "1.12"`, so their area
-  values are not treated as 3.3.5 expected-byte fixtures. Generated Wrath
-  `wow_world_messages/src/world/wrath/cmsg_zoneupdate.rs` requires four body
-  bytes and converts the u32 through the `Area` enum; unknown enum rejection is
-  not copied because AzerothCore reads raw u32 and protocol decoding preserves
-  unknown values.
-- Provisional codec `CmsgZoneUpdate` stores and emits the raw little-endian u32.
-  Independent fixtures `S056-01F4-ZONE-ZERO/RAW/MAX`; test
-  `zone_update_preserves_raw_u32_and_body_boundaries` checks exact bytes,
-  every strict prefix, and trailing-byte rejection. Native EOF behavior remains
-  unestablished.
+  `Area` field for 3.3.5, but attached test cases are explicitly 1.12 and are
+  not build-12340 expected-byte fixtures. Generated Wrath code reads four
+  bytes but enum-converts the value; preserve unknown values as raw u32.
+- Independent fixtures `S056-01F4-ZONE-ZERO/RAW/MAX` and test
+  `zone_update_preserves_raw_u32_and_body_boundaries` cover exact bytes, every
+  strict prefix, and trailing-byte rejection. Native client sender/body trace
+  is complete. Server-side native receive behavior and EOF/trailing-byte policy
+  remain unestablished.
 
 ## Limits
 

@@ -19,7 +19,7 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`. Public tests are in
 | `S041-017D-SC-SMSG_GOSSIP_MESSAGE-MIXED-OPTIONS-QUESTS` | `gossip-message-mixed.hex` | 75 | `SMSG_GOSSIP_MESSAGE`, S→C, `0x017D` | Two unlike options and one quest; raw flags and booleans. |
 | `S041-017D-SC-SMSG_GOSSIP_MESSAGE-EMPTY` | `gossip-message-empty.hex` | 24 | `SMSG_GOSSIP_MESSAGE`, S→C, `0x017D` | Empty option/quest lists. |
 | `S041-0180-SC-SMSG_NPC_TEXT_UPDATE-EIGHT-RECORDS` | `npc-text-update-eight.hex` | 278 | `SMSG_NPC_TEXT_UPDATE`, S→C, `0x0180` | Eight fixed records; first language u32 `0x11223344` catches generated u8-width bug; unequal text/emote values. |
-| `S041-01B6-SC-PLAYERBINDERROR-EMPTY` | `player-bind-error-empty.hex` | 0 | `SMSG_PLAYERBINDERROR`, S→C, `0x01B6` | Empty synthetic body; native `OnPlayerEvent` branch selects localized text without body reads. |
+| `S041-01B6-SC-PLAYERBINDERROR-EMPTY` | `player-bind-error-empty.hex` | 0 | `SMSG_PLAYERBINDERROR`, S→C, `0x01B6` | Empty synthetic source-selected body; complete native receiver/body trace untraced. |
 | `S041-0224-SC-SMSG_GOSSIP_POI-ASYMMETRIC-COORDINATES` | `gossip-poi-asymmetric.hex` | 24 | `SMSG_GOSSIP_POI`, S→C, `0x0224` | Unknown flag bits, asymmetric x/y floats, icon/data and CString. |
 
 Public tests check exact decode/independently constructed encode/length,

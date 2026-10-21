@@ -77,11 +77,12 @@ do not constitute fuzz assurance.
   for mask bits 0–7. wow_messages `CacheMask::read` loops all 32 bits; raw upper
   bits are preserved without selecting extra words. See
   [`ORACLE-056-ACCOUNT-DATA-MASK`](../../../specs/KNOWN-ORACLE-BUGS.md#oracle-056-account-data-mask-native-timestamp-count-uses-low-eight-mask-bits).
-- Native `CMSG_ZONEUPDATE` cached opcode-literal references do not establish a
-  packet body or direction. AzerothCore reads one raw u32; pinned wowm declares
-  `Area` but its attached tests are tagged 1.12 only, and generated Wrath codec
-  rejects unknown enum values. Provisional codec preserves raw u32, with evidence
-  limits in the [SPEC-071 client-settings review](../../../docs/evidence/spec-071-client-settings-review.md).
+- Native `AreaListSendZoneUpdate` (`0x0078EE30..0x0078EEA2`) writes opcode
+  `0x01F4` plus one raw u32 zone ID and sends for nonzero IDs. AzerothCore reads
+  one raw u32; pinned wowm declares `Area`, but attached tests are tagged 1.12
+  only and generated Wrath code narrows values through an enum. Codec preserves
+  raw u32; server receive/EOF limits are in the
+  [SPEC-071 client-settings review](../../../docs/evidence/spec-071-client-settings-review.md).
 - Native account update sender/receivers, AzerothCore handlers/writer and
   wow_messages declarations agree on u32 type/time/declared-size fields and
   compressed remainder. Native upload time word comes from account-times seed

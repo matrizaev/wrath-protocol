@@ -55,23 +55,26 @@ layout in pinned wow_messages.” It is not itself a nonblocking disposition.
 
 A reviewed catalog-only disposition must document: exact opcode/name and source
 revisions; whether each reference occurrence is only catalog metadata or an
-actual body declaration, codec, reader or writer; AzerothCore registration and
-packet-path findings; matching build-12340 client identity and reviewed native
-registration, dispatch, reader and sender paths for relevant directions; every
-material numeric-literal hit and its disambiguation; and limitations of the
-search/disassembly. Supplementary parser/opcode catalogs can corroborate names,
-but cannot establish a body contract. A matching native sender/receiver path,
-body reader/writer, capture, or other concrete build-specific wire evidence
-prevents this exclusion until its contract is reviewed. Unexamined material
-indirect paths or conflicting positive evidence remain open research obligations
-that block codec implementation and feature completion, not final dispositions.
+actual body declaration, codec, reader or writer; pinned wowdecomp reconstruction
+paths; AzerothCore registration and packet-path findings; matching build-12340
+client identity and reviewed native registration, dispatch, reader and sender
+paths for relevant directions; every material numeric-literal hit and its
+disambiguation; and limitations of the search/disassembly. Apply source priority
+native disassembly > wowdecomp > AzerothCore > wow_messages; source discrepancies
+must be explicitly adjudicated, not left as competing protocol contracts. A
+matching native sender/receiver path, body reader/writer, capture, or other
+concrete build-specific wire evidence prevents exclusion until its contract is
+reviewed. Unexamined material indirect paths or source-positive leads requiring
+native follow-up remain open research obligations that block codec work and
+feature completion, not final dispositions.
 
-Absence from wow_messages, `STATUS_NEVER`, `Handle_NULL`, an obsolete/unused
+Absence from any one source, `STATUS_NEVER`, `Handle_NULL`, an obsolete/unused
 name, or absence from a supplementary parser is never sufficient alone. The
 review must distinguish catalog entries from operational wire evidence across
-the required sources and the matching native client. No proof of universal
-nonexistence is required: the disposition is bounded to unmodified build-12340
-behavior and makes no claim about other builds or custom servers.
+all four sources and the matching native client, then adjudicate findings by
+priority. No proof of universal nonexistence is required: the disposition is
+bounded to unmodified build-12340 behavior and makes no claim about other builds
+or custom servers.
 
 Keep dispositioned rows in the opcode and coverage inventories, marked
 `reviewed catalog-only / nonblocking`; do not add typed message variants,
@@ -82,39 +85,45 @@ required disposition is recorded. Final reports must keep them visible and must
 not describe them as codec-supported. Reopen a row if new concrete wire evidence
 appears.
 
-The [mandatory source review](../docs/oracles.md#mandatory-two-source-implementation-review)
+The [mandatory source review](../docs/oracles.md#mandatory-source-hierarchy-and-comparison)
 applies to every codec/framing implementation or change, including SPEC-001.
-Native build-12340 disassembly must establish each codec's existence, direction,
-and body layout, and must back exact runtime-catalog membership and count.
-AzerothCore and wow_messages may suggest candidates/layouts for research or
-corroborate native findings, but neither substitutes for native evidence. If
-native evidence does not establish a row, document findings only; omit its
-codec, message type, opcode constant, and catalog record from code. Keep no
-source-maturity state at runtime. This rule applies to every spec, including
-SPEC-070 and SPEC-071.
+Inspect all four sources in binding priority: native build-12340 disassembly,
+pinned wowdecomp, matching exercised AzerothCore, then wow_messages. Native
+disassembly must establish each codec's existence, direction, and body layout,
+and must back exact runtime-catalog membership and count. Lower sources guide
+research and corroborate, but cannot substitute for required native evidence.
+Record source discrepancies and the winning source; do not describe a hierarchy-
+adjudicated contract as unresolved. If native evidence does not establish a row,
+continue tracing and document findings; do not add its codec, message type,
+opcode constant, or catalog record. Keep no source-maturity state at runtime.
+This rule applies to every spec, including SPEC-070 and SPEC-071.
 
 Before implementing a message:
 
 1. Consult [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md) for confirmed corrections,
-   unresolved disputes and mandatory named regressions. Inspect the pinned
-   `.wowm` definition, matching Wrath Rust codec/manual helper,
-   its size computation, and its tests. Exact codec/re-export and receiver
-   locators are in [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md), including shared
-   modules and opcode-only declarations. Record when no relevant test exists or
-   when its fixture actually belongs to another build.
-2. Inspect the listed AzerothCore opcode registration and matching packet
-   reader/writer, including shared structures and append helpers.
-   A source occurrence is a research locator, not proof of a complete layout.
-   Trace actual packet reads/writes and their helpers, not just registration.
-3. Write a reviewed field table: order, widths, signedness, byte order, length
+   source discrepancies and mandatory named regressions. Record exact pinned
+   revisions. Inspect native build-12340 disassembly first and trace complete
+   sender/receiver control flow and helpers for each direction and branch.
+2. Inspect pinned wowdecomp reconstruction as second-priority research evidence.
+   Use address tags and reconstructed call paths to guide native searches, but
+   verify relied-on wire behavior against original instructions; reconstruction
+   alone does not satisfy the native trace requirement.
+3. Inspect matching exercised AzerothCore registration and packet reader/writer,
+   including shared structures and append helpers. Trace actual reads/writes and
+   helpers, not just registration. Record source discrepancies adjudicated by
+   native/wowdecomp evidence.
+4. Inspect wow_messages declarations, generated/manual codec, size computation,
+   helpers, and tests. Record absent or cross-build fixtures. This is fourth
+   priority; do not prefer it over higher-ranked evidence.
+5. Write a reviewed field table: order, widths, signedness, byte order, length
    coverage, selectors, optional tails, nested structures, reserved constants,
    permitted values, and preservation/rejection rules. Native disassembly must
    establish direction and body layout; captures and other sources may corroborate
    but cannot replace that trace. Do not choose by majority vote. Record exact
-   revisions/functions, comparison findings, native trace, contract and rationale.
-   Document missing paths and source conflicts; do not claim agreement where none
-   exists. Material native gaps block codec implementation, not merely the final
-   coverage claim.
+   revisions/functions, comparison findings, native trace, selected contract and
+   rationale. Untraced material native paths block codec implementation; a
+   hierarchy-resolved source discrepancy does not remain an unresolved protocol
+   contract.
 4. During research, save independently constructed literal bytes and lengths
    under `tests/fixtures/spec_NNN/`, following the
    [fixture convention](../tests/fixtures/README.md). Record build, direction,
@@ -128,8 +137,8 @@ Before implementing a message:
    No guessed empty payload, older-build layout reuse without evidence, or
    opaque-payload shortcut.
 6. Before spec completion, manually verify each admitted message/direction's
-   two-source comparison and independent fixture/regression IDs, plus every
-   catalog-only disposition's evidence and limitations. Automated evidence-review
+   four-source comparison in priority order and independent fixture/regression
+   IDs, plus every catalog-only disposition's evidence and limitations. Automated evidence-review
    enforcement does not yet exist; never describe this manual gate as automated.
 
 Missing native direction or body-layout evidence blocks codec implementation

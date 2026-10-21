@@ -1,8 +1,9 @@
 # SPEC-044 chat and emote fixtures
 
 Independent synthetic body literals for SPEC-071 provisional chat/emote codecs.
-Target is unmodified WoW 3.3.5a build 12340; no frame or capture claim. Source
-review: [`docs/evidence/spec-071-emote-review.md`](../../../docs/evidence/spec-071-emote-review.md).
+They test current codec behavior, not native compatibility. Target is unmodified
+WoW 3.3.5a build 12340; no frame or capture claim. Source review:
+[`docs/evidence/spec-071-emote-review.md`](../../../docs/evidence/spec-071-emote-review.md).
 
 | Fixture ID | File | Bytes | Message/direction | Literal intent |
 | --- | --- | ---: | --- | --- |
@@ -20,8 +21,8 @@ review: [`docs/evidence/spec-071-emote-review.md`](../../../docs/evidence/spec-0
 | `S044-0096-SC-MESSAGECHAT-BATTLEGROUND` | `smsg-messagechat-battleground-pet-target-named.hex` | 44 | `SMSG_MESSAGECHAT`, S→C, `0x0096` | Battleground target GUID and conditional named pet target. |
 | `S044-0096-SC-MESSAGECHAT-BATTLEGROUND-PLAYER` | `smsg-messagechat-battleground-player-target-no-name.hex` | 32 | `SMSG_MESSAGECHAT`, S→C, `0x0096` | Battleground branch with player target; receiver name omitted. |
 | `S044-0096-SC-MESSAGECHAT-CHANNEL` | `smsg-messagechat-channel-raw-bytes.hex` | 38 | `SMSG_MESSAGECHAT`, S→C, `0x0096` | Channel CString, target GUID, and non-UTF-8 message byte. |
-| `S044-0096-SC-MESSAGECHAT-ACHIEVEMENT` | `smsg-messagechat-achievement-tail.hex` | 37 | `SMSG_MESSAGECHAT`, S→C, `0x0096` | Achievement u32 follows tag per matching AzerothCore/wowm; native EOF behavior is unproven. |
-| `S044-0096-SC-MESSAGECHAT-GUILD-ACHIEVEMENT` | `smsg-messagechat-guild-achievement-tail.hex` | 40 | `SMSG_MESSAGECHAT`, S→C, `0x0096` | Guild-achievement u32 follows tag per matching AzerothCore/wowm; native EOF behavior is unproven. |
+| `S044-0096-SC-MESSAGECHAT-ACHIEVEMENT` | `smsg-messagechat-achievement-tail.hex` | 37 | `SMSG_MESSAGECHAT`, S→C, `0x0096` | Source-selected achievement u32 follows tag; native suffix and remaining parser trace are untraced. |
+| `S044-0096-SC-MESSAGECHAT-GUILD-ACHIEVEMENT` | `smsg-messagechat-guild-achievement-tail.hex` | 40 | `SMSG_MESSAGECHAT`, S→C, `0x0096` | Source-selected guild-achievement u32 follows tag; native suffix and remaining parser trace are untraced. |
 | `S044-0299-SC-CHAT-NOT-IN-PARTY-ZERO` | `chat-not-in-party-error-zero.hex` | 4 | `SMSG_CHAT_NOT_IN_PARTY`, S→C, `0x0299` | Zero raw error code. |
 | `S044-0299-SC-CHAT-NOT-IN-PARTY-RAW` | `chat-not-in-party-error-raw.hex` | 4 | `SMSG_CHAT_NOT_IN_PARTY`, S→C, `0x0299` | Raw reference error code 51 preserved. |
 | `S044-0299-SC-CHAT-NOT-IN-PARTY-MAX` | `chat-not-in-party-error-max.hex` | 4 | `SMSG_CHAT_NOT_IN_PARTY`, S→C, `0x0299` | Maximum raw u32. |

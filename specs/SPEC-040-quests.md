@@ -42,36 +42,36 @@ Encode and decode every independently admitted direction.
 | `0x0184` | `CMSG_QUESTGIVER_HELLO` | C→S | gt-layout |
 | `0x0185` | `SMSG_QUESTGIVER_QUEST_LIST` | S→C | gt-layout |
 | `0x0186` | `CMSG_QUESTGIVER_QUERY_QUEST` | C→S | gt-layout |
-| `0x0187` | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` | C→S | SPEC-071 provisional empty-body codec from ACore/wowm; native sender unproven |
+| `0x0187` | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` | C→S | Deferred from amended SPEC-071 scope by user direction; sender/body remains untraced; canonical owner obligation remains |
 | `0x0188` | `SMSG_QUESTGIVER_QUEST_DETAILS` | S→C | gt-layout |
 | `0x0189` | `CMSG_QUESTGIVER_ACCEPT_QUEST` | C→S | gt-layout |
 | `0x018A` | `CMSG_QUESTGIVER_COMPLETE_QUEST` | C→S | gt-layout |
-| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | SPEC-071 native/AC/wowm layout selected; provisional codec and independent fixtures delivered; native EOF policy unproven |
+| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | ACore/wowm candidate and provisional codec retained; registered native callback returns unhandled without reads. Native table selects `0x006D08F0` reader from unregistered slot `0x018A`; opcode/body association unresolved |
 | `0x018C` | `CMSG_QUESTGIVER_REQUEST_REWARD` | C→S | gt-layout |
-| `0x018D` | `SMSG_QUESTGIVER_OFFER_REWARD` | S→C | gt-layout |
+| `0x018D` | `SMSG_QUESTGIVER_OFFER_REWARD` | S→C | Existing source-shaped codec; registered native callback returns unhandled without reads. Native byte table selects offer-reward leaf from unregistered slot `0x018C`; opcode/body association unresolved |
 | `0x018E` | `CMSG_QUESTGIVER_CHOOSE_REWARD` | C→S | gt-layout |
-| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | SPEC-071 provisional raw-u32 reason codec from ACore/wowm; native leaf association unresolved; enum narrowing tracked by ORACLE-040-QUEST-FAILED-RAW-REASON |
-| `0x0190` | `CMSG_QUESTGIVER_CANCEL` | C→S | SPEC-071 provisional empty-body codec from ACore/wowm; native sender path unproven |
-| `0x0191` | `SMSG_QUESTGIVER_QUEST_COMPLETE` | S→C | gt-layout |
-| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | SPEC-071 provisional two-raw-u32 codec from ACore/wowm; native leaf association unresolved; enum omissions tracked by ORACLE-040-QUEST-FAILED-RAW-REASON |
-| `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S | SPEC-071 provisional two-raw-u8 codec from ACore/wowm; native sender path unproven |
-| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | SPEC-071 provisional empty-body codec from ACore/wowm; native leaf association unresolved |
+| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | Registered native callback returns unhandled without datastore reads; body not established. wowdecomp/ACore/wowm one-u32 candidates are not bound by native table; see ORACLE-040-QUEST-FAILED-RAW-REASON |
+| `0x0190` | `CMSG_QUESTGIVER_CANCEL` | C→S | Deferred from amended SPEC-071 scope by user direction; sender/body remains untraced; canonical owner obligation remains |
+| `0x0191` | `SMSG_QUESTGIVER_QUEST_COMPLETE` | S→C | User-approved correction under SPEC-071: native route reads quest ID and raw failure-reason u32 (8 bytes); wowdecomp body agrees at target address but reconstructed switch associates it with `0x0192`. ACore/wowm six-u32 reward body is not native-compatible |
+| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | Registered native callback returns unhandled without datastore reads; body not established. wowdecomp/ACore/wowm two-u32 candidates are not bound by native table; see ORACLE-040-QUEST-FAILED-RAW-REASON |
+| `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S | Deferred from amended SPEC-071 scope by user direction; sender/body remains untraced; canonical owner obligation remains |
+| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | Native dispatcher fallback reaches handled return with no datastore reads; ACore/wowm empty body; EOF remains untraced |
 | `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | SPEC-071 provisional raw-u32 quest-ID codec from native/wowm; no ACore writer found |
 | `0x0197` | `SMSG_QUESTUPDATE_FAILEDTIMER` | S→C | SPEC-071 provisional raw-u32 quest-ID codec; native/AC/wowm compared |
 | `0x0198` | `SMSG_QUESTUPDATE_COMPLETE` | S→C | gt-layout |
 | `0x0199` | `SMSG_QUESTUPDATE_ADD_KILL` | S→C | gt-layout |
-| `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C | Provisional empty-body codec delivered under SPEC-071 from pinned ACore; wowm two-u32 declaration conflicts; native receiver absent; canonical owner promotion pending |
+| `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C | Deferred from amended SPEC-071 scope by user direction, not an absence finding. Native direction/body remains untraced; direct-handler census does not prove universal absence. ACore empty writer conflicts with wowm two-u32 candidate; current codec remains provisional pending canonical owner review |
 | `0x019B` | `CMSG_QUEST_CONFIRM_ACCEPT` | C→S | gt-layout |
 | `0x019C` | `SMSG_QUEST_CONFIRM_ACCEPT` | S→C | gt-layout |
 | `0x019D` | `CMSG_PUSHQUESTTOPARTY` | C→S | gt-layout |
-| `0x01E3` | `CMSG_QUEST_POI_QUERY` | C→S | SPEC-071 provisional count+u32-ID codec from ACore/wowm; native sender unproven |
+| `0x01E3` | `CMSG_QUEST_POI_QUERY` | C→S | SPEC-071 provisional count+u32-ID codec; native sender confirms count+IDs; ACore/wowm agree |
 | `0x01E4` | `SMSG_QUEST_POI_QUERY_RESPONSE` | S→C | SPEC-071 provisional nested counted codec; native/AC/wowm layouts agree |
 | `0x021E` | `SMSG_QUEST_FORCE_REMOVE` | S→C | SPEC-071 provisional raw-u32 codec from native/wowm; no ACore writer; EOF unproven |
 | `0x0276` | `MSG_QUEST_PUSH_RESULT` | C↔S | gt-layout; MSG review |
-| `0x0417` | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` | C→S | SPEC-071 provisional empty-body codec from ACore/wowm; native sender unproven |
-| `0x0418` | `SMSG_QUESTGIVER_STATUS_MULTIPLE` | S→C | SPEC-071 provisional count+full-GUID/raw-u8 codec from ACore/wowm; native opcode-to-leaf mapping unresolved |
+| `0x0417` | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY` | C→S | SPEC-071 provisional empty-body codec; native opcode-only senders confirm empty body; ACore/wowm agree |
+| `0x0418` | `SMSG_QUESTGIVER_STATUS_MULTIPLE` | S→C | Native explicit branch and counted u64/u8 reader traced through return; codec remains provisional; EOF untraced |
 | `0x0489` | `CMSG_START_QUEST` | C→S | reviewed catalog-only; no build-12340 sender/body codec; retained audit row is nonblocking |
-| `0x0500` | `CMSG_QUERY_QUESTS_COMPLETED` | C→S | SPEC-071 provisional empty-body codec from ACore/wowm; native sender unproven |
+| `0x0500` | `CMSG_QUERY_QUESTS_COMPLETED` | C→S | SPEC-071 provisional empty-body codec; native opcode-only sender confirms empty body; ACore/wowm agree |
 | `0x0501` | `SMSG_QUERY_QUESTS_COMPLETED_RESPONSE` | S→C | SPEC-071 provisional count+raw-u32-ID codec; native reader, ACore writer, wowm agree |
 
 Excluded: socket/runtime/session orchestration, application conversions,
@@ -731,15 +731,19 @@ fields. Body length 24 bytes. See
 
 ### `SMSG_QUESTUPDATE_ADD_ITEM` (S→C)
 
-AzerothCore's empty writer is the higher-priority non-native candidate; pinned
-wowm's two-u32 declaration is a lower-priority conflicting hint. The reviewed
-native handler map has no receiver entry; candidate opcode-immediate hits resolve
-to frame-script, UI/static-data, error-display, and object-lookup contexts, none
-establishing packet body. Neither source authorizes a codec without native
-direction/layout evidence. Keep the
-source comparison and `S040-019A-SC-QUEST-UPDATE-ADD-ITEM-EMPTY` fixture in
-research documentation only; remove `0x019A` codec/type/opcode references from
-runtime code until native trace establishes its direction and body layout. See
+Native review does not establish a `0x019A` receiver, direction, or body layout.
+The direct-handler census reviewed 597 `ClientServices__SetMessageHandler`
+calls with no `0x019A` registration; `OnQuestUpdate` routes `0x0196`–`0x0199`
+and `0x046F`. Seven immediate hits were reviewed; UI, static-data, cache, and
+local helper paths do not establish a packet body, and one helper path remains
+unresolved. This does not prove universal receiver absence. wowdecomp has no
+handler/use beyond its opcode declaration. Among non-native layout candidates,
+AzerothCore's empty writer outranks wowm's two-u32 declaration, but source
+priority cannot replace the native-proof gate. Keep the source comparison and
+`S040-019A-SC-QUEST-UPDATE-ADD-ITEM-EMPTY` fixture in research documentation;
+current runtime codec/type/opcode references violate the native-trace gate.
+Removal or native correction needs approved owner scheduling; no runtime change
+was made. See
 the [SPEC-071 quest review](../docs/evidence/spec-071-quest-review.md) and
 [catalog/reference triage](../docs/evidence/spec-071-catalog-reference-triage.md).
 

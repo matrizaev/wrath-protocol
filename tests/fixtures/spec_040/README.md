@@ -1,6 +1,6 @@
 # SPEC-040 quest fixtures
 
-Synthetic independent body literals for SPEC-070/SPEC-071's provisional SPEC-040 subset.
+Synthetic independent body literals for SPEC-070/SPEC-071's SPEC-040 subset; not packet captures. Native-derived rows are identified individually; rows with incomplete native traces remain provisional. See [SPEC-071 quest review](../../../docs/evidence/spec-071-quest-review.md).
 Target is unmodified WoW 3.3.5a build 12340; no frame headers or captures.
 Native-first SPEC-070 review is recorded in [`docs/evidence/spec-070-native-review.md`](../../../docs/evidence/spec-070-native-review.md); the SPEC-071 quest codec review is in [`docs/evidence/spec-071-quest-review.md`](../../../docs/evidence/spec-071-quest-review.md); source pins are wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6` and AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`. Public tests are in [`tests/spec_040.rs`](../../spec_040.rs).
 
@@ -13,17 +13,20 @@ Native-first SPEC-070 review is recorded in [`docs/evidence/spec-070-native-revi
 | `S040-0186-CS-QUERY-QUEST-RAW-OCTET` | `questgiver-query-quest-raw-byte.hex` | 13 | `CMSG_QUESTGIVER_QUERY_QUEST`, C→S, `0x0186` | Full GUID, u32 ID and raw final octet. |
 | `S040-0189-CS-ACCEPT-QUEST-RAW-WORD` | `questgiver-accept-raw-word.hex` | 16 | `CMSG_QUESTGIVER_ACCEPT_QUEST`, C→S, `0x0189` | Full GUID, u32 ID and raw unknown u32. |
 | `S040-018A-CS-COMPLETE-QUEST` | `questgiver-complete-request.hex` | 12 | `CMSG_QUESTGIVER_COMPLETE_QUEST`, C→S, `0x018A` | Full GUID plus raw quest ID. |
-| `S040-018B-SC-REQUEST-ITEMS-ONE-RECORD` | `questgiver-request-items-one-record.hex` | 76 | `SMSG_QUESTGIVER_REQUEST_ITEMS`, S→C, `0x018B` | Native field order with both CStrings, six raw words, one required-item triple, and four-word tail. |
+| `S040-018B-SC-REQUEST-ITEMS-ONE-RECORD` | `questgiver-request-items-one-record.hex` | 76 | `SMSG_QUESTGIVER_REQUEST_ITEMS`, S→C, `0x018B` | ACore/wowm source-shaped candidate; native opcode/body binding unresolved because registered callback returns unhandled without reads. |
 | `S040-018B-SC-REQUEST-ITEMS-ZERO-RECORDS` | `questgiver-request-items-zero-records.hex` | 58 | `SMSG_QUESTGIVER_REQUEST_ITEMS`, S→C, `0x018B` | Zero count with all four trailing words. |
-| `S040-018B-SC-REQUEST-ITEMS-HIGHBIT-COUNT` | `questgiver-request-items-highbit-count.hex` | 58 | `SMSG_QUESTGIVER_REQUEST_ITEMS`, S→C, `0x018B` | Raw high-bit count preserved; native signed loop consumes no item records and proceeds to four-word tail. |
+| `S040-018B-SC-REQUEST-ITEMS-HIGHBIT-COUNT` | `questgiver-request-items-highbit-count.hex` | 58 | `SMSG_QUESTGIVER_REQUEST_ITEMS`, S→C, `0x018B` | Raw high-bit count preserved in source-shaped candidate; not native proof for opcode `0x018B`. |
 | `S040-018B-SC-REQUEST-ITEMS-COUNT-MAX-NO-RECORDS` | `questgiver-request-items-count-max-no-records.hex` | 58 | `SMSG_QUESTGIVER_REQUEST_ITEMS`, S→C, `0x018B` | Maximum signed-positive u32 count rejected as infeasible before allocation. |
 | `S040-018C-CS-REQUEST-REWARD` | `questgiver-request-reward.hex` | 12 | `CMSG_QUESTGIVER_REQUEST_REWARD`, C→S, `0x018C` | Full GUID plus raw quest ID. |
 | `S040-018E-CS-CHOOSE-REWARD-RAW-INDEX` | `questgiver-choose-reward-raw-index.hex` | 16 | `CMSG_QUESTGIVER_CHOOSE_REWARD`, C→S, `0x018E` | Full GUID, quest ID and raw u32 reward index. |
 | `S040-0183-SC-QUESTGIVER-STATUS-U8` | `questgiver-status-raw-byte.hex` | 9 | `SMSG_QUESTGIVER_STATUS`, S→C, `0x0183` | Native/AC u8 status correction against wow_messages u32; unknown byte preserved. |
-| `S040-0191-SC-QUEST-COMPLETE-REWARDS` | `questgiver-quest-complete-rewards.hex` | 24 | `SMSG_QUESTGIVER_QUEST_COMPLETE`, S→C, `0x0191` | Six u32 reward fields; native and AC writer agree. |
-| `S040-0192-SC-QUEST-FAILED-ZERO` | `questgiver-quest-failed-zero.hex` | 8 | `SMSG_QUESTGIVER_QUEST_FAILED`, S→C, `0x0192` | Zero quest/reason words. |
-| `S040-0192-SC-QUEST-FAILED-MAX` | `questgiver-quest-failed-max.hex` | 8 | `SMSG_QUESTGIVER_QUEST_FAILED`, S→C, `0x0192` | Maximum raw quest ID and reason. |
-| `S040-0192-SC-QUEST-FAILED-RAW-REASON` | `questgiver-quest-failed-raw-reason.hex` | 8 | `SMSG_QUESTGIVER_QUEST_FAILED`, S→C, `0x0192` | Unknown all-ones reason retained; wowm enum is not used as wire validator. |
+| `S040-0191-SC-QUEST-COMPLETE-NATIVE-ZERO` | `questgiver-quest-complete-zero.hex` | 8 | `SMSG_QUESTGIVER_QUEST_COMPLETE`, S→C, `0x0191` | Native registered route consumes two raw u32 words: quest ID and failure reason. |
+| `S040-0191-SC-QUEST-COMPLETE-NATIVE-RAW-WORDS` | `questgiver-quest-complete-raw-words.hex` | 8 | `SMSG_QUESTGIVER_QUEST_COMPLETE`, S→C, `0x0191` | Independent nontrivial quest ID and raw failure-reason word. |
+| `S040-0191-SC-QUEST-COMPLETE-NATIVE-MAX` | `questgiver-quest-complete-max.hex` | 8 | `SMSG_QUESTGIVER_QUEST_COMPLETE`, S→C, `0x0191` | Both raw u32 words at maximum. |
+| `S040-0191-SC-QUEST-COMPLETE-ACORE-SIX-U32-SOURCE-WITNESS` | `questgiver-quest-complete-azerothcore-six-u32.hex` | 24 | `SMSG_QUESTGIVER_QUEST_COMPLETE`, S→C, `0x0191` | ACore/wowm six-u32 source shape rejected as trailing bytes by native-selected 8-byte codec. |
+| `S040-0192-SC-QUEST-FAILED-ZERO` | `questgiver-quest-failed-zero.hex` | 8 | `SMSG_QUESTGIVER_QUEST_FAILED`, S→C, `0x0192` | Zero source-selected quest/reason words; native callback returns unhandled without reads, body not established. |
+| `S040-0192-SC-QUEST-FAILED-MAX` | `questgiver-quest-failed-max.hex` | 8 | `SMSG_QUESTGIVER_QUEST_FAILED`, S→C, `0x0192` | Maximum source-selected raw quest ID and reason; native callback returns unhandled without reads, body not established. |
+| `S040-0192-SC-QUEST-FAILED-RAW-REASON` | `questgiver-quest-failed-raw-reason.hex` | 8 | `SMSG_QUESTGIVER_QUEST_FAILED`, S→C, `0x0192` | Unknown all-ones source-selected reason retained; native callback returns unhandled without reads, body not established. |
 | `S040-0197-SC-QUEST-FAILED-TIMER-ZERO` | `quest-update-failedtimer-zero.hex` | 4 | `SMSG_QUESTUPDATE_FAILEDTIMER`, S→C, `0x0197` | Zero quest ID. |
 | `S040-0197-SC-QUEST-FAILED-TIMER-RAW` | `quest-update-failedtimer-raw.hex` | 4 | `SMSG_QUESTUPDATE_FAILEDTIMER`, S→C, `0x0197` | Raw nonzero quest ID. |
 | `S040-0197-SC-QUEST-FAILED-TIMER-MAX` | `quest-update-failedtimer-max.hex` | 4 | `SMSG_QUESTUPDATE_FAILEDTIMER`, S→C, `0x0197` | Maximum quest ID. |
@@ -33,17 +36,17 @@ Native-first SPEC-070 review is recorded in [`docs/evidence/spec-070-native-revi
 | `S040-0193-CS-QUESTLOG-SWAP-ZERO` | `questlog-swap-zero.hex` | 2 | `CMSG_QUESTLOG_SWAP_QUEST`, C→S, `0x0193` | Zero slot bytes. |
 | `S040-0193-CS-QUESTLOG-SWAP-RAW` | `questlog-swap-raw.hex` | 2 | `CMSG_QUESTLOG_SWAP_QUEST`, C→S, `0x0193` | Unknown/high-bit slot bytes retained. |
 | `S040-0193-CS-QUESTLOG-SWAP-MAX` | `questlog-swap-max.hex` | 2 | `CMSG_QUESTLOG_SWAP_QUEST`, C→S, `0x0193` | Maximum slot bytes. |
-| `S040-0190-CS-QUESTGIVER-CANCEL-EMPTY` | `questgiver-cancel-empty.hex` | 0 | `CMSG_QUESTGIVER_CANCEL`, C→S, `0x0190` | Empty body; ACore reader and wowm/generated agree; native sender unproven. |
-| `S040-0195-SC-QUESTLOG-FULL-EMPTY` | `questlog-full-empty.hex` | 0 | `SMSG_QUESTLOG_FULL`, S→C, `0x0195` | Empty ACore server writer and wowm/generated body; native leaf association unresolved. |
-| `S040-019A-SC-QUEST-UPDATE-ADD-ITEM-EMPTY` | `quest-update-add-item-empty.hex` | 0 | `SMSG_QUESTUPDATE_ADD_ITEM`, S→C, `0x019A` | Provisional empty body selected from pinned ACore writer; wowm declares two u32s, native receiver absent. |
-| `S040-018F-SC-QUEST-INVALID-ZERO` | `questgiver-invalid-zero.hex` | 4 | `SMSG_QUESTGIVER_QUEST_INVALID`, S→C, `0x018F` | Zero raw reason. |
-| `S040-018F-SC-QUEST-INVALID-RAW` | `questgiver-invalid-raw.hex` | 4 | `SMSG_QUESTGIVER_QUEST_INVALID`, S→C, `0x018F` | Unlisted raw reason preserved. |
-| `S040-018F-SC-QUEST-INVALID-MAX` | `questgiver-invalid-max.hex` | 4 | `SMSG_QUESTGIVER_QUEST_INVALID`, S→C, `0x018F` | Maximum raw reason. |
-| `S040-0187-CS-QUESTGIVER-AUTOLAUNCH-EMPTY` | `questgiver-autolaunch-empty.hex` | 0 | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH`, C→S, `0x0187` | Empty ACore reader/wowm request; native sender unproven. |
+| `S040-0190-CS-QUESTGIVER-CANCEL-EMPTY` | `questgiver-cancel-empty.hex` | 0 | `CMSG_QUESTGIVER_CANCEL`, C→S, `0x0190` | Source-selected empty body; native sender/body trace untraced. |
+| `S040-0195-SC-QUESTLOG-FULL-EMPTY` | `questlog-full-empty.hex` | 0 | `SMSG_QUESTLOG_FULL`, S→C, `0x0195` | Source-selected empty body; native dispatcher route observed, full fallback body trace untraced. |
+| `S040-019A-SC-QUEST-UPDATE-ADD-ITEM-EMPTY` | `quest-update-add-item-empty.hex` | 0 | `SMSG_QUESTUPDATE_ADD_ITEM`, S→C, `0x019A` | Provisional empty body selected from ACore; wowm declares two u32s, native receiver/body trace untraced. |
+| `S040-018F-SC-QUEST-INVALID-ZERO` | `questgiver-invalid-zero.hex` | 4 | `SMSG_QUESTGIVER_QUEST_INVALID`, S→C, `0x018F` | Zero source-selected raw reason; native callback returns unhandled without reads, body not established. |
+| `S040-018F-SC-QUEST-INVALID-RAW` | `questgiver-invalid-raw.hex` | 4 | `SMSG_QUESTGIVER_QUEST_INVALID`, S→C, `0x018F` | Unlisted source-selected raw reason preserved; native callback returns unhandled without reads, body not established. |
+| `S040-018F-SC-QUEST-INVALID-MAX` | `questgiver-invalid-max.hex` | 4 | `SMSG_QUESTGIVER_QUEST_INVALID`, S→C, `0x018F` | Maximum source-selected raw reason; native callback returns unhandled without reads, body not established. |
+| `S040-0187-CS-QUESTGIVER-AUTOLAUNCH-EMPTY` | `questgiver-autolaunch-empty.hex` | 0 | `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH`, C→S, `0x0187` | Source-selected empty request; native sender/body trace untraced. |
 | `S040-01E3-CS-QUEST-POI-QUERY-EMPTY` | `quest-poi-query-empty.hex` | 4 | `CMSG_QUEST_POI_QUERY`, C→S, `0x01E3` | Zero u32 count. |
 | `S040-01E3-CS-QUEST-POI-QUERY-DUPLICATES` | `quest-poi-query-duplicates.hex` | 16 | `CMSG_QUEST_POI_QUERY`, C→S, `0x01E3` | Three raw quest IDs; duplicate preserved. |
 | `S040-01E3-CS-QUEST-POI-QUERY-COUNT-MAX-NO-IDS` | `quest-poi-query-count-max-no-ids.hex` | 4 | `CMSG_QUEST_POI_QUERY`, C→S, `0x01E3` | Maximum declared count rejected as infeasible before allocation. |
-| `S040-0417-CS-QUESTGIVER-STATUS-MULTIPLE-QUERY-EMPTY` | `questgiver-status-multiple-query-empty.hex` | 0 | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY`, C→S, `0x0417` | Empty ACore reader/wowm request; native sender unproven. |
+| `S040-0417-CS-QUESTGIVER-STATUS-MULTIPLE-QUERY-EMPTY` | `questgiver-status-multiple-query-empty.hex` | 0 | `CMSG_QUESTGIVER_STATUS_MULTIPLE_QUERY`, C→S, `0x0417` | Native opcode-only senders, ACore reader, and wowm establish empty body. |
 | `S040-0418-SC-QUESTGIVER-STATUS-MULTIPLE-EMPTY` | `questgiver-status-multiple-empty.hex` | 4 | `SMSG_QUESTGIVER_STATUS_MULTIPLE`, S→C, `0x0418` | Zero u32 report count. |
 | `S040-0418-SC-QUESTGIVER-STATUS-MULTIPLE-SINGLE-RAW` | `questgiver-status-multiple-single-raw.hex` | 13 | `SMSG_QUESTGIVER_STATUS_MULTIPLE`, S→C, `0x0418` | Full nontrivial GUID and raw status octet. |
 | `S040-0418-SC-QUESTGIVER-STATUS-MULTIPLE-RECORDS` | `questgiver-status-multiple-records.hex` | 22 | `SMSG_QUESTGIVER_STATUS_MULTIPLE`, S→C, `0x0418` | Zero/max GUID and status values. |

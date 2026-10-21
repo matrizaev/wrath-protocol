@@ -28,7 +28,7 @@ specs or establish captures, server production, or native EOF behavior.
   Native controls the body: one raw u32. Provisional codec
   `SmsgChatNotInParty` and fixtures `S044-0299-SC-CHAT-NOT-IN-PARTY-ZERO/RAW/MAX`
   are delivered; `chat_not_in_party_preserves_native_raw_error_word` covers
-  exact bytes, all prefixes, and trailing data. Native EOF remains unproven.
+  exact bytes, all prefixes, and trailing data. Native EOF trace remains untraced.
 
 ### `CMSG_CHAT_FILTERED` (`0x0331`, C→S)
 
@@ -55,7 +55,7 @@ specs or establish captures, server production, or native EOF behavior.
   signed count is positive (`test`/`jle`; loop uses signed `jl`). High-bit u32
   values take the no-string branch. The function uses a local 512-byte buffer
   per string; this is implementation detail, not a native wire maximum. Static
-  code does not establish EOF/trailing-byte policy.
+  EOF/trailing-byte trace remains untraced.
 - Pinned wowm declares the same u32 count plus counted `CString` list only for
   version 1.12 (`world/chat/smsg_expected_spam_records.wowm:1–8`), explicitly
   noting absence in Wrath/TBC emulators. AzerothCore has a server catalog entry
@@ -74,7 +74,7 @@ specs or establish captures, server production, or native EOF behavior.
   `expected_spam_records_preserve_signed_count_branch_and_strings` and
   `expected_spam_records_check_feasibility_and_native_string_capacity` cover
   exact layouts, signed boundaries, per-string capacity, truncation, and trailing
-  bytes. Native EOF remains unproven.
+  bytes. Native EOF trace remains untraced.
 
 ### `CMSG_GM_WHISPER` (`0x03B2`, C→S)
 
@@ -147,9 +147,10 @@ specs or establish captures, server production, or native EOF behavior.
 - AzerothCore's empty writer is the higher-priority non-native research
   candidate; wowm's two-u32 declaration is a lower-priority conflicting hint.
   Native disassembly establishes no receiver or body layout, so neither source
-  authorizes a codec. Keep this comparison documented only; remove `0x019A`
-  codec/type/opcode references from runtime code until native evidence
-  establishes direction and layout.
+  establishes a native contract. This row is deferred from SPEC-071 by
+  user-approved scope amendment, not declared absent; canonical SPEC-040
+  ownership remains. The existing public API remains provisional and is not
+  accepted as a verified build-12340 codec. No runtime change was authorized.
 
 ### `CMSG_START_QUEST` (`0x0489`, C→S)
 

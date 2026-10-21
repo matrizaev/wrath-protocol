@@ -5,8 +5,9 @@ records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
 reuse them. SPEC-001 through SPEC-036 are implemented and archived. Local gates
-pass; independent review remains pending for SPEC-027 through SPEC-035. SPEC-069 is also complete
-under its explicit order exception. Hosted CI and fuzz assurance remain
+pass, including latest `make check`; independent review remains pending for
+SPEC-027 through SPEC-035. SPEC-069 is also complete under its explicit order
+exception. Hosted CI and fuzz assurance remain
 unavailable. This page is implementation status, not a new protocol feature or
 order.
 
@@ -35,18 +36,28 @@ native/source review; other SPEC-070 selections need review against current
 native-trace requirements and canonical-owner contracts. No captures,
 client execution, hosted CI, or fuzz assurance establish full build-12340
 compatibility. Canonical owner completion and Rustshire migration remain
-separate work; SPEC-036 loot/roll scope is implemented and archived. SPEC-071 is an approved out-of-order slice, not complete, covering 73 rows named
-in Rustshire audits for SPEC-096–117 (68 codec-work rows, two reviewed
-catalog-only dispositions, and three SPEC-034 reuses). Each codec must have
-native-disassembly evidence establishing direction and body layout; the prior
-68/68 public-codec inventory does not itself pass this gate. `0x0181` and
+separate work; SPEC-036 loot/roll scope is implemented and archived. SPEC-071 is an approved out-of-order slice, not complete, retaining 69 of 73 rows named in Rustshire audits for SPEC-096–117 (64
+codec-work rows, two reviewed catalog-only dispositions, and three SPEC-034
+reuses). User-approved scope amendment defers quest rows `0x0187`, `0x0190`,
+`0x0193`, and `0x019A`; this is not a native-absence finding, and canonical
+SPEC-040 ownership remains. Each retained codec needs native-disassembly
+evidence establishing direction and body layout. `0x0181` and
 `0x0489` remain represented with reviewed catalog-only/nonblocking dispositions.
-Eight additional SPEC-044/SPEC-049 owner-backlog rows are outside that inventory;
-four currently have public codecs (`0x0299`, `0x0331`, `0x0332`, `0x001D`), while
+Eight additional SPEC-044/SPEC-049 owner-backlog rows remain outside retained
+scope; four currently have public codecs (`0x0299`, `0x0331`, `0x0332`, `0x001D`), while
 `0x03B2`, `0x001C`, `0x0274`, and `0x047B` have reviewed catalog-only/nonblocking
-dispositions. Keep source findings in owner specs/dossiers, not runtime
-availability states. Unnamed future messages are out of scope. SPEC-071 runs
-before SPEC-037. New test guidance calls for
+dispositions. Latest trace work completes sender/body paths for `0x02EA`,
+`0x0128`, `0x0129`, tutorial/settings requests, and `0x0499`/`0x049A`, alongside
+prior `0x0102` and `0x01F4` traces. The row-by-row audit remains incomplete.
+Native opcode/body-binding gaps remain for retained `0x018B`, `0x018F`, and
+`0x0192`, plus reused SPEC-040 `0x018D`; callbacks route these opcodes to
+unhandled returns without body reads, which does not prove empty bodies.
+User-approved canonical-owner corrections now make runtime `0x02C6` match the
+native conditional spell-ID tail and `0x0191` match the native two-u32
+quest-ID/failure-reason route. ACore/wowm source discrepancies remain recorded;
+no catalog entries changed. See the [per-row audit](evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint).
+Keep source findings in owner specs/dossiers, not runtime availability states.
+Unnamed future messages are out of scope. SPEC-071 runs before SPEC-037. New test guidance calls for
 labeled tables/proptest at first actual decoder-test use, not speculative
 dependencies in this bootstrap.
 
@@ -286,9 +297,10 @@ packet codecs. This does not imply coverage for other messages.
 1. Read `AGENTS.md`, [architecture.md](architecture.md), the active spec,
    [shared contract](../specs/CONTRACT.md), and
    [known-oracle defects](../specs/KNOWN-ORACLE-BUGS.md).
-2. Apply mandatory [two-source review](oracles.md#mandatory-two-source-implementation-review)
-   before native codec/framing work. Record revisions/functions, comparisons,
-   decisions, independent bytes, and material unresolved gaps in the owning spec.
+2. Apply mandatory [source hierarchy](oracles.md#mandatory-source-hierarchy-and-comparison)
+   before native codec/framing work: disassembly > wowdecomp > AzerothCore >
+   wow_messages. Record revisions/functions, source disagreements, selected
+   contract, independent bytes, and missing native traces in the owning spec.
 3. Place code in its canonical family. Feature-private helper files are allowed;
    alternative generic cursors, endian utilities, framing, crypto, and compression
    implementations are not.

@@ -91,7 +91,7 @@ fn assert_fixed_boundaries<T>(bytes: &[u8], decode: fn(&[u8]) -> Result<T, Quest
 }
 
 #[test]
-fn questgiver_request_items_preserves_signed_count_branch_and_native_fields() {
+fn questgiver_request_items_preserves_candidate_signed_count_branch_and_fields() {
     let bytes = fixture(include_str!(
         "fixtures/spec_040/questgiver-request-items-one-record.hex"
     ));
@@ -305,22 +305,47 @@ fn fixed_quest_result_literals_match_native_widths() {
     assert_eq!(expected.encode_body().unwrap(), bytes);
     assert_fixed_boundaries(&bytes, SmsgQuestgiverStatus::decode_body);
 
-    let bytes = fixture(include_str!(
-        "fixtures/spec_040/questgiver-quest-complete-rewards.hex"
+    for (name, text, expected) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_040/questgiver-quest-complete-zero.hex"),
+            SmsgQuestgiverQuestComplete {
+                quest_id: 0,
+                failure_reason: 0,
+            },
+        ),
+        (
+            "raw-words",
+            include_str!("fixtures/spec_040/questgiver-quest-complete-raw-words.hex"),
+            SmsgQuestgiverQuestComplete {
+                quest_id: 0x0102_0304,
+                failure_reason: 0xDEAD_BEEF,
+            },
+        ),
+        (
+            "maximum",
+            include_str!("fixtures/spec_040/questgiver-quest-complete-max.hex"),
+            SmsgQuestgiverQuestComplete {
+                quest_id: u32::MAX,
+                failure_reason: u32::MAX,
+            },
+        ),
+    ] {
+        let bytes = fixture(text);
+        let decoded = SmsgQuestgiverQuestComplete::decode_body(&bytes).unwrap();
+        assert_eq!(decoded, expected, "{name}");
+        assert_eq!(expected.encoded_body_len().unwrap(), bytes.len(), "{name}");
+        assert_eq!(expected.encode_body().unwrap(), bytes, "{name}");
+        assert_fixed_boundaries(&bytes, SmsgQuestgiverQuestComplete::decode_body);
+    }
+
+    let source_shaped = fixture(include_str!(
+        "fixtures/spec_040/questgiver-quest-complete-azerothcore-six-u32.hex"
     ));
-    let expected = SmsgQuestgiverQuestComplete {
-        quest_id: 0x0102_0304,
-        experience_reward: 0x5566_7788,
-        money_reward: 0x99AA_BBCC,
-        honor_reward: 0x8000_0000,
-        talent_reward: 0x1122_3344,
-        arena_point_reward: 1,
-    };
-    let decoded = SmsgQuestgiverQuestComplete::decode_body(&bytes).unwrap();
-    assert_eq!(decoded, expected);
-    assert_eq!(expected.encoded_body_len().unwrap(), bytes.len());
-    assert_eq!(expected.encode_body().unwrap(), bytes);
-    assert_fixed_boundaries(&bytes, SmsgQuestgiverQuestComplete::decode_body);
+    assert!(matches!(
+        SmsgQuestgiverQuestComplete::decode_body(&source_shaped),
+        Err(QuestError::Read(ReadError::TrailingBytes { .. }))
+    ));
 
     let bytes = fixture(include_str!("fixtures/spec_040/quest-update-complete.hex"));
     let expected = SmsgQuestUpdateComplete {

@@ -29,4 +29,14 @@ pub enum PetError {
     /// Active pet-spell data cannot use the native zero-GUID removal selector.
     #[error("pet spell action-bar data requires a nonzero pet GUID")]
     ZeroPetGuidWithActionBars,
+    /// Feedback spell-ID presence did not match the native feedback selector.
+    #[error("pet feedback {feedback} requires spell-ID presence {required}, got {present}")]
+    InvalidFeedbackSpellIdPresence {
+        /// Raw feedback octet.
+        feedback: u8,
+        /// Whether feedback 2 or 3 requires a spell ID.
+        required: bool,
+        /// Whether the caller supplied a spell ID.
+        present: bool,
+    },
 }

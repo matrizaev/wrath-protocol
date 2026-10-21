@@ -29,5 +29,4 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
   preserve all values without area-catalog or gameplay validation. Fixtures
   `XP-EXPLORATION-ZERO/RAW/MAX` and public test
   `exploration_experience_preserves_two_raw_words` cover exact bytes, zero/raw/
-  maximum words, all strict prefixes and trailing data. Native EOF remains
-  unproven.
+  maximum words, all strict prefixes and trailing data. Native EOF trace remains untraced.

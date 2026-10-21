@@ -294,21 +294,24 @@ sharing only proven wire primitives.
 
 ## Evidence, quality, and enforcement
 
-Every codec/framing change requires manual source comparison per message,
-direction, branch, and helper. Native build-12340 disassembly must directly
-establish each codec's existence, direction, and body layout, and back exact
-runtime-catalog membership/count. AzerothCore and wow_messages may suggest
-candidates/layouts for research or corroborate native findings, but cannot
-substitute for native evidence. Rows without native proof belong in documentation
-only; omit their codec, message type, opcode constant, and catalog record from
-code. Record revisions, exact function ranges and instructions, findings,
-decisions, independent fixture IDs, and missing paths.
+Every codec/framing change requires manual comparison per message, direction,
+branch, and helper across native build-12340 disassembly, pinned wowdecomp,
+AzerothCore, and wow_messages. Binding priority: native disassembly first,
+wowdecomp second, matching exercised AzerothCore third, wow_messages fourth.
+Native disassembly must directly establish each codec's existence, direction,
+and body layout, and back exact runtime-catalog membership/count. Lower sources
+guide research and corroborate, but cannot substitute for required native proof.
+When sources differ, record discrepancy and higher-priority selection; do not
+call the selected contract unresolved. Rows without native proof belong in
+documentation only; omit their codec, message type, opcode constant, and catalog
+record from code. Record revisions, exact function ranges and instructions,
+findings, decisions, independent fixture IDs, and missing paths.
 Symbol names, opcode literals, registrations, and unreviewed cache locators are
 not wire proof; static disassembly alone does not prove captures, packet
 boundaries, or EOF policy. Missing native layout/direction evidence blocks
 implementation. Hand-constructed fixtures do not settle native disputes. Never
 adopt server policy/extensions as native wire validity. See
-[oracles.md](oracles.md#mandatory-two-source-implementation-review).
+[oracles.md](oracles.md#mandatory-source-hierarchy-and-comparison).
 
 SPEC-070 and SPEC-071 remain bounded scheduling exceptions only; they receive no
 exception from the native-trace requirement. Public codec existence controls

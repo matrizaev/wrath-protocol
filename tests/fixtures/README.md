@@ -83,7 +83,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-036](spec_036/README.md) | Complete: 22 admitted opcode slots / 23 directional codecs; one reviewed catalog-only `0x0469`; 25 independent body literals and 16 public tests; native/source corrections cover loot error tail and 37-byte start-roll item count; [native review](spec_036/native-review.md) |
 | [SPEC-040](spec_040/README.md) | Sixteen SPEC-070 provisional quest codecs, 20 independent body literals and 13 public tests; bounded strings/counts, maximum u8 quest-menu count, native list/details/offer layouts and u8 questgiver-status correction |
 | [SPEC-041](spec_041/README.md) | Two SPEC-070 provisional gossip codecs, two independent body literals and three public tests; native full-GUID hello and empty gossip-complete body |
-| [SPEC-044](spec_044/README.md) | Five SPEC-071 provisional chat/emote codecs; 18 independent literals and nine public tests; CMSG_EMOTE native sender and native EOF policies unproven |
+| [SPEC-044](spec_044/README.md) | Five SPEC-071 provisional chat/emote codecs; 18 independent literals and nine public tests; CMSG_EMOTE native sender confirmed, server EOF policy unproven |
 | [SPEC-037](spec_037/README.md) | Complete known trade-status selector matrix and tail/width regressions |
 | [SPEC-050](spec_050/README.md) | Eleven SPEC-070/SPEC-071 provisional codecs; 29 independent literals, nine public tests, raw reputation/XP fields and count-bound checks; full SPEC-050 remains incomplete |
 | [SPEC-056](spec_056/README.md) | Eight SPEC-070 provisional codecs; 19 independent literals and six public tests, including low-eight-bit cache-mask correction and bounded account-data zlib branches; full SPEC-056 remains incomplete |

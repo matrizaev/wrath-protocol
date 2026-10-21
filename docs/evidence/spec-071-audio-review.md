@@ -34,5 +34,4 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
   no sound-kit catalog validation. Fixtures `S057-0277-SC-PLAY-MUSIC-ZERO/RAW/MAX`
   and `S057-02D2-SC-PLAY-SOUND-ZERO/RAW/MAX`; test
   `standalone_music_and_sound_preserve_raw_u32_ids` covers exact values, all
-  strict prefixes, trailing bytes, and arbitrary inputs. Native EOF policy
-  remains unproven.
+  strict prefixes, trailing bytes, and arbitrary inputs. Native EOF trace remains untraced.
