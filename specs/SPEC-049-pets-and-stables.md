@@ -39,7 +39,7 @@ Encode and decode every independently admitted direction.
 | `0x0274` | `CMSG_STABLE_REVIVE_PET` | C→S | Reviewed no-native-sender/body, nonblocking disposition; ACore handler stub is not an empty-body contract; wowm absent |
 | `0x0275` | `CMSG_STABLE_SWAP_PET` | C→S | gt-layout |
 | `0x0279` | `CMSG_REQUEST_PET_INFO` | C→S | gt-layout |
-| `0x02AF` | `SMSG_PET_BROKEN` | S→C | gt-layout |
+| `0x02AF` | `SMSG_PET_BROKEN` | S→C | Valid empty body; native/wowdecomp handlers display pet-broken error without body reads; wowm empty; EOF untraced |
 | `0x02C6` | `SMSG_PET_ACTION_FEEDBACK` | S→C | User-approved SPEC-071 correction: raw feedback u8 plus raw spell-ID u32 iff value is 2 or 3; native and wowdecomp agree. ACore's located value-1 sender and wowm's one-u8 declaration do not cover conditional branches; see ORACLE-049-PET-ACTION-FEEDBACK-TAIL |
 | `0x02EA` | `CMSG_PET_STOP_ATTACK` | C→S | gt-layout |
 | `0x02F0` | `CMSG_PET_UNLEARN` | C→S | gt-layout |
@@ -47,7 +47,7 @@ Encode and decode every independently admitted direction.
 | `0x02F3` | `CMSG_PET_SPELL_AUTOCAST` | C→S | gt-layout |
 | `0x0324` | `SMSG_PET_ACTION_SOUND` | S→C | gt-layout |
 | `0x0325` | `SMSG_PET_DISMISS_SOUND` | S→C | gt-layout |
-| `0x0475` | `SMSG_PET_RENAMEABLE` | S→C | SPEC-071 provisional empty-body codec; native no-read handler; no ACore sender |
+| `0x0475` | `SMSG_PET_RENAMEABLE` | S→C | Valid empty body; native/wowdecomp handlers signal event without body reads; no ACore sender or wowm declaration; EOF untraced |
 | `0x047A` | `CMSG_PET_LEARN_TALENT` | C→S | gt-layout |
 | `0x047B` | `CMSG_PET_UNLEARN_TALENTS` | C→S | Reviewed catalog-only; no build-12340 sender/body codec; ACore Handle_NULL; wowm absent |
 | `0x048D` | `CMSG_DISMISS_CRITTER` | C→S | gt-layout |
@@ -439,12 +439,12 @@ Fixture `S049-0279-REQUEST-PET-INFO-EMPTY`; public test
 
 ### `SMSG_PET_BROKEN` (S→C)
 
-Provisional codec: `SmsgPetBroken` in `src/world/messages/pet/broken.rs`.
-Pinned wowm declares empty body for all versions and generated shared codec
-writes zero bytes. Native registered handler performs no body reads, but does
-not establish packet EOF or server output. AzerothCore registers `STATUS_NEVER`
-and no sender/body writer was found in `src/server/game`. This remains a
-SPEC-071 provisional source-only layout; see
+`SmsgPetBroken` in `src/world/messages/pet/broken.rs` implements a valid empty
+body. Native and wowdecomp handlers display the pet-broken error without body
+reads; pinned wowm declares an empty body for Wrath and its generated codec
+writes zero bytes. AzerothCore has no matching sender, and native EOF behavior
+remains untraced. This is ordinary empty-body codec support, not a catalog-only
+disposition or evidence exception; see
 [pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
 Fixture: `S049-02AF-PET-BROKEN-EMPTY`; public test:
@@ -456,10 +456,11 @@ Fixture: `S049-02AF-PET-BROKEN-EMPTY`; public test:
 
 ### `SMSG_PET_RENAMEABLE` (S→C)
 
-Provisional codec: `SmsgPetRenameable` in
-`src/world/messages/pet/renameable.rs`. Native registered handler performs no
-message-data reads; AzerothCore has no sender and wowm has no declaration.
-Empty layout is provisional; no sender-side or EOF-policy proof. See
+`SmsgPetRenameable` in `src/world/messages/pet/renameable.rs` implements a
+valid empty body. Native and wowdecomp handlers signal the pet-renameable event
+without body reads. AzerothCore has no sender and wowm has no declaration;
+native EOF behavior remains untraced. This is ordinary empty-body codec support,
+not catalog-only or an evidence exception. See
 [pet evidence review](../docs/evidence/spec-071-pet-review.md).
 
 Fixture `S049-0475-PET-RENAMEABLE-EMPTY`; test

@@ -62,9 +62,9 @@ fn complete_catalog_matches_independent_metadata_fixture() {
     }
     assert_eq!(seen_values.len(), 1_310);
     assert_eq!(seen_names.len(), 1_315);
-    assert_eq!(fixture_evidence_count("LayoutCandidate"), 828);
-    assert_eq!(fixture_evidence_count("CatalogOnly"), 318);
-    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 68);
+    assert_eq!(fixture_evidence_count("LayoutCandidate"), 836);
+    assert_eq!(fixture_evidence_count("CatalogOnly"), 313);
+    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 65);
     assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 19);
     assert_eq!(fixture_evidence_count("CorrectionRequired"), 76);
     assert_eq!(fixture_evidence_count("DirectionDisputed"), 1);
@@ -73,14 +73,14 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        644
+        675
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        666
+        635
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -93,7 +93,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 644);
+    assert_eq!(available.len(), 675);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {
@@ -584,16 +584,10 @@ fn catalog_boundary_and_fixture_evidence_are_explicit() {
     assert_eq!(fixture_evidence_status(0x01E5), "ReviewedCatalogOnly");
     assert_eq!(reviewed_ghost.codec_status(), CodecStatus::Unimplemented);
 
-    let reviewed_resurrect_failed = opcode_info(0x0252).unwrap();
-    assert_eq!(
-        reviewed_resurrect_failed.canonical_name(),
-        "SMSG_RESURRECT_FAILED"
-    );
-    assert_eq!(fixture_evidence_status(0x0252), "ReviewedCatalogOnly");
-    assert_eq!(
-        reviewed_resurrect_failed.codec_status(),
-        CodecStatus::Unimplemented
-    );
+    let resurrect_failed = opcode_info(0x0252).unwrap();
+    assert_eq!(resurrect_failed.canonical_name(), "SMSG_RESURRECT_FAILED");
+    assert_eq!(fixture_evidence_status(0x0252), "LayoutCandidate");
+    assert_eq!(resurrect_failed.codec_status(), CodecStatus::Implemented);
 
     // ORACLE-017: implemented native corrections must remain visible even though
     // pinned wow_messages has declarations for both response opcodes.

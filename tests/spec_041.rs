@@ -5,6 +5,7 @@ use proptest::prelude::any;
 use proptest::{prop_assert, prop_assert_eq, proptest};
 use wrath_protocol::codec::ReadError;
 use wrath_protocol::types::{F32Bits, Guid, Vector2, WireCString};
+use wrath_protocol::world::messages::death::SmsgPlayerBindError;
 use wrath_protocol::world::messages::gossip::{
     CmsgGossipHello, CmsgGossipSelectOption, GossipError, GossipMenuEntry, GossipQuestEntry,
     NpcTextEmote, NpcTextRecord, SmsgGossipComplete, SmsgGossipMessage, SmsgGossipPoi,
@@ -27,22 +28,39 @@ fn fixture(text: &str) -> Vec<u8> {
 
 #[test]
 fn gossip_non_codec_rows_remain_unimplemented_in_runtime() {
-    for opcode in [0x0181_u16, 0x01B6] {
-        let info = opcode_info(u32::from(opcode)).unwrap();
-        assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
-        assert_eq!(
-            info.direction().server_to_client(),
-            DirectionClaim::Catalogued
-        );
-        assert!(matches!(
-            resolve_server_opcode(ServerOpcode::new(opcode)),
-            Err(OpcodeError::KnownUnimplemented {
-                opcode: OpcodeValue::Server(raw),
-                direction: PacketDirection::ServerToClient,
-                ..
-            }) if raw.value() == opcode
-        ));
-    }
+    let opcode = 0x0181_u16;
+    let info = opcode_info(u32::from(opcode)).unwrap();
+    assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
+    assert_eq!(
+        info.direction().server_to_client(),
+        DirectionClaim::Catalogued
+    );
+    assert!(matches!(
+        resolve_server_opcode(ServerOpcode::new(opcode)),
+        Err(OpcodeError::KnownUnimplemented {
+            opcode: OpcodeValue::Server(raw),
+            direction: PacketDirection::ServerToClient,
+            ..
+        }) if raw.value() == opcode
+    ));
+}
+
+#[test]
+fn player_bind_error_has_valid_empty_server_body() {
+    let body = fixture(include_str!(
+        "fixtures/spec_041/player-bind-error-empty.hex"
+    ));
+    let info = resolve_server_opcode(ServerOpcode::new(SmsgPlayerBindError::OPCODE)).unwrap();
+
+    assert_eq!(SmsgPlayerBindError::OPCODE, 0x01B6);
+    assert_eq!(info.codec_status(), CodecStatus::Implemented);
+    assert_eq!(
+        SmsgPlayerBindError::decode_body(&body).unwrap(),
+        SmsgPlayerBindError
+    );
+    assert_eq!(SmsgPlayerBindError.encoded_body_len(), body.len());
+    assert_eq!(SmsgPlayerBindError.encode_body().unwrap(), body);
+    assert!(SmsgPlayerBindError::decode_body(&[0]).is_err());
 }
 
 #[test]
@@ -833,6 +851,16 @@ proptest! {
             Ok(message) => {
                 prop_assert!(bytes.is_empty());
                 let encoded = message.encode_body();
+                prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            }
+            Err(_) => prop_assert!(!bytes.is_empty()),
+        }
+
+        match SmsgPlayerBindError::decode_body(&bytes) {
+            Ok(message) => {
+                prop_assert!(bytes.is_empty());
+                prop_assert_eq!(message.encoded_body_len(), 0);
+                let encoded = message.encode_body().unwrap();
                 prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
             }
             Err(_) => prop_assert!(!bytes.is_empty()),

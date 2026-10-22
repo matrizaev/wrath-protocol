@@ -1,11 +1,12 @@
 //! Public codec tests and independent byte fixtures for SPEC-029.
 
-use proptest::prelude::{any, prop_assert_eq, proptest};
+use proptest::prelude::{any, prop_assert, prop_assert_eq, proptest};
 use wrath_protocol::types::{F32Bits, Guid, Vector3, WireSizedNul};
 use wrath_protocol::world::messages::death::{
     CmsgHearthAndResurrect, CmsgReclaimCorpse, CmsgResurrectResponse, CmsgSelfRes,
     CmsgSpiritHealerActivate, DeathError, SmsgCorpseReclaimDelay, SmsgDeathReleaseLoc,
-    SmsgForcedDeathUpdate, SmsgPreResurrect, SmsgResurrectRequest, SmsgSpiritHealerConfirm,
+    SmsgForcedDeathUpdate, SmsgPreResurrect, SmsgResurrectFailed, SmsgResurrectRequest,
+    SmsgSpiritHealerConfirm,
 };
 
 #[expect(clippy::unwrap_used, reason = "checked-in fixture bytes are valid hex")]
@@ -639,9 +640,10 @@ fn opcode_constants_match_catalog_rows_and_keep_directions_distinct() {
         CmsgHearthAndResurrect::OPCODE,
     ];
     assert_eq!(client_opcodes, [0x015C, 0x01D2, 0x021C, 0x02B3, 0x049C]);
-    let server_opcodes: [u16; 6] = [
+    let server_opcodes: [u16; 7] = [
         SmsgResurrectRequest::OPCODE,
         SmsgSpiritHealerConfirm::OPCODE,
+        SmsgResurrectFailed::OPCODE,
         SmsgCorpseReclaimDelay::OPCODE,
         SmsgDeathReleaseLoc::OPCODE,
         SmsgForcedDeathUpdate::OPCODE,
@@ -649,8 +651,19 @@ fn opcode_constants_match_catalog_rows_and_keep_directions_distinct() {
     ];
     assert_eq!(
         server_opcodes,
-        [0x015B, 0x0222, 0x0269, 0x0378, 0x037A, 0x0494]
+        [0x015B, 0x0222, 0x0252, 0x0269, 0x0378, 0x037A, 0x0494]
     );
+}
+
+#[test]
+fn resurrect_failed_has_valid_empty_server_body() {
+    let body = bytes(include_str!("fixtures/spec_029/resurrect-failed-empty.hex"));
+    let message = SmsgResurrectFailed::decode_body(&body).unwrap();
+
+    assert_eq!(SmsgResurrectFailed::OPCODE, 0x0252);
+    assert_eq!(message.encoded_body_len(), body.len());
+    assert_eq!(message.encode_body().unwrap(), body);
+    assert!(SmsgResurrectFailed::decode_body(&[0]).is_err());
 }
 
 proptest! {
@@ -669,6 +682,15 @@ proptest! {
         check_arbitrary_body(&input, SmsgForcedDeathUpdate::decode_body, SmsgForcedDeathUpdate::encode_body);
         check_arbitrary_body(&input, SmsgPreResurrect::decode_body, SmsgPreResurrect::encode_body);
         check_arbitrary_body(&input, CmsgHearthAndResurrect::decode_body, CmsgHearthAndResurrect::encode_body);
+        match SmsgResurrectFailed::decode_body(&input) {
+            Ok(message) => {
+                prop_assert!(input.is_empty());
+                prop_assert_eq!(message.encoded_body_len(), 0);
+                let encoded = message.encode_body().unwrap();
+                prop_assert_eq!(encoded.as_slice(), input.as_slice());
+            }
+            Err(_) => prop_assert!(!input.is_empty()),
+        }
     }
 
     #[test]

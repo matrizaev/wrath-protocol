@@ -6,7 +6,7 @@ for SPEC-071: `CMSG_GOSSIP_SELECT_OPTION` (`0x017C`), `SMSG_GOSSIP_MESSAGE`
 and `SMSG_PLAYERBINDERROR` (`0x01B6`). This checkpoint is superseded by the
 [final SPEC-041 dossier](spec-041-gossip-review.md) and archived
 [owner contract](../../specs/implemented/SPEC-041-gossip-and-npc-dialog.md),
-which withdraws the `0x01B6` body codec. This remains message-level evidence;
+which admits `0x01B6` as a valid empty body under the active-handler rule. This remains message-level evidence;
 it does not resolve the complete SPEC-116 source-binding inventory. The
 retained `SMSG_NPC_WONT_TALK` row has a reviewed catalog-only disposition.
 
@@ -135,29 +135,27 @@ with no reviewed game-source writer. wow_messages has no declaration, codec,
 or test. No native sender/receiver/body contract is admitted; this bounded
 finding does not claim universal nonexistence or an empty body.
 
-## `SMSG_PLAYERBINDERROR`, `0x01B6`, S→C — final reviewed catalog-only
+## `SMSG_PLAYERBINDERROR`, `0x01B6`, S→C — valid empty body
 
 Native registration at `0x006E8890` maps `0x01B6` to `OnPlayerEvent`
 (`0x006E2E90..0x006E418F`). Its branch calls local
 `CGGameUI__DisplayError(0x014A)` at `0x006E3492` and returns handled without
 body reads. wowdecomp `Player_C.cpp:4491,9288–9290` confirms registration and
-branch. AzerothCore `Opcodes.h:468`/`Opcodes.cpp:569` provide metadata and
-`STATUS_NEVER`, with no reviewed game-source writer. wow_messages has no
-message declaration, codec, or test. All seven native literal hits are
-adjudicated in the [final SPEC-041 dossier](spec-041-gossip-review.md),
-including the genuine registration and shutdown cleanup references.
-
-No body reads do not establish an empty wire body or native EOF policy. The
-previous provisional empty-body codec and `S041-01B6-SC-PLAYERBINDERROR-EMPTY`
-fixture were withdrawn; final disposition is catalog-only, with no body codec
-or body fixture.
+branch. The message-specific error action without body fields establishes a
+valid empty body under the active-handler rule. AzerothCore
+`Opcodes.h:468`/`Opcodes.cpp:569` provide metadata and `STATUS_NEVER`, with no
+reviewed game-source writer; wow_messages has no declaration, codec, or test.
+Native EOF/trailing-byte behavior remains untraced. All seven native literal
+hits are adjudicated in the [final SPEC-041 dossier](spec-041-gossip-review.md).
+The current fixture is `S041-01B6-SC-PLAYER-BIND-ERROR-EMPTY`.
 
 ## Historical disposition
 
 SPEC-071 delivered five selected codecs provisionally. Canonical SPEC-041 now
-admits four of those as codecs (`0x017C`, `0x017D`, `0x0180`, `0x0224`), keeps
-`0x01B6` reviewed catalog-only, and includes the two SPEC-070 codecs
-(`0x017B`, `0x017E`) for six total admitted bodies. Independent fixtures are
+admits four of those as codecs (`0x017C`, `0x017D`, `0x0180`, `0x0224`); the
+active-handler rule also makes `0x01B6` a valid empty-body codec. With the two
+SPEC-070 codecs (`0x017B`, `0x017E`), SPEC-041 has seven admitted bodies; only
+`0x0181` remains catalog-only. Independent fixtures are
 synthetic, not client captures. Native code does not prove packet EOF or
 trailing-byte policy. See [final contract](../../specs/implemented/SPEC-041-gossip-and-npc-dialog.md),
 [fixture index](../../tests/fixtures/spec_041/README.md), and

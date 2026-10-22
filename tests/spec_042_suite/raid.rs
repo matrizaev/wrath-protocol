@@ -30,7 +30,7 @@ fn raid_ready_check_finished_has_native_empty_client_body() {
 }
 
 #[test]
-fn raid_ready_check_finished_uses_approved_azerothcore_empty_server_body() {
+fn raid_ready_check_finished_has_valid_empty_server_body() {
     let server = fixture(include_str!(
         "../fixtures/spec_042/ready-check-finished-server-empty.hex"
     ));

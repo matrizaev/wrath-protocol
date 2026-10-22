@@ -17,7 +17,7 @@ pub struct CmsgStandStateChange {
 
 impl CmsgStandStateChange {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0101;
+    pub const OPCODE: u32 = 0x0101;
 
     /// Decodes exactly one raw u32 state.
     ///

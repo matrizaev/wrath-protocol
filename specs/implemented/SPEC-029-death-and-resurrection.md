@@ -3,9 +3,8 @@
 Status: implemented and archived.
 
 Target: unmodified WoW 3.3.5a client build 12340. This spec owns 13 world
-opcode slots and admits 11 message/direction bodies. `0x01E5` and `0x0252`
-remain in the catalog as reviewed catalog-only/nonblocking rows, not codec
-coverage.
+opcode slots and admits 12 message/direction bodies. `0x01E5` remains in the
+catalog as a reviewed catalog-only/nonblocking row, not codec coverage.
 
 Prerequisite: [SPEC-028](SPEC-028-combat-control-and-duels.md).
 
@@ -19,11 +18,11 @@ Prerequisite: [SPEC-028](SPEC-028-combat-control-and-duels.md).
 | `0x01E5` | `CMSG_GHOST` C→S catalog entry | No build-12340 wire body contract admitted after bounded native/source review. | Reviewed catalog-only / nonblocking; no codec or packet fixture. |
 | `0x021C` | `CMSG_SPIRIT_HEALER_ACTIVATE` C→S | Full u64 GUID. | `CmsgSpiritHealerActivate` |
 | `0x0222` | `SMSG_SPIRIT_HEALER_CONFIRM` S→C | Full u64 GUID. | `SmsgSpiritHealerConfirm`; AC writer gap explicit. |
-| `0x0252` | `SMSG_RESURRECT_FAILED` S→C catalog entry | Registered native route consumes no body fields, but no exact body/EOF contract is established; AC has no writer and wow_messages' only declared u32 is ArcEmu-specific. | Reviewed catalog-only / nonblocking; no codec or packet fixture. |
+| `0x0252` | `SMSG_RESURRECT_FAILED` S→C | Valid empty body; native/wowdecomp handler refreshes active-player state without body reads; EOF untraced. wow_messages' u32 is ArcEmu-only. | `SmsgResurrectFailed` |
 | `0x0269` | `SMSG_CORPSE_RECLAIM_DELAY` S→C | Raw u32 milliseconds. | `SmsgCorpseReclaimDelay` |
 | `0x02B3` | `CMSG_SELF_RES` C→S | Empty body. | `CmsgSelfRes` |
 | `0x0378` | `SMSG_DEATH_RELEASE_LOC` S→C | Raw u32 map word + three raw f32 words. | `SmsgDeathReleaseLoc` |
-| `0x037A` | `SMSG_FORCED_DEATH_UPDATE` S→C | Empty defined field layout. | `SmsgForcedDeathUpdate`; AC writer gap explicit. |
+| `0x037A` | `SMSG_FORCED_DEATH_UPDATE` S→C | Valid empty body; native/wowdecomp handler updates repop timer and UI without body reads; EOF untraced. | `SmsgForcedDeathUpdate`; AC writer gap explicit. |
 | `0x0494` | `SMSG_PRE_RESURRECT` S→C | Packed GUID. | `SmsgPreResurrect` |
 | `0x049C` | `CMSG_HEARTH_AND_RESURRECT` C→S | Empty body. | `CmsgHearthAndResurrect` |
 
@@ -48,21 +47,21 @@ native captures or client execution are claimed.
   fields and does not consume this AC extension. It is excluded from the
   canonical build-12340 body; the complete-body decoder rejects it as trailing
   data. This does not claim native EOF behavior.
-- Complete-body decoders reject trailing bytes. The admitted empty message
-  codec `0x037A` requires exactly zero body bytes; this is local complete-body
-  policy, not a claim that native dispatch rejects unread suffixes. `0x0252`
-  has no codec because its body contract is not established.
+- Complete-body decoders reject trailing bytes. Active `0x037A` and `0x0252`
+  handlers perform their message actions without body reads, establishing valid
+  empty layouts; strict suffix rejection is local complete-body policy, not
+  native EOF behavior.
 - `0x0269` stays raw milliseconds, correcting wow_messages `Seconds` /
   `Duration::from_secs`.
 - `0x0378` map is raw u32, preserving `0xFFFFFFFF`; `Vector3` stores exact float
   words, including NaN payloads and signed zero.
 - `0x0494` accepts noncanonical packed GUIDs with selected zero octets; shared
   encoder emits canonical packed bytes.
-- `0x0252` retains S→C opcode metadata but is reviewed catalog-only/nonblocking.
-  The registered native route reaches a no-read handler, which proves neither
-  an exact empty body nor EOF policy. Pinned AzerothCore and supplemental
-  TrinityCore have no matching writer; wow_messages declares only an explicitly
-  ArcEmu-specific u32. No body bytes or empty codec are claimed.
+- `0x0252` has a valid empty body under the active-handler rule: native and
+  wowdecomp handlers call `CGGameUI::UpdateActivePlayer` without reading fields.
+  AzerothCore and supplemental TrinityCore have no matching writer; wow_messages
+  declares only an explicitly ArcEmu-specific u32, which does not apply to
+  Wrath. Native EOF and trailing-byte behavior remain untraced.
 - `0x01E5` is not represented by a guessed empty codec or opaque payload.
   Its six native opcode-literal hits were traced; no wire sender/receiver/body
   contract was admitted. Keep opcode metadata visible.
@@ -92,15 +91,15 @@ is changed.
 
 ## Independent fixtures and tests
 
-The [fixture dossier](../../tests/fixtures/spec_029/README.md) records 21
-accepted byte fixtures: 20 canonical body fixtures plus a native-accepted
+The [fixture dossier](../../tests/fixtures/spec_029/README.md) records 22
+accepted byte fixtures: 21 canonical body fixtures plus a native-accepted
 noncanonical packed-GUID input. It covers every admitted
 direction, the native resurrection base/name layouts, non-boolean raw fields,
 full and packed GUID boundaries, zero/maximum u32 words, map sentinel and raw
 float bits. The AC `NO_RES_TIMER` extension remains a source candidate under
 `unresolved/`; the named regression constructs it independently and rejects it
-as noncanonical trailing data. No packet fixture is assigned to `CMSG_GHOST` or
-`SMSG_RESURRECT_FAILED`.
+as noncanonical trailing data. No packet fixture is assigned to `CMSG_GHOST`;
+`SMSG_RESURRECT_FAILED` has an independent empty-body fixture.
 
 `tests/spec_029.rs` checks independent reads and separately constructed writes,
 encoded sizes, selected-zero packed-GUID acceptance/canonicalization, every
@@ -108,8 +107,9 @@ truncation point for representative layouts (including the maximum packed-GUID
 fixture), malformed count/terminator/truncation, strict
 suffix rejection, the AC-extension rejection regression, client opcode widths,
 arbitrary input and generated nested resurrection values. The admitted
-no-read `0x037A` empty-body codec retains its explicit unread-suffix limitation;
-`0x0252` has no packet codec or fixture.
+no-read `0x037A` empty-body codec retains its explicit unread-suffix limitation.
+`0x0252` has an independent empty-body fixture and named codec coverage under
+the active-handler rule; native EOF remains untraced.
 
 Fuzz infrastructure is not available; arbitrary-input property tests are not
 fuzz assurance. Tests use no source checkouts, sockets, client executable or
@@ -119,10 +119,10 @@ external service.
 
 Required local checks, results, coverage updates, and fixture IDs are summarized
 in [PLAN.md](../PLAN.md), [COVERAGE.md](../COVERAGE.md), and the [fixture README](../../tests/fixtures/spec_029/README.md).
-`CMSG_GHOST` and `SMSG_RESURRECT_FAILED` meet bounded reviewed
-catalog-only/nonblocking criteria in [CONTRACT.md](../CONTRACT.md); all other
-rows have admitted contracts and typed body codecs. `SMSG_RESURRECT_FAILED`
-retains a native registered receiver route, but no exact body contract is
-admitted because that route consumes no body fields and no applicable writer or
-EOF evidence resolves its payload boundary. The owning spec is archived without
-claiming hosted CI, client execution, packet captures, or fuzz assurance.
+`CMSG_GHOST` remains reviewed catalog-only/nonblocking under
+[CONTRACT.md](../CONTRACT.md); all other rows have admitted contracts and typed
+body codecs. `SMSG_RESURRECT_FAILED` has a valid empty body because its active
+native/wowdecomp player-refresh handler reads no fields. This does not establish
+native EOF behavior; the complete-body decoder rejects suffixes under local API
+policy. The owning spec is archived without claiming hosted CI, client
+execution, packet captures, or fuzz assurance.

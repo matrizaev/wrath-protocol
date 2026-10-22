@@ -55,15 +55,26 @@ apply this binding evidence hierarchy:
    any candidate.
 
 Native disassembly must establish each implemented codec's direction and body
-layout, except for explicit bounded evidence exceptions recorded below. When
-sources disagree, apply the hierarchy and record lower-priority source
-discrepancies; do not call an adjudicated disagreement unresolved protocol
-truth. wowdecomp, AzerothCore, and wow_messages may guide native-path research,
-but cannot replace the required original-client trace outside approved
-exceptions. If native direction or layout remains unestablished, block the
-affected codec unless an explicit bounded exception applies. Independent
-hand-constructed fixtures test a chosen contract, but do not prove its native
-correctness.
+layout, except for the empty-body rule below and explicit bounded evidence
+exceptions recorded below. When sources disagree, apply the hierarchy and record
+lower-priority source discrepancies; do not call an adjudicated disagreement
+unresolved protocol truth. Independent hand-constructed fixtures test a chosen
+contract, but do not prove its native correctness.
+
+#### Empty-body handlers
+
+A message-specific handler that performs the message's defined action and reads
+no body fields establishes a valid empty-body layout. Trace native routing and
+action; use pinned wowdecomp and matching AzerothCore handler/writer evidence as
+available to corroborate. Absence of a matching AzerothCore sender does not
+invalidate an active client handler. An AzerothCore sender that constructs and
+sends the message without body writes, or a matching empty wow_messages
+declaration, further confirms the zero-field contract. Do not classify an active empty-body message as
+catalog-only merely because handler reads are absent. Missing, unsupported, or
+genuinely no-op handlers do not establish an empty body. This establishes zero
+fields, not native packet-boundary or EOF/trailing-byte behavior; a complete-body
+codec may reject suffix bytes as local API policy without claiming native
+rejection.
 
 #### Catalog-only rows
 
@@ -85,13 +96,8 @@ source-consensus exception for body layouts of `0x018B`, `0x018D`, `0x018F`, and
 `0x0192`: pinned wowdecomp and matching AzerothCore 3.3.5 agree despite native
 opcode-routing discrepancies. This accepts those layouts only; it does not
 establish native opcode/body association, absence, or full compatibility, and
-does not generalize. SPEC-042 has a separate user-approved exception for only
-the empty S→C body of `0x03C6 MSG_RAID_READY_CHECK_FINISHED` emitted by pinned
-AzerothCore `HandleRaidReadyCheckFinishedOpcode`. Native client disassembly
-establishes receive direction, but not body length, empty-body validity, or EOF
-behavior; the exception accepts AzerothCore's output only. See the exact
-source comparison, revision, native trace limits, and fixture in the
-[SPEC-042 dossier](evidence/spec-042-review.md#0x03c6-msg_raid_ready_check_finished-nativesource-comparison).
+does not generalize. Empty-body messages follow the general active-handler rule
+above, not a per-message evidence exception.
 
 For other codecs, review cached build-12340 disassembly first, then pinned
 wowdecomp, AzerothCore, and wow_messages in priority order. Record source

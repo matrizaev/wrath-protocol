@@ -1,6 +1,6 @@
 # SPEC-041 gossip/NPC-dialog fixtures
 
-Independent synthetic body literals for six implemented build-12340
+Independent synthetic body literals for seven implemented build-12340
 directional codecs. No frame headers or packet captures. Current source and
 native review is in the [evidence dossier](../../../docs/evidence/spec-041-gossip-review.md);
 owner contract is [`SPEC-041`](../../../specs/implemented/SPEC-041-gossip-and-npc-dialog.md).
@@ -22,6 +22,7 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
 | `S041-017E-SC-GOSSIP-COMPLETE-EMPTY` | `gossip-complete-empty.hex` | 0 | `SMSG_GOSSIP_COMPLETE`, S→C, `0x017E` | Exactly empty body. |
 | `S041-0180-SC-SMSG_NPC_TEXT_UPDATE-EIGHT-RECORDS` | `npc-text-update-eight.hex` | 288 | `SMSG_NPC_TEXT_UPDATE`, S→C, `0x0180` | Eight records; u32 language `0x11223344` catches generated u8-width defect; record eight has probability bits `0xC2480000`, strings `Last`/`Record`, language `0xA1B2C3D4`, and three distinct emote pairs. |
 | `S041-0224-SC-SMSG_GOSSIP_POI-ASYMMETRIC-COORDINATES` | `gossip-poi-asymmetric.hex` | 24 | `SMSG_GOSSIP_POI`, S→C, `0x0224` | Unknown flag bits, unequal coordinate words, icon/data, and CString. |
+| `S041-01B6-SC-PLAYER-BIND-ERROR-EMPTY` | `player-bind-error-empty.hex` | 0 | `SMSG_PLAYERBINDERROR`, S→C, `0x01B6` | Native/wowdecomp fixed-error action reads no body fields; valid empty body; native EOF untraced. |
 
 Public tests compare literal reads, independently constructed writes and exact
 lengths; exercise strict prefixes, trailing bytes, count feasibility, native
@@ -33,8 +34,7 @@ values and check arbitrary-input decode/re-encode invariants.
 The empty-body notification is source-backed by the native receiver, AzerothCore
 writer and wow_messages declaration; native exact-EOF behavior remains
 unproven. NPC-text native/AzerothCore evidence establishes u32 language despite
-wow_messages u8. `0x0181` and `0x01B6` are reviewed catalog-only/nonblocking.
-For `0x01B6`, native receiver branch is traced but no body or EOF contract is
-admitted. Neither row has a body fixture or codec; this does not imply an empty
-body or universal absence.
+wow_messages u8. `0x0181` remains reviewed catalog-only/nonblocking with no body fixture.
+`0x01B6` has a valid empty body under the active-handler rule and is covered by
+the independent fixture above; native EOF behavior remains untraced.
 Fixtures are not captures. Arbitrary-input properties are not fuzz assurance.

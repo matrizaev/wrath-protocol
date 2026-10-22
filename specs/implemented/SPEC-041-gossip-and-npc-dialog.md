@@ -1,12 +1,11 @@
 # SPEC-041: Gossip and NPC dialog
 
-Status: **implemented and archived**. Six directional payload codecs cover
-six admitted message rows. `0x0181` and `0x01B6` have reviewed
-catalog-only/nonblocking dispositions and no payload codec. For `0x01B6`, the
-registered native receiver was traced through its fixed-error branch; it reads
-no body fields, and no wire body or EOF contract is admitted. This disposition
-does not infer an empty body or universal absence. No full client compatibility,
-capture, native EOF, or fuzz assurance is claimed.
+Status: **implemented and archived**. Seven directional payload codecs cover
+seven admitted message rows. `0x0181` remains reviewed catalog-only/nonblocking
+because no native protocol endpoint was found. `0x01B6` has a valid empty body:
+its active native/wowdecomp handler displays the fixed error without body reads.
+Native EOF behavior remains untraced. No full client compatibility, capture,
+native EOF, or fuzz assurance is claimed.
 
 Prerequisite: [SPEC-040](SPEC-040-quests.md). Implementation follows the
 [shared contract](../CONTRACT.md) and canonical architecture.
@@ -24,7 +23,7 @@ conversion, persistence, and gameplay policy remain caller-owned.
 | `0x017E` | `SMSG_GOSSIP_COMPLETE` | S→C | codec |
 | `0x0180` | `SMSG_NPC_TEXT_UPDATE`; native alias `SMSG_QUERY_NPC_TEXT_RESPONSE` | S→C | codec |
 | `0x0181` | `SMSG_NPC_WONT_TALK` | S→C catalog metadata | reviewed catalog-only / nonblocking; no native protocol endpoint in bounded review |
-| `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | reviewed catalog-only / nonblocking; registered receiver's fixed-error branch reads no body fields; no body or EOF contract admitted |
+| `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | `death::SmsgPlayerBindError`; valid empty body; native/wowdecomp fixed-error handler reads no body fields; EOF untraced |
 | `0x0224` | `SMSG_GOSSIP_POI` | S→C | codec |
 
 The alias at `0x0180` preserves the native internal `Net/Types.h` name; public
@@ -169,9 +168,9 @@ decode, encode, and encoded length. IDs and paths are
 indexed in [`tests/fixtures/spec_041/README.md`](../../tests/fixtures/spec_041/README.md).
 `tests/spec_041.rs` checks public decode, independently built encode, exact
 length, strict prefixes, trailing bytes, raw flag octets, count feasibility,
-raw values, and arbitrary-input properties. Reviewed catalog-only rows have no
-payload fixtures; `0x01B6`'s no-read receiver is not an empty-body claim.
-Fixtures are synthetic, not captures. Arbitrary-input tests do not establish
+raw values, and arbitrary-input properties. The remaining reviewed catalog-only
+row has no payload fixture; `0x01B6` has an independent valid empty-body fixture
+and strict complete-body decoding. Fixtures are synthetic, not captures. Arbitrary-input tests do not establish
 fuzz assurance; fuzz infrastructure remains unavailable.
 
 ## Local verification record

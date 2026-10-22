@@ -32,7 +32,7 @@ catalog metadata, but do not implement payload types/codecs or add packet fixtur
 | `0x003C` | `SMSG_CHAR_DELETE` | S→C | gt-layout |
 | `0x003D` | `CMSG_PLAYER_LOGIN` | C→S | gt-layout |
 | `0x0041` | `SMSG_CHARACTER_LOGIN_FAILED` | S→C | gt-layout |
-| `0x01E7` | `SMSG_INVALID_PROMOTION_CODE` | reviewed native S→C handler | reviewed empty body; native trailing-byte behavior unknown |
+| `0x01E7` | `SMSG_INVALID_PROMOTION_CODE` | native S→C handler | Valid empty body; native/wowdecomp error handler consumes no fields; wowm declares empty; EOF untraced |
 | `0x0236` | `SMSG_LOGIN_VERIFY_WORLD` | S→C | gt-layout |
 | `0x02C7` | `CMSG_CHAR_RENAME` | C→S | gt-layout |
 | `0x02C8` | `SMSG_CHAR_RENAME` | S→C | gt-layout |
@@ -52,7 +52,7 @@ catalog metadata, but do not implement payload types/codecs or add packet fixtur
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. The declined-name
-request/result pair (`0x0419`/`0x041A`) belongs to [SPEC-043](../SPEC-043-social-contacts-and-who.md), not this 25-slot scope. No production reference-code dependency or ongoing source generator.
+request/result pair (`0x0419`/`0x041A`) belongs to [SPEC-043](./SPEC-043-social-contacts-and-who.md), not this 25-slot scope. No production reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
@@ -135,10 +135,11 @@ Literal/index matches remain candidates, not wire proof.
   wow_messages generated document
   `wowm_language/src/docs/smsg_invalid_promotion_code.md` declares an empty
   body; its originating `.wowm` file is not present in the pinned checkout.
-  AzerothCore marks the server opcode `STATUS_NEVER` and has no writer. Decision:
-  retain the reviewed S→C empty-body contract. Native trailing-byte
-  acceptance/rejection remains unknown; an exact-body codec may reject tails
-  under this crate's complete-message contract without claiming native rejection.
+  AzerothCore marks the server opcode `STATUS_NEVER` and has no writer. The
+  active handler's error-display action with no body reads establishes a valid
+  empty body; this is ordinary codec support, not a source exception. Native
+  trailing-byte acceptance/rejection remains unknown; strict suffix rejection
+  follows the crate's complete-message contract.
 - `0x0338 SMSG_CHARACTER_PROFILE` and
   `0x0339 SMSG_CHARACTER_PROFILE_REALM_CONNECTED`: neither opcode appears in
   the native client's direct `SetMessageHandler` registration calls; no
@@ -289,7 +290,7 @@ The enumeration list derives its `u8` count from its vector, checks minimum
 record feasibility before reserving, and retains exactly 23 ordered equipment
 records. Service response constructors require a success tail exactly when the
 raw result byte is zero. Three reviewed catalog-only rows remain codec-free;
-`0x01E7` uses the admitted exact-empty-body contract without asserting native
+`0x01E7` uses the valid empty-body handler contract without asserting native
 tail behavior.
 
 Added 28 independent synthetic literal bodies under

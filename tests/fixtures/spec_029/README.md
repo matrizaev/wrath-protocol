@@ -1,12 +1,12 @@
 # SPEC-029: Death and resurrection fixture evidence
 
-Build-12340 world message bodies only. The 21 accepted byte fixtures below
-include 20 canonical body expectations and one native-accepted noncanonical
+Build-12340 world message bodies only. The 22 accepted byte fixtures below
+include 21 canonical body expectations and one native-accepted noncanonical
 packed-GUID input; all are handwritten/synthetic, not packet captures. They
 are exercised through public production codecs by `tests/spec_029.rs`.
-`CMSG_GHOST` and
-`SMSG_RESURRECT_FAILED` are reviewed catalog-only and intentionally have no body
-fixtures.
+`CMSG_GHOST` remains reviewed catalog-only. `SMSG_RESURRECT_FAILED` has a valid
+empty body because its active native/wowdecomp handler refreshes player state
+without body reads.
 
 ## Accepted independent literals
 
@@ -27,7 +27,8 @@ fixtures.
 | `S029-02B3-CS-SELF-RES-EMPTY` | [self-res-empty.hex](self-res-empty.hex) | 0 | Native opcode-only sender, AC no-read handler and empty declaration. |
 | `S029-0378-SC-DEATH-RELEASE-CLEAR-MAP` | [death-release-location-clear-sentinel.hex](death-release-location-clear-sentinel.hex) | 16 | AC-observed raw map `0xFFFFFFFF` clear marker plus three zero f32 words; native raw-word reader. |
 | `S029-0378-SC-DEATH-RELEASE-RAW-F32-WORDS` | [death-release-location-raw-f32-words.hex](death-release-location-raw-f32-words.hex) | 16 | Raw map and exact f32 words including NaN payload and signed zero. |
-| `S029-037A-SC-FORCED-DEATH-UPDATE-EMPTY` | [forced-death-update-empty.hex](forced-death-update-empty.hex) | 0 | Native registered no-read update path + empty wowm declaration; AC writer gap. |
+| `S029-037A-SC-FORCED-DEATH-UPDATE-EMPTY` | [forced-death-update-empty.hex](forced-death-update-empty.hex) | 0 | Native/wowdecomp forced-death UI update without body reads; valid empty body; AC writer gap. |
+| `S029-0252-SC-RESURRECT-FAILED-EMPTY` | [resurrect-failed-empty.hex](resurrect-failed-empty.hex) | 0 | Native/wowdecomp active handler refreshes player state without body reads; valid empty body; ArcEmu-only u32 source candidate rejected for Wrath. |
 | `S029-0494-SC-PRE-RESURRECT-PACKED-GUID` | [pre-resurrect-packed-guid.hex](pre-resurrect-packed-guid.hex) | 3 | Native `GetPackedGuid` reader + AC `GetPackGUID`; sparse low GUID octets. |
 | `S029-0494-SC-PRE-RESURRECT-ZERO-PACKED-GUID` | [pre-resurrect-zero-packed-guid.hex](pre-resurrect-zero-packed-guid.hex) | 1 | Zero packed-GUID boundary (mask only). |
 | `S029-0494-SC-PRE-RESURRECT-SELECTED-ZERO-OCTET` | [pre-resurrect-selected-zero-octet.hex](pre-resurrect-selected-zero-octet.hex) | 2 | Native accepts selected zero octet; writer canonicalizes to the mask-only zero GUID. |
@@ -39,9 +40,8 @@ The `0x015B` field count includes the final NUL; empty-name body size is
 not accepted as native wire data because native reader consumes only the two
 suffix octets. Its bytes remain a source candidate under `unresolved/`, not an
 accepted fixture. Complete-body codecs reject trailing bytes without claiming
-native EOF enforcement. `0x0252` has no packet fixture or codec: its registered
-native route consumes no fields, but exact body/EOF behavior remains
-unestablished.
+native EOF enforcement. The valid empty `0x0252` body follows the active-handler
+rule; native EOF and trailing-byte behavior remain untraced.
 
 ## Research-only source candidates
 
@@ -87,6 +87,5 @@ unavailable; property tests do not claim fuzz assurance.
 No test consults reference checkouts or external executables. ORACLE-029's
 millisecond, raw-map, and raw-resurrection-octet corrections have public named
 regression coverage. Native unread-suffix/EOF behavior, client execution,
-packet captures, the unresolved `0x0252` body contract, and AC writer gaps for
-`0x0222` / `0x037A` remain limitations,
-not hidden compatibility claims.
+packet captures, untraced native EOF behavior for `0x0252`, and AC writer gaps
+for `0x0222` / `0x037A` remain limitations, not hidden compatibility claims.

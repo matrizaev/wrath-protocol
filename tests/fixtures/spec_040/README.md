@@ -27,6 +27,7 @@ Native-first SPEC-070 review is recorded in [`docs/evidence/spec-070-native-revi
 | `S040-0192-SC-QUEST-FAILED-ZERO` | `questgiver-quest-failed-zero.hex` | 8 | `SMSG_QUESTGIVER_QUEST_FAILED`, S→C, `0x0192` | Zero body under the accepted source consensus; native callback returns unhandled, so opcode/body association remains discrepant. |
 | `S040-0192-SC-QUEST-FAILED-MAX` | `questgiver-quest-failed-max.hex` | 8 | `SMSG_QUESTGIVER_QUEST_FAILED`, S→C, `0x0192` | Maximum raw quest ID and reason under the accepted source consensus; native callback returns unhandled, so association remains discrepant. |
 | `S040-0192-SC-QUEST-FAILED-RAW-REASON` | `questgiver-quest-failed-raw-reason.hex` | 8 | `SMSG_QUESTGIVER_QUEST_FAILED`, S→C, `0x0192` | Unknown all-ones reason retained under accepted source consensus; native opcode/body association remains discrepant. |
+| `S040-0195-SC-QUESTLOG-FULL-EMPTY` | `questlog-full-empty.hex` | 0 | `SMSG_QUESTLOG_FULL`, S→C, `0x0195` | Native/wowdecomp active error handler reads no fields; AzerothCore sends an empty body; wowm agrees. |
 | `S040-0197-SC-QUEST-FAILED-TIMER-ZERO` | `quest-update-failedtimer-zero.hex` | 4 | `SMSG_QUESTUPDATE_FAILEDTIMER`, S→C, `0x0197` | Zero quest ID. |
 | `S040-0197-SC-QUEST-FAILED-TIMER-RAW` | `quest-update-failedtimer-raw.hex` | 4 | `SMSG_QUESTUPDATE_FAILEDTIMER`, S→C, `0x0197` | Raw nonzero quest ID. |
 | `S040-0197-SC-QUEST-FAILED-TIMER-MAX` | `quest-update-failedtimer-max.hex` | 4 | `SMSG_QUESTUPDATE_FAILEDTIMER`, S→C, `0x0197` | Maximum quest ID. |

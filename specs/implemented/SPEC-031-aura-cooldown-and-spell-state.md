@@ -34,7 +34,7 @@ the [SPEC-031 contract dossier](../../tests/fixtures/spec_031/contracts.md).
 | `0x01DE` | `SMSG_CLEAR_COOLDOWN` | S→C | codec |
 | `0x01F3` | `SMSG_PLAY_SPELL_VISUAL` | S→C | codec |
 | `0x01F7` | `SMSG_PLAY_SPELL_IMPACT` | S→C | codec |
-| `0x020D` | `SMSG_CLEAR_FAR_SIGHT_IMMEDIATE` | S→C | codec; source-intended empty body, native receiver reads no fields |
+| `0x020D` | `SMSG_CLEAR_FAR_SIGHT_IMMEDIATE` | S→C | valid empty-body codec; native/wowdecomp clear far sight without body reads; EOF untraced |
 | `0x0266` | `SMSG_SET_FLAT_SPELL_MODIFIER` | S→C | codec |
 | `0x0267` | `SMSG_SET_PCT_SPELL_MODIFIER` | S→C | codec |
 | `0x026D` | `CMSG_CANCEL_AUTO_REPEAT_SPELL` | C→S | codec |
@@ -91,16 +91,12 @@ writers, remaining evidence limits, and field tables are recorded per row in the
   resync is `u32` count plus two-byte records; spell-break/rune declared counts
   are checked against remaining bytes before allocation or iteration.
 - All other field widths, full/packed GUID choices, conditionals, empty bodies,
-  and fixed sizes are specified in the dossier. For `0x020D`, the native receiver
-  consumes no fields. AzerothCore's commented `Player::CreateViewpoint` path
-  constructs `WorldPacket(opcode, 0)` and immediately comments a send without
-  appending bytes. The constructor argument is reserve capacity, not wire length;
-  `ByteBuffer` initializes its write cursor to zero. This establishes an
-  intended empty-body source shape, not an exercised send. Native dispatch does
-  not verify full body consumption, so native suffix acceptance remains unknown.
-  The codec rejects suffixes under the crate's complete-body contract; that is
-  not a claim about native EOF behavior. Variable remainder decoders accept
-  every complete additional record defined by their body contract.
+  and fixed sizes are specified in the dossier. `0x020D` has a valid empty body:
+  native and wowdecomp handlers clear far sight without reading body fields.
+  AzerothCore's commented `Player::CreateViewpoint` send corroborates zero
+  fields but is not exercised. Native EOF behavior remains unknown; strict
+  suffix rejection is local complete-body API policy. Variable remainder
+  decoders accept every complete additional record defined by their body contract.
 - Preserve raw spell/power/area IDs, slot/selector bytes, boolean-like bytes,
   flag bits and signed/unsigned word representations when they do not select an
   invalid structure. Do not apply gameplay eligibility, content-catalog,

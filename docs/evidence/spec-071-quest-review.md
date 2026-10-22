@@ -216,18 +216,16 @@ address as a native/wowdecomp layout conflict.
 - Native registration maps `0x0195` to `OnQuestGiverEvent`. Subtracting base
   `0x0183` yields index `0x12`; byte `0x08` at `0x006D802A` selects jump target
   `0x006D7FCA`. The fallback calls `0x005216F0` with local event `0xA6`, then
-  returns handled at `0x006D7FDD` without datastore reads. Native proves no
-  body fields are consumed on this path, not EOF/trailing-byte behavior.
+  returns handled at `0x006D7FDD` without datastore reads. This active
+  message-specific action establishes a valid empty body under the
+  active-handler rule; native EOF/trailing-byte behavior remains untraced.
 - AzerothCore `WorldPackets::Quest::QuestLogFull` constructs packet with
   reserve size zero and `Write` returns packet without fields
   (`Server/Packets/QuestPackets.h:29–35`).
 - Pinned wowm `world/quest/smsg_questlog_full.wowm:3` declares empty body;
-  generated Wrath codec requires size zero. No source test fixture.
-- ACore and wowm declare empty bodies. Native receiver consumes no body fields
-  on this path; native EOF/trailing-byte behavior remains untraced. Fixture
-  `S040-0195-SC-QUESTLOG-FULL-EMPTY` and test
-  `questlog_full_matches_empty_body_fixture` exercise the source-selected shape,
-  not native proof.
+  generated Wrath codec requires size zero. No attached upstream test fixture.
+- Independent fixture `S040-0195-SC-QUESTLOG-FULL-EMPTY` and test
+  `questlog_full_matches_empty_body_fixture` cover exact zero-byte behavior.
 
 ## `CMSG_QUESTLOG_SWAP_QUEST` (`0x0193`, C→S)
 

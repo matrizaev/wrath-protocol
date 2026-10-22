@@ -153,7 +153,9 @@ pub enum CodecStatus {
     /// A public payload codec exists for the catalogued direction(s).
     ///
     /// Codec implementations require native-disassembly evidence for direction
-    /// and body layout. This status carries no evidence-maturity metadata.
+    /// and body layout, subject to the active-handler empty-body rule and any
+    /// approved bounded exception. This status carries no evidence-maturity
+    /// metadata.
     Implemented,
     /// Catalog entry exists, but payload codec is not implemented.
     Unimplemented,

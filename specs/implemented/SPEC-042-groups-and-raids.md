@@ -2,20 +2,24 @@
 
 Status: implemented and archived; independent review ready.
 
-**Delivery status:** 49 opcode slots have codecs covering 54 direction-specific
-contracts; nine slots have bounded catalog-only dispositions. Two additional
+**Delivery status:** 55 opcode slots have codecs covering 61 direction-specific
+contracts; three slots have bounded catalog-only dispositions. Two additional
 direction dispositions are catalog-only without body claims: C→S `0x03AE` and
-C→S `0x03DF`. The suite has 118 independent fixtures and 71 public integration
+C→S `0x03DF`. The suite has 124 independent fixtures and 73 public integration
 tests, split into modules under `tests/spec_042_suite/`. All 1,561 exact native
-literal hits across fifty-eight rows are classified. The S→C `0x03C6` empty-body
-codec is a narrow user-approved AzerothCore evidence exception: native
-registration establishes receive direction but not body length or EOF behavior.
+literal hits across fifty-eight rows are classified. The S→C `0x03C6` codec has a valid empty body: native registration establishes
+direction, wowdecomp's active handler completes the ready check without body
+reads, and AzerothCore broadcasts an empty packet. Native EOF behavior remains
+untraced.
 Per-row native/source comparisons, conditional layouts,
 discrepancies, fixtures, and limits are recorded in this spec,
 [`COVERAGE.md`](../COVERAGE.md), and the
-[review dossier](../../docs/evidence/spec-042-review.md). Local `make check`
-passes. Hosted CI and fuzz infrastructure remain unavailable; no capture/live-
-client or universal EOF compatibility claim is made.
+[review dossier](../../docs/evidence/spec-042-review.md). The last recorded
+`make check` predates the empty-handler additions and was not rerun. Nightly
+formatting, all-target/all-feature compilation and Clippy,
+warning-denied rustdoc, and `git diff --check` passed. Tests and `make check`
+were not run per instruction. Hosted CI and fuzz infrastructure remain
+unavailable; no capture/live-client or universal EOF compatibility claim is made.
 
 Prerequisites: [SPEC-041](SPEC-041-gossip-and-npc-dialog.md). Numeric implementation order still applies.
 
@@ -39,12 +43,12 @@ Encode and decode every independently admitted direction.
 | `0x0074` | `SMSG_GROUP_DECLINE` | native S→C receiver + AC writer | raw NUL-terminated name; implemented; all 84 exact literal hits classified |
 | `0x0075` | `CMSG_GROUP_UNINVITE` | C→S catalog-only | no native sender/body trace; 46 exact hits classified; candidates not native proof; no body claim |
 | `0x0076` | `CMSG_GROUP_UNINVITE_GUID` | C→S | native full GUID plus NUL-terminated target name; codec and independent fixture implemented; all 25 exact literal hits classified |
-| `0x0077` | `SMSG_GROUP_UNINVITE` | native S→C receiver registration | no native body-layout evidence; pinned wow_messages and AC empty writers are source candidates only; reviewed catalog-only/nonblocking; no codec/body claim; 21 exact hits classified |
+| `0x0077` | `SMSG_GROUP_UNINVITE` | native S→C active receiver | Valid empty body: native/wowdecomp remove group state, display error, clear LFG party state, and signal event without body reads; wowm/AC send empty; EOF untraced; 21 exact hits classified |
 | `0x0078` | `CMSG_GROUP_SET_LEADER` | C→S | native full GUID; codec and independent fixture implemented; all 154 exact literal hits classified |
 | `0x0079` | `SMSG_GROUP_SET_LEADER` | S→C | native receiver reads CString into 48-byte local buffer; raw name codec and fixture implemented; all 15 exact literal hits classified |
 | `0x007A` | `CMSG_LOOT_METHOD` | C→S | native raw u32/full GUID/raw u32; codec and fixture implemented; all 33 exact literal hits classified |
 | `0x007B` | `CMSG_GROUP_DISBAND` | C→S | native opcode-only sender; exact empty-body codec and independent fixture implemented; all 36 exact literal hits classified |
-| `0x007C` | `SMSG_GROUP_DESTROYED` | native S→C receiver registration | no native body-layout evidence; pinned wow_messages and AC empty writers are source candidates only; reviewed catalog-only/nonblocking; no codec/body claim; 128 exact hits classified |
+| `0x007C` | `SMSG_GROUP_DESTROYED` | native S→C active receiver | Valid empty body: native/wowdecomp clear group state, display error when applicable, and signal event without body reads; wowm/AC send empty; EOF untraced; 128 exact hits classified |
 | `0x007D` | `SMSG_GROUP_LIST` | S→C | native member/LFG/loot branches traced; three fixtures, malformed/count tests, multi-member order, and member-count error-context regression implemented; all 35 exact literal hits classified |
 | `0x007E` | `SMSG_PARTY_MEMBER_STATS` | S→C | native mask fields traced; status/zone are u16; codec and per-bit literals implemented; all 31 exact literal hits classified |
 | `0x007F` | `SMSG_PARTY_COMMAND_RESULT` | S→C | native receiver reads operation/name/result/value; fourth u32 omitted by wow_messages; implemented; all 260 exact literal hits classified |
@@ -74,20 +78,20 @@ Encode and decode every independently admitted direction.
 | `0x033B` | `SMSG_INSTANCE_DIFFICULTY` | S→C | native client reads two raw u32 words; codec and max-boundary fixtures implemented; generated Bool32 restriction tracked |
 | `0x0371` | `CMSG_LFD_PARTY_LOCK_INFO_REQUEST` | C→S | native sender writes opcode only; empty-body codec and fixture implemented |
 | `0x038E` | `MSG_PARTY_ASSIGNMENT` | C→S only | raw role/apply bytes plus full GUID; codec/fixture implemented; no S→C trace |
-| `0x0396` | `SMSG_RESET_FAILED_NOTIFY` | native S→C callback | source candidate is map `u32`; native callback reads no body fields; reviewed catalog-only/nonblocking; no codec or empty-body claim |
+| `0x0396` | `SMSG_RESET_FAILED_NOTIFY` | native S→C active callback | Valid empty body: native/wowdecomp display fixed localized message without body reads; this overrides AC/wowm map-u32 candidate; EOF untraced |
 | `0x0397` | `SMSG_REAL_GROUP_UPDATE` | native S→C receiver | native u8/u32/full-GUID reads; codec implemented; both exact literal hits classified as registration/shutdown clear; no source writer/declaration |
 | `0x03AE` | `MSG_RAID_READY_CHECK_CONFIRM` | native S→C only | S→C GUID+optional raw state codec/fixtures implemented; C→S candidate is reviewed catalog-only/nonblocking: native answer sender uses `0x0322`; no `0x03AE` sender/body contract |
-| `0x03C6` | `MSG_RAID_READY_CHECK_FINISHED` | native C→S sender and S→C receiver registration | C→S native empty body; S→C empty body accepted under bounded user-approved AzerothCore exception; native body length/EOF remain unproven; wow_messages has no SMSG |
+| `0x03C6` | `MSG_RAID_READY_CHECK_FINISHED` | native C→S sender and S→C receiver registration | Valid empty bodies both directions; S→C wowdecomp handler performs completion action without body reads and AzerothCore broadcasts no fields; native EOF untraced; wow_messages has no SMSG |
 | `0x03DD` | `CMSG_PARTY_SILENCE` | native C→S sender | full GUID + raw u8; codec/fixture implemented; all six exact hits classified; no pinned wow_messages or AC body reader |
 | `0x03DE` | `CMSG_PARTY_UNSILENCE` | native C→S sender | full GUID + raw u8; codec/fixture implemented; sole exact hit is native sender; no pinned wow_messages or AC body reader |
 | `0x03DF` | `MSG_NOTIFY_PARTY_SQUELCH` | native S→C only | `SmsgNotifyPartySquelch` exposes server-header u16 opcode and one raw u32; C→S candidate is reviewed catalog-only/nonblocking; all five exact hits are registration/clear, local helper arguments, or byte-fill length |
 | `0x03F6` | `SMSG_ECHO_PARTY_SQUELCH` | native S→C receiver | full GUID + raw u32; codec/fixture implemented; all four exact hits classified; no pinned wow_messages or AC writer |
-| `0x0408` | `SMSG_RAID_READY_CHECK_ERROR` | S→C catalog metadata | reviewed catalog-only/nonblocking; no codec or empty-body claim |
-| `0x0411` | `SMSG_GROUPACTION_THROTTLED` | S→C catalog metadata | reviewed catalog-only/nonblocking; no codec or empty-body claim |
+| `0x0408` | `SMSG_RAID_READY_CHECK_ERROR` | native S→C active handler | Valid empty body; native/wowdecomp display fixed error without body reads; EOF untraced |
+| `0x0411` | `SMSG_GROUPACTION_THROTTLED` | native S→C active handler | Valid empty body; native/wowdecomp display fixed error without body reads; EOF untraced |
 | `0x0415` | `CMSG_EXPIRE_RAID_INSTANCE` | C→S catalog metadata only | reviewed catalog-only/nonblocking; no codec or empty-body claim |
 | `0x047C` | `SMSG_SET_PHASE_SHIFT` | S→C | native shared-handler branch reads raw `u32`; codec and independent fixture implemented |
 | `0x04EB` | `MSG_SET_RAID_DIFFICULTY` | C↔S | native client raw u32 and server three raw u32s; both codecs/fixtures implemented; wow_messages enum narrowing tracked |
-| `0x0506` | `SMSG_CORPSE_NOT_IN_INSTANCE` | native S→C callback | callback branch reads no body fields; reviewed catalog-only/nonblocking; no codec or empty-body claim |
+| `0x0506` | `SMSG_CORPSE_NOT_IN_INSTANCE` | native S→C active callback | Valid empty body; native/wowdecomp display fixed error without body reads; wowm/AC empty; EOF untraced |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -130,17 +134,17 @@ The [coverage ledger](../COVERAGE.md) gives exact row locators; the
 [review dossier](../../docs/evidence/spec-042-review.md) records native control
 flow, source comparisons, source gaps, disagreements, and native trace limits.
 
-All 58 opcode rows and candidate directions are resolved: 49 slots have
-hand-maintained codecs over 54 direction-specific contracts; nine slots and
-two additional directions have bounded catalog-only dispositions with no
-unsupported body/empty-body claims. The S→C `0x03C6` body is accepted as empty
-under the user-approved AzerothCore exception recorded below and in the shared
-contract; native disassembly proves receive direction only. Independent fixtures and test coverage are
-indexed in [the fixture README](../../tests/fixtures/spec_042/README.md),
-`tests/spec_042.rs`, and `tests/spec_042_suite/`. Local `make check` passes. Hosted CI, live-client
-captures, and fuzz infrastructure are unavailable; static disassembly does not
-establish general packet-boundary or EOF behavior. No full compatibility claim
-is made beyond reviewed body contracts.
+All 58 opcode rows and candidate directions are resolved: 55 slots have
+hand-maintained codecs over 61 direction-specific contracts; three slots and
+two additional directions have bounded catalog-only dispositions with no body
+claims. `0x03C6` and six newly admitted active-handler messages have valid empty
+bodies under the shared rule; native EOF remains untraced. Independent fixtures
+and test coverage are indexed in [the fixture README](../../tests/fixtures/spec_042/README.md),
+`tests/spec_042.rs`, and `tests/spec_042_suite/`. The last recorded `make check`
+predates these additions and was not rerun. Hosted CI, live-client captures,
+and fuzz infrastructure are unavailable; static disassembly does not establish
+general packet-boundary or EOF behavior. No full compatibility claim is made
+beyond reviewed body contracts.
 
 Initial catalog-only leads (9) are retained below as historical planning input;
 final dispositions appear in the scope matrix and dossier. Registration status,
@@ -481,18 +485,18 @@ trailing bytes. Independent synthetic fixture
 `S042-0076-CS-FULL-GUID-NAME` is indexed in `tests/fixtures/spec_042/README.md`.
 Rust codec: `src/world/messages/group/uninvite.rs`.
 
-### `SMSG_GROUP_UNINVITE` (`0x0077`) — reviewed catalog-only
+### `SMSG_GROUP_UNINVITE` (`0x0077`)
 
-Native registration at `0x006E8576` maps to `OnGroupUninvite`
-(`0x006CBE10..0x006CBE38`), which reads no payload fields. That proves a
-registered S→C route, not empty-body validity or packet boundary. Pinned
-wow_messages `world/social/smsg_group_uninvite.wowm` and generated
-`world/shared/smsg_group_uninvite_vanilla_tbc_wrath.rs` declare/encode empty;
-AzerothCore `Group.cpp:673–675` writes a zero-byte body via `WorldPacket` and
-`ByteBuffer` helpers. These lower-priority sources corroborate a candidate but
-do not establish build-12340 body layout. Keep slot catalog-only: no codec,
-fixture, or body/EOF claim. All 21 exact native hits and their instruction-role
-classifications are in the [evidence dossier](../../docs/evidence/spec-042-review.md).
+Native `OnGroupUninvite` at `0x006CBE10..0x006CBE38` removes group state,
+displays the uninvite error, clears LFG party state, and signals the cancel-
+summon event without body reads. Pinned wowdecomp reconstructs the same active
+action. wow_messages declares an empty body; AzerothCore `Group.cpp:673–675`
+sends a zero-byte `WorldPacket`. These sources corroborate the valid empty body
+under the active-handler rule. Native EOF/trailing-byte behavior remains
+untraced. Codec `SmsgGroupUninvite`; independent fixture
+`S042-0077-SC-GROUP-UNINVITE-EMPTY`; complete-body codec rejects suffixes.
+All 21 exact native hits and instruction-role classifications are in the
+[evidence dossier](../../docs/evidence/spec-042-review.md).
 
 ### `CMSG_GROUP_SET_LEADER` (C→S declaration)
 
@@ -560,18 +564,18 @@ final evidence record and row matrix.
 
 Rust codec/re-export: `src/world/messages/group/disband.rs`.
 
-### `SMSG_GROUP_DESTROYED` (`0x007C`) — reviewed catalog-only
+### `SMSG_GROUP_DESTROYED` (`0x007C`)
 
-Native registration at `0x006E8592` maps to `OnGroupDestroy`
-(`0x006CBE40..0x006CBE74`), which reads no payload fields. That proves a
-registered S→C route, not empty-body validity or packet boundary. Pinned
-wow_messages `world/social/smsg_group_destroyed.wowm` and generated
-`world/shared/smsg_group_destroyed_vanilla_tbc_wrath.rs` declare/encode empty;
-AzerothCore `Group.cpp:862–866` writes a zero-byte body via `WorldPacket` and
-`ByteBuffer` helpers. These lower-priority sources corroborate a candidate but
-do not establish build-12340 body layout. Keep slot catalog-only: no codec,
-fixture, or body/EOF claim. All 128 exact native hits and their instruction-role
-classifications are in the [evidence dossier](../../docs/evidence/spec-042-review.md).
+Native `OnGroupDestroy` at `0x006CBE40..0x006CBE74` displays the group-disband
+error when applicable, clears group and LFG party state, and signals the
+cancel-summon event without body reads. Pinned wowdecomp reconstructs the same
+action. wow_messages declares an empty body; AzerothCore `Group.cpp:862–866`
+sends a zero-byte `WorldPacket`. These sources corroborate the valid empty body
+under the active-handler rule. Native EOF/trailing-byte behavior remains
+untraced. Codec `SmsgGroupDestroyed`; independent fixture
+`S042-007C-SC-GROUP-DESTROYED-EMPTY`; complete-body codec rejects suffixes.
+All 128 exact native hits and instruction-role classifications are in the
+[evidence dossier](../../docs/evidence/spec-042-review.md).
 
 ### `SMSG_GROUP_LIST` (`0x007D`, S→C)
 
@@ -1019,12 +1023,32 @@ client definition agrees, while AzerothCore body path is unavailable. Fixture
 [evidence dossier](../../docs/evidence/spec-042-review.md). Codec:
 `src/world/messages/group/party_assignment.rs`.
 
-### `SMSG_RESET_FAILED_NOTIFY` (S→C declaration)
+### `SMSG_RESET_FAILED_NOTIFY` (S→C)
 
-Pinned wow_messages and AzerothCore propose a `Map` u32 body, but original-client
-callback reads no fields and does not establish its body contract. Reviewed
-catalog-only/nonblocking; no codec or empty-body claim. See bounded native/source
-review in the evidence dossier.
+The native and wowdecomp callback displays a fixed localized message without
+body reads, establishing a valid empty body under the active-handler rule.
+Pinned wow_messages and AzerothCore propose a `Map` u32, a lower-priority source
+discrepancy that does not override native behavior. Native EOF/trailing-byte
+behavior remains untraced. Codec `SmsgResetFailedNotify`; fixture
+`S042-0396-SC-RESET-FAILED-NOTIFY-EMPTY`.
+
+### `SMSG_RAID_READY_CHECK_ERROR` (`0x0408`)
+
+Native `CGRaidInfo::OnReadyCheckError` at `0x005725A0..0x005725B3` displays a
+fixed UI error and returns without reading body fields; wowdecomp reconstructs
+the same active action. AzerothCore has no writer and wow_messages has no
+message declaration. The active handler establishes a valid empty body; native
+EOF/trailing-byte behavior remains untraced. Codec `SmsgRaidReadyCheckError`;
+fixture `S042-0408-SC-RAID-READY-CHECK-ERROR-EMPTY`.
+
+### `SMSG_GROUPACTION_THROTTLED` (`0x0411`)
+
+Native `OnGroupActionThrottled` at `0x006CBE80..0x006CBE93` displays a fixed UI
+error and returns without body reads; wowdecomp reconstructs the same action.
+AzerothCore has no writer and wow_messages has no matching declaration. The
+active handler establishes a valid empty body; native EOF/trailing-byte
+behavior remains untraced. Codec `SmsgGroupActionThrottled`; fixture
+`S042-0411-SC-GROUPACTION-THROTTLED-EMPTY`.
 
 ### `MSG_RAID_READY_CHECK_CONFIRM_Client` (C→S candidate; reviewed catalog-only/nonblocking)
 
@@ -1074,26 +1098,18 @@ Rust type `SmsgRaidReadyCheckConfirm` lives in
 Native `CGRaidInfo::CheckReadyCheckTime` at `.text 0x00573390..0x00573664`
 writes opcode `0x03C6`, finalizes and sends no body, establishing the native
 C→S empty codec. Native `CGRaidInfo::InitializeGame` registers `.text 0x00572560`
-as the S→C receive handler, but it reads no body fields. Registration establishes
-direction only; native disassembly does not establish S→C body length, boundary,
-or EOF behavior.
-
-Under the user's explicitly approved, bounded source exception, accept the
-S→C empty body emitted by pinned AzerothCore
-`WorldSession::HandleRaidReadyCheckFinishedOpcode` at
-`src/server/game/Handlers/GroupHandler.cpp` (revision
-`015976f5298ad374c4e6f8a8d22665946cb4ec32`). The handler constructs
+as the S→C receive handler. Pinned wowdecomp's
+`Packet_MSG_RAID_READY_CHECK_FINISHED` performs the completion action by clearing
+ready-check state and signaling the event without reading body fields. Pinned
+AzerothCore's `WorldSession::HandleRaidReadyCheckFinishedOpcode` constructs
 `WorldPacket(MSG_RAID_READY_CHECK_FINISHED)` without writes and broadcasts it;
-`WorldPacket`/`ByteBuffer` evidence establishes AzerothCore's zero-byte output.
-This exception accepts that body layout only. It does not claim native client
-empty-body validation, suffix rejection, captures, or full compatibility.
-Pinned wow_messages 3.3.5 declares C→S only and has no SMSG codec. wowdecomp
-reconstructs the native sender and registered receiver but supplies no server
-writer. See `ORACLE-042-RAID-READY-CHECK-FINISHED-SERVER-DIRECTION` and the
-shared-contract exception.
+`WorldPacket`/`ByteBuffer` evidence establishes zero-byte output. Together these
+establish the S→C empty body under the active-handler rule. Native trailing-byte
+and EOF behavior remain untraced. Pinned wow_messages 3.3.5 declares C→S only
+and has no SMSG codec.
 
 Independent fixtures `S042-03C6-CS-EMPTY` and
-`S042-03C6-SC-EMPTY-ACORE-EXCEPTION` cover each accepted direction. Public tests
+`S042-03C6-SC-EMPTY` cover each accepted direction. Public tests
 exercise exact empty read/write and suffix rejection under the crate's
 complete-body contract. `CmsgRaidReadyCheckFinished` and
 `SmsgRaidReadyCheckFinished` are in
@@ -1125,9 +1141,11 @@ No packet-specific source fixture is used as an expected-byte oracle; pinned
 declaration/codec and AzerothCore writer were compared with the native three-u32
 receiver and independent local fixture `S042-04EB-SC-RAW-WORDS`.
 
-### `SMSG_CORPSE_NOT_IN_INSTANCE` (S→C declaration)
+### `SMSG_CORPSE_NOT_IN_INSTANCE` (S→C)
 
-Pinned wow_messages proposes an empty body and AzerothCore sends zero body
-bytes, but original-client callback reads no fields and does not establish
-accepted body length. Reviewed catalog-only/nonblocking; no codec or empty-body
-claim. See bounded native/source review in the evidence dossier.
+The native shared-dispatch branch and wowdecomp handler display the fixed
+corpse-instance error without body reads. Pinned wow_messages declares an empty
+body and AzerothCore sends zero bytes. These active-handler and sender paths
+establish a valid empty body; native EOF/trailing-byte behavior remains
+untraced. Codec `SmsgCorpseNotInInstance`; fixture
+`S042-0506-SC-CORPSE-NOT-IN-INSTANCE-EMPTY`.

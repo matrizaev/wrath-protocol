@@ -1,7 +1,7 @@
 # SPEC-040: Quest messages
 
-Status: **implemented**. All 41 opcode slots have final dispositions: 33
-directional codec contracts across 32 slots, plus nine reviewed
+Status: **implemented**. All 41 opcode slots have final dispositions: 34
+directional codec contracts across 33 slots, plus eight reviewed
 catalog-only/nonblocking slots. No full compatibility claim.
 
 **Evidence status:** source/native review and bounded row dispositions complete.
@@ -16,7 +16,8 @@ All admitted directions are implemented under `src/world/messages/quest/` and
 covered by `tests/spec_040.rs`: `CMSG_QUEST_QUERY`,
 `SMSG_QUEST_QUERY_RESPONSE`, questgiver status query/status/hello/list/query/
 details/accept/complete/request-reward/offer/choose-reward, questgiver
-completion, quest updates, quest push/confirm, POI, and completed-quest messages.
+completion, quest-log-full, quest updates, quest push/confirm, POI, and
+completed-quest messages.
 Independent synthetic body literals, source comparisons, and fixture IDs are in
 [`tests/fixtures/spec_040/README.md`](../../tests/fixtures/spec_040/README.md).
 Rows without admitted build-12340 body contracts remain catalog-only and are
@@ -57,12 +58,12 @@ Encode and decode every independently admitted direction.
 | `0x0191` | `SMSG_QUESTGIVER_QUEST_COMPLETE` | S→C | User-approved correction under SPEC-071: native route reads quest ID and raw failure-reason u32 (8 bytes); wowdecomp body agrees at target address but reconstructed switch associates it with `0x0192`. ACore/wowm six-u32 reward body is not native-compatible |
 | `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | SPEC-071 user-approved bounded exception accepts matching wowdecomp/ACore 3.3.5 two-u32 body; native registered callback returns unhandled and table selects its reader `0x006CDA70` for `0x0191`. Native opcode/body association remains discrepant; no absence claim |
 | `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S catalog metadata | reviewed catalog-only / nonblocking; two-u8 wowm/ACore candidate lacks native sender trace |
-| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C catalog metadata | reviewed catalog-only / nonblocking; native dispatch reaches unsupported error path without body read; empty source candidate not admitted |
+| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | Valid empty body; native and wowdecomp handlers display quest-log-full error without body reads; AzerothCore sends zero-field packet; wowm declares empty; native EOF policy untraced |
 | `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | implemented under SPEC-071 owner review: native/wowm raw-u32 quest ID; no ACore writer found |
 | `0x0197` | `SMSG_QUESTUPDATE_FAILEDTIMER` | S→C | implemented under SPEC-071 owner review: raw-u32 quest ID; native/ACore/wowm compared |
 | `0x0198` | `SMSG_QUESTUPDATE_COMPLETE` | S→C | gt-layout |
 | `0x0199` | `SMSG_QUESTUPDATE_ADD_KILL` | S→C | gt-layout |
-| `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C catalog metadata | reviewed catalog-only / nonblocking; native body absent; ACore empty writer conflicts with wowm 8-byte candidate |
+| `0x019A` | `SMSG_QUESTUPDATE_ADD_ITEM` | S→C catalog metadata | reviewed catalog-only / nonblocking; native has no handler or body path; ACore zero-write alone does not establish a client contract |
 | `0x019B` | `CMSG_QUEST_CONFIRM_ACCEPT` | C→S | Native sender + ACore reader + wowm agree: quest ID u32; `S040-019B-CS-QUEST-CONFIRM-ACCEPT` |
 | `0x019C` | `SMSG_QUEST_CONFIRM_ACCEPT` | S→C | Native reader + ACore writer + wowm agree: u32, NUL title (native buffer allows 1023 content bytes), full u64 GUID; `S040-019C-SC-QUEST-CONFIRM-ACCEPT` |
 | `0x019D` | `CMSG_PUSHQUESTTOPARTY` | C→S | Native sender + ACore reader + wowm agree: quest ID u32; `S040-019D-CS-PUSH-QUEST-TO-PARTY` |
@@ -122,7 +123,7 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Server/Packets/QuestPackets.cpp`
 - `src/server/game/Quests`
 
-Final catalog-only dispositions (8 rows, plus `0x0489`):
+Final catalog-only dispositions (7 rows, plus `0x0489`):
 
 - `0x002A` `CMSG_FLAG_QUEST` — no native sender/body contract; literal hits are local UI/constants.
 - `0x002B` `CMSG_FLAG_QUEST_FINISH` — no native sender/body contract; literal hits are connection arithmetic/state.
@@ -130,8 +131,7 @@ Final catalog-only dispositions (8 rows, plus `0x0489`):
 - `0x0187` `CMSG_QUESTGIVER_QUEST_AUTOLAUNCH` — empty wowm/ACore candidates; no native body contract.
 - `0x0190` `CMSG_QUESTGIVER_CANCEL` — empty wowm/ACore candidates; no native endpoint/body contract.
 - `0x0193` `CMSG_QUESTLOG_SWAP_QUEST` — matching two-u8 source candidate; no native sender contract.
-- `0x0195` `SMSG_QUESTLOG_FULL` — native registration reaches unsupported error route without body read; empty source candidate not admitted.
-- `0x019A` `SMSG_QUESTUPDATE_ADD_ITEM` — native body not established; ACore empty writer conflicts with wowm two-u32 body.
+- `0x019A` `SMSG_QUESTUPDATE_ADD_ITEM` — native literal/handler review finds no body path. ACore's zero-write is insufficient to establish a build-12340 client body; lower-priority source conflicts remain recorded in the evidence dossier.
 
 Exact literal-hit dispositions, per-source findings, native ranges and limits are
 in [the final evidence dossier](../../docs/evidence/spec-040-review.md). Rows stay
@@ -653,12 +653,13 @@ is exposed. Final bounded disposition: reviewed catalog-only/nonblocking. See
 
 ### `SMSG_QUESTLOG_FULL` (S→C)
 
-Native registration routes `0x0195` through `OnQuestGiverEvent`; selector 8
-calls `CGGameUI__DisplayError(0xA6)` and returns without reading body. AzerothCore
-and wowm declare empty bodies, but this native error route does not establish
-empty-body validity or framing. Final bounded disposition: reviewed
-catalog-only/nonblocking; no codec or guessed empty fixture. See
-[final evidence dossier](../../docs/evidence/spec-040-review.md).
+Opcode `0x0195` carries a valid empty body. Native registration dispatches it to
+`OnQuestGiverEvent`; selector 8 calls `CGGameUI__DisplayError(0xA6)` and reads
+no body fields. wowdecomp's quest dispatch also displays the error, AzerothCore
+sends its zero-field `QuestLogFull` packet, and pinned wowm declares an empty
+body. The codec enforces complete-body input; native trailing-byte behavior
+remains untraced. This is an ordinary empty-body codec, not a catalog-only row
+or bounded evidence exception. See [final evidence dossier](../../docs/evidence/spec-040-review.md).
 
 ### `SMSG_QUESTUPDATE_FAILED` (S→C)
 

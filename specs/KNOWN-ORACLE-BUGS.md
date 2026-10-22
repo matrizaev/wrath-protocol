@@ -2185,28 +2185,27 @@ do not use strict Bool decoding. Independent
 `S029-015B-SC-AC-NO-RES-TIMER-REJECT` regression are recorded in the
 [SPEC-029 fixture dossier](../tests/fixtures/spec_029/README.md).
 
-## ORACLE-029-RESURRECT-FAILED: no admitted body contract
+## ORACLE-029-RESURRECT-FAILED: native empty-body action vs ArcEmu-only field
 
 Owner and pins: SPEC-029 and revisions above.
 
 - Native registration at `0x006E8BA7` routes `0x0252` to `0x006CE470`, which
-  calls `0x00520F70` (`CGGameUI__UpdateActivePlayer`) and returns. The traced
-  path reads no packet fields, but does not establish exact body length or EOF.
+  calls `0x00520F70` (`CGGameUI__UpdateActivePlayer`) and returns. The active
+  player-refresh action reads no packet fields. Under the active-handler rule,
+  this establishes a valid empty body, but not native EOF or suffix behavior.
 - Pinned AzerothCore has opcode metadata only (`Opcodes.h:624`, `Opcodes.cpp:725`)
   and no matching packet writer/body reader. Supplemental TrinityCore 3.3.5
   revision `92127cd6252edb96fbfa36540db0eba17d0031fa` likewise supplies only
   opcode metadata. Pinned wow_messages declares a four-byte u32 but its source
   comment says ArcEmu is the only emulator with that field; no Wrath test exists.
-- The native receiver is positive endpoint evidence and was traced before
-  disposition. Since no source or native path establishes a complete body
-  contract, an empty codec would guess both encoding and strict exact-body
-  acceptance. Retain S→C opcode metadata as reviewed catalog-only/nonblocking;
-  do not add a body codec or packet fixture. Reopen if build-specific writer,
-  capture, or explicit boundary evidence appears.
+- Native evidence controls: implement the empty body and do not adopt the
+  ArcEmu-only u32. Complete-body decoding rejects suffixes as local API policy;
+  no native EOF claim is made. Independent fixture
+  `S029-0252-SC-RESURRECT-FAILED-EMPTY` records the valid zero-byte body.
 
-`tests/spec_010.rs::catalog_boundary_and_candidate_statuses_are_explicit`
-checks the retained `ReviewedCatalogOnly` metadata. No message bytes are
-claimed as valid or invalid native packets.
+`tests/spec_010.rs::catalog_boundary_and_fixture_evidence_are_explicit`
+checks `LayoutCandidate` evidence and `Implemented` codec status. Native EOF
+and suffix behavior remain unknown.
 
 ## Remaining discrepancies and closure
 
@@ -2225,9 +2224,9 @@ Remaining concrete source conflicts have saved byte comparisons:
   is 14 bytes in wow_messages versus 15/19 in AC; native sickness/timer accessors
   establish the two-octet suffix. AC's `NO_RES_TIMER` extension is excluded
   from the canonical codec because native reader does not consume it; native
-  EOF is not claimed. `SMSG_RESURRECT_FAILED` has a traced native no-read route
-  but no admitted exact body contract, so it is reviewed catalog-only/nonblocking
-  with no codec or fixture. `CMSG_GHOST` is reviewed catalog-only/nonblocking
+  EOF is not claimed. `SMSG_RESURRECT_FAILED` has a valid empty body under the
+  active-handler rule; its ArcEmu-only wow_messages u32 is not Wrath layout, and
+  native EOF remains untraced. `CMSG_GHOST` is reviewed catalog-only/nonblocking
   after all six native literal hits were disambiguated.
 
 SPEC-018's physical slot layout is resolved and implemented with raw A/B names;
@@ -2637,21 +2636,20 @@ Wow_messages `msg_raid_ready_check_finished.wowm` declares only a C→S 3.3.5
 message and explicitly says no SMSG version. Native
 `CGRaidInfo::InitializeGame` registers opcode `0x03C6` to
 `Packet_MSG_RAID_READY_CHECK_FINISHED` at `.text 0x005756FF`; handler
-`.text 0x00572560..0x00572598` performs no body reads. This proves S→C direction,
-not S→C body layout, packet boundary, or native EOF policy. Native
+`.text 0x00572560..0x00572598` performs no body reads. wowdecomp reconstructs the
+handler clearing ready-check state and signaling completion. Native
 `CGRaidInfo::CheckReadyCheckTime` writes opcode `0x03C6` at `0x00573612`,
 finalizes and sends with no payload, proving the C→S empty body. AzerothCore
 `HandleRaidReadyCheckFinishedOpcode` at pinned revision
 `015976f5298ad374c4e6f8a8d22665946cb4ec32` constructs
 `WorldPacket(MSG_RAID_READY_CHECK_FINISHED)` without writes and broadcasts to
 sessions; `WorldPacket`/`ByteBuffer` helpers establish AzerothCore's zero-byte
-output. At the user's explicit approval, accept only that empty S→C body as a
-bounded AzerothCore evidence exception. This does not claim native confirmation,
-client suffix rejection, captures, or full compatibility. wow_messages has no
-S→C declaration/codec. Independent fixture
-`S042-03C6-SC-EMPTY-ACORE-EXCEPTION` and public read/write/suffix tests are
-indexed in `tests/fixtures/spec_042/README.md`; native C→S fixture remains
-separate.
+output. These active handler/sender paths establish a valid empty S→C body under
+the shared empty-body rule, not a per-message evidence exception. Native EOF or
+trailing-byte behavior, captures, and full compatibility remain unproven.
+wow_messages has no S→C declaration/codec. Independent fixture
+`S042-03C6-SC-EMPTY` and public read/write/suffix tests are indexed in
+`tests/fixtures/spec_042/README.md`; native C→S fixture remains separate.
 
 ## ORACLE-042-RAID-READY-CHECK-OPTIONAL-BLOCK
 

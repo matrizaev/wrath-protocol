@@ -290,15 +290,16 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
 - Native registration at `0x005D6E31` maps `0x0475` to
   `CGPetInfo__OnPetRenameable` (`0x005D3140..0x005D3155`). The complete handler
   calls `0x0081B530` with zero and local event `0x025B`, then returns handled at
-  `0x005D3154`; it performs no datastore read. This establishes receiver
-  direction and zero consumed fields, not native EOF/trailing-byte behavior.
+  `0x005D3154`; it performs no datastore read. wowdecomp reconstructs the same
+  active event handler. This establishes a valid empty-body message; native
+  EOF/trailing-byte behavior remains untraced.
 - AzerothCore registers `SMSG_PET_RENAMEABLE` as `STATUS_NEVER`
   (`Server/Protocol/Opcodes.cpp:1272`); no sender body exists in pinned game
   sources. Pinned wowm has no declaration for this opcode.
-- The native receiver consumes no body fields. AzerothCore has catalog metadata
-  only and wowm has no declaration, so no cross-source body confirmation exists.
-  Empty-body exactness and trailing-byte rejection remain codec policy, not
-  native EOF evidence. Runtime codec remains unchanged in this research pass.
+- The native and wowdecomp handlers perform the message-specific event action
+  without body fields. Treat this as ordinary empty-body codec support, not a
+  catalog-only disposition or evidence exception. Strict suffix rejection is
+  local complete-body API behavior, not a native EOF claim.
 
 ## `CMSG_PET_CANCEL_AURA` (`0x026B`, C→S)
 
@@ -441,9 +442,10 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 - Native registration at `0x005D6E21` maps `0x02AF` to
   `CGPetInfo__OnPetBroken` (`0x005D3120..0x005D3133`). The complete handler
-  pushes local event `0x1C4`, calls `0x005216F0`, and returns handled at
-  `0x005D3132`; it performs no datastore read. This establishes receiver
-  direction and zero consumed fields, not native EOF/trailing-byte behavior.
+  pushes local event `0x1C4`, calls `0x005216F0` to display the pet-broken error,
+  and returns handled at `0x005D3132` without datastore reads. wowdecomp
+  reconstructs the same active error handler. This establishes a valid empty
+  body; native EOF/trailing-byte behavior remains untraced.
 - AzerothCore `Server/Protocol/Opcodes.cpp:818` registers opcode with
   `STATUS_NEVER`; `Opcodes.h:717` names value. Search of pinned
   `src/server/game` found no `SMSG_PET_BROKEN` sender or body writer. Thus there
@@ -455,10 +457,11 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   wowm `test` case. Generated
   `wow_world_messages/src/world/shared/smsg_pet_broken_vanilla_tbc_wrath.rs`
   has size zero, rejects nonzero declared body size, and writes no fields.
-- The native receiver consumes no body fields. AzerothCore has no sender/body
-  writer in reviewed game sources; wowm declares an empty body. Native EOF and
-  trailing-byte behavior remain untraced. The codec's strict empty-body check is
-  local policy, not proof that native rejects trailing bytes.
+- Native and wowdecomp handlers perform the message-specific error action
+  without body fields; wowm corroborates the empty body. This is ordinary
+  empty-body codec support, not a catalog-only disposition or evidence exception.
+  AzerothCore has no sender/body writer. Native EOF and trailing-byte behavior
+  remain untraced; strict suffix rejection is local complete-body API policy.
 - Fixture `S049-02AF-PET-BROKEN-EMPTY`; integration test
   `pet_broken_matches_independent_empty_body_literal`. Fixture is a synthetic
   independent empty byte literal, not a capture.

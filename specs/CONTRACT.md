@@ -111,27 +111,33 @@ applies to every codec/framing implementation or change, including SPEC-001.
 Inspect all four sources in binding priority: native build-12340 disassembly,
 pinned wowdecomp, matching exercised AzerothCore, then wow_messages. Native
 disassembly must establish each codec's existence, direction, and body layout,
-and must back exact runtime-catalog membership and count, except where an
-explicit bounded evidence exception below applies. Lower sources guide research
-and corroborate, but cannot substitute for required native evidence. Record
+and must back exact runtime-catalog membership and count, subject to the
+active-handler empty-body rule and explicit bounded evidence exceptions below.
+Lower sources guide research and corroborate, but cannot substitute for required
+native evidence outside those rules. Record
 source discrepancies and the winning source; do not describe a hierarchy-
-adjudicated contract as unresolved. If native evidence does not establish a row,
+adjudicated contract as unresolved. For an active message-specific handler that
+performs its defined action but reads no body fields, admit the valid empty-body
+layout after tracing native route/action and corroborating with wowdecomp and
+matching AzerothCore handler or sender evidence as available. A matching empty
+wow_messages declaration is corroboration. Do not classify active empty-body
+messages as catalog-only. Missing, unsupported, or genuinely no-op handlers do
+not establish an empty body. No-field handling does not establish native frame
+boundary or EOF/trailing-byte behavior; strict suffix rejection is local
+complete-body API policy. If native evidence does not establish a row,
 continue tracing while concrete leads remain. When the negative-path stopping
 rule above applies, document the gap and stop repeating speculative searches;
 do not add its codec, message type, opcode constant, or catalog record absent an
 approved bounded exception. Keep no source-maturity state at runtime. This rule
 applies to every spec, including
-SPEC-070 and SPEC-071, except for two separately bounded user-approved
-exceptions. SPEC-071 accepts only body layouts of `0x018B`, `0x018D`, `0x018F`,
+SPEC-070 and SPEC-071, with SPEC-071's separately bounded user-approved
+source-consensus exception below. SPEC-071 accepts only body layouts of `0x018B`, `0x018D`, `0x018F`,
 and `0x0192` from pinned wowdecomp and matching AzerothCore 3.3.5 agreement
 despite recorded native opcode-routing discrepancies; this does not establish
 native opcode/body association, absence, catalog membership, or full
-compatibility. SPEC-042 accepts only the empty S→C `0x03C6`
-`MSG_RAID_READY_CHECK_FINISHED` body emitted by pinned AzerothCore's
-`HandleRaidReadyCheckFinishedOpcode`, under explicit user approval. Native
-registration establishes S→C direction only, not body length, empty-body
-validity, or EOF behavior. Neither exception generalizes or relaxes any other
-source-evidence requirement.
+compatibility. The empty S→C `0x03C6 MSG_RAID_READY_CHECK_FINISHED` body follows
+the active-handler empty-body rule, corroborated by native/wowdecomp handling
+and the pinned AzerothCore sender; it is not an evidence exception.
 
 Before implementing a message:
 

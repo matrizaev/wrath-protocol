@@ -97,7 +97,7 @@ close.
 | `0x018F` `SMSG_QUESTGIVER_QUEST_INVALID` | Registered callback selects default return without datastore reads; native body not established. | [quest review](spec-071-quest-review.md) |
 | `0x0191` `SMSG_QUESTGIVER_QUEST_COMPLETE` (SPEC-040 reuse) | Dispatcher and leaf followed through return; two u32 reads and no further datastore reads. | [quest review](spec-071-quest-review.md) |
 | `0x0192` `SMSG_QUESTGIVER_QUEST_FAILED` | Registered callback selects default return without datastore reads; native body not established. | [quest review](spec-071-quest-review.md) |
-| `0x0195` `SMSG_QUESTLOG_FULL` | Dispatcher and fallback followed through handled return; no datastore fields read. | [quest review](spec-071-quest-review.md) |
+| `0x0195` `SMSG_QUESTLOG_FULL` | Dispatcher selects local event `0xA6` and returns handled without datastore reads; valid empty body under active-handler rule, EOF untraced. | [quest review](spec-071-quest-review.md) |
 | `0x018B` `SMSG_QUESTGIVER_REQUEST_ITEMS` | Registered callback selects default return without reads; request-items reader `0x006D08F0` is selected by unregistered table slot `0x018A`. Native opcode/body association unresolved. | [quest review](spec-071-quest-review.md); `0x006D7F10..0x006D7FED`, `0x006D08F0..0x006D0AA2` |
 | `0x0196` `SMSG_QUESTUPDATE_FAILED` | Registered `OnQuestUpdate`; one common u32 read, opcode branch through handled return without further reads. | [quest review](spec-071-quest-review.md); `0x006D8030..0x006D8353` |
 | `0x0197` `SMSG_QUESTUPDATE_FAILEDTIMER` | Registered `OnQuestUpdate`; one common u32 read, timer branch through handled return without further reads. | [quest review](spec-071-quest-review.md); `0x006D8030..0x006D8353` |

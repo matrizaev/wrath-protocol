@@ -1,13 +1,13 @@
 # SPEC-042 final native/source review
 
 **Status: implementation and evidence review complete; archived with SPEC-042.**
-Forty-nine opcode slots have codecs covering 54 direction-specific contracts;
-nine slots have bounded catalog-only dispositions (`0x0070`, `0x0075`, `0x0077`,
-`0x007C`, `0x0396`, `0x0408`, `0x0411`, `0x0415`, `0x0506`). Two additional
+Fifty-five opcode slots have codecs covering 61 direction-specific contracts;
+three slots have bounded catalog-only dispositions (`0x0070`, `0x0075`, `0x0415`). Two additional
 directions (C→S `0x03AE` and C→S `0x03DF`) have bounded catalog-only
-dispositions without body claims. S→C `0x03C6` is implemented as empty under a
-narrow, explicitly user-approved AzerothCore evidence exception; native
-registration establishes direction only, not body length or EOF behavior. The
+dispositions without body claims. S→C `0x03C6` has a valid empty body: native
+registration establishes direction, wowdecomp's handler performs completion
+without body reads, and AzerothCore broadcasts no fields. Native EOF behavior
+remains untraced. The
 complete 58-row scope matrix, row-level native/source decisions, conditional
 layouts, and fixture IDs are in the [archived spec](../../specs/implemented/SPEC-042-groups-and-raids.md),
 [coverage ledger](../../specs/COVERAGE.md), and
@@ -173,10 +173,10 @@ wowdecomp `b1c71b8bd108823bca952f16c6f83a7ad33b9648`; AzerothCore
   SMSG_GROUPACTION_THROTTLED`, S→C.** Native handlers
   `CGRaidInfo__OnReadyCheckError` (`0x005725A0..0x005725B3`) and
   `OnGroupActionThrottled` (`0x006CBE80..0x006CBE93`) display fixed local UI
-  errors and perform no datastore reads. This does not establish empty-body
-  validity, packet-boundary behavior, or EOF policy. Bounded no-codec reviews
-  below record candidate catalog-only/nonblocking dispositions for both; do not
-  add empty-body codecs from these handlers.
+  errors and perform no datastore reads; wowdecomp reconstructs the same active
+  actions. Under the active-handler rule, both have valid empty bodies. Native
+  packet-boundary and EOF behavior remain untraced; codecs reject suffixes under
+  local complete-body policy.
 
 ## Superseded interim research checkpoint
 
@@ -243,10 +243,10 @@ evidence or implementation blockers.
   native client sender `CGRaidInfo::CheckReadyCheckTime` sent an empty body, and
   registered native receiver `Packet_MSG_RAID_READY_CHECK_FINISHED`
   (`0x00572560`) read no fields. Registration establishes S→C direction only.
-  The prior catalog-only disposition is superseded by the later explicit user
-  approval recorded in the final comparison below: accept AzerothCore's empty
-  S→C broadcast under a bounded source exception, without claiming native body
-  length, empty-body validity, or EOF behavior.
+  The earlier catalog-only disposition is superseded by the active-handler
+  empty-body rule: wowdecomp's handler completes the ready check without body
+  reads, and AzerothCore broadcasts an empty body. Native EOF behavior remains
+  untraced.
 - **`0x04EB MSG_SET_RAID_DIFFICULTY`.** Native client sender
   `Script_SetRaidDifficulty` writes one `u32`; native shared receiver branch
   reads `u32 difficulty`, `u32 unknown`, `u32 inGroup` for server-originated
@@ -274,35 +274,25 @@ sender/receiver use. Keep the legacy C→S catalog metadata, no payload codec, a
 no empty-body claim. This is a bounded build-12340 no-endpoint disposition;
 reopen on concrete sender, receiver, or body evidence.
 
-## Bounded no-codec disposition: `0x0408 SMSG_RAID_READY_CHECK_ERROR`
+## Valid empty bodies: `0x0408` and `0x0411`
 
 The native handler map registers `0x0408` at `0x0057570F` to
-`CGRaidInfo__OnReadyCheckError` (`0x005725A0..0x005725B3`); the complete
-function displays a fixed local UI error and reads no body fields. Shutdown
-clears it at `0x00574339`. The 39 exact-value immediate hits are accounted for:
-those two registration/clear operands are the protocol-related references;
-all other 37 are stack-size, pointer/stride/compression arithmetic, local
-bitmask/assertion values, or arguments to non-network graphics/game helpers
-(the `0x006959DF..0x0069D442` hits occur in local indirect graphics dispatch).
-No other handler registration or client send endpoint is present in the
-focused report. AzerothCore catalogs the opcode `STATUS_NEVER` and has no
-writer; wow_messages has no declaration; wowdecomp has only the receiver path.
-Preserve S→C catalog metadata and add no codec or empty-body claim. Native
-instruction trace proves no body reads, not accepted body length, packet
-boundary, or EOF behavior.
-
-## Bounded no-codec disposition: `0x0411 SMSG_GROUPACTION_THROTTLED`
+`CGRaidInfo__OnReadyCheckError` (`0x005725A0..0x005725B3`); it displays a fixed
+local UI error and reads no body fields. The 39 exact-value hits are accounted
+for, with registration and shutdown as the protocol references. wowdecomp
+reconstructs the same action; AzerothCore has no writer and wow_messages has no
+declaration. The active handler establishes a valid empty body; native
+packet-boundary and EOF behavior remain untraced.
 
 The native handler map registers `0x0411` at `0x006E8DD9` to
-`OnGroupActionThrottled` (`0x006CBE80..0x006CBE93`); the complete function
-only displays a fixed local UI error and reads no body fields. Shutdown clears
-the registration at `0x006CEA53`. The third exact-value hit at `0x00412933`
-is a local helper returning `0x0411`; it is not a network call. These are all
-three all-literal hits. AzerothCore catalogs the opcode `STATUS_NEVER` with no
-writer; wow_messages has no declaration; wowdecomp has no sender. Preserve S→C
-catalog metadata, add no body codec or empty-body claim, and reopen on concrete
-body-layout evidence. This disposition does not establish accepted packet
-length or EOF behavior.
+`OnGroupActionThrottled` (`0x006CBE80..0x006CBE93`); it displays a fixed local UI
+error and reads no body fields. The third exact-value hit at `0x00412933` is a
+local helper returning `0x0411`; it is not a network call. These are all three
+all-literal hits. wowdecomp reconstructs the same action; AzerothCore has no
+writer and wow_messages has no declaration. This active handler establishes a
+valid empty body; native packet-boundary and EOF behavior remain untraced.
+Independent empty-body fixtures and complete-body codecs are indexed in the
+SPEC-042 fixture dossier.
 
 ## Native-backed party-squelch codecs (partial)
 
@@ -844,25 +834,21 @@ bytes, truncation and suffix rejection. See
 Native `CGRaidInfo::CheckReadyCheckTime` writes opcode `0x03C6` at
 `.text 0x00573612`, finalizes and sends without payload. Native
 `CGRaidInfo::InitializeGame` registers receive handler `0x00572560` at
-`0x005756FF`; handler itself reads no body. This establishes S→C direction but
-not S→C body length, packet boundary, or EOF behavior.
-
-Under the user's explicit bounded approval, implement the S→C empty body that
-pinned AzerothCore writes in
-`src/server/game/Handlers/GroupHandler.cpp::HandleRaidReadyCheckFinishedOpcode`
-(revision `015976f5298ad374c4e6f8a8d22665946cb4ec32`). The handler constructs
+`0x005756FF`. Pinned wowdecomp's `Packet_MSG_RAID_READY_CHECK_FINISHED`
+clears ready-check state and signals completion without reading body fields.
+Pinned AzerothCore `WorldSession::HandleRaidReadyCheckFinishedOpcode` in
+`src/server/game/Handlers/GroupHandler.cpp` constructs
 `WorldPacket(MSG_RAID_READY_CHECK_FINISHED)` without writes and broadcasts it;
 `WorldPacket` reserves capacity without writing bytes, `ByteBuffer` starts with
-read/write positions zero, and `Group::BroadcastPacket` passes packet to
-sessions. This proves AzerothCore's empty output only. It does not establish
-native client empty-body validation, suffix rejection, captures, or full
-compatibility. Pinned wow_messages 3.3.5 source declares C→S only and explicitly
-omits SMSG. The accepted exception is body-layout-specific, not source
-consensus and does not alter native-evidence priority. See
+read/write positions zero, and `Group::BroadcastPacket` passes the packet to
+sessions. These active-handler and sender paths establish a valid empty S→C
+body under the shared rule. Native trailing-byte/EOF behavior, captures, and
+full compatibility remain unproven. Pinned wow_messages 3.3.5 declares C→S only
+and explicitly omits SMSG. See
 `ORACLE-042-RAID-READY-CHECK-FINISHED-SERVER-DIRECTION`.
 
 Independent fixtures `S042-03C6-CS-EMPTY` and
-`S042-03C6-SC-EMPTY-ACORE-EXCEPTION` cover the two directions. All five literal
+`S042-03C6-SC-EMPTY` cover the two directions. All five literal
 hits are classified: `0x00573612` is native client sender, `0x0057432F` is
 shutdown clear, and `0x005756FA` is handler registration; `0x0073F476` in
 `StandStateUpdateHandler` passes `0x03C6` as a local object lookup/source-location
@@ -1016,49 +1002,45 @@ Independent empty-body fixture `S042-0371-CS-EMPTY` is checked in
 catalog status, zero body size, encoding, decoding, and suffix rejection.
 Native sender instruction does not establish frame boundary or EOF behavior.
 
-## Bounded no-codec disposition: `0x0396 SMSG_RESET_FAILED_NOTIFY`
+## Valid empty body: `0x0396 SMSG_RESET_FAILED_NOTIFY`
 
 Native registration at `0x0050F308` maps `0x0396` to
 `CGChat::OnResetFailedNotify` (`0x0050CEE0..0x0050CF1C`); shutdown clears it at
-`0x00507612`. The complete native callback only displays a fixed localized
-message and reads no datastore fields. Pinned wowdecomp
+`0x00507612`. The complete native callback displays a fixed localized message
+and reads no datastore fields. Pinned wowdecomp
 `WoW/Source/Ui/ChatFrame.cpp::CGChat::OnResetFailedNotify` reconstructs the same
-body-agnostic handler. This establishes native S→C callback existence, not
-body length or empty-body validity.
+active action. This establishes a valid empty body under the active-handler
+rule; native EOF/trailing-byte behavior remains untraced.
 
 Pinned wow_messages `world/raid/smsg_reset_failed_notify.wowm:1–5` declares a
 `Map` u32. Pinned AzerothCore `InstancePackets.cpp::ResetFailedNotify::Write`
 emits `MapId` as u32, and `PlayerMisc.cpp::SendResetFailedNotify` supplies it.
-These source candidates do not substitute for native body-layout evidence.
-Both exact immediate hits (`0x0050F303` initialization and `0x00507612`
-shutdown) are handler lifecycle references; no native sender/body read was
-found in the focused and exhaustive reports. Preserve S→C catalog metadata as
-reviewed catalog-only/nonblocking: no codec and no empty-body claim. Reopen on
-native instruction evidence that establishes the body contract. Source paths
-and pins are recorded above.
+These are conflicting lower-priority candidates; native active-handler evidence
+controls the empty body. Both exact immediate hits (`0x0050F303` initialization
+and `0x00507612` shutdown) are handler lifecycle references; no native sender or
+body reads were found. Independent fixture and codec are indexed in the
+SPEC-042 fixture dossier.
 
-## Bounded no-codec disposition: `0x0506 SMSG_CORPSE_NOT_IN_INSTANCE`
+## Valid empty body: `0x0506 SMSG_CORPSE_NOT_IN_INSTANCE`
 
 Native registration at `0x0052B601` maps the slot to shared
 `CGGameUI::MessageHandler` (`0x00526530`); shutdown clears it at `0x00529447`.
 The dispatcher uses `0x0506 - 0x0413 = 0xF3`, reads selector byte
 `0x00527123 = 0x09`, and jumps through table entry `0x00527028` to local
-branch `0x00526C97`, which calls the fixed corpse-instance error display and reads no message fields.
-This establishes a native receive callback but not accepted body length or
-empty-body validity. Pinned wowdecomp uses numeric `0x0506` under alternate
-catalog name `SMSG_AREA_TRIGGER_NO_CORPSE` and reconstructs the same no-read
-error branch. Pinned wow_messages `world/raid/smsg_corpse_not_in_instance.wowm`
-declares an empty body; AzerothCore `Maps/MapMgr.cpp` sends this opcode with
-zero initial body capacity. Those candidates do not establish native exact
-body length.
+branch `0x00526C97`, which displays the fixed corpse-instance error without
+reading message fields. wowdecomp uses numeric `0x0506` under alternate catalog
+name `SMSG_AREA_TRIGGER_NO_CORPSE` and reconstructs the same active error
+branch. wow_messages `world/raid/smsg_corpse_not_in_instance.wowm` declares an
+empty body; AzerothCore `Maps/MapMgr.cpp` sends this opcode with zero initial
+body capacity. Together these establish a valid empty body; native EOF and
+trailing-byte behavior remain untraced.
 
 All five cached exact-value hits are classified: registration `0x0052B5FC`,
 shutdown `0x00529447`, `CGTooltip__SetObject` passes `0x0506` to
 `ClntObjMgrObjectPtr` as a local object-type argument (`0x0062673F`), and the
 two `0x008689CF`/`0x00868B40` comparisons are inside local zlib
-`_inflate_table`. Preserve S→C catalog metadata as reviewed
-catalog-only/nonblocking; no codec or empty-body claim. Reopen on native body
-contract evidence.
+`_inflate_table`. Independent fixture and codec are indexed in the SPEC-042
+dossier.
 
 ## Newly implemented codecs and bounded dispositions
 
@@ -1204,35 +1186,25 @@ literal hits are the native set/clear sender opcode writes at `0x006D7209` and
   reader narrows size to 1..=256 and UTF-8. AzerothCore
   `HandleGroupUninviteOpcode` reads CString, but sources do not establish native
   client emission. No codec/body claim.
-- `0x0077 SMSG_GROUP_UNINVITE` remains reviewed catalog-only/nonblocking, with
-  no codec or body claim. Native registration `0x006E8576` maps to
-  `OnGroupUninvite` (`0x006CBE10..0x006CBE38`), which reads no payload fields;
-  this establishes direction but not empty-body validity or packet boundary.
-  Pinned wow_messages `world/social/smsg_group_uninvite.wowm` and generated
-  `world/shared/smsg_group_uninvite_vanilla_tbc_wrath.rs` declare/encode empty;
-  AzerothCore `Group.cpp:673–675` constructs and sends a zero-byte
-  `WorldPacket`. These are lower-priority source candidates, not native body
-  proof. The 21 exact hits comprise nine comparisons, two arithmetic
-  operations, three moves, four pushes and three other instructions. Pushes at
-  `0x006E8574` and `0x006CE57E` are handler registration/teardown;
-  `0x006CC70B` is a local guild-result display key and `0x0074B59B` a
-  movement-helper argument. Character tests, shifts and data constants are
-  local uses. No native sender/body writer is established.
-- `0x007C SMSG_GROUP_DESTROYED` remains reviewed catalog-only/nonblocking, with
-  no codec or body claim. Native registration `0x006E8592` maps to
-  `OnGroupDestroy` (`0x006CBE40..0x006CBE74`), which reads no payload fields;
-  this establishes direction but not empty-body validity or packet boundary.
-  Pinned wow_messages `world/social/smsg_group_destroyed.wowm` and generated
-  `world/shared/smsg_group_destroyed_vanilla_tbc_wrath.rs` declare/encode empty;
-  AzerothCore `Group.cpp:862–866` constructs and sends a zero-byte
-  `WorldPacket`. These are lower-priority source candidates, not native body
-  proof. Its 128 exact hits comprise 48 arithmetic, 40 comparison, 12 move and
-  28 push immediates. Pushes at `0x006E8590` and `0x006CE58C` are
-  registration/teardown; `Script_SendChatMessage` uses `0x7C` in local markup
-  delimiter processing, `OnGuildCommandResult` passes it to a local display
-  helper, and mail/DBC occurrences are record strides or local arguments. Other
-  text/parser, stack, arithmetic and comparison uses are not packet endpoints.
-  No native sender/body writer is established.
+- `0x0077 SMSG_GROUP_UNINVITE` has a valid empty body. Native registration
+  `0x006E8576` maps to `OnGroupUninvite` (`0x006CBE10..0x006CBE38`), which removes
+  group state, displays the fixed uninvite error, clears LFG party state, and
+  signals the cancel-summon event without body reads. wowdecomp reconstructs the
+  same action; wow_messages declares empty; AzerothCore `Group.cpp:673–675`
+  sends a zero-byte `WorldPacket`. The 21 exact hits comprise nine comparisons,
+  two arithmetic operations, three moves, four pushes and three other
+  instructions. Registration/teardown pushes are `0x006E8574` and `0x006CE57E`;
+  other listed hits are local helpers or non-packet uses. Native EOF behavior
+  remains untraced; fixture and codec are in the owner dossier.
+- `0x007C SMSG_GROUP_DESTROYED` has a valid empty body. Native registration
+  `0x006E8592` maps to `OnGroupDestroy` (`0x006CBE40..0x006CBE74`), which clears
+  group state, conditionally displays the disband error, and signals the
+  cancel-summon event without body reads. wowdecomp reconstructs the same
+  action; wow_messages declares empty; AzerothCore `Group.cpp:862–866` sends a
+  zero-byte `WorldPacket`. Its 128 exact hits comprise 48 arithmetic, 40
+  comparison, 12 move and 28 push immediates; registration/teardown pushes are
+  `0x006E8590` and `0x006CE58C`, while remaining hits are local uses. Native
+  EOF behavior remains untraced; fixture and codec are in the owner dossier.
 
 This paragraph records a historical checkpoint only. Later sections close
 owner-wide literal accounting and per-row native/source review; see
@@ -1731,14 +1703,15 @@ source gaps, not agreement or proof of native absence.
 Focused source comparison for the disputed empty candidates:
 
 - Native disassembly is controlling. `0x0077` registration at `0x006E8576`
-  targets `OnGroupUninvite` (`0x006CBE10..0x006CBE38`); `0x007C` registration
-  at `0x006E8592` targets `OnGroupDestroy` (`0x006CBE40..0x006CBE74`). Neither
-  body performs datastore reads. The pinned wowdecomp reconstruction in
-  `Object/ObjectClient/Player_C.cpp` defines matching
-  `Packet_SMSG_GROUP_UNINVITE` and `Packet_SMSG_GROUP_DESTROYED` handlers with
-  no message reads; this locates/reconstructs those callbacks, not server body
-  layout. Native handler registration and all opcode-literal contexts are
-  retained in `.upstream/native-12340/message-handler-excerpts/` and
+  targets `OnGroupUninvite` (`0x006CBE10..0x006CBE38`), which removes group
+  state, displays an error, clears LFG party state and signals an event without
+  body reads. `0x007C` registration at `0x006E8592` targets `OnGroupDestroy`
+  (`0x006CBE40..0x006CBE74`), which clears group state, conditionally displays
+  an error and signals an event without body reads. Pinned wowdecomp reconstructs
+  both actions. These active handlers establish valid empty bodies; matching
+  wow_messages and AzerothCore zero-byte senders corroborate. Native EOF remains
+  untraced. Native handler registration and literal contexts are retained in
+  `.upstream/native-12340/message-handler-excerpts/` and
   `.upstream/native-12340/spec-042/`.
 - Pinned wow_messages declarations `world/social/smsg_group_uninvite.wowm:3`
   and `smsg_group_destroyed.wowm:3` have no fields. Generated shared codecs'
@@ -1754,10 +1727,9 @@ Focused source comparison for the disputed empty candidates:
   `SendDirectMessage`. `WorldPacket::Initialize` calls `clear` and `reserve`;
   `ByteBuffer::clear` zeroes read/write positions, while `ByteBuffer::size`
   reports storage length, so these AC writes have zero bytes. There are no
-  matching AC group/raid packet tests in pinned `src/test`. This establishes AC
-  output only. The client binary provides no server-side writer to inspect;
-  reviewed native body evidence is receiver-only, so both slots remain
-  catalog-only without body claims.
+  matching AC group/raid packet tests in pinned `src/test`. AC output
+  corroborates the active native/wowdecomp empty-body handlers; native EOF and
+  trailing-byte behavior remain untraced.
 - For `0x03C6`, native `CGRaidInfo::CheckReadyCheckTime` writes opcode at
   `0x00573612` and sends without payload. Native `InitializeGame` registers
   `Packet_MSG_RAID_READY_CHECK_FINISHED` at `0x005756FF`; the
@@ -1772,22 +1744,21 @@ Focused source comparison for the disputed empty candidates:
   the incoming packet, constructs `WorldPacket(MSG_RAID_READY_CHECK_FINISHED)`,
   and broadcasts through `Group::BroadcastPacket` without writes; constructor/
   `ByteBuffer` helpers above confirm AC body length zero. No matching AC
-  protocol test exists. Native registration establishes S→C direction, not
-  native body validity. The user's bounded exception accepts AzerothCore's
-  zero-byte S→C output as the body codec; native validity and EOF remain
-  unproven.
+  protocol test exists. wowdecomp's active handler completes the ready check
+  without body reads, while AzerothCore sends zero bytes. These establish a
+  valid empty S→C body under the general active-handler rule; native EOF and
+  trailing-byte behavior remain untraced.
 
-Implementation resolves 49 opcode slots into 54 direction-specific codecs
-with 118 independent synthetic fixtures and 71 public integration tests,
+Implementation resolves 55 opcode slots into 61 direction-specific codecs
+with 124 independent synthetic fixtures and 73 public integration tests,
 including zero/all-64 aura-mask and zero-entry partial raid-target boundaries.
-The nine no-codec opcode slots are `0x0070`, `0x0075`, `0x0077`, `0x007C`,
-`0x0396`, `0x0408`, `0x0411`, `0x0415`, and `0x0506`; two additional
-no-codec directions are C→S `0x03AE` and C→S `0x03DF`. S→C `0x03C6` has an
-empty codec only under the bounded user-approved AzerothCore exception. The
-remaining catalog-only dispositions claim no body where native evidence
-establishes only a no-read callback or lacks an endpoint. Source-only candidates
-are rejected or kept catalog-only where native direction/layout evidence is
-absent.
+The three no-codec opcode slots are `0x0070`, `0x0075`, and `0x0415`; two
+additional no-codec directions are C→S `0x03AE` and C→S `0x03DF`. S→C
+`0x03C6` and the six newly admitted active-handler messages have valid empty
+bodies. Remaining catalog-only dispositions are limited to rows with missing,
+unsupported, or genuinely no-op handlers; a message-specific action without
+body reads is an empty-body message, not catalog-only. Source-only candidates
+remain unimplemented where native direction/body evidence is absent.
 
 Known limits remain explicit, not open implementation gates: static disassembly
 is not a capture and generally does not prove packet boundaries/EOF policy;
@@ -1795,5 +1766,8 @@ complete local decoders enforce exact-body EOF as crate policy. Bounded native
 `GetString` destinations (48-byte group names, 80-byte pet name) are local
 receiver behavior, not inferred wire maxima; over-cap cursor effects are not
 modeled as protocol validity. No hosted CI, live-client captures, or fuzz
-infrastructure is available. Local `make check` passes; no complete
-compatibility claim is made beyond reviewed contracts.
+infrastructure is available. Nightly formatting, all-target/all-feature
+compilation and Clippy, warning-denied rustdoc, and `git diff --check` passed.
+Tests and `make check` were not run per instruction; the last recorded `make
+check` predates these additions. No complete compatibility claim is made beyond
+reviewed contracts.

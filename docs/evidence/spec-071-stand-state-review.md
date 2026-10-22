@@ -1,8 +1,8 @@
-# SPEC-071 stand-state message review
+# SPEC-043 stand-state message review
 
-**Scope:** SPEC-043 required client request and server update delivered
-provisionally for SPEC-071. This does not implement social contacts or complete
-SPEC-043.
+**Scope:** Direct native/source evidence for SPEC-043's required client request
+and server update. This review was assembled during SPEC-071 triage; no bounded
+SPEC-071 evidence exception applies, and canonical ownership remains SPEC-043.
 
 ## Pinned sources
 
@@ -49,5 +49,5 @@ Both required stand-state codecs are implemented in
 `src/world/messages/social/stand_state.rs`, exported by the SPEC-043 facade, and
 covered by independent synthetic literals in `tests/fixtures/spec_043/README.md`
 and public tests `tests/spec_043.rs`. Native observations establish widths and
-directions; no capture or native EOF behavior is claimed. Contacts and all
-other SPEC-043 rows remain outside this SPEC-071 slice.
+directions; no capture or native EOF behavior is claimed. SPEC-071's four-row
+source-consensus exception is unrelated.

@@ -238,7 +238,7 @@ cache under `.upstream/native-12340/spec-040/`; every report is generated with
   cannot establish build-12340 native sender or direction, so no two-byte codec
   is admitted.
 
-### `0x0195 SMSG_QUESTLOG_FULL` (catalog direction S→C only)
+### `0x0195 SMSG_QUESTLOG_FULL` (valid empty body, S→C)
 
 - **Native:** `CGPlayer_C__PlayerInitializeMessageHandlers`
   (`0x006E83B0..0x006E866A`) registers opcode `0x0195` to
@@ -247,17 +247,19 @@ cache under `.upstream/native-12340/spec-040/`; every report is generated with
   the opcode, indexes byte table `0x006D8018`, and maps `0x0195` to selector 8;
   jump-table case `0x006D7FCA..0x006D7FDD` calls
   `CGGameUI__DisplayError(0xA6)` and returns handled without reading the supplied
-  body pointer. This proves registration/direction and unsupported dispatch,
-  not zero-byte validity, frame boundary, or EOF behavior. All ten literal hits
+  body pointer. Active message-specific handling with no field reads establishes
+  the empty body; native trailing-byte and EOF behavior remain untraced. All ten literal hits
   are in `0195-all-literals.txt`; other occurrences are UI/event IDs, error
   paths, initialization/clear registration, and `StaticDBLoadAll` source-line.
 - **wow_messages:** `smsg_questlog_full.wowm` and generated Wrath codec declare
   empty body.
-- **AzerothCore:** `QuestPackets.h:29–34` constructs zero-size packet and writer
-  returns it; `PlayerQuest.cpp:1033–1034` sends it when quest log is full.
-- **wowdecomp:** numeric catalog entry only; no client body reader/consumer
-  found in inspected quest sources. Native route does not consume a body, but
-  its explicit error path prevents admitting the lower-source empty candidate.
+- **AzerothCore:** `QuestPackets.h:29–34` constructs a zero-size packet and
+  writes no fields; `PlayerQuest.cpp:1033–1034` sends it when quest log is full.
+- **wowdecomp:** `Player_C.cpp` dispatches `SMSG_QUEST_LOG_FULL` to
+  `CGGameUI::DisplayError(ERR_QUEST_LOG_FULL)` and returns handled without body
+  reads. This corroborates the active empty-body handler.
+- **Contract:** empty body. Complete-body decoding rejects suffix bytes as local
+  API policy; native trailing-byte handling is not established.
 
 ### `0x019A SMSG_QUESTUPDATE_ADD_ITEM` (catalog direction S→C only)
 

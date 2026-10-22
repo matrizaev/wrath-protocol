@@ -21,9 +21,9 @@ path review, source disagreements, catalog-only decisions, fixture IDs and test
 names are in [`contracts.md`](contracts.md). The full `0x0010` candidate-send
 review is in [`native-0010-send-audit.md`](native-0010-send-audit.md): all 160
 send callsites across 150 functions resolve to other first-word values. The
-`0x020D` row records AzerothCore's commented empty-write/send sequence (the
-constructor argument is reserve capacity), native no-field route, and unknown
-native suffix policy. Native findings
+`0x020D` row documents the active native/wowdecomp ClearFarSight handler and
+AzerothCore's commented no-field send. This establishes a valid empty body;
+native suffix/EOF behavior remains untraced. Native findings
 reference the cached build-12340 image and report artifacts under ignored
 `.upstream/native-12340/spec-031/opcode-queries/`; reproducible extraction
 commands and evidence limits are recorded there. Static analysis does not prove

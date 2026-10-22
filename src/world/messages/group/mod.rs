@@ -7,6 +7,9 @@ pub use self::change_subgroup::{CmsgGroupChangeSubGroup, CmsgGroupSwapSubGroup};
 pub use self::decline::{CmsgGroupDecline, SmsgGroupDecline};
 pub use self::disband::CmsgGroupDisband;
 pub use self::error::GroupError;
+pub use self::group_action_throttled::SmsgGroupActionThrottled;
+pub use self::group_destroyed::SmsgGroupDestroyed;
+pub use self::group_uninvite::SmsgGroupUninvite;
 pub use self::instance::{
     CmsgInstanceLockResponse, CmsgResetInstances, CmsgSetSavedInstanceExtend,
 };
@@ -40,11 +43,13 @@ pub use self::raid_ready_check::{
     CmsgRaidReadyCheck, CmsgRaidReadyCheckFinished, SmsgRaidReadyCheck, SmsgRaidReadyCheckConfirm,
     SmsgRaidReadyCheckFinished,
 };
+pub use self::raid_ready_check_error::SmsgRaidReadyCheckError;
 pub use self::raid_target::{
     CmsgRaidTargetUpdate, RaidTargetEntry, RaidTargetIndex, SmsgRaidTargetUpdate,
 };
 pub use self::real_update::SmsgRealGroupUpdate;
 pub use self::request_member_stats::CmsgRequestPartyMemberStats;
+pub use self::reset_failed_notify::SmsgResetFailedNotify;
 pub use self::squelch::{
     CmsgPartySilence, CmsgPartyUnsilence, SmsgEchoPartySquelch, SmsgNotifyPartySquelch,
 };
@@ -58,6 +63,9 @@ mod change_subgroup;
 mod decline;
 mod disband;
 mod error;
+mod group_action_throttled;
+mod group_destroyed;
+mod group_uninvite;
 mod instance;
 mod instance_difficulty;
 mod instance_encounter;
@@ -83,9 +91,11 @@ mod raid_instance_info;
 mod raid_instance_message;
 mod raid_only;
 mod raid_ready_check;
+mod raid_ready_check_error;
 mod raid_target;
 mod real_update;
 mod request_member_stats;
+mod reset_failed_notify;
 mod squelch;
 mod uninvite;
 mod update_last_instance;

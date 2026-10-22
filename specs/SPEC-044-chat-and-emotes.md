@@ -8,7 +8,7 @@ or full compatibility claim.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-043](SPEC-043-social-contacts-and-who.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-043](implemented/SPEC-043-social-contacts-and-who.md). Numeric implementation order still applies.
 
 ## Goal
 

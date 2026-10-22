@@ -158,8 +158,9 @@ established for either.
 The `0x0096` parser branches, including conditional achievement u32 suffix for
 raw types `0x30`/`0x31`, were followed through return. EOF/trailing-byte policy
 remains untraced. Full native paths for `0x01B6`, `0x02AF`, `0x0475`, and
-`0x0195` reach handled returns without datastore reads; this does not establish
-transport EOF or trailing-byte policy.
+`0x0195` reach handled returns without datastore reads. Active message-specific
+actions establish valid empty bodies under the active-handler rule; transport
+EOF and trailing-byte policy remain untraced.
 
 Registered `OnQuestGiverEvent` routes for `0x018B`, `0x018D`, `0x018F`, and
 `0x0192` select unhandled returns without datastore reads; this establishes
@@ -213,7 +214,7 @@ SPEC-017 `CMSG_NPC_TEXT_QUERY` (`0x017F`).
 | `0x015A` | `CMSG_REPOP_REQUEST` | C→S | Required; native sender writes one normalized u8, sends, cleans up, and returns; server receive/EOF remain untraced |
 | `0x0101` | `CMSG_STANDSTATECHANGE` | C→S | Required |
 | `0x029D` | `SMSG_STANDSTATE_UPDATE` | S→C | Required |
-| `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | Final SPEC-041 disposition: reviewed catalog-only/nonblocking; provisional codec withdrawn because no writer/body contract or EOF policy establishes empty-body validity; [final dossier](../../docs/evidence/spec-041-gossip-review.md) |
+| `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | Subsequent SPEC-041 correction: valid empty-body codec under the active-handler rule; native/wowdecomp fixed-error action reads no body fields; native EOF untraced; [final dossier](../../docs/evidence/spec-041-gossip-review.md) |
 
 Reuse existing SPEC-029 death/resurrection, SPEC-022 transfer/bind, and gossip
 codecs. `SMSG_PLAYERBOUND`, `SMSG_BINDPOINTUPDATE`, healer activation and related
@@ -266,13 +267,13 @@ Existing pet-cast and totem bodies are reused: `CMSG_PET_CAST_SPELL`
 | `0x017A` | `SMSG_PET_MODE` | S→C | Required; 12-byte raw GUID/state codec delivered provisionally under SPEC-049; native GUID/state path traced through handled return, EOF remains untraced |
 | `0x026B` | `CMSG_PET_CANCEL_AURA` | C→S | Required by audit; native GUID/u32 sender branch traced through return; codec delivered provisionally under SPEC-049; no application permission checks; server receive/EOF remain untraced |
 | `0x0279` | `CMSG_REQUEST_PET_INFO` | C→S | Required; native empty sender branch traced through function return; AzerothCore reader/wowm agree; delivered provisionally under SPEC-049; server receive/EOF remain untraced |
-| `0x02AF` | `SMSG_PET_BROKEN` | S→C | Required by audit; provisional empty-body codec from wowm; native receiver path returns without datastore reads; EOF and Rustshire invocation untraced; no ACore sender found |
+| `0x02AF` | `SMSG_PET_BROKEN` | S→C | Empty-body codec; native/wowdecomp handler displays pet-broken error without body reads; wowm declares empty body; no ACore sender; EOF untraced |
 | `0x02C6` | `SMSG_PET_ACTION_FEEDBACK` | S→C | Required; corrected under user-approved SPEC-049 review: raw feedback u8, plus raw spell-ID u32 iff feedback is 2 or 3; native/wowdecomp agree; one-byte ACore/wowm sources do not cover these branches; exact-byte branch fixtures added; see ORACLE-049-PET-ACTION-FEEDBACK-TAIL |
 | `0x02EA` | `CMSG_PET_STOP_ATTACK` | C→S | Required; native conditional full-u64 sender traced through function return; codec delivered provisionally under SPEC-049; server receive/EOF remain untraced |
 | `0x02F3` | `CMSG_PET_SPELL_AUTOCAST` | C→S | Required; native GUID/u32/normalized-bool sender traced through return; 13-byte codec delivered provisionally under SPEC-049; server receive/EOF remain untraced |
 | `0x0324` | `SMSG_PET_ACTION_SOUND` | S→C | Required by audit; full GUID + raw-u32 codec delivered provisionally under SPEC-049; native body path traced through handled return, EOF remains untraced |
 | `0x0325` | `SMSG_PET_DISMISS_SOUND` | S→C | Required by audit; provisional 16-byte raw-u32/vector codec; native registration/read path through handled return confirmed; EOF untraced |
-| `0x0475` | `SMSG_PET_RENAMEABLE` | S→C | Required; provisional empty-body codec; native receiver path returns without datastore reads; EOF and Rustshire invocation untraced |
+| `0x0475` | `SMSG_PET_RENAMEABLE` | S→C | Empty-body codec; native/wowdecomp handler signals pet-renameable event without body reads; no ACore sender or wowm declaration; EOF untraced |
 | `0x0499` | `SMSG_PET_LEARNED_SPELL` | S→C | Required; native registered branch reads one u32 and returns handled; raw-u32 codec delivered provisionally under SPEC-049; EOF remains untraced |
 | `0x049A` | `SMSG_PET_UNLEARNED_SPELL` | S→C | Required; native registered branch reads one u32 and returns handled; raw-u32 codec delivered provisionally under SPEC-049; EOF remains untraced |
 | `0x04AA` | `SMSG_PET_GUIDS` | S→C | Required; checked u32-count GUID-array codec delivered provisionally under SPEC-049; native count/loop paths traced through handled return, EOF remains untraced |
@@ -297,7 +298,7 @@ rows unless already delivered by the canonical owner.
 | `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | Required; delivered under the user-approved source-consensus exception: wowdecomp body and ACore 3.3.5 writer agree. Native registered callback returns unhandled; reader `0x006D08F0` is selected by unregistered slot `0x018A`; native opcode/body association remains discrepant; see [quest review](../../docs/evidence/spec-071-quest-review.md) |
 | `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | Required; delivered one-u32 layout under the user-approved source-consensus exception: wowdecomp body and ACore 3.3.5 writer agree. Native table routes registered `0x018F` to no-read return and selects the reader from `0x018E`; native opcode/body association remains discrepant |
 | `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | Required; delivered two-u32 layout under the user-approved source-consensus exception: wowdecomp body and ACore 3.3.5 writer agree. Native table routes registered `0x0192` to no-read return and selects this reader for `0x0191`; native opcode/body association remains discrepant |
-| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | Required; provisional empty-body codec; dispatcher fallback reaches handled return without datastore reads; EOF untraced |
+| `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | Delivered by canonical SPEC-040 as valid empty body under active-handler rule; native event action reaches handled return without datastore reads; EOF untraced |
 | `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | Required by audit; complete native `OnQuestUpdate` reader/return trace consumes one u32 only; provisional raw-u32 codec under SPEC-040/wowm; no ACore writer found; EOF untraced |
 | `0x0197` | `SMSG_QUESTUPDATE_FAILEDTIMER` | S→C | Required; complete native `OnQuestUpdate` reader/return trace consumes one u32 only; provisional raw-u32 codec under SPEC-040; EOF untraced |
 | `0x01E3` | `CMSG_QUEST_POI_QUERY` | C→S | Required; count+raw-u32-ID codec; native `CGQuestLog__Update` sender confirms count+IDs; ACore/wowm agree; 25-quest ACore cap excluded as application policy |

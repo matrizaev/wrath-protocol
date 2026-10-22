@@ -1,6 +1,6 @@
 //! SPEC-040 quest message codec and evidence regressions.
 
-use proptest::{collection, prop_assert_eq, proptest};
+use proptest::{collection, prop_assert, prop_assert_eq, proptest};
 use wrath_protocol::codec::ReadError;
 use wrath_protocol::types::{F32Bits, Guid, PrimitiveError, Vector2, WireCString};
 use wrath_protocol::world::messages::quest::{
@@ -11,8 +11,8 @@ use wrath_protocol::world::messages::quest::{
     QuestDetailsEmote, QuestError, QuestGiverReward, QuestGiverStatusReport, QuestItemRequirement,
     QuestItemReward, QuestListEntry, QuestObjective, QuestOfferEmote, QuestPoi, QuestPoiList,
     QuestPoiPoint, QuestRequiredItem, SmsgQueryQuestsCompletedResponse, SmsgQuestConfirmAccept,
-    SmsgQuestForceRemove, SmsgQuestPoiQueryResponse, SmsgQuestPushResult, SmsgQuestQueryResponse,
-    SmsgQuestUpdateAddKill, SmsgQuestUpdateComplete, SmsgQuestUpdateFailed,
+    SmsgQuestForceRemove, SmsgQuestLogFull, SmsgQuestPoiQueryResponse, SmsgQuestPushResult,
+    SmsgQuestQueryResponse, SmsgQuestUpdateAddKill, SmsgQuestUpdateComplete, SmsgQuestUpdateFailed,
     SmsgQuestUpdateFailedTimer, SmsgQuestgiverOfferReward, SmsgQuestgiverQuestComplete,
     SmsgQuestgiverQuestDetails, SmsgQuestgiverQuestFailed, SmsgQuestgiverQuestInvalid,
     SmsgQuestgiverQuestList, SmsgQuestgiverRequestItems, SmsgQuestgiverStatus,
@@ -664,6 +664,30 @@ fn completed_quests_query_matches_empty_body_fixture() {
     assert!(matches!(
         CmsgQueryQuestsCompleted::decode_body(&[0xEE]),
         Err(QuestError::Read(ReadError::TrailingBytes { .. }))
+    ));
+}
+
+#[test]
+fn quest_log_full_is_valid_empty_body_message() {
+    let bytes = fixture(include_str!("fixtures/spec_040/questlog-full-empty.hex"));
+    let expected = SmsgQuestLogFull::new();
+    let decoded = SmsgQuestLogFull::decode_body(&bytes).unwrap();
+
+    assert_eq!(bytes, Vec::<u8>::new());
+    assert_eq!(SmsgQuestLogFull::OPCODE, 0x0195);
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.encoded_body_len(), 0);
+    assert_eq!(decoded.encode_body().unwrap(), bytes);
+    assert_eq!(
+        opcode_info(0x0195).unwrap().codec_status(),
+        CodecStatus::Implemented
+    );
+    assert!(matches!(
+        SmsgQuestLogFull::decode_body(&[0xEE]),
+        Err(QuestError::Read(ReadError::TrailingBytes {
+            offset: 0,
+            remaining: 1
+        }))
     ));
 }
 
@@ -1610,6 +1634,16 @@ fn quest_query_response_rejects_missing_final_terminator() {
 }
 
 proptest! {
+    #[test]
+    fn arbitrary_quest_log_full_bodies_remain_bounded(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
+        if let Ok(value) = SmsgQuestLogFull::decode_body(&bytes) {
+            prop_assert!(bytes.is_empty());
+            let encoded = value.encode_body().unwrap();
+            prop_assert_eq!(encoded.as_slice(), bytes.as_slice());
+            prop_assert_eq!(value.encoded_body_len(), bytes.len());
+        }
+    }
+
     #[test]
     fn arbitrary_quest_confirm_accept_request_bodies_do_not_panic(bytes in collection::vec(proptest::arbitrary::any::<u8>(), 0..512)) {
         if let Ok(value) = CmsgQuestConfirmAccept::decode_body(&bytes) {

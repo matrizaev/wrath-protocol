@@ -193,10 +193,10 @@ impl CmsgRaidReadyCheckFinished {
 }
 
 /// Server ready-check-finished notification (`MSG_RAID_READY_CHECK_FINISHED`,
-/// S→C, opcode `0x03C6`). `AzerothCore`'s pinned broadcast writer emits no body;
-/// native client disassembly establishes the receive route but not its body
-/// length. This bounded source exception does not claim native empty-body or
-/// EOF behavior.
+/// S→C, opcode `0x03C6`). Native registers the receive route; wowdecomp's
+/// handler performs the ready-check completion action without reading body
+/// fields, and pinned `AzerothCore` broadcasts an empty body. Native trailing-byte
+/// and EOF behavior remain untraced.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgRaidReadyCheckFinished;
@@ -205,7 +205,7 @@ impl SmsgRaidReadyCheckFinished {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x03C6;
 
-    /// Decodes `AzerothCore`'s exact empty server body.
+    /// Decodes one complete empty body.
     ///
     /// # Errors
     /// Returns a trailing-byte error for nonempty input. Native client suffix

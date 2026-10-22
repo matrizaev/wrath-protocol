@@ -51,7 +51,7 @@ pub mod progression;
 pub mod query;
 /// Quest template and questgiver message bodies.
 pub mod quest;
-/// Provisional stand-state bodies owned by SPEC-043.
+/// Social, stand-state, WHO, and player-metadata bodies.
 pub mod social;
 /// Provisional spell-casting and channel message bodies owned by SPEC-030.
 pub mod spell_cast;

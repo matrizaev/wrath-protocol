@@ -2,11 +2,11 @@
 
 ## Scope, pins, and limits
 
-Completed owner review covers eight opcode rows: six implemented directional
-bodies and two reviewed catalog-only/nonblocking rows (`0x0181`, `0x01B6`).
-For `0x01B6`, the registered native receiver was traced through its fixed-error
-branch; no body layout or EOF contract is admitted. This is not an empty-body or
-universal-absence claim. Pinned sources:
+Completed owner review covers eight opcode rows: seven implemented directional
+bodies and one reviewed catalog-only/nonblocking row (`0x0181`). The active
+`0x01B6` native/wowdecomp handler displays its fixed error without body reads,
+establishing a valid empty body under the shared rule; native EOF remains
+untraced. Pinned sources:
 
 - Native 3.3.5a build 12340 client SHA-256:
   `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
@@ -224,10 +224,10 @@ flags and unequal signed coordinate bit patterns.
 
 ## Reviewed catalog-only / nonblocking rows
 
-Both rows remain in `world::opcode` with S→C catalog direction metadata and no
-payload type or body codec. Neither disposition claims universal nonexistence
-or empty-body validity. `0x01B6` has a positive native receiver branch; its
-bounded review and nonblocking rationale are detailed below.
+Only `0x0181` remains catalog-only in `world::opcode`; no native protocol
+endpoint or body contract was found. `0x01B6` is implemented as an empty-body
+message below because its active handler performs the fixed-error action without
+body reads.
 
 ### `0x0181 SMSG_NPC_WONT_TALK` — reviewed catalog-only / nonblocking
 
@@ -260,7 +260,7 @@ listed here. No computed endpoint is inferred from enum names or source silence.
 No native sender/receiver/body contract is admitted; no empty payload is
 inferred.
 
-### `0x01B6 SMSG_PLAYERBINDERROR` — reviewed catalog-only / nonblocking
+### `0x01B6 SMSG_PLAYERBINDERROR` — valid empty body
 
 Native handler registration at `0x006E8890` maps `0x01B6` to
 `OnPlayerEvent` (`0x006E2E90..0x006E418F`), confirming S→C direction. The
@@ -270,9 +270,9 @@ handler dispatch table at `0x006E4190..0x006E42EF` routes opcode `0x01B6` to
 read. wowdecomp `WoW/Source/Object/ObjectClient/Player_C.cpp:4491,9288–9290`
 confirms registration and `case SMSG_PLAYERBINDERROR:
 DisplayError(ERR_DEATHBINDALREADYBOUND); return 1;`. This proves receiver
-direction and no field reads on this client branch. It does not establish body
-length, accepted suffixes, packet boundary, or EOF behavior, so empty-body shape
-must not be inferred.
+direction and no field reads on this client branch. The defined error-display
+action with no body reads establishes a valid empty body under the active-handler
+rule; native packet-boundary and EOF behavior remain untraced.
 
 AzerothCore revision `015976f5298ad374c4e6f8a8d22665946cb4ec32`,
 `Opcodes.h:468` and `Opcodes.cpp:569`, supplies metadata and `STATUS_NEVER`;
@@ -299,21 +299,17 @@ were reviewed:
 Native `.text` trace proves a registered S→C receiver and its full branch:
 `0x006E4190..0x006E42EF` dispatches to `0x006E3492..0x006E34AA`, which displays
 local error `0x014A` and returns handled without reading body fields. The branch
-also performs no packet-buffer length/remaining check. The generic dispatcher's
-exact body-boundary/EOF policy is outside this reviewed trace. AzerothCore's
-pinned `STATUS_NEVER` slot has no sender/writer; wow_messages has no declaration;
-no capture or independent body contract exists. Thus the native receiver has
-been reviewed, but no typed body contract can be admitted. Under the bounded
-criteria in `specs/CONTRACT.md`, retain the S→C opcode metadata as reviewed
-catalog-only/nonblocking and add no codec or payload fixture. This disposition
-is limited to “no body contract admitted for build 12340”; it does not assert
-that the opcode is universally unused, that arbitrary suffixes are accepted, or
-that an empty body is required. Reopen if a build-specific writer, capture,
-length check, or other concrete body-layout evidence is found.
+also performs no packet-buffer length/remaining check, so native EOF and suffix
+behavior remain untraced. AzerothCore's pinned `STATUS_NEVER` slot has no
+sender/writer; wow_messages has no declaration. These absences do not override
+the active native action. The valid empty body is implemented in
+`world::messages::death::SmsgPlayerBindError`; complete-body decoding rejects
+suffix bytes as local API policy, not as a native EOF claim. Fixture
+`S041-01B6-SC-PLAYER-BIND-ERROR-EMPTY` is an independent zero-byte literal.
 
 ## Fixture and test record
 
-Eleven independent synthetic body literals cover the six implemented codecs:
+Twelve independent synthetic body literals cover the seven implemented codecs:
 
 - `S041-017B-CS-GOSSIP-HELLO-FULL-GUID`
 - `S041-017C-CS-GOSSIP-SELECT-OPTION-NO-CODE`
@@ -326,6 +322,7 @@ Eleven independent synthetic body literals cover the six implemented codecs:
 - `S041-017E-SC-GOSSIP-COMPLETE-EMPTY`
 - `S041-0180-SC-SMSG_NPC_TEXT_UPDATE-EIGHT-RECORDS`
 - `S041-0224-SC-SMSG_GOSSIP_POI-ASYMMETRIC-COORDINATES`
+- `S041-01B6-SC-PLAYER-BIND-ERROR-EMPTY`
 
 `tests/spec_041.rs` exercises independent decode/encode/length, strict-prefix
 and trailing behavior, count feasibility before allocation, acceptance at 32
@@ -335,5 +332,5 @@ records, encoder rejection above 32 supplied options, and exact-maximum plus
 maximum-plus-one cases for each native CString field. It also covers raw
 language/flag/level/float bits and arbitrary bounded inputs. `0x0181` is tested through public
 opcode metadata/resolution and has no synthetic payload fixture. `0x01B6` has
-no payload fixture because no body contract is admitted. These fixtures are not
+a synthetic empty-body fixture and public exact-body/arbitrary-input coverage. These fixtures are not
 captures; no client execution or fuzz assurance is claimed.

@@ -14,6 +14,7 @@ pub use self::poi_query::CmsgQuestPoiQuery;
 pub use self::poi_response::{QuestPoi, QuestPoiList, QuestPoiPoint, SmsgQuestPoiQueryResponse};
 pub use self::push_result::{CmsgQuestPushResult, SmsgQuestPushResult};
 pub use self::push_to_party::CmsgPushQuestToParty;
+pub use self::quest_log_full::SmsgQuestLogFull;
 pub use self::records::{
     QuestDetailsEmote, QuestGiverReward, QuestItemRequirement, QuestItemReward, QuestObjective,
     QuestOfferEmote, QuestRequiredItem,
@@ -47,6 +48,7 @@ mod poi_query;
 mod poi_response;
 mod push_result;
 mod push_to_party;
+mod quest_log_full;
 mod records;
 mod request_items;
 mod requests;
