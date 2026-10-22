@@ -61,10 +61,10 @@ fn complete_catalog_matches_independent_metadata_fixture() {
         assert_eq!(opcode_info(u32::from(value)), Some(*info));
     }
     assert_eq!(seen_values.len(), 1_310);
-    assert_eq!(seen_names.len(), 1_315);
-    assert_eq!(fixture_evidence_count("LayoutCandidate"), 836);
-    assert_eq!(fixture_evidence_count("CatalogOnly"), 313);
-    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 65);
+    assert_eq!(seen_names.len(), 1_316);
+    assert_eq!(fixture_evidence_count("LayoutCandidate"), 838);
+    assert_eq!(fixture_evidence_count("CatalogOnly"), 310);
+    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 66);
     assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 19);
     assert_eq!(fixture_evidence_count("CorrectionRequired"), 76);
     assert_eq!(fixture_evidence_count("DirectionDisputed"), 1);
@@ -73,14 +73,14 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        675
+        690
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        635
+        620
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -93,7 +93,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 675);
+    assert_eq!(available.len(), 690);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {
@@ -178,7 +178,7 @@ fn public_codec_availability_does_not_depend_on_fixture_evidence() {
 }
 
 #[test]
-fn five_aliases_share_single_numeric_records() {
+fn six_aliases_share_single_numeric_records() {
     let cases = [
         (
             0x0180,
@@ -186,6 +186,7 @@ fn five_aliases_share_single_numeric_records() {
             "SMSG_QUERY_NPC_TEXT_RESPONSE",
         ),
         (0x01E0, "CMSG_SET_SHEATHED", "CMSG_SETSHEATHED"),
+        (0x0225, "CMSG_CHAT_IGNORED", "CMSG_CHAT_REPORT_IGNORED"),
         (0x0291, "SMSG_CHAT_SERVER_MESSAGE", "SMSG_SERVER_MESSAGE"),
         (0x02B9, "CMSG_SHOWING_HELM", "CMSG_TOGGLE_HELM"),
         (0x02BA, "CMSG_SHOWING_CLOAK", "CMSG_TOGGLE_CLOAK"),

@@ -7,10 +7,10 @@ use crate::types::WireCString;
 
 /// Client-to-server chat request (`CMSG_MESSAGECHAT`, opcode `0x0095`).
 ///
-/// Body is raw little-endian u32 chat type and language, an optional
-/// NUL-terminated target for chat types 7 (whisper) and 17 (channel), then a
-/// NUL-terminated message. Other chat-type values are preserved and have no
-/// target field in the native client sender path.
+/// Body is raw little-endian u32 chat type and language, followed by a
+/// NUL-terminated message. Chat types 7 (whisper) and 17 (channel) include a
+/// required target `CString` first. Type 47 (Battle.net) has either no target or
+/// a target `CString` first on the native direct and throttled sender paths.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgMessageChat {
@@ -22,19 +22,22 @@ pub struct CmsgMessageChat {
 
 impl CmsgMessageChat {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0095;
+    pub const OPCODE: u32 = 0x0095;
 
     /// Raw chat-type selector for whisper's conditional target string.
     pub const WHISPER_CHAT_TYPE: u32 = 7;
 
-    /// Raw chat-type selector for channel's conditional target string.
+    /// Raw chat-type selector for channel's required target string.
     pub const CHANNEL_CHAT_TYPE: u32 = 17;
+
+    /// Raw chat-type selector for Battle.net's optional throttled target string.
+    pub const BATTLENET_CHAT_TYPE: u32 = 0x2F;
 
     /// Creates a request while preserving raw selectors and byte strings.
     ///
-    /// A target is required exactly for chat types 7 and 17. This is the
-    /// conditional layout emitted by the native client, not chat eligibility
-    /// or catalog validation.
+    /// A target is required for chat types 7 and 17, optional for type 47,
+    /// and absent for other raw types. Type 47 supports both native client
+    /// paths: direct sends omit target, while throttled sends include it.
     ///
     /// # Errors
     /// Returns [`ChatError::InvalidTargetPresence`] when target presence does
@@ -47,7 +50,12 @@ impl CmsgMessageChat {
     ) -> Result<Self, ChatError> {
         let expected = Self::target_required(chat_type);
         let actual = target.is_some();
-        if expected != actual {
+        let target_is_valid = if expected {
+            actual
+        } else {
+            !actual || chat_type == Self::BATTLENET_CHAT_TYPE
+        };
+        if !target_is_valid {
             return Err(ChatError::InvalidTargetPresence {
                 chat_type,
                 expected,
@@ -88,8 +96,12 @@ impl CmsgMessageChat {
 
     /// Decodes one complete body using native chat-type target selection.
     ///
-    /// Unknown chat-type values are retained and decoded with no target field.
-    /// Trailing bytes are rejected; native client EOF policy is not established.
+    /// Type 47 is decoded as target-plus-message when two `CStrings` remain, or
+    /// as message-only when one `CString` remains. A throttled-form body truncated
+    /// immediately after its target is indistinguishable from a direct message
+    /// containing those same bytes, so it decodes as message-only. Unknown chat
+    /// types are retained with no target field. Trailing bytes are rejected;
+    /// native client EOF policy is not established.
     ///
     /// # Errors
     /// Returns truncation, missing-terminator, or trailing-byte errors, or an
@@ -98,12 +110,21 @@ impl CmsgMessageChat {
         let mut reader = Reader::new(input);
         let chat_type = reader.read_u32_le()?;
         let language = reader.read_u32_le()?;
-        let target = if Self::target_required(chat_type) {
-            Some(WireCString::try_from_bytes(reader.c_string()?)?)
+        let (target, message) = if Self::target_required(chat_type) {
+            let target = WireCString::try_from_bytes(reader.c_string()?)?;
+            let message = WireCString::try_from_bytes(reader.c_string()?)?;
+            (Some(target), message)
+        } else if chat_type == Self::BATTLENET_CHAT_TYPE {
+            let first = WireCString::try_from_bytes(reader.c_string()?)?;
+            if reader.remaining()? > 0 {
+                let message = WireCString::try_from_bytes(reader.c_string()?)?;
+                (Some(first), message)
+            } else {
+                (None, first)
+            }
         } else {
-            None
+            (None, WireCString::try_from_bytes(reader.c_string()?)?)
         };
-        let message = WireCString::try_from_bytes(reader.c_string()?)?;
         reader.finish()?;
         Ok(Self {
             chat_type,

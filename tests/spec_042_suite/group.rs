@@ -618,11 +618,13 @@ fn group_disband_is_native_empty_client_body() {
 }
 
 #[test]
-fn uninvite_notifications_remain_catalog_only_without_body_claims() {
+fn uninvite_notifications_resolve_as_implemented_server_bodies() {
     for opcode in [0x0077, 0x007C] {
-        assert!(matches!(
-            resolve_server_opcode(ServerOpcode::new(opcode)),
-            Err(OpcodeError::KnownUnimplemented { .. })
-        ));
+        assert_eq!(
+            resolve_server_opcode(ServerOpcode::new(opcode))
+                .unwrap()
+                .codec_status(),
+            CodecStatus::Implemented
+        );
     }
 }

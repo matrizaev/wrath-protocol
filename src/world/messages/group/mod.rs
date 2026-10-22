@@ -1,15 +1,14 @@
 //! Group and raid message bodies for unmodified build 12340.
 
 pub use self::accept::CmsgGroupAccept;
+pub use self::action_throttled::SmsgGroupActionThrottled;
 pub use self::assistant::CmsgGroupAssistantLeader;
 pub use self::cancel::SmsgGroupCancel;
 pub use self::change_subgroup::{CmsgGroupChangeSubGroup, CmsgGroupSwapSubGroup};
 pub use self::decline::{CmsgGroupDecline, SmsgGroupDecline};
+pub use self::destroyed::SmsgGroupDestroyed;
 pub use self::disband::CmsgGroupDisband;
 pub use self::error::GroupError;
-pub use self::group_action_throttled::SmsgGroupActionThrottled;
-pub use self::group_destroyed::SmsgGroupDestroyed;
-pub use self::group_uninvite::SmsgGroupUninvite;
 pub use self::instance::{
     CmsgInstanceLockResponse, CmsgResetInstances, CmsgSetSavedInstanceExtend,
 };
@@ -54,18 +53,18 @@ pub use self::squelch::{
     CmsgPartySilence, CmsgPartyUnsilence, SmsgEchoPartySquelch, SmsgNotifyPartySquelch,
 };
 pub use self::uninvite::CmsgGroupUninviteGuid;
+pub use self::uninvite_result::SmsgGroupUninvite;
 pub use self::update_last_instance::SmsgUpdateLastInstance;
 
 mod accept;
+mod action_throttled;
 mod assistant;
 mod cancel;
 mod change_subgroup;
 mod decline;
+mod destroyed;
 mod disband;
 mod error;
-mod group_action_throttled;
-mod group_destroyed;
-mod group_uninvite;
 mod instance;
 mod instance_difficulty;
 mod instance_encounter;
@@ -98,4 +97,5 @@ mod request_member_stats;
 mod reset_failed_notify;
 mod squelch;
 mod uninvite;
+mod uninvite_result;
 mod update_last_instance;

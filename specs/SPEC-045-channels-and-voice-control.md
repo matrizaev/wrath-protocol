@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-044](SPEC-044-chat-and-emotes.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-044](implemented/SPEC-044-chat-and-emotes.md). Numeric implementation order still applies.
 
 ## Goal
 

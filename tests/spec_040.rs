@@ -510,7 +510,7 @@ fn start_quest_is_reviewed_catalog_only_for_build_12340() {
 #[test]
 fn quest_rows_without_an_admitted_body_have_no_codec() {
     for opcode in [
-        0x002A, 0x002B, 0x002C, 0x0187, 0x0190, 0x0193, 0x0195, 0x019A, 0x0489,
+        0x002A, 0x002B, 0x002C, 0x0187, 0x0190, 0x0193, 0x019A, 0x0489,
     ] {
         assert_eq!(
             opcode_info(opcode).unwrap().codec_status(),

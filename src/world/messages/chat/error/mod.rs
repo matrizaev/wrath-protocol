@@ -86,6 +86,47 @@ pub enum ChatError {
         /// Maximum wire length accepted by the native string reader.
         maximum: usize,
     },
+    /// A NUL-terminated field exceeds a native reader's bounded capacity.
+    #[error("chat field {field} uses {actual} wire bytes; native maximum is {maximum}")]
+    NativeCStringTooLong {
+        /// Wire field identified by this limit.
+        field: &'static str,
+        /// Encoded string length, including final NUL.
+        actual: usize,
+        /// Maximum wire length accepted by native helper, including final NUL.
+        maximum: usize,
+    },
+    /// Allocating a count-selected chat collection failed.
+    #[error("could not reserve {count} entries for {field}: {source}")]
+    CollectionAllocation {
+        /// Collection identified by wire field.
+        field: &'static str,
+        /// Number of entries requested after wire-boundary validation.
+        count: usize,
+        /// Preserved allocation failure.
+        #[source]
+        source: TryReserveError,
+    },
+    /// Raw MOTD count disagrees with the native signed-count-selected line list.
+    #[error("MOTD raw count {raw_count:#010X} selects {expected} lines, got {actual}")]
+    MotdLineCountMismatch {
+        /// Unmodified count word from the packet.
+        raw_count: u32,
+        /// Number of lines selected by native signed-count behavior.
+        expected: usize,
+        /// Number of owned lines supplied.
+        actual: usize,
+    },
+    /// A wire count exceeds even the minimum bytes required per entry.
+    #[error("{field} count {count} exceeds {remaining} remaining bytes")]
+    CountExceedsRemaining {
+        /// Counted field name.
+        field: &'static str,
+        /// Raw count from the packet.
+        count: u32,
+        /// Number of bytes remaining in enclosing body.
+        remaining: usize,
+    },
     /// Allocating the counted spam-record list failed.
     #[error("could not reserve {count} spam records: {source}")]
     SpamRecordAllocation {

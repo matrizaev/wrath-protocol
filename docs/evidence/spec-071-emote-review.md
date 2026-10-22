@@ -94,8 +94,8 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
 - Contract: preserve exactly one raw little-endian u32 emote ID; no emote
   catalog, alive-state, spectator, or application eligibility validation.
   Native client sender confirms outbound shape; server-side EOF policy and
-  accepted-value domain remain untraced. This is provisional delivery under
-  SPEC-071, not a full compatibility claim.
+  accepted-value domain remain untraced. Canonical SPEC-044 adopts this row
+  after owner-level native/source review; no full compatibility claim is made.
 - Fixtures `S044-0102-CS-EMOTE-ZERO/RAW/MAX`; test
   `emote_request_preserves_raw_u32_and_exact_body` checks exact bytes, all
   strict prefixes, trailing bytes, and arbitrary input.
@@ -116,8 +116,10 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
   channel CString then full GUID; `0x24..=0x26` read target GUID and
   conditional counted name; `0x30..=0x31` read one GUID. All branches then
   read counted message bytes and one tag byte before calling `0x00509DD0`.
-  Other raw types take generic full-GUID branch. Channel reader uses a
-  128-byte local buffer; this does not establish a wire maximum.
+  Other raw types take generic full-GUID branch. The type `0x11` channel route
+  passes capacity 128 to native `GetString`, so its CString permits at most 127
+  content bytes plus NUL. The codec enforces this bound for both message-chat
+  opcodes.
 - Native target-name conditions are instruction-observed, not inferred from
   names/catalogs. For target `g`, let `lo = g & 0xFFFF_FFFF` and `hi = g >> 32`.
   Battleground types read a counted name iff `g != 0` and either
@@ -141,8 +143,31 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
   one u32 at `0x0050C207` before joining common handling at `0x0050C1A7`.
   Other branches do not take this read. The parser reaches handled returns at
   `0x0050C36C` or `0x0050C3BD`; no later datastore reads occur. Native body
-  layout, including suffix condition, is traced. EOF/trailing-byte behavior
-  remains untraced; no capture claim.
+  layout, including suffix condition, is traced. `OnGMMessageChat`
+  (`0x0050EBC0..0x0050EBD3`, registered at `0x0050F318`) calls this parser with
+  `isGM=true`. In native `ChatMessageReceived` (`0x0050BE70..0x0050C3BE`),
+  foreign whisper branches at `0x0050BF48..0x0050BF4A`, battleground types
+  `0x24..=0x26` branch at `0x0050BFD0..0x0050BFE2`, and achievement types
+  `0x30..=0x31` branch at `0x0050BFE8..0x0050BFF2`, all before the default-route
+  GM test at `0x0050BFF8..0x0050C020`. Only that default branch checks the
+  `isGM` argument and, when true, reads a u32 count plus that counted span at
+  `0x0050C000..0x0050C017`; specialized routes do not consume an additional GM
+  sender-name span. Achievement cases still read their u32 ID after tag at
+  `0x0050C207`. AzerothCore `ChatHandler::BuildChatPacket`
+  (`Chat.cpp:273–350`) follows the same route-first structure and appends the
+  achievement ID after tag; pinned Wrath wowm `smsg_gm_messagechat.wowm:40–75`
+  likewise defines these specialized cases separately from default `sender_name`.
+  EOF/trailing-byte behavior remains untraced; no capture claim.
+- The six independent GM route fixtures are `S044-03B3-SC-GM-FOREIGN-WHISPER`,
+  `S044-03B3-SC-GM-BATTLEGROUND-24-NAMED`,
+  `S044-03B3-SC-GM-BATTLEGROUND-25-UNNAMED`,
+  `S044-03B3-SC-GM-BATTLEGROUND-26-NAMED`,
+  `S044-03B3-SC-GM-ACHIEVEMENT-30`, and
+  `S044-03B3-SC-GM-ACHIEVEMENT-31`. Public regressions
+  `gm_message_chat_foreign_whisper_and_battleground_routes_omit_gm_name` and
+  `gm_message_chat_achievement_routes_omit_gm_name_and_keep_tail` check decoded
+  fields, independently constructed encodings, lengths, every strict prefix, and
+  trailing-byte rejection across all six.
 - Implementation/tests: `src/world/messages/chat/server_message.rs`; synthetic
   fixtures `S044-0096-SC-MESSAGECHAT-*`; tests
   `server_message_chat_matches_*`,
@@ -153,28 +178,40 @@ AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
 
 ## `CMSG_MESSAGECHAT` (`0x0095`, C→S)
 
-- Native sender: `Script_SendChatMessage` (`0x0050D170..0x0050D8A0`) builds
-  opcode `0x0095` at `0x0050D824`, writes the chat-type u32 at `0x0050D831`
-  and language u32 at `0x0050D83A`, writes a NUL-terminated target only when
-  the raw type equals 7 or 17 (`0x0050D846..0x0050D857`), then writes the
-  message CString (`0x0050D85C..0x0050D865`) and sends at `0x0050D870`.
-  `0x0047B300` writes `strlen + 1` bytes, including NUL. These instructions
-  establish conditional target presence and exact field widths/order on this
-  native sender path. Native EOF trace remains untraced.
-- AzerothCore `Handlers/ChatHandler.cpp:64–70,254–282` reads raw u32 type and
-  language, conditionally reads target for whisper/channel, then reads message.
-  It subsequently applies catalog, permissions, language, and message policy;
-  none is copied into the codec.
-- Pinned wowm `world/chat/cmsg_messagechat.wowm:30–46` and generated Wrath
-  codec use the same conditional strings. Generated code narrows the raw type
-  through a u8 enum and imposes a 9..520 body-size range; neither restriction
-  has native wire-validity evidence and neither is copied.
+- Native direct sender `Script_SendChatMessage`
+  (`0x0050D170..0x0050D8A0`) builds opcode at `0x0050D824`, writes raw type
+  and language u32s at `0x0050D831` and `0x0050D83A`, writes target CString only
+  for types 7/17 (`0x0050D846..0x0050D857`), then message CString and sends at
+  `0x0050D870`. But exhaustive opcode-reference correlation also finds
+  `CGChat::ProcessThrottledChat` (`0x005098B0..0x00509A47`): it builds opcode
+  at `0x0050999C`, writes type/language, then unconditionally writes target and
+  message CStrings at `0x005099DB..0x005099F2` and sends at `0x005099FA`.
+  `Script_SendChatMessage` routes types 7, 17, and 47 through the throttled
+  path (`0x0050D74A..0x0050D767`); thus type 47/Battle.net has both native
+  message-only direct form and target-plus-message queued form. Type 7/17 have
+  target on both paths. `Script_SendAddonMessage` also uses `0x0095`, with
+  target only for type 7; ClearAFK/SetAFK use type 23 and message-only bodies.
+  NUL writes use `strlen + 1`. This corrects the earlier incomplete direct-path
+  comparison; native EOF policy remains untraced.
+- Pinned wowdecomp independently shows the same direct/queued distinction in
+  `Ui/ChatFrame_Scripts.cpp:42–~260`, `Ui/ChatFrame.cpp:868–~915`, and
+  `Object/ObjectClient/Player_C.cpp:2761–2777,14311–14332`. AzerothCore
+  `Handlers/ChatHandler.cpp:64–70,254–282` and pinned wowm
+  `world/chat/cmsg_messagechat.wowm:30–46` corroborate raw type/language,
+  type-7/17 target, and message order but do not model the native queued type-47
+  target. Native direct and throttled instructions control; generated Rust
+  u8-enum narrowing and 9..520 body-size range are not adopted.
 - Contract: preserve raw u32 type/language and arbitrary non-NUL string bytes;
-  target is required exactly for native type values 7 and 17, and message is
-  always present. Unknown type values remain raw and use no target field.
-  Independent literal fixtures `S044-0095-CS-MESSAGECHAT-SAY/WHISPER/CHANNEL/
-  EMPTY-WHISPER/UNKNOWN-TYPE`; test `client_message_chat_matches_native_conditional_layouts`
-  checks exact bytes, each truncation, trailing bytes, and arbitrary input.
+  target is mandatory for 7/17, optional for 47, and absent for other types.
+  Type-47 decoder chooses target-plus-message when a second CString follows the
+  first; one CString is message-only. A queued-form prefix ending immediately
+  after target is byte-identical to a valid direct one-string message, so it is
+  inherently ambiguous and decodes message-only. Independent fixtures include
+  `S044-0095-CS-MESSAGECHAT-BATTLENET-DIRECT` and
+  `S044-0095-CS-MESSAGECHAT-BATTLENET-THROTTLED`; named regression
+  `client_message_chat_battlenet_accepts_direct_and_throttled_layouts` covers
+  exact bytes and this ambiguity. Other literals cover say/whisper/channel,
+  empty whisper, unknown type, strict suffixes, truncation, and arbitrary input.
   Rustshire invocation trace remains untraced.
 
 ## `CMSG_TEXT_EMOTE` (`0x0104`, C→S)

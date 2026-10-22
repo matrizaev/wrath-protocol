@@ -18,7 +18,7 @@ pub struct CmsgChatFiltered {
 
 impl CmsgChatFiltered {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0331;
+    pub const OPCODE: u32 = 0x0331;
 
     /// Creates a request preserving the full raw target GUID.
     pub const fn new(target: Guid) -> Self {

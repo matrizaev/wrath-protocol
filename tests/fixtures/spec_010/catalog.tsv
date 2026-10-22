@@ -138,7 +138,7 @@
 0089|CMSG_GUILD_ROSTER||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 008A|SMSG_GUILD_ROSTER||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 008B|CMSG_GUILD_PROMOTE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-008C|CMSG_GUILD_DEMOTE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+008C|CMSG_GUILD_DEMOTE||Catalogued|NotIndicated|LayoutCandidate|Implemented
 008D|CMSG_GUILD_LEAVE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 008E|CMSG_GUILD_REMOVE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 008F|CMSG_GUILD_DISBAND||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
@@ -149,8 +149,8 @@
 0094|UMSG_UPDATE_GUILD||Unresolved|Unresolved|CatalogOnly|Unimplemented
 0095|CMSG_MESSAGECHAT||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0096|SMSG_MESSAGECHAT||NotIndicated|Catalogued|LayoutCandidate|Implemented
-0097|CMSG_JOIN_CHANNEL||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-0098|CMSG_LEAVE_CHANNEL||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+0097|CMSG_JOIN_CHANNEL||Catalogued|NotIndicated|LayoutCandidate|Implemented
+0098|CMSG_LEAVE_CHANNEL||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0099|SMSG_CHANNEL_NOTIFY||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 009A|CMSG_CHANNEL_LIST||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 009B|SMSG_CHANNEL_LIST||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
@@ -457,7 +457,7 @@
 01C8|SMSG_FISH_NOT_HOOKED||NotIndicated|Catalogued|LayoutCandidate|Implemented
 01C9|SMSG_FISH_ESCAPED||NotIndicated|Catalogued|LayoutCandidate|Implemented
 01CA|CMSG_BUG||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-01CB|SMSG_NOTIFICATION||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+01CB|SMSG_NOTIFICATION||NotIndicated|Catalogued|LayoutCandidate|Implemented
 01CC|CMSG_PLAYED_TIME||Catalogued|NotIndicated|LayoutCandidate|Implemented
 01CD|SMSG_PLAYED_TIME||NotIndicated|Catalogued|LayoutCandidate|Implemented
 01CE|CMSG_QUERY_TIME||Catalogued|NotIndicated|LayoutCandidate|Implemented
@@ -535,7 +535,7 @@
 0216|MSG_CORPSE_QUERY||Catalogued|Catalogued|CorrectionRequired|Implemented
 0217|CMSG_GMTICKET_DELETETICKET||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0218|SMSG_GMTICKET_DELETETICKET||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-0219|SMSG_CHAT_WRONG_FACTION||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+0219|SMSG_CHAT_WRONG_FACTION||NotIndicated|Catalogued|LayoutCandidate|Implemented
 021A|CMSG_GMTICKET_SYSTEMSTATUS||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 021B|SMSG_GMTICKET_SYSTEMSTATUS||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 021C|CMSG_SPIRIT_HEALER_ACTIVATE||Catalogued|NotIndicated|LayoutCandidate|Implemented
@@ -547,7 +547,7 @@
 0222|SMSG_SPIRIT_HEALER_CONFIRM||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0223|CMSG_CHARACTER_POINT_CHEAT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0224|SMSG_GOSSIP_POI||NotIndicated|Catalogued|LayoutCandidate|Implemented
-0225|CMSG_CHAT_IGNORED||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
+0225|CMSG_CHAT_IGNORED|CMSG_CHAT_REPORT_IGNORED|Catalogued|NotIndicated|LayoutCandidate|Implemented
 0226|CMSG_GM_VISION||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0227|CMSG_SERVER_COMMAND||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0228|CMSG_GM_SILENCE||Catalogued|NotIndicated|CatalogOnly|Unimplemented
@@ -655,7 +655,7 @@
 028E|CMSG_GROUP_RAID_CONVERT||Catalogued|NotIndicated|LayoutCandidate|Implemented
 028F|CMSG_GROUP_ASSISTANT_LEADER||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0290|CMSG_BUYBACK_ITEM||Catalogued|NotIndicated|LayoutCandidate|Implemented
-0291|SMSG_CHAT_SERVER_MESSAGE|SMSG_SERVER_MESSAGE|NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+0291|SMSG_CHAT_SERVER_MESSAGE|SMSG_SERVER_MESSAGE|NotIndicated|Catalogued|LayoutCandidate|Implemented
 0292|CMSG_SET_SAVED_INSTANCE_EXTEND||Catalogued|NotIndicated|LayoutCandidate|Implemented
 0293|SMSG_LFG_OFFER_CONTINUE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0294|CMSG_TEST_DROP_RATE||Catalogued|NotIndicated|CatalogOnly|Unimplemented
@@ -663,7 +663,7 @@
 0296|CMSG_LFG_GET_STATUS||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 0297|SMSG_SHOW_MAILBOX||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 0298|SMSG_RESET_RANGED_COMBAT_TIMER||NotIndicated|Catalogued|CatalogOnly|Implemented
-0299|SMSG_CHAT_NOT_IN_PARTY||NotIndicated|Catalogued|CatalogOnly|Implemented
+0299|SMSG_CHAT_NOT_IN_PARTY||NotIndicated|Catalogued|LayoutCandidate|Implemented
 029A|CMSG_GMTICKETSYSTEM_TOGGLE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 029B|CMSG_CANCEL_GROWTH_AURA||Catalogued|NotIndicated|LayoutCandidate|Implemented
 029C|SMSG_CANCEL_AUTO_REPEAT||NotIndicated|Catalogued|LayoutCandidate|Implemented
@@ -679,7 +679,7 @@
 02A6|SMSG_SPELL_FAILED_OTHER||NotIndicated|Catalogued|LayoutCandidate|Implemented
 02A7|SMSG_GAMEOBJECT_RESET_STATE||NotIndicated|Catalogued|CatalogOnly|Implemented
 02A8|CMSG_REPAIR_ITEM||Catalogued|NotIndicated|CorrectionRequired|Implemented
-02A9|SMSG_CHAT_PLAYER_NOT_FOUND||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+02A9|SMSG_CHAT_PLAYER_NOT_FOUND||NotIndicated|Catalogued|LayoutCandidate|Implemented
 02AA|MSG_TALENT_WIPE_CONFIRM||Catalogued|Catalogued|LayoutCandidate|Implemented
 02AB|SMSG_SUMMON_REQUEST||NotIndicated|Catalogued|LayoutCandidate|Implemented
 02AC|CMSG_SUMMON_RESPONSE||Catalogued|NotIndicated|LayoutCandidate|Implemented
@@ -763,7 +763,7 @@
 02FA|SMSG_RAID_INSTANCE_MESSAGE||NotIndicated|Catalogued|LayoutCandidate|Implemented
 02FB|SMSG_COMPRESSED_MOVES||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 02FC|CMSG_GUILD_INFO_TEXT||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-02FD|SMSG_CHAT_RESTRICTED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+02FD|SMSG_CHAT_RESTRICTED||NotIndicated|Catalogued|LayoutCandidate|Implemented
 02FE|SMSG_SPLINE_SET_RUN_SPEED||NotIndicated|Catalogued|LayoutCandidate|Implemented
 02FF|SMSG_SPLINE_SET_RUN_BACK_SPEED||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0300|SMSG_SPLINE_SET_SWIM_SPEED||NotIndicated|Catalogued|LayoutCandidate|Implemented
@@ -811,12 +811,12 @@
 032A|CMSG_GMSURVEY_SUBMIT||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 032B|SMSG_UPDATE_INSTANCE_OWNERSHIP||NotIndicated|Catalogued|LayoutCandidate|Implemented
 032C|CMSG_IGNORE_KNOCKBACK_CHEAT||Catalogued|NotIndicated|CatalogOnly|Unimplemented
-032D|SMSG_CHAT_PLAYER_AMBIGUOUS||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+032D|SMSG_CHAT_PLAYER_AMBIGUOUS||NotIndicated|Catalogued|ReviewedCatalogOnly|Unimplemented
 032E|MSG_DELAY_GHOST_TELEPORT||Unresolved|Unresolved|ReviewedCatalogOnly|Unimplemented
 032F|SMSG_SPELLINSTAKILLLOG||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0330|SMSG_SPELL_UPDATE_CHAIN_TARGETS||NotIndicated|Catalogued|LayoutCandidate|Implemented
-0331|CMSG_CHAT_FILTERED||Catalogued|NotIndicated|CatalogOnly|Implemented
-0332|SMSG_EXPECTED_SPAM_RECORDS||NotIndicated|Catalogued|CatalogOnly|Implemented
+0331|CMSG_CHAT_FILTERED||Catalogued|NotIndicated|LayoutCandidate|Implemented
+0332|SMSG_EXPECTED_SPAM_RECORDS||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0333|SMSG_SPELLSTEALLOG||NotIndicated|Catalogued|LayoutCandidate|Implemented
 0334|CMSG_LOTTERY_QUERY_OBSOLETE||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0335|SMSG_LOTTERY_QUERY_RESULT_OBSOLETE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
@@ -824,10 +824,10 @@
 0337|SMSG_LOTTERY_RESULT_OBSOLETE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0338|SMSG_CHARACTER_PROFILE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 0339|SMSG_CHARACTER_PROFILE_REALM_CONNECTED||NotIndicated|Catalogued|CatalogOnly|Unimplemented
-033A|SMSG_DEFENSE_MESSAGE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+033A|SMSG_DEFENSE_MESSAGE||NotIndicated|Catalogued|LayoutCandidate|Implemented
 033B|SMSG_INSTANCE_DIFFICULTY||NotIndicated|Catalogued|LayoutCandidate|Implemented
 033C|MSG_GM_RESETINSTANCELIMIT||Unresolved|Unresolved|CatalogOnly|Unimplemented
-033D|SMSG_MOTD||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+033D|SMSG_MOTD||NotIndicated|Catalogued|LayoutCandidate|Implemented
 033E|SMSG_MOVE_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY||NotIndicated|Catalogued|CorrectionRequired|Implemented
 033F|SMSG_MOVE_UNSET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY||NotIndicated|Catalogued|CorrectionRequired|Implemented
 0340|CMSG_MOVE_SET_CAN_TRANSITION_BETWEEN_SWIM_AND_FLY_ACK||Catalogued|NotIndicated|LayoutCandidate|Implemented
@@ -945,7 +945,7 @@
 03B0|SMSG_VOICE_SESSION_ENABLE||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 03B1|SMSG_VOICE_PARENTAL_CONTROLS||NotIndicated|Catalogued|CatalogOnly|Unimplemented
 03B2|CMSG_GM_WHISPER||Catalogued|NotIndicated|ReviewedCatalogOnly|Unimplemented
-03B3|SMSG_GM_MESSAGECHAT||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+03B3|SMSG_GM_MESSAGECHAT||NotIndicated|Catalogued|LayoutCandidate|Implemented
 03B4|MSG_GM_GEARRATING||Unresolved|Unresolved|CatalogOnly|Unimplemented
 03B5|CMSG_COMMENTATOR_ENABLE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 03B6|SMSG_COMMENTATOR_STATE_CHANGED||NotIndicated|Catalogued|CatalogOnly|Unimplemented
@@ -1006,9 +1006,9 @@
 03ED|CMSG_GUILD_BANK_WITHDRAW_MONEY||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 03EE|MSG_GUILD_BANK_LOG_QUERY||CandidateUnreviewed|CandidateUnreviewed|DirectionReviewRequired|Unimplemented
 03EF|CMSG_SET_CHANNEL_WATCH||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
-03F0|SMSG_USERLIST_ADD||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-03F1|SMSG_USERLIST_REMOVE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
-03F2|SMSG_USERLIST_UPDATE||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+03F0|SMSG_USERLIST_ADD||NotIndicated|Catalogued|LayoutCandidate|Implemented
+03F1|SMSG_USERLIST_REMOVE||NotIndicated|Catalogued|LayoutCandidate|Implemented
+03F2|SMSG_USERLIST_UPDATE||NotIndicated|Catalogued|LayoutCandidate|Implemented
 03F3|CMSG_CLEAR_CHANNEL_WATCH||Catalogued|NotIndicated|LayoutCandidate|Unimplemented
 03F4|SMSG_INSPECT_TALENT||NotIndicated|Catalogued|CorrectionRequired|Implemented
 03F5|SMSG_GOGOGO_OBSOLETE||NotIndicated|Catalogued|CatalogOnly|Unimplemented

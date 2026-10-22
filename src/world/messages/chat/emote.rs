@@ -16,7 +16,7 @@ pub struct CmsgEmote {
 
 impl CmsgEmote {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0102;
+    pub const OPCODE: u32 = 0x0102;
 
     /// Creates a request preserving raw emote ID.
     pub const fn new(emote_id: u32) -> Self {
