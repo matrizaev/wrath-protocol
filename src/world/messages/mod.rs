@@ -4,6 +4,8 @@
 pub mod auction;
 /// Authentication exchange and contextual addon negotiation messages.
 pub mod authentication;
+/// Channel administration, channel rosters, and world voice-control message bodies.
+pub mod channel;
 /// Character-screen and character-service message bodies.
 pub mod character;
 /// Provisional chat and emote message bodies owned by SPEC-044.

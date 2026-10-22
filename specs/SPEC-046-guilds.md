@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-045](SPEC-045-channels-and-voice-control.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-045](implemented/SPEC-045-channels-and-voice-control.md). Numeric implementation order still applies.
 
 ## Goal
 

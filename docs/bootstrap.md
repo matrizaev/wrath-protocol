@@ -4,18 +4,28 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-044 are implemented and archived. SPEC-044
+reuse them. SPEC-001 through SPEC-045 are implemented and archived. SPEC-044
 covers 24 typed codecs across 26 slots, two reviewed catalog-only/nonblocking
 dispositions, 71 independent valid body fixtures, six malformed regression
-fixtures, and 39 focused tests. MOTD exposes its preserved raw count,
-including distinct negative values. GM foreign-whisper, battleground
-`0x24..=0x26`, achievement `0x30..=0x31`, and GM count-boundary routes have
-independent GM-opcode fixtures proving GM-name omission and achievement tails.
-Native
-`GetString` limits are enforced for all bounded inbound CStrings. Required local
-format, Clippy, all-feature tests/doctests, warning-denied rustdoc, and shared
-`make check` gate pass on this worktree; see [SPEC-044](../specs/implemented/SPEC-044-chat-and-emotes.md)
-and [its evidence dossier](evidence/spec-044-review.md). Completed specs remain
+fixtures, and 39 focused tests. SPEC-045 covers 40 directional codecs, five
+reviewed catalog-only/nonblocking rows, 59 independent synthetic fixtures, and
+21 focused tests, including strict-prefix cases for flat voice records, explicit
+opcode identity checks, an independent maximum-roster decode fixture, and
+session-key `Debug` redaction regression. Independent flat-record fields are
+public per source API policy. Both `SMSG_CHANNEL_LIST` display branches use native signed-i32
+count-loop semantics; its client message opcode constants are `u32`, server
+constants `u16`, with compile-time directional coverage. Its arbitrary-input
+property checks successful decode/re-encode stability. Evidence dossier records
+native/source review and limits.
+MOTD exposes its preserved raw count, including distinct negative values. GM
+foreign-whisper, battleground `0x24..=0x26`, achievement `0x30..=0x31`, and GM
+count-boundary routes have independent GM-opcode fixtures proving GM-name
+omission and achievement tails. Native `GetString` limits are enforced for all
+bounded inbound CStrings. Required local format, Clippy, all-feature
+tests/doctests, warning-denied rustdoc, and shared `make check` gates pass on
+this worktree; see [SPEC-045](../specs/implemented/SPEC-045-channels-and-voice-control.md),
+[its evidence dossier](evidence/spec-045-review.md), and
+[SPEC-044](../specs/implemented/SPEC-044-chat-and-emotes.md). Completed specs remain
 ready for independent review. Earlier independent review remains pending for
 SPEC-027 through SPEC-035 and SPEC-038. SPEC-069 is complete under its explicit
 order exception. Hosted CI, fuzz assurance, and live-client captures remain
@@ -72,8 +82,8 @@ spell-ID tail and `0x0191` match the native two-u32 quest-ID/failure-reason
 route. SPEC-071 itself changed no catalog entries. See the [per-row evidence
 ledger](evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint).
 Keep source findings in owner specs/dossiers, not runtime availability states.
-Unnamed future messages are out of scope. SPEC-071 and SPEC-036 through SPEC-044
-are archived; numeric work resumes at SPEC-045. SPEC-041 admits seven gossip/NPC
+Unnamed future messages are out of scope. SPEC-071 and SPEC-036 through SPEC-045
+are archived; numeric work resumes at SPEC-046. SPEC-041 admits seven gossip/NPC
 codecs and closes only `0x0181` as reviewed catalog-only/nonblocking; `0x01B6`
 is a valid empty body under the active-handler rule. Its twelve independent
 fixtures, native/source comparisons, 32-option clamp/cursor behavior, u32

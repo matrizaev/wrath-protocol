@@ -2794,3 +2794,48 @@ emit native status/zone widths and the leading byte. Native instructions control
 keep raw mask bits and status/zone words. Independent per-mask, all-fields, and
 full-prefix literals plus source limitations are documented in
 `tests/fixtures/spec_042/README.md` and `docs/evidence/spec-042-review.md`.
+
+## ORACLE-045: Channel/voice source candidates contradicted by native build 12340
+
+Owner: [SPEC-045](implemented/SPEC-045-channels-and-voice-control.md).
+Native image SHA-256 is `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`;
+source pins and reviewed native paths are in the
+[native/source dossier](../docs/evidence/spec-045-review.md). Treat the
+following as build-12340 corrections, not universal statements about custom
+servers or other client builds:
+
+- `SMSG_CHANNEL_LIST` starts with a display u8 omitted by
+  `chat/smsg_channel_list.wowm`; AzerothCore `Channel::List` writes it as 1.
+  Native `OnChannelList` routes zero to regular handling and nonzero to display
+  handling. Both the zero and nonzero branches compare count as signed i32 in
+  their record loops (`OnChannelList` `0x00505E5D`/`0x00505F28`; display handler
+  `0x00503A8F`/`0x00503C0A`). High-bit counts skip records in both modes;
+  preserve raw u32 count and branch behavior. This corrects the earlier dossier
+  and implementation claim that display-list counts looped unsigned.
+- Native `SMSG_CHANNEL_NOTIFY` has active selector `0x24` absent from the pinned
+  wowm/AzerothCore 0–35 tables. Native selector `0x02` reads its extra CString
+  only when bytes remain after fixed fields; do not adopt the wowm optional-u32
+  candidate. See all selector fixtures in the SPEC-045 fixture dossier.
+- Native `CMSG_CHANNEL_VOICE_ON` and `CMSG_CHANNEL_VOICE_OFF` send channel
+  CStrings. The pinned Wrath wowm voice-on body is empty; AzerothCore's voice-on
+  handler ignores input and voice-off is null. Native senders control.
+- Native `CMSG_CLEAR_CHANNEL_WATCH` sends no body bytes, contradicting the
+  wowm CString declaration and AzerothCore's CString read. This empty body is
+  codec-supported, distinct from the four active empty-body server notifications.
+- Pinned wowm/AzerothCore provide a CString candidate for
+  `CMSG_GET_CHANNEL_MEMBER_COUNT`, but native member-count UI sends
+  `CMSG_CHANNEL_DISPLAY_LIST` (`0x03D2`) instead. Keep `0x03D4` reviewed
+  catalog-only/nonblocking; the reverse server response does not prove a request.
+- Native `CMSG_DEL_VOICE_IGNORE` writes a full GUID, unlike the add request's
+  CString. Native source spellings include
+  `VOICE_`, while public catalog names remain unchanged.
+
+Other voice/COMSAT response layouts absent from wowm/AzerothCore are admitted
+only where active message-specific native handlers read the documented fields
+or perform a named action without reads. Missing source code is not empty-body
+proof. Five rows remain reviewed catalog-only/nonblocking, with exact literal
+hits and scope limits in the dossier; no speculative body is added. Independent
+regression fixtures include `channel-list-high-bit-count.hex`,
+`channel-display-list-high-bit-count.hex`, `notify-24-native-case.hex`, `channel-notify-you-joined-no-extra.hex`,
+`channel-notify-you-joined-extra.hex`, `voice-session-roster-maximum.hex`,
+`empty.hex`, and `guid-a.hex`. These are synthetic exact-byte expectations, not captures.

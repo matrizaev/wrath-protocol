@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**1,305 `.hex` files across 51 specs; count includes all current fixture files. Fixtures are synthetic or research artifacts, not necessarily native captures or codec tests. There are 51 spec directories, 49 with `.hex` fixtures; SPEC-023 contributes 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
+**1,377 `.hex` files across 52 specs; count includes all current fixture files. Fixtures are synthetic or research artifacts, not necessarily native captures or codec tests. There are 52 spec directories, 50 with `.hex` fixtures; SPEC-023 contributes 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -85,6 +85,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-041](spec_041/README.md) | Seven admitted gossip/NPC-dialog codecs, twelve independent body literals, one reviewed catalog-only row, and public exact-byte/property tests; `0x01B6` valid empty body under active-handler rule; native/source dossier records 32-option count clamp/cursor behavior and u32 NPC-text language correction |
 | [SPEC-042](spec_042/README.md) | 55 opcode slots have codecs covering 61 directions; three catalog-only slots plus two direction dispositions; 124 independent body fixtures; exact-byte, truncation, trailing-byte, and arbitrary-input tests; `0x03C6` plus six active-handler messages have valid empty bodies; native EOF remains untraced |
 | [SPEC-044](spec_044/README.md) | 24 typed codecs across 26 catalog slots; two reviewed catalog-only/nonblocking rows; 71 independent valid body fixtures plus six malformed regressions (one GM-count overlap and five defense-message cases); 39 focused public tests; GM specialized-route, defense-message boundary/count validation, and distinct negative MOTD raw-count branches covered; native/source audit complete, EOF policy unproven |
+| [SPEC-045](spec_045/README.md) | 40 directional codecs, five reviewed catalog-only/nonblocking rows, 59 independent synthetic fixtures, and 21 public tests; includes flat-record API, strict-prefix, opcode-identity, maximum voice-roster decode, and session-key `Debug` redaction regressions |
 | [SPEC-037](spec_037/README.md) | Complete trade-message body fixtures, status-selector matrix, variable extended-update records, native source review and ten public tests, including structured update properties |
 | [SPEC-038](spec_038/README.md) | Complete: 14 opcode rows / 15 directional codecs, 28 opcode-scoped fixture files containing 24 distinct body literals, 11 public tests; native bidder-notification, command-result and pending-string corrections documented |
 | [SPEC-039](spec_039/README.md) | Complete: 13 opcode slots / 14 directional codecs, 28 independent body fixtures, 22 public tests; native send order/result tails, raw sender selectors, ignored mail-record size, 118-byte attachments and query sentinel documented |
