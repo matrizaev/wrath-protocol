@@ -41,6 +41,7 @@
 - Model wire protocol concepts with semantic newtypes, enums, private fields, and state-specific types when they protect wire invariants or prevent misinterpretation.
 - Establish invariants at construction or decoding with constructors, `TryFrom` / `TryInto`, `FromStr`, or dedicated parse methods. Trusted/validated values are not revalidated.
 - Use standard vocabulary when semantics fit: `From` / `Into`, `AsRef` / `Borrow`, `Display`, `Error`, `Iterator` / `IntoIterator`, `Option`, `Result`, and `?`. Do not add ad-hoc conversion helpers when a standard trait fits.
+- Make inferred types explicit when inference obscures them, especially for `.into()`, `.parse()`, and complex iterator-chain results. Prefer annotating the binding over adding a turbofish when practical.
 - Borrow for observation (`&[u8]`, `&str`). Own data that must outlive the caller. Clone only when an independent owned value is truly needed; never clone in hot packet parsing/serialization paths. Use explicit lifetimes for real borrowing relationships. Avoid unneeded allocations and lossy conversions in codecs.
 - Keep public APIs narrow and cohesive. Expose behavior and validated types, not representation. Use concrete types until polymorphism is required; do not add traits, generics, or typestates speculatively.
 - Mark public functions and types whose results must not be ignored with `#[must_use]`. Derive standard traits (`Debug`, `Clone`, `PartialEq`, `Eq`, and `Hash` where appropriate) on protocol types.
@@ -51,7 +52,7 @@
 
 - `unwrap`, `expect`, unchecked indexing or slicing, `panic!`, `todo!`, `unimplemented!`, `dbg!`, `print!`/`eprintln!`-style output, assertion macros (`assert!`, `assert_eq!`, `assert_ne!`, `debug_assert!`, `debug_assert_eq!`, `debug_assert_ne!`), and `unsafe`. Wire invariants return typed errors.
 - These bans apply to our production source and macro expansions. They do not require patching/catching accepted `wow_srp` panics or granting new local lint exceptions.
-- Tests may use `unwrap`, `expect`, indexing, and assertions when readable.
+- Tests may use `unwrap`, `expect`, indexing, and assertions when readable. Add assertion context when it explains the expected wire invariant or failure cause; don't merely restate the condition.
 - `#[cfg(test)]` only gates test modules and test helpers. Never add test-only branches or backdoors to production code.
 - `#[allow(...)]` needs a justification. Prefer `#[expect(lint, reason = "...")]` scoped to the narrowest item so stale suppressions fail the build. No blanket crate-level `allow`.
 - Do not lower lint levels, hide failing code behind feature/test configuration, or add exemptions to make checks pass. A necessary lint exception needs a specific reason and review; exceptions to a forbidden construct or authoritative tooling policy require explicit user approval. Review lint attributes and macro expansions, not only Clippy output.

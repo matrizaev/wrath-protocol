@@ -23,6 +23,8 @@ pub mod gamemaster;
 pub mod gameobject;
 /// Provisional gossip menus, NPC text, POIs, open/selection and close bodies.
 pub mod gossip;
+/// Group, raid, and party message bodies.
+pub mod group;
 /// Provisional item and inventory message bodies owned by SPEC-034.
 pub mod inventory;
 /// World login/logout, ping/pong, keep-alive, movie and time-sync bodies.
@@ -49,7 +51,7 @@ pub mod progression;
 pub mod query;
 /// Quest template and questgiver message bodies.
 pub mod quest;
-/// Provisional stand-state message bodies owned by SPEC-043.
+/// Provisional stand-state bodies owned by SPEC-043.
 pub mod social;
 /// Provisional spell-casting and channel message bodies owned by SPEC-030.
 pub mod spell_cast;

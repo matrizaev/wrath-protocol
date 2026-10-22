@@ -2306,6 +2306,35 @@ comparison is in the [SPEC-041 dossier](../docs/evidence/spec-041-gossip-review.
 and [fixture index](../tests/fixtures/spec_041/README.md). These are synthetic
 wire tests, not captured traffic.
 
+## ORACLE-042-GROUP-ACCEPT-ROLES: wowm omits raw u32 body
+
+Owner: archived [SPEC-042](implemented/SPEC-042-groups-and-raids.md). Pins: native build 12340
+SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
+wowdecomp `b1c71b8bd108823bca952f16c6f83a7ad33b9648`, AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`.
+
+- Native `CGPlayer_C::AcceptGroup` (`.text 0x006D4450..0x006D44C1`) sends
+  opcode `0x72`, then its raw roles argument from `[ebp+8]` through helper
+  `0x0047B0A0`. That helper (`0x0047B0A0..0x0047B0F0`) reserves/writes four
+  bytes (`movl` at `0x0047B0E4`) and advances its cursor by four (`0x0047B0E7`);
+  x86 byte order establishes a little-endian u32. The exact sender trace is in
+  the [SPEC-042 dossier](../docs/evidence/spec-042-review.md).
+- Pinned wowdecomp `Object/ObjectClient/Player_C.cpp::AcceptGroup` at
+  `0x006D4450` reconstructs opcode then `msg.Put(roles)`. AzerothCore
+  `Handlers/GroupHandler.cpp::HandleGroupAcceptOpcode`, lines 240–243, skips a
+  `uint32`. In contrast, wowm
+  `world/social/cmsg_group_accept.wowm:5–7` declares no fields, and its generated
+  Wrath codec rejects any nonempty body. Native sender/reconstruction and
+  exercised server reader corroborate one raw roles word; wow_messages' empty
+  body is a source discrepancy, not native truth.
+
+Contract correction: body is exactly one raw little-endian `u32 roles`; preserve
+all bits without assigning application role semantics. Independent synthetic
+fixture `S042-0072-CS-ROLES-U32` and public exact-byte/truncation/trailing/
+arbitrary-input tests are tracked in [SPEC-042 fixtures](../tests/fixtures/spec_042/README.md)
+and `tests/spec_042.rs`. No captured traffic or native EOF policy is claimed.
+
 ## ORACLE-049-PET-RENAME-DECLINED-TAIL: wowm omits five client strings
 
 Owner: [SPEC-049](SPEC-049-pets-and-stables.md). Pins: AzerothCore
@@ -2509,3 +2538,261 @@ literal IDs and lengths are in its [fixture index](../tests/fixtures/spec_039/RE
 Static handlers establish reads/writes, not captures, EOF policy or packet
 framing. Local codecs reject trailing bytes by complete-body contract; unread
 native suffix tolerance is not claimed.
+
+## ORACLE-042-GROUP-INVITE-DUNGEON-COUNT
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md). Original-client registration
+at `0x006E8549` maps `SMSG_GROUP_INVITE` to `0x006DF1A0`. The native handler reads
+raw status `u8`, one CString into a 48-byte local buffer, a `u32` dungeon-type
+word, a `u8` count, exactly `count` `u32` dungeon IDs, then a trailing `u32`.
+The positive-count loop is explicit in build-12340 disassembly
+`0x006DF230..0x006DF246`; native local-buffer width is not a wire cap.
+
+Pinned wow_messages `smsg_group_invite.wowm:14–27` models an enum status and
+optional `{ u32, u8, u32 }` tail; generated
+`wow_world_messages/src/world/wrath/smsg_group_invite.rs` reads no count-sized
+list. AzerothCore `GroupHandler.cpp:169–177,229–237` writes status, CString,
+`u32`, zero count, and trailing `u32`. Its current zero-count output agrees
+with native fixed fields but does not cover the positive-count branch. Thus
+wow_messages' tail matches only count zero; it omits native `count × u32`
+records and incorrectly makes the fields optional. Preserve raw status and all
+list entries, derive count from list length, and accept all status octets
+because native branches on zero/nonzero rather than validating enum membership.
+
+Independent synthetic fixtures `S042-006F-SC-ZERO-DUNGEONS` and
+`S042-006F-SC-MULTIPLE-DUNGEONS` cover count zero and two, raw status/name bytes,
+exact lengths and little-endian words. Public regressions live in
+`tests/spec_042.rs`. Native static instructions do not establish EOF policy,
+server captures, or application eligibility.
+
+## ORACLE-042-GROUP-UNINVITE-GUID-NAME-LIMIT
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md). Native
+`CGPlayer_C::Uninvite` at `.text 0x006D43C0..0x006D443E` writes opcode `0x0076`,
+a full GUID via `CDataStore::PutGuid`, then invokes `CDataStore::PutString`
+with the target name. Native helper `.text 0x0047B300..0x0047B334` computes
+`strlen + 1` and copies that many bytes; no fixed wire cap is evidenced.
+Pinned wowdecomp `Player_C.cpp::CGPlayer_C::Uninvite` agrees. AzerothCore
+`HandleGroupUninviteGuidOpcode` reads full `ObjectGuid` then a NUL-terminated
+string. The pinned wow_messages Wrath codec applies a `9..=264` body-size check,
+which limits string data to 255 bytes; native helper has no such wire limit.
+Keep raw CString bytes and do not copy this generated cap. Client-side name
+eligibility is application policy, not a codec length rule. Independent fixture
+`S042-0076-CS-FULL-GUID-NAME` and public tests live in
+`tests/fixtures/spec_042/README.md` and `tests/spec_042.rs`.
+
+## ORACLE-042-SAVED-INSTANCE-EXTEND-DIFFICULTY-WIDTH
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md). Native
+`Script_SetSavedInstanceExtend` at `.text 0x0050DC10..0x0050DDBF` writes map
+u32, difficulty u32, and toggle u8. The two word fields call native
+`CDataStore::Put` `.text 0x0047B0A0`; toggle calls one-byte writer
+`0x0047AFE0`. AzerothCore `CalendarHandler.cpp::HandleSetSavedInstanceExtend`
+reads `uint32 mapId, uint32 difficulty, uint8 toggleExtendOn`. Pinned
+wow_messages `cmsg_set_saved_instance_extend.wowm` and generated Wrath codec
+instead use `RaidDifficulty<u8>`, declaring six-byte body. Use native/evidenced
+nine-byte layout, preserve raw difficulty u32, and do not copy generated enum
+narrowing. Independent body fixtures are indexed in
+`tests/fixtures/spec_042/README.md`.
+
+## ORACLE-042-RAID-TARGET-UPDATE-LAYOUT
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcode `0x0321`. Native client
+receiver `Packet_MSG_RAID_TARGET_UPDATE` at `.text 0x005743B0..0x005744E3`
+reads raw marker u8; nonzero clears local list, zero reads setter full GUID,
+then loops to input end reading repeated `(index u8, full GUID)` entries. Native
+`Script_SetRaidTarget` writes client body `(index u8, full GUID)`; native roster
+request sender writes `0xFF` only. Pinned wow_messages `raid_target.wowm` defines
+enums and fixed eight-entry FULL / one-entry PARTIAL variants. AzerothCore
+`Group::SendTargetIconList` writes marker 1 then only nonempty target entries
+(variable zero-to-eight); `Group::SetTargetIcon` writes zero, setter GUID and
+one entry. Native receiver supports repeated entries through remainder and
+branches on any nonzero marker; do not impose generated enum restrictions or a
+fixed count. Preserve raw indices/marker and require complete nine-byte entries.
+Independent fixtures and tests cover request, set, full/partial, zero/multiple/
+eight entries, unknown values, truncation and suffix behavior in
+`tests/fixtures/spec_042/README.md`.
+
+## ORACLE-042-GROUP-NOTIFICATION-EMPTY-SOURCE-CANDIDATES
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcodes `0x0077`
+`SMSG_GROUP_UNINVITE` and `0x007C` `SMSG_GROUP_DESTROYED`. Native registrations
+`0x006E8576` and `0x006E8592` route to `OnGroupUninvite`
+(`0x006CBE10..0x006CBE38`) and `OnGroupDestroy` (`0x006CBE40..0x006CBE74`);
+these handlers read no payload fields. Native evidence establishes receive
+directions only, not body layouts or packet boundaries. Pinned wow_messages
+`world/social/smsg_group_uninvite.wowm` and `smsg_group_destroyed.wowm`, plus
+their generated shared codecs, declare and encode zero-byte bodies. AzerothCore
+`Group.cpp:673–675,862–866` constructs the corresponding `WorldPacket`s without
+writes; `WorldPacket`/`ByteBuffer` helpers initialize zero written length. These
+are source candidates, not build-12340 body proof. No matching packet-specific
+wow_messages or AzerothCore test fixtures exist. Keep both catalog-only /
+nonblocking: no codec, fixture, body, or EOF claim. Reopen only with concrete
+native body-layout evidence.
+
+## ORACLE-042-RAID-READY-CHECK-FINISHED-SERVER-DIRECTION
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcode `0x03C6`.
+Wow_messages `msg_raid_ready_check_finished.wowm` declares only a C→S 3.3.5
+message and explicitly says no SMSG version. Native
+`CGRaidInfo::InitializeGame` registers opcode `0x03C6` to
+`Packet_MSG_RAID_READY_CHECK_FINISHED` at `.text 0x005756FF`; handler
+`.text 0x00572560..0x00572598` performs no body reads. This proves S→C direction,
+not S→C body layout, packet boundary, or native EOF policy. Native
+`CGRaidInfo::CheckReadyCheckTime` writes opcode `0x03C6` at `0x00573612`,
+finalizes and sends with no payload, proving the C→S empty body. AzerothCore
+`HandleRaidReadyCheckFinishedOpcode` at pinned revision
+`015976f5298ad374c4e6f8a8d22665946cb4ec32` constructs
+`WorldPacket(MSG_RAID_READY_CHECK_FINISHED)` without writes and broadcasts to
+sessions; `WorldPacket`/`ByteBuffer` helpers establish AzerothCore's zero-byte
+output. At the user's explicit approval, accept only that empty S→C body as a
+bounded AzerothCore evidence exception. This does not claim native confirmation,
+client suffix rejection, captures, or full compatibility. wow_messages has no
+S→C declaration/codec. Independent fixture
+`S042-03C6-SC-EMPTY-ACORE-EXCEPTION` and public read/write/suffix tests are
+indexed in `tests/fixtures/spec_042/README.md`; native C→S fixture remains
+separate.
+
+## ORACLE-042-RAID-READY-CHECK-OPTIONAL-BLOCK
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcode `0x0322`. Pinned
+wow_messages `wow_message_parser/wowm/world/raid/msg_raid_ready_check.wowm:9–14`
+declares S→C `optional state_check { Guid guid; u8 state; }`, yielding candidate
+sizes zero or nine bytes. Native `Packet_MSG_RAID_READY_CHECK`
+(`.text 0x00574D50..0x00574F06`) unconditionally reads a full GUID at
+`0x00574D5D`; matching AzerothCore start-check writer emits exactly that
+8-byte GUID. Implement the 8-byte GUID body only: the source's zero-byte branch
+conflicts with native required-GUID read, while no native state read or matching
+server writer establishes the 9-byte branch. The 9-byte fixture remains a
+rejected source candidate; codec rejects it as trailing data. Native handler
+does not establish suffix/EOF behavior. Fixture and decoder regression are
+indexed in `tests/fixtures/spec_042/README.md`.
+
+## ORACLE-042-INSTANCE-RESET-FAILED-RAW-WORDS
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcode `0x031F`. Native
+`CGChat::OnInstanceResetFailed` reads raw reason u32 then raw map ID u32;
+AzerothCore `InstanceResetFailed::Write` writes both words. Pinned wow_messages
+models reason and map as enums, and its generated reader narrows/rejects values
+outside those catalogs. Preserve raw wire words; native application reason
+range checks/map lookup do not establish codec rejection. Independent
+all-zero and all-maximum fixtures are indexed in
+`tests/fixtures/spec_042/README.md`.
+
+## ORACLE-042-INSTANCE-RESET-RAW-MAP-ID
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcode `0x031E`. Native
+`CGChat::OnInstanceReset` reads one raw u32 map identifier; AzerothCore
+`InstanceReset::Write` emits `MapId` as u32. Pinned wow_messages declares
+`Map` enum and generated reader converts through `TryFrom`, restricting values
+to its catalog. Preserve raw u32 on wire; map existence is application
+interpretation. Independent zero and `u32::MAX` fixtures are in
+`tests/fixtures/spec_042/README.md`.
+
+## ORACLE-042-INSTANCE-DIFFICULTY-RAW-WORDS
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcode `0x033B`. Native
+client receiver reads difficulty and dynamic-difficulty as raw u32 words;
+AzerothCore `Player.cpp:11778–11784` writes both as u32, with the second
+boolean-derived. Pinned wow_messages declares the second word `Bool32`; its
+generated `read_bool_u32` panics outside 0/1. Preserve both words as raw u32
+and avoid importing bool conversion/panic for untrusted input. Independent
+AC-shaped and max-boundary fixtures are indexed in
+`tests/fixtures/spec_042/README.md`.
+
+## ORACLE-042-INSTANCE-OWNERSHIP-RAW-U32
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcode `0x032B`. Native
+`CGChat::OnUpdateInstanceOwnership` reads one u32 and passes raw value onward;
+AzerothCore `PlayerStorage.cpp:6722–6724` emits a bool-derived u32. Pinned
+wow_messages declares `Bool32`; generated `read_bool_u32` panics for values
+other than 0 and 1. Preserve the full raw u32 at the protocol boundary; do not
+import bool conversion or its panic for untrusted input. Independent false,
+true, arbitrary-value, and `u32::MAX` fixtures are indexed in
+`tests/fixtures/spec_042/README.md`.
+
+## ORACLE-042-SET-RAID-DIFFICULTY-RAW-WORDS
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcode `0x04EB`. Native
+`Script_SetRaidDifficulty` writes one raw client u32 difficulty; native
+`CGGameUI::MessageHandler` case `0x04EB` reads three server u32 words in order:
+difficulty, unknown, in-group. AzerothCore `SetRaidDifficultyClient::Read` reads
+one u32 and `SetRaidDifficulty::Write` writes three u32s. Pinned wow_messages
+uses `RaidDifficulty` enum and `Bool32`; preserve all raw u32 values and do not
+make enum membership or boolean canonicalization wire validity rules. AC's
+range check is application handling. Independent client/server literals and
+public tests are in `tests/fixtures/spec_042/README.md` and
+`tests/spec_042.rs`.
+
+## ORACLE-042-PARTY-COMMAND-RESULT-FOURTH-WORD
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcode `0x007F`. The native
+client registers `OnGroupCommandResult` at `0x006E85A0` and its handler at
+`0x006CBEC0..0x006CC285`. Instructions at `0x006CBED3`, `0x006CBEE0`,
+`0x006CBEEB`, and `0x006CBEF6` read operation `u32`, NUL-terminated member,
+result `u32`, and a final `u32` value. Pinned wowdecomp
+`Player_C.cpp::Packet_SMSG_PARTY_COMMAND_RESULT` reconstructs all four reads.
+AzerothCore `WorldSession::SendPartyResult` writes the same fields and sizes
+its packet for the final word. Pinned wow_messages
+`smsg_party_command_result.wowm:49–57` and generated Wrath codec omit that word;
+its enum and UTF-8 restrictions are not adopted. Preserve operation/result/value
+as raw words and member as raw CString bytes. Independent fixture
+`S042-007F-SC-FOUR-WORDS` and public regression are in
+`tests/fixtures/spec_042/README.md` and `tests/spec_042.rs`.
+
+## ORACLE-042-RAID-GROUP-ONLY-REASON-CATALOG
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md). Native `Packet_Group_9`
+starting `.text 0x006E2E90` dispatches `SMSG_RAID_GROUP_ONLY` to `.text
+0x006E3BBA`, where it performs two consecutive
+`CDataStore::Get(u32)` calls at `0x006E3BC0` and `0x006E3BCE`; branch then
+handles reason values 1, 2, 3, and 4. AzerothCore
+`PlayerUpdates.cpp:1409–1412,1432–1435` writes two u32s, including reason 0 and
+1. Pinned wow_messages `smsg_raid_group_only.wowm` exposes enum values only 1
+and 2, narrowing/rejecting native-supported 0, 3 and 4. Preserve both fields as
+raw u32. Independent fixtures include native-exercised 0/1 cases and synthetic
+reason 4 regression in `tests/fixtures/spec_042/README.md`.
+
+## ORACLE-042-ENCOUNTER-FRAME-NATIVE-DISPATCH
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcode `0x0214`. Original-client
+handler `0x005EDDD0` reads selector u32 and dispatches through jump table
+`0x005EDEB0`: selector 0 reads packed GUID + u8; 1 reads one u8; 2 reads two
+u8s; 3/4/6 read one u8; 5 reads two u8s; 7 reads no fields. Values above 7
+return without field reads, which does not establish their body contract.
+The native packed-GUID helper `0x0076DC20` reads a bitmask then selected
+little-endian octets.
+
+Pinned wow_messages, wowdecomp and AzerothCore all define selectors 0/1/2 as
+packed GUID + u8. Original-client instructions contradict selectors 1 and 2;
+native behavior controls. The protocol codec uses native widths and retains
+selector-2 bytes as raw values. Independent branch fixtures and review limits
+are in `tests/fixtures/spec_042/README.md` and
+`docs/evidence/spec-042-review.md`.
+
+## ORACLE-042-GROUP-LIST-LFG-PAIR
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcode `0x007D`. Native
+`Packet_SMSG_GROUP_LIST` at `.text 0x006D8870` reads four leading octets, gates
+`lfgFlags:u8` and `lfgSlot:u32` on `groupType & 0x08`, then reads group GUID,
+sequence, counted members, leader GUID, and member-count-dependent loot tail.
+Pinned wowdecomp reconstructs this conditional pair. Pinned wow_messages
+`smsg_group_list.wowm:88–111` omits it for 3.3.5; AzerothCore `Group.cpp:1888–1900`
+writes it when `isLFGGroup()`. Preserve the native LFG branch; do not use the
+reference declaration as complete layout. Independent zero-roster, one-member,
+and two-member literals are documented in `tests/fixtures/spec_042/README.md`.
+
+## ORACLE-042-PARTY-STATS-NATIVE-WIDTHS-AND-FULL-PREFIX
+
+Owner: [SPEC-042](implemented/SPEC-042-groups-and-raids.md), opcodes `0x007E` and `0x02F2`.
+Native `HandlePartyMemberStats` at `.text 0x006CF9B0..0x006CFE61` tests mask bits
+independently; status and zone are u16, aura masks are u64 with one `(u32,u8)`
+entry per set bit, and `0x02F2` consumes a leading raw u8 before packed GUID and
+mask. Pinned wowdecomp agrees. Pinned wow_messages generated codecs use a u8
+status and omit the full-response leading byte; its `Area` representation also
+does not preserve native u16 zone width. AzerothCore
+`GroupHandler.cpp::BuildPartyMemberStatsChangedPacket` and full-response writer
+emit native status/zone widths and the leading byte. Native instructions control;
+keep raw mask bits and status/zone words. Independent per-mask, all-fields, and
+full-prefix literals plus source limitations are documented in
+`tests/fixtures/spec_042/README.md` and `docs/evidence/spec-042-review.md`.

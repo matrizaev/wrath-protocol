@@ -76,4 +76,4 @@ limits are recorded in
 zero/maximum spell IDs. Native `CGPetInfo__OnPetActionFeedback` and wowdecomp
 select the u32 tail for values 2 and 3. Each fixture is checked at every strict
 prefix and with trailing bytes; constructor tests protect selector/tail
-presence. See [ORACLE-049-PET-ACTION-FEEDBACK-TAIL](../../../specs/KNOWN-ORACLE-BUGS.md#oracle-049-pet-action-feedback-tail).
+presence. See [ORACLE-049-PET-ACTION-FEEDBACK-TAIL](../../../specs/KNOWN-ORACLE-BUGS.md#oracle-049-pet-action-feedback-tail-native-conditional-spell-id).

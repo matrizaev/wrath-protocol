@@ -55,12 +55,15 @@ apply this binding evidence hierarchy:
    any candidate.
 
 Native disassembly must establish each implemented codec's direction and body
-layout. When sources disagree, apply the hierarchy and record lower-priority
-source discrepancies; do not call an adjudicated disagreement unresolved
-protocol truth. wowdecomp, AzerothCore, and wow_messages may guide native-path
-research, but none can replace the required original-client trace. If native direction or layout remains
-unestablished, block the affected codec. Independent hand-constructed fixtures
-test a chosen contract, but do not prove its native correctness.
+layout, except for explicit bounded evidence exceptions recorded below. When
+sources disagree, apply the hierarchy and record lower-priority source
+discrepancies; do not call an adjudicated disagreement unresolved protocol
+truth. wowdecomp, AzerothCore, and wow_messages may guide native-path research,
+but cannot replace the required original-client trace outside approved
+exceptions. If native direction or layout remains unestablished, block the
+affected codec unless an explicit bounded exception applies. Independent
+hand-constructed fixtures test a chosen contract, but do not prove its native
+correctness.
 - When either source lacks the relevant path, record that absence, supporting
   evidence and the contract decision; do not claim two-source agreement. If this
   leaves layout, direction or native applicability ambiguous, obtain independent
@@ -78,20 +81,28 @@ This is a mandatory **manual evidence-review gate**. No automated oracle-review
 checker is currently implemented. Normal builds/tests remain independent of
 ignored reference checkouts; preserve evidence and literal fixtures locally.
 
-### SPEC-070 and SPEC-071 native-trace review
+### Approved out-of-order and evidence exceptions
 
-SPEC-070 is a scheduling exception only. SPEC-071 has one additional,
-user-approved bounded source-consensus exception for body layouts of `0x018B`,
-`0x018D`, `0x018F`, and `0x0192`: pinned wowdecomp and matching AzerothCore
-3.3.5 agree despite native opcode-routing discrepancies. This exception accepts
-those layouts only; it does not establish native opcode/body association,
-absence, or full compatibility, and does not generalize. For other codecs,
-review cached build-12340 disassembly first, then pinned wowdecomp, AzerothCore,
-and wow_messages in priority order. Record source disagreements, exact functions,
-trace limits, and fixture derivations in the relevant spec and canonical-owner
-dossier. Missing native evidence remains a blocker unless an explicit bounded
-exception is approved; no runtime maturity state. All validation, bounds,
-exact-byte tests, lint policy, and build isolation remain required.
+SPEC-070 is a scheduling exception only. SPEC-071 has one user-approved bounded
+source-consensus exception for body layouts of `0x018B`, `0x018D`, `0x018F`, and
+`0x0192`: pinned wowdecomp and matching AzerothCore 3.3.5 agree despite native
+opcode-routing discrepancies. This accepts those layouts only; it does not
+establish native opcode/body association, absence, or full compatibility, and
+does not generalize. SPEC-042 has a separate user-approved exception for only
+the empty S→C body of `0x03C6 MSG_RAID_READY_CHECK_FINISHED` emitted by pinned
+AzerothCore `HandleRaidReadyCheckFinishedOpcode`. Native client disassembly
+establishes receive direction, but not body length, empty-body validity, or EOF
+behavior; the exception accepts AzerothCore's output only. See the exact
+source comparison, revision, native trace limits, and fixture in the
+[SPEC-042 dossier](evidence/spec-042-review.md#0x03c6-msg_raid_ready_check_finished-nativesource-comparison).
+
+For other codecs, review cached build-12340 disassembly first, then pinned
+wowdecomp, AzerothCore, and wow_messages in priority order. Record source
+disagreements, exact functions, trace limits, and fixture derivations in the
+relevant spec and canonical-owner dossier. Missing native evidence remains a
+blocker unless an explicit bounded exception is approved; no runtime maturity
+state. All validation, bounds, exact-byte tests, lint policy, and build isolation
+remain required.
 
 ## gtker / wow_messages
 

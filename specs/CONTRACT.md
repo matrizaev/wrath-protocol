@@ -96,19 +96,25 @@ applies to every codec/framing implementation or change, including SPEC-001.
 Inspect all four sources in binding priority: native build-12340 disassembly,
 pinned wowdecomp, matching exercised AzerothCore, then wow_messages. Native
 disassembly must establish each codec's existence, direction, and body layout,
-and must back exact runtime-catalog membership and count. Lower sources guide
-research and corroborate, but cannot substitute for required native evidence.
-Record source discrepancies and the winning source; do not describe a hierarchy-
+and must back exact runtime-catalog membership and count, except where an
+explicit bounded evidence exception below applies. Lower sources guide research
+and corroborate, but cannot substitute for required native evidence. Record
+source discrepancies and the winning source; do not describe a hierarchy-
 adjudicated contract as unresolved. If native evidence does not establish a row,
 continue tracing and document findings; do not add its codec, message type,
-opcode constant, or catalog record. Keep no source-maturity state at runtime.
-This rule applies to every spec, including SPEC-070 and SPEC-071, except for
-SPEC-071's user-approved bounded source-consensus exception covering only
-`0x018B`, `0x018D`, `0x018F`, and `0x0192`. For those body layouts only,
-pinned wowdecomp and matching AzerothCore 3.3.5 agreement is accepted despite
-the recorded native opcode-routing discrepancy. This does not establish native
-opcode/body association, absence, catalog membership, or full compatibility;
-no other source-evidence requirement is relaxed.
+opcode constant, or catalog record absent an approved bounded exception. Keep no
+source-maturity state at runtime. This rule applies to every spec, including
+SPEC-070 and SPEC-071, except for two separately bounded user-approved
+exceptions. SPEC-071 accepts only body layouts of `0x018B`, `0x018D`, `0x018F`,
+and `0x0192` from pinned wowdecomp and matching AzerothCore 3.3.5 agreement
+despite recorded native opcode-routing discrepancies; this does not establish
+native opcode/body association, absence, catalog membership, or full
+compatibility. SPEC-042 accepts only the empty S→C `0x03C6`
+`MSG_RAID_READY_CHECK_FINISHED` body emitted by pinned AzerothCore's
+`HandleRaidReadyCheckFinishedOpcode`, under explicit user approval. Native
+registration establishes S→C direction only, not body length, empty-body
+validity, or EOF behavior. Neither exception generalizes or relaxes any other
+source-evidence requirement.
 
 Before implementing a message:
 

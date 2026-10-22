@@ -313,14 +313,19 @@ implementation. Hand-constructed fixtures do not settle native disputes. Never
 adopt server policy/extensions as native wire validity. See
 [oracles.md](oracles.md#mandatory-source-hierarchy-and-comparison).
 
-SPEC-070 is a bounded scheduling exception only. SPEC-071 also has one
+SPEC-070 is a bounded scheduling exception only. SPEC-071 has one
 user-approved bounded source-consensus exception for body layouts of `0x018B`,
 `0x018D`, `0x018F`, and `0x0192`; pinned wowdecomp and matching AzerothCore
 3.3.5 agree despite native opcode-routing discrepancies. This accepts those
 layouts only, not native opcode association or full compatibility, and does not
-generalize. Public codec existence controls `CodecStatus` and resolver
-availability; runtime exposes no source-maturity state. Keep source findings
-and gaps in owning specs and dossiers, not as availability metadata.
+generalize. SPEC-042 separately has explicit user approval to accept the empty
+S→C `0x03C6` body emitted by pinned AzerothCore; native disassembly establishes
+direction only, not S→C body length, empty-body validity, or EOF behavior. This
+exception is limited to that body and does not generalize. Codec availability
+and numeric resolver behavior remain direction-specific; successful resolution
+requires a public codec for that direction. Runtime exposes no source-maturity
+state. Keep source findings and gaps in owning specs and dossiers, not as
+availability metadata.
 
 Exact-byte fixtures, sizes, conditions, every representative truncation point,
 unknown values/bits, boundary arithmetic, arbitrary input, and successive

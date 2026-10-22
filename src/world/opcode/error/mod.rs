@@ -2,7 +2,11 @@ use thiserror::Error;
 
 use super::{DirectionEvidence, OpcodeValue, PacketDirection};
 
-/// Failure while resolving a world opcode for a directional codec.
+/// Failure while resolving a public world opcode codec for a requested direction.
+///
+/// Successful resolution establishes that a public payload codec exists for
+/// the catalogued direction; it does not prove native admission or typed
+/// payload dispatch.
 #[derive(Debug, Error)]
 #[non_exhaustive]
 pub enum OpcodeError {

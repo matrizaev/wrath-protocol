@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**1,153 `.hex` files across 50 specs; count includes all current fixture files. Fixtures are synthetic or research artifacts, not necessarily native captures or codec tests. There are 50 spec directories, 48 with `.hex` fixtures; SPEC-023 contributes 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
+**1,271 `.hex` files across 51 specs; count includes all current fixture files. Fixtures are synthetic or research artifacts, not necessarily native captures or codec tests. There are 51 spec directories, 49 with `.hex` fixtures; SPEC-023 contributes 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -83,6 +83,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-036](spec_036/README.md) | Complete: 22 admitted opcode slots / 23 directional codecs; one reviewed catalog-only `0x0469`; 25 independent body literals and 16 public tests; native/source corrections cover loot error tail and 37-byte start-roll item count; [native review](spec_036/native-review.md) |
 | [SPEC-040](spec_040/README.md) | Sixteen SPEC-070 provisional quest codecs, 20 independent body literals and 13 public tests; bounded strings/counts, maximum u8 quest-menu count, native list/details/offer layouts and u8 questgiver-status correction |
 | [SPEC-041](spec_041/README.md) | Six admitted gossip/NPC-dialog codecs, eleven independent body literals, two reviewed catalog-only rows, and public exact-byte/property tests; native/source dossier records 32-option count clamp/cursor behavior, u32 NPC-text language correction, and catalog-only evidence |
+| [SPEC-042](spec_042/README.md) | 49 opcode slots have codecs covering 54 directions; nine catalog-only slots plus two direction dispositions; 118 independent body fixtures; exact-byte, truncation, trailing-byte, and arbitrary-input tests; S→C `0x03C6` empty body accepted under bounded user-approved AzerothCore exception; native body length/EOF unproven |
 | [SPEC-044](spec_044/README.md) | Five SPEC-071 provisional chat/emote codecs; 18 independent literals and nine public tests; CMSG_EMOTE native sender confirmed, server EOF policy unproven |
 | [SPEC-037](spec_037/README.md) | Complete trade-message body fixtures, status-selector matrix, variable extended-update records, native source review and ten public tests, including structured update properties |
 | [SPEC-038](spec_038/README.md) | Complete: 14 opcode rows / 15 directional codecs, 28 opcode-scoped fixture files containing 24 distinct body literals, 11 public tests; native bidder-notification, command-result and pending-string corrections documented |

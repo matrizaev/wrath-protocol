@@ -9,7 +9,7 @@ blocking research obligations; see the
 [SPEC-071 stand-state review](../docs/evidence/spec-071-stand-state-review.md)
 and [fixture dossier](../tests/fixtures/spec_043/README.md).
 
-Prerequisites: [SPEC-042](SPEC-042-groups-and-raids.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-042](implemented/SPEC-042-groups-and-raids.md). Numeric implementation order still applies.
 
 ## Goal
 

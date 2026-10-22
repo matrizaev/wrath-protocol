@@ -257,7 +257,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   `PetFeedback:u8` with values 1–4; generated codec requires one byte and
   validates enum values. Both sources conflict with the native conditional u32
   reads for values 2 and 3. Track this discrepancy as
-  [ORACLE-049-PET-ACTION-FEEDBACK-TAIL](../../specs/KNOWN-ORACLE-BUGS.md#oracle-049-pet-action-feedback-tail).
+  [ORACLE-049-PET-ACTION-FEEDBACK-TAIL](../../specs/KNOWN-ORACLE-BUGS.md#oracle-049-pet-action-feedback-tail-native-conditional-spell-id).
 - User approved correction under canonical SPEC-049. Runtime codec now retains
   every feedback octet and requires a raw u32 spell ID exactly for values 2/3;
   its body length is one or five bytes. Fixtures

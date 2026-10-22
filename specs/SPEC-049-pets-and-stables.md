@@ -478,7 +478,7 @@ rejects mismatched selector/tail presence. Native handler and wowdecomp agree;
 AzerothCore's located one-byte writer call site sends feedback value 1 only,
 while wowm declares only u8. User approved this canonical SPEC-049 correction
 under SPEC-071. See [pet evidence review](../docs/evidence/spec-071-pet-review.md)
-and [ORACLE-049-PET-ACTION-FEEDBACK-TAIL](KNOWN-ORACLE-BUGS.md#oracle-049-pet-action-feedback-tail).
+and [ORACLE-049-PET-ACTION-FEEDBACK-TAIL](KNOWN-ORACLE-BUGS.md#oracle-049-pet-action-feedback-tail-native-conditional-spell-id).
 
 Fixtures `S049-02C6-PET-ACTION-FEEDBACK-ZERO/KNOWN/RAW/SPELL-ZERO/SPELL-MAX`
 cover no-tail values 0/4/255 and both native conditional branches, strict

@@ -269,6 +269,58 @@ impl<'a> Reader<'a> {
         self.read_array::<4>().map(u32::from_le_bytes)
     }
 
+    /// Reads `count` little-endian `u32` values while preserving a required suffix.
+    ///
+    /// Bounds and allocation are validated before this reader advances. Count
+    /// multiplication and suffix addition use checked arithmetic.
+    pub(crate) fn read_u32_vec(
+        &mut self,
+        count: usize,
+        minimum_remaining: usize,
+    ) -> Result<Vec<u32>, ReadError> {
+        let values_length = count.checked_mul(4).ok_or(ReadError::LengthOverflow {
+            field: "u32 list byte length",
+        })?;
+        let required_length =
+            values_length
+                .checked_add(minimum_remaining)
+                .ok_or(ReadError::LengthOverflow {
+                    field: "u32 list with required suffix",
+                })?;
+        let (required_end, required_bytes) = self.checked_region(required_length)?;
+        let values_bytes =
+            required_bytes
+                .get(..values_length)
+                .ok_or(ReadError::LengthOverflow {
+                    field: "u32 list byte boundary",
+                })?;
+        let (chunks, remainder) = values_bytes.as_chunks::<4>();
+        if !remainder.is_empty() {
+            return Err(ReadError::LengthOverflow {
+                field: "u32 list element width",
+            });
+        }
+        let mut values = Vec::new();
+        values
+            .try_reserve_exact(count)
+            .map_err(|source| ReadError::Allocation { source })?;
+        for chunk in chunks {
+            values.push(u32::from_le_bytes(*chunk));
+        }
+        if values.len() != count {
+            return Err(ReadError::LengthOverflow {
+                field: "u32 list element count",
+            });
+        }
+        self.offset =
+            required_end
+                .checked_sub(minimum_remaining)
+                .ok_or(ReadError::LengthOverflow {
+                    field: "u32 list committed cursor",
+                })?;
+        Ok(values)
+    }
+
     /// Reads an unsigned little-endian 64-bit integer.
     pub(crate) fn read_u64_le(&mut self) -> Result<u64, ReadError> {
         self.read_array::<8>().map(u64::from_le_bytes)

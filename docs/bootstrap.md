@@ -4,7 +4,7 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-041 are implemented and archived. SPEC-039,
+reuse them. SPEC-001 through SPEC-042 are implemented and archived. SPEC-039,
 SPEC-040, and SPEC-041 local gates pass; completed specs are ready for
 independent review. Earlier independent review remains pending for SPEC-027
 through SPEC-035 and SPEC-038. SPEC-069 is complete under its
@@ -57,8 +57,8 @@ spell-ID tail and `0x0191` match the native two-u32 quest-ID/failure-reason
 route. SPEC-071 itself changed no catalog entries. See the [per-row evidence
 ledger](evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint).
 Keep source findings in owner specs/dossiers, not runtime availability states.
-Unnamed future messages are out of scope. SPEC-071 and SPEC-036 through SPEC-041
-are archived; numeric work resumes at SPEC-042. SPEC-041 admits six gossip/NPC
+Unnamed future messages are out of scope. SPEC-071 and SPEC-036 through SPEC-042
+are archived; numeric work resumes at SPEC-043. SPEC-041 admits six gossip/NPC
 codecs and closes `0x0181` and `0x01B6` as reviewed catalog-only/nonblocking
 rows; its eleven independent fixtures, native/source comparisons, 32-option
 clamp/cursor behavior, u32 NPC-text language and quest-level corrections, raw
@@ -67,6 +67,25 @@ recorded in [the evidence dossier](evidence/spec-041-gossip-review.md)
 and [fixture index](../tests/fixtures/spec_041/README.md). New test guidance
 calls for labeled tables/proptest at first actual decoder-test use, not
 speculative dependencies in this bootstrap.
+
+SPEC-042 is implemented and archived: 49 opcode slots have codecs covering 54
+direction-specific contracts; nine slots and two additional directions have
+bounded catalog-only dispositions. S→C `0x03C6` empty body is accepted under a
+narrow user-approved AzerothCore evidence exception; native disassembly proves
+receive direction only, not body length or EOF behavior. All 1,561 exact literal
+hits and all 58 per-row native/source reviews are closed. The dossier records
+source discrepancies, native trace limits, and final disposition of party
+stats/aura/pet/vehicle-seat fields, group-list branches, raid targets, and ready
+checks. `tests/spec_042.rs` enters the 71 tests split under
+`tests/spec_042_suite/`; fixture index lists 118 independent synthetic bodies,
+including zero-entry partial raid-target update, zero/all-64 aura-mask
+boundaries, and both ready-check-finished directions. Local `make check` passes:
+nightly format, all-target/all-feature Clippy, all-feature tests/doctests including
+architecture, and warning-denied rustdoc. Hosted CI has not run; live-client
+captures and fuzz infrastructure remain unavailable. No universal native EOF or
+full compatibility claim is made. See [archived spec](../specs/implemented/SPEC-042-groups-and-raids.md),
+[evidence dossier](evidence/spec-042-review.md), and
+[fixture index](../tests/fixtures/spec_042/README.md).
 
 SPEC-016 is implemented and archived. Fourteen reviewed liveness, logout,
 time/speed, time-sync and movie bodies have public exact-byte/error/property

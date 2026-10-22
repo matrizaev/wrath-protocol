@@ -3,7 +3,7 @@
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
 admitted message direction. SPEC-001 through SPEC-041 are implemented and archived.
 SPEC-069 is implemented under its explicit approved out-of-order exception.
-SPEC-070's out-of-order Rustshire slice added 75 codecs and reused 57, with canonical payload ownership retained. These rows require audit under the native-trace rule. SPEC-071 is an implemented approved out-of-order slice retaining 69 of 73 messages named in queued-Rustshire audits (64 codec-work rows, two reviewed catalog-only dispositions, and three SPEC-034 reuses). Canonical SPEC-040 is now implemented and archived: all 41 slots resolve to 33 directional codecs across 32 codec-bearing slots and nine reviewed catalog-only/nonblocking slots. See [SPEC-040 evidence](../docs/evidence/spec-040-review.md). Native/source exceptions and compatibility limits remain explicit. The SPEC-071 bounded source-consensus exception applies only to `0x018B`, `0x018D`, `0x018F`, and `0x0192`. See [SPEC-040 evidence](../docs/evidence/spec-040-review.md). SPEC-071 ran before SPEC-037.
+SPEC-070's out-of-order Rustshire slice added 75 codecs and reused 57, with canonical payload ownership retained. These rows require audit under the native-trace rule. SPEC-071 is an implemented approved out-of-order slice retaining 69 of 73 messages named in queued-Rustshire audits (64 codec-work rows, two reviewed catalog-only dispositions, and three SPEC-034 reuses). Canonical SPEC-040 is now implemented and archived: all 41 slots resolve to 33 directional codecs across 32 codec-bearing slots and nine reviewed catalog-only/nonblocking slots. See [SPEC-040 evidence](../docs/evidence/spec-040-review.md). Native/source exceptions and compatibility limits remain explicit. The SPEC-071 bounded source-consensus exception applies only to `0x018B`, `0x018D`, `0x018F`, and `0x0192`. SPEC-042 has a separate user-approved AzerothCore evidence exception for only the empty S→C `0x03C6` body; it does not establish native body length or EOF behavior. See [SPEC-040 evidence](../docs/evidence/spec-040-review.md) and [SPEC-042 evidence](../docs/evidence/spec-042-review.md). SPEC-071 ran before SPEC-037.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
 nonblocking disposition. SPEC-017 covers25 admitted opcode rows /26 bodies and
 eight reviewed catalog-only / nonblocking rows. SPEC-018 adds shared movement
@@ -50,9 +50,16 @@ catalog-only disposition. SPEC-071 is implemented and archived; SPEC-037 is impl
 codecs and two reviewed catalog-only/nonblocking rows. The latter includes
 `0x01B6`: its native fixed-error receiver was traced, but no typed body or EOF
 contract is admitted and no empty-body claim is made. Native/source evidence is
-in [its dossier](../docs/evidence/spec-041-gossip-review.md). Numeric work
-resumes at SPEC-042. SPEC-042–068 remain **unimplemented**. The
-complete build-12340 catalog remains the final target.
+in [its dossier](../docs/evidence/spec-041-gossip-review.md). SPEC-042 is
+implemented and archived with 49 codec-bearing slots / 54 direction-specific
+contracts, nine catalog-only slots plus two direction dispositions, 118
+independent fixtures and 71 public tests; per-row native/source review complete.
+Its S→C `0x03C6` empty body uses an explicit, bounded user-approved AzerothCore
+evidence exception; native body length and EOF behavior remain unproven.
+See
+[its dossier](../docs/evidence/spec-042-review.md). Numeric work resumes at
+SPEC-043; SPEC-043–068 remain **unimplemented**. The complete build-12340
+catalog remains the final target.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
 guards and completion/CI configuration.
@@ -125,7 +132,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-039](implemented/SPEC-039-mail.md) | Mail messages | 13 | 0 | 0 | implemented; 14 directional codecs, 28 independent fixtures, 22 public tests; native/source review complete; no fuzz/capture/EOF assurance |
 | [SPEC-040](implemented/SPEC-040-quests.md) | Quest messages | 41 | 0 | 0 | implemented; 33 directional codecs across 32 codec-bearing slots, nine reviewed catalog-only/nonblocking slots; 66 independent fixtures; evidence dossier complete |
 | [SPEC-041](implemented/SPEC-041-gossip-and-npc-dialog.md) | Gossip and NPC dialog | 8 | 0 | 0 | implemented; six admitted codecs, two reviewed catalog-only/nonblocking rows; native-clamped gossip count and all fixture records corrected |
-| [SPEC-042](SPEC-042-groups-and-raids.md) | Groups and raids | 58 | 0 | 9 | unimplemented |
+| [SPEC-042](implemented/SPEC-042-groups-and-raids.md) | Groups and raids | 58 | 0 | 0 | implemented; 49 codec-bearing slots / 54 directions; nine catalog-only slots plus two direction dispositions; 118 independent fixtures, 71 tests; bounded AzerothCore exception for S→C `0x03C6`; native/source review complete |
 | [SPEC-043](SPEC-043-social-contacts-and-who.md) | Social contacts and who queries | 24 | 0 | 1 | unimplemented |
 | [SPEC-044](SPEC-044-chat-and-emotes.md) | Chat, emotes and user-list messages | 26 | 0 | 4 | unimplemented |
 | [SPEC-045](SPEC-045-channels-and-voice-control.md) | Channels and voice control | 45 | 0 | 21 | unimplemented |

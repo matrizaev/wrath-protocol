@@ -126,6 +126,10 @@ impl DirectionEvidence {
         client_to_server: DirectionClaim::CandidateUnreviewed,
         server_to_client: DirectionClaim::Unresolved,
     };
+    const SERVER_TO_CLIENT_CLIENT_UNRESOLVED: Self = Self {
+        client_to_server: DirectionClaim::Unresolved,
+        server_to_client: DirectionClaim::Catalogued,
+    };
     const UNRESOLVED: Self = Self {
         client_to_server: DirectionClaim::Unresolved,
         server_to_client: DirectionClaim::Unresolved,
@@ -163,7 +167,7 @@ impl DirectionEvidence {
 pub enum CodecStatus {
     /// A public payload codec exists for the catalogued direction(s).
     ///
-    /// Codec implementations must have native-disassembly evidence for direction
+    /// Codec implementations require native-disassembly evidence for direction
     /// and body layout. This status carries no evidence-maturity metadata.
     Implemented,
     /// Catalog entry exists, but payload codec is not implemented.
@@ -265,7 +269,7 @@ impl OpcodeInfo {
         self.direction
     }
 
-    /// Returns payload-codec availability.
+    /// Returns payload-codec availability for the catalogued direction(s).
     pub const fn codec_status(&self) -> CodecStatus {
         self.codec_status
     }
