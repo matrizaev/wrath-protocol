@@ -86,28 +86,17 @@ remain the wire-layout record.
 
 ## Evidence and completion gate
 
-- Row admission status: admitted wire message/direction, reviewed catalog-only/nonblocking, or unresolved/blocking:
-- Catalog-only layouts, disputed directions and native-build applicability:
-- Mandatory per-message/direction comparison of wowdecomp, AzerothCore, and wow_messages against native evidence, including conditional branches and helpers:
-- Exact revisions/functions, agreement/disagreement, chosen contract and rationale:
-- Evidence hierarchy and chosen source: native build-12340 disassembly first; pinned wowdecomp second; matching exercised AzerothCore third; wow_messages fourth. Native trace remains required. Record any gaps/reasons:
-- Missing source paths, supporting evidence and decision; independent native evidence resolving any remaining ambiguity:
-- Reviewed resolution and required independent evidence for each blocker:
+- Row dispositions and evidence gaps: follow [CONTRACT.md](CONTRACT.md):
+- Four-source comparison, exact revisions/functions, and adjudicated differences: follow [docs/oracles.md](../docs/oracles.md):
 - Known-oracle-defect IDs and named local byte regressions:
-- Manual four-source hierarchy review completed; automation must not be claimed unless implemented:
+- Remaining actionable evidence leads and review limits:
 - Required project checks from `AGENTS.md` and `make check`, including architecture tests:
 - Decoder arbitrary-input tests, fuzz target/smoke run, and explicitly reported unavailable infrastructure:
 - Coverage statuses, reviewed field tables and local fixture IDs to update:
 
-No invented empty layout or opaque-only support may discharge an admitted
-message's codec requirements. A reviewed catalog-only/nonblocking disposition
-may leave codec scope only under the bounded evidence policy in `CONTRACT.md`;
-it records no admitted build-12340 wire contract, not universal nonexistence.
-Absence from one oracle, `STATUS_NEVER`, or an `UNUSED` name is insufficient.
-Apply the mandatory review in `docs/oracles.md`: unresolved material conflicts
-or evidence gaps block affected codec implementation and spec completion. Do not
-adopt server policy as wire validity or count hand-constructed fixtures as proof
-of disputed assumptions.
+No guessed layout, server policy, or opaque forwarding may replace an admitted
+codec contract. Evidence gaps and catalog-only rows follow `CONTRACT.md`; report
+coverage limits without claiming unsupported behavior.
 
 ## References
 

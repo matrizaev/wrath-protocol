@@ -30,4 +30,6 @@ codec-status snapshot changes do not alter their catalog direction/evidence colu
 
 `tests/spec_010.rs` compares every row against the public production catalog,
 checks each numeric slot once, checks aliases do not create duplicate names, and
-exercises width, direction, sentinel, extension, and unresolved-state behavior.
+exercises width, direction, unknown source-only sentinel/extension values, and
+unresolved-state behavior. NULL/NUM and TC9 reference labels have no runtime
+records or extension-specific status.

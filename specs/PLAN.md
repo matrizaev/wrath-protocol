@@ -57,8 +57,10 @@ independent fixtures and 71 public tests; per-row native/source review complete.
 Its S→C `0x03C6` empty body uses an explicit, bounded user-approved AzerothCore
 evidence exception; native body length and EOF behavior remain unproven.
 See
-[its dossier](../docs/evidence/spec-042-review.md). Numeric work resumes at
-SPEC-043; SPEC-043–068 remain **unimplemented**. The complete build-12340
+[its dossier](../docs/evidence/spec-042-review.md). SPEC-043 is implemented
+and archived with all 24 directions, including native-only `SMSG_RWHOIS`; the
+stand-state pair retains SPEC-071's bounded provisional evidence status. Numeric
+work resumes at SPEC-044; SPEC-044–068 remain **unimplemented**. The complete build-12340
 catalog remains the final target.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
@@ -71,21 +73,17 @@ Read [CONTRACT.md](CONTRACT.md), the exhaustive [COVERAGE.md](COVERAGE.md), and
 [WIRE-TYPES.md](WIRE-TYPES.md) and [KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md).
 The reference now includes monster-move fixes; reputation corrections remain
 explicit local contract overrides. Every applicable named regression is required.
-Unreviewed source-backed candidate appendices are research baselines; SPEC-015's
-per-message layouts are reviewed wire contracts. Unresolved candidates block
-handoff until resolved under [CONTRACT.md](CONTRACT.md); reviewed catalog-only /
-nonblocking dispositions close individual rows without guessed codecs. SPEC-015's
-three no-codec rows are closed under this policy; `0x01E7` is a separate reviewed
-empty-body codec candidate. This plan covers the entire observed catalog without
-claiming every historical/internal slot is a native packet or that missing
-layouts are known.
+Unreviewed source-backed candidates are research baselines, not wire contracts.
+[CONTRACT.md](CONTRACT.md) governs row admission and catalog-only handling;
+[COVERAGE.md](COVERAGE.md) records dispositions. This plan remains the complete
+observed-catalog target, without asserting every slot is a native packet.
 
 ## Feature sequence
 
 The blocker column counts unresolved missing gtker layouts and explicitly
-disputed world opcode directions only. Evidence-backed no-codec dispositions
-are closed, not blockers. Movement, Warden, compression and other source-backed
-features still have their separately stated layout/evidence/crypto gates.
+disputed world opcode directions only. Catalog-only row handling is defined in
+CONTRACT.md. Movement, Warden, compression and other source-backed features
+retain their separately stated layout/evidence/crypto gates.
 Exact codec and receiver paths are indexed in
 [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md).
 
@@ -133,7 +131,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-040](implemented/SPEC-040-quests.md) | Quest messages | 41 | 0 | 0 | implemented; 33 directional codecs across 32 codec-bearing slots, nine reviewed catalog-only/nonblocking slots; 66 independent fixtures; evidence dossier complete |
 | [SPEC-041](implemented/SPEC-041-gossip-and-npc-dialog.md) | Gossip and NPC dialog | 8 | 0 | 0 | implemented; six admitted codecs, two reviewed catalog-only/nonblocking rows; native-clamped gossip count and all fixture records corrected |
 | [SPEC-042](implemented/SPEC-042-groups-and-raids.md) | Groups and raids | 58 | 0 | 0 | implemented; 49 codec-bearing slots / 54 directions; nine catalog-only slots plus two direction dispositions; 118 independent fixtures, 71 tests; bounded AzerothCore exception for S→C `0x03C6`; native/source review complete |
-| [SPEC-043](SPEC-043-social-contacts-and-who.md) | Social contacts and who queries | 24 | 0 | 1 | unimplemented |
+| [SPEC-043](implemented/SPEC-043-social-contacts-and-who.md) | Social contacts and who queries | 24 | 0 | 0 | implemented; 24 directional codecs; 33 synthetic fixtures; nine focused tests; native/source review in dossier; no fuzz/capture assurance; stand-state evidence remains provisional under SPEC-071 |
 | [SPEC-044](SPEC-044-chat-and-emotes.md) | Chat, emotes and user-list messages | 26 | 0 | 4 | unimplemented |
 | [SPEC-045](SPEC-045-channels-and-voice-control.md) | Channels and voice control | 45 | 0 | 21 | unimplemented |
 | [SPEC-046](SPEC-046-guilds.md) | Guild messages | 29 | 0 | 0 | unimplemented |

@@ -60,24 +60,4 @@ pub enum OpcodeError {
         /// Direction claims retained by the catalog.
         evidence: DirectionEvidence,
     },
-    /// Value is a non-native extension excluded from build 12340.
-    #[error("{canonical_name} ({opcode:?}) is excluded for {direction:?}")]
-    ExcludedExtension {
-        /// Original opcode and its client/server wire width.
-        opcode: OpcodeValue,
-        /// Extension name.
-        canonical_name: &'static str,
-        /// Requested wire direction.
-        direction: PacketDirection,
-    },
-    /// Value is a catalog sentinel, not a packet opcode.
-    #[error("{canonical_name} ({opcode:?}) is a sentinel for {direction:?}")]
-    Sentinel {
-        /// Original opcode and its client/server wire width.
-        opcode: OpcodeValue,
-        /// Sentinel name.
-        canonical_name: &'static str,
-        /// Requested wire direction.
-        direction: PacketDirection,
-    },
 }

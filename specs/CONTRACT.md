@@ -34,7 +34,8 @@ Feature-specific corrections and independent evidence take precedence.
 
 ### Row admission and nonblocking catalog-only dispositions
 
-Every inventory row must resolve to one of two final dispositions:
+For a full protocol-coverage claim, every inventory row must eventually resolve
+to one of two final dispositions:
 
 - **Admitted wire message/direction:** implement typed encode/decode codecs for
   every evidenced direction and conditional layout.
@@ -46,12 +47,22 @@ Every inventory row must resolve to one of two final dispositions:
   completion without implying an empty body or absence of traffic. This is not
   codec coverage.
 
-An **unresolved candidate** is a provisional research status, not a third final
-disposition. It blocks implementing that row's codec and completing the owning
-feature, but it does not end the research task. Continue tracing and comparing
-the required evidence until the row has an admitted wire contract to implement
-or satisfies the bounded catalog-only criteria. Never guess a layout or use an
-unresolved status as a completed coverage classification.
+During implementation, mark a row **catalog-only** when pinned wowdecomp has
+no matching handler/body path or only a no-op handler, and the body layout is
+not established by evidence already at hand. Record the wowdecomp revision,
+available handler/path locator, and unresolved body question in COVERAGE.md and
+the owning spec. Do not require additional source searches or native
+disassembly solely to assign this status. Catalog-only means no codec is
+implemented for that row; it does not assert absence, an empty body, or no
+traffic. It adds no runtime codec support and does not block independently
+evidenced codecs or their delivery. After all planned codec implementation
+across the crate is complete, independently reassess every catalog-only row
+once, including entries already reviewed, before final coverage closure—not
+after each spec. Update each to an admitted codec or a final reviewed
+catalog-only disposition as evidence warrants. Keep catalog-only rows visible and exclude
+them from supported-codec counts. Do not claim full protocol coverage until the
+independent review is complete. Never guess a layout or count opaque forwarding
+as codec support.
 
 `catalog-only` in COVERAGE.md's *layout evidence* column means only “no matching
 layout in pinned wow_messages.” It is not itself a nonblocking disposition.
@@ -70,15 +81,19 @@ concrete build-specific wire evidence prevents exclusion until its contract is
 reviewed. Review means tracing and adjudicating the evidence; it need not resolve
 body shape when the native path does not establish one. A fully reviewed row may
 therefore close as catalog-only/nonblocking while retaining that evidence gap.
-Unexamined material indirect paths or source-positive leads requiring native
-follow-up remain open research obligations that block codec work and feature
-completion, not final dispositions.
+Known source-positive leads and trace limits for catalog-only rows belong in
+the owning spec and are inputs to the single independent review after all
+planned codec implementation across the crate. Do not implement an unsupported
+codec or claim full coverage before those rows
+are revised. Such leads do not block independently evidenced codecs or their
+delivery.
 
 Absence from any one source, `STATUS_NEVER`, `Handle_NULL`, an obsolete/unused
-name, or absence from a supplementary parser is never sufficient alone. The
-review must distinguish catalog entries from operational wire evidence across
-all four sources and the matching native client, then adjudicate findings by
-priority. No proof of universal nonexistence is required: the disposition is
+name, or absence from a supplementary parser is not sufficient alone for a final
+reviewed catalog-only disposition. The independent review must distinguish
+catalog entries from operational wire evidence across all four sources and the
+matching native client, then adjudicate findings by priority. No proof of
+universal nonexistence is required: the disposition is
 bounded to unmodified build-12340 behavior and makes no claim about other builds
 or custom servers.
 
@@ -101,9 +116,11 @@ explicit bounded evidence exception below applies. Lower sources guide research
 and corroborate, but cannot substitute for required native evidence. Record
 source discrepancies and the winning source; do not describe a hierarchy-
 adjudicated contract as unresolved. If native evidence does not establish a row,
-continue tracing and document findings; do not add its codec, message type,
-opcode constant, or catalog record absent an approved bounded exception. Keep no
-source-maturity state at runtime. This rule applies to every spec, including
+continue tracing while concrete leads remain. When the negative-path stopping
+rule above applies, document the gap and stop repeating speculative searches;
+do not add its codec, message type, opcode constant, or catalog record absent an
+approved bounded exception. Keep no source-maturity state at runtime. This rule
+applies to every spec, including
 SPEC-070 and SPEC-071, except for two separately bounded user-approved
 exceptions. SPEC-071 accepts only body layouts of `0x018B`, `0x018D`, `0x018F`,
 and `0x0192` from pinned wowdecomp and matching AzerothCore 3.3.5 agreement
@@ -159,17 +176,25 @@ Before implementing a message:
    IDs, plus every catalog-only disposition's evidence and limitations. Automated evidence-review
    enforcement does not yet exist; never describe this manual gate as automated.
 
-Missing native direction or body-layout evidence blocks codec implementation.
-It blocks feature completion while the row remains unresolved. Once bounded
-review requirements are met and the row is documented as reviewed
-catalog-only/nonblocking, that row no longer blocks feature completion; this
+Missing native direction or body-layout evidence blocks implementation of that
+row's codec and full-coverage claims that depend on it. It does not block other
+independently evidenced codecs or an evidence-supported implementation
+delivery; mark qualifying no-op/missing-handler rows catalog-only without extra
+tracing solely for that status. Run the independent catalog-only review once,
+after all planned codec implementation and before full-coverage closure. Once
+bounded review
+requirements are met and the row is documented as reviewed
+catalog-only/nonblocking, that row no longer blocks full feature coverage; this
 does not assert absolute nonexistence or infer a body shape. Document research
 gaps without encoding them as runtime availability states. An admitted message
 still requires native trace evidence for direction and body layout.
 Missing server handlers, `STATUS_NEVER`, `STATUS_UNHANDLED`, names containing
-`OBSOLETE`/`UNUSED`, and absence from gtker are not sufficient exclusion evidence
-on their own. Apply the bounded disposition criteria above before removing any
-row from codec implementation scope.
+`OBSOLETE`/`UNUSED`, and absence from gtker do not establish a final reviewed
+catalog-only disposition or prove body absence. They may support the
+implementation-stage catalog-only status above when the body is unidentified.
+Apply the bounded disposition criteria before closing rows for full protocol
+coverage; implementation-stage catalog-only rows remain documented for the
+post-implementation review.
 
 Raw preservation APIs are useful for research and forward-facing tooling, but
 raw byte forwarding does not count as typed codec coverage for a defined layout.
@@ -358,9 +383,10 @@ Research found issues that must not become local codec behavior:
 - The Wrath mini-movement declaration has a short opcode enum and older-build
   fixtures. Mini-message length exclusion, compression size fields, supported
   subopcodes, and compound boundaries need separate verification in SPEC-013.
-- The AzerothCore snapshot contains `TC9_*` redirection extension slots at
-  `0x051F`/`0x0520`; they are not part of the unmodified build-12340 target.
-  `NULL_OPCODE` and `NUM_MSG_TYPES` are catalog sentinels, not packets.
+- The AzerothCore snapshot contains `TC9_*` redirection extension labels at
+  `0x051F`/`0x0520`; they are reference provenance only and must not appear in
+  the build-12340 runtime catalog or API. `NULL_OPCODE` and `NUM_MSG_TYPES` are
+  source sentinels, not packets or runtime catalog records.
 - Login `CMD_SURVEY_RESULT` (`0x04`) is absent from gtker's protocol8 dispatch,
   but inspected original build12340 SendSurveyData/SendSurveyFailed prove C→S
   applicability and u32 survey/u8 error/u16 counted report layout. Owned by

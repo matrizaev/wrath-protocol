@@ -5,7 +5,6 @@
 //! native client message. Payload dispatch remains owned by message features
 //! and is completed by SPEC-068.
 
-use self::catalog::{NULL_OPCODE_INFO, NUM_MSG_TYPES_INFO, TC9_CMSG_INFO, TC9_SMSG_INFO};
 pub use self::error::OpcodeError;
 
 mod catalog;
@@ -17,15 +16,6 @@ pub const NATIVE_OPCODE_COUNT: usize = 1_310;
 pub const FIRST_NATIVE_OPCODE: u16 = 0x0001;
 /// Native catalog's final opcode value.
 pub const LAST_NATIVE_OPCODE: u16 = 0x051E;
-/// Null-opcode sentinel; not a packet.
-pub const NULL_OPCODE: u16 = 0x0000;
-/// `AzerothCore` handler-array bound; not a packet or client-opcode width limit.
-pub const NUM_MSG_TYPES: u16 = 0x0521;
-/// `TrinityCore` 9 client extension; excluded from the unmodified target.
-pub const TC9_CMSG_PREPARE_FOR_REDIRECT: u16 = 0x051F;
-/// `TrinityCore` 9 server extension; excluded from the unmodified target.
-pub const TC9_SMSG_READY_FOR_REDIRECT: u16 = 0x0520;
-
 /// Client-originated header opcode, retained at native `u32` width.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
@@ -138,11 +128,6 @@ impl DirectionEvidence {
         client_to_server: DirectionClaim::Catalogued,
         server_to_client: DirectionClaim::Disputed,
     };
-    const NONE: Self = Self {
-        client_to_server: DirectionClaim::NotIndicated,
-        server_to_client: DirectionClaim::NotIndicated,
-    };
-
     /// Returns the evidence claim for client-to-server traffic.
     pub const fn client_to_server(self) -> DirectionClaim {
         self.client_to_server
@@ -172,10 +157,6 @@ pub enum CodecStatus {
     Implemented,
     /// Catalog entry exists, but payload codec is not implemented.
     Unimplemented,
-    /// Catalog sentinel, not an admitted packet.
-    Sentinel,
-    /// Non-native extension excluded from this client target.
-    ExcludedExtension,
 }
 
 /// Numeric client/server identity retained in typed errors.
@@ -188,7 +169,7 @@ pub enum OpcodeValue {
     Server(ServerOpcode),
 }
 
-/// Static metadata for one native candidate, sentinel, or excluded extension.
+/// Static metadata for one opcode catalog entry.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct OpcodeInfo {
@@ -282,21 +263,13 @@ pub fn opcode_catalog() -> impl Iterator<Item = &'static OpcodeInfo> {
 
 /// Looks up a raw client-header value without narrowing it to `u16`.
 ///
-/// The result may describe a sentinel or excluded extension. Use
+/// Values outside the build-12340 runtime catalog return `None`. Use
 /// [`resolve_client_opcode`] when a directional implemented codec is required.
 #[must_use]
 pub fn opcode_info(opcode: u32) -> Option<&'static OpcodeInfo> {
-    match opcode {
-        0x0000 => Some(&NULL_OPCODE_INFO),
-        0x051F => Some(&TC9_CMSG_INFO),
-        0x0520 => Some(&TC9_SMSG_INFO),
-        0x0521 => Some(&NUM_MSG_TYPES_INFO),
-        _ => {
-            let index = opcode.checked_sub(u32::from(FIRST_NATIVE_OPCODE))?;
-            let index = usize::try_from(index).ok()?;
-            catalog::get(index)
-        }
-    }
+    let index = opcode.checked_sub(u32::from(FIRST_NATIVE_OPCODE))?;
+    let index = usize::try_from(index).ok()?;
+    catalog::get(index)
 }
 
 /// Resolves a client opcode to metadata when catalog direction is established
@@ -305,8 +278,8 @@ pub fn opcode_info(opcode: u32) -> Option<&'static OpcodeInfo> {
 ///
 /// # Errors
 ///
-/// Returns [`OpcodeError`] for unknown, unimplemented, excluded, sentinel,
-/// wrong-direction, unresolved, or disputed values.
+/// Returns [`OpcodeError`] for unknown, unimplemented, wrong-direction,
+/// unresolved, or disputed values.
 pub fn resolve_client_opcode(opcode: ClientOpcode) -> Result<&'static OpcodeInfo, OpcodeError> {
     resolve_opcode(
         OpcodeValue::Client(opcode),
@@ -321,8 +294,8 @@ pub fn resolve_client_opcode(opcode: ClientOpcode) -> Result<&'static OpcodeInfo
 ///
 /// # Errors
 ///
-/// Returns [`OpcodeError`] for unknown, unimplemented, excluded, sentinel,
-/// wrong-direction, unresolved, or disputed values.
+/// Returns [`OpcodeError`] for unknown, unimplemented, wrong-direction,
+/// unresolved, or disputed values.
 pub fn resolve_server_opcode(opcode: ServerOpcode) -> Result<&'static OpcodeInfo, OpcodeError> {
     resolve_opcode(
         OpcodeValue::Server(opcode),
@@ -340,24 +313,6 @@ fn resolve_opcode(
         opcode: value,
         direction,
     })?;
-
-    match info.codec_status {
-        CodecStatus::Sentinel => {
-            return Err(OpcodeError::Sentinel {
-                opcode: value,
-                canonical_name: info.canonical_name,
-                direction,
-            });
-        }
-        CodecStatus::ExcludedExtension => {
-            return Err(OpcodeError::ExcludedExtension {
-                opcode: value,
-                canonical_name: info.canonical_name,
-                direction,
-            });
-        }
-        CodecStatus::Implemented | CodecStatus::Unimplemented => {}
-    }
 
     match info.direction.claim(direction) {
         DirectionClaim::Catalogued => {}
@@ -390,10 +345,6 @@ fn resolve_opcode(
         CodecStatus::Unimplemented => Err(OpcodeError::KnownUnimplemented {
             opcode: value,
             canonical_name: info.canonical_name,
-            direction,
-        }),
-        CodecStatus::Sentinel | CodecStatus::ExcludedExtension => Err(OpcodeError::UnknownOpcode {
-            opcode: value,
             direction,
         }),
     }

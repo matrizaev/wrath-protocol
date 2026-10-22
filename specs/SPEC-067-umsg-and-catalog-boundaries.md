@@ -35,7 +35,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - UMSG_UPDATE_GROUP_MEMBERS, UMSG_UPDATE_GUILD, UMSG_DELETE_GUILD_CHARTER and UMSG_UPDATE_GROUP_INFO have neither gtker build-matching wire layouts nor established packet directions in this audit.
 - Determine whether each is a native wire message, internal catalog artifact or reserved slot using client/reference evidence. Do not infer both directions from UMSG or implement a zero-byte body because its handler is null.
 - If a native message is evidenced, add its complete typed codecs, selectors and both actual directions here. Otherwise document the exact reviewed non-wire evidence while retaining its numeric/name metadata.
-- Preserve reviewed native login CMD_SURVEY_RESULT04 C→S classification owned by SPEC-003; original instructions resolve gtker's missing protocol8 export. Reconcile its coverage/dispatch, not re-open applicability from older catalog metadata. Audit excluded TC9 extension slots separately; no custom extension admission.
+- Preserve reviewed native login CMD_SURVEY_RESULT04 C→S classification owned by SPEC-003; original instructions resolve gtker's missing protocol8 export. Reconcile its coverage/dispatch, not re-open applicability from older catalog metadata. TC9 labels remain AzerothCore provenance only; `0x051F`/`0x0520` must have no build-12340 runtime metadata, constants, or extension-specific status.
 
 ## Protocol boundary
 
@@ -51,7 +51,7 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 - Each native-admitted UMSG direction requires independent opcode/body/build fixtures and malformed/truncated tests.
 - Each non-wire classification needs reproducible references plus catalog lookup tests; prove it is not accidentally included in typed message dispatch.
-- Assert four UMSG rows, native-reviewed survey04 correction, NULL/NUM sentinels and TC9 rows remain visible in COVERAGE.md.
+- Assert four UMSG rows and native-reviewed survey04 correction remain visible in COVERAGE.md. Keep NULL/NUM/TC9 provenance there only as source documentation; assert `opcode_info` returns `None` and directional resolution returns `UnknownOpcode` for those world values.
 
 ## Evidence and completion gate
 

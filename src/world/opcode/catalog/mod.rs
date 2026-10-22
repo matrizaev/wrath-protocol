@@ -1,6 +1,6 @@
 //! Static build-12340 world opcode catalog tables.
 
-use super::{CodecStatus, DirectionClaim, DirectionEvidence, OpcodeInfo};
+use super::{DirectionClaim, DirectionEvidence, OpcodeInfo};
 
 mod high;
 mod low;
@@ -36,35 +36,3 @@ pub(super) fn get(mut index: usize) -> Option<&'static OpcodeInfo> {
     index = index.checked_sub(middle::ENTRIES.len())?;
     high::ENTRIES.get(index)
 }
-
-pub(super) const NULL_OPCODE_INFO: OpcodeInfo = OpcodeInfo {
-    opcode: 0x0000,
-    canonical_name: "NULL_OPCODE",
-    aliases: &[],
-    direction: DirectionEvidence::NONE,
-    codec_status: CodecStatus::Sentinel,
-};
-
-pub(super) const TC9_CMSG_INFO: OpcodeInfo = OpcodeInfo {
-    opcode: 0x051F,
-    canonical_name: "TC9_CMSG_PREPARE_FOR_REDIRECT",
-    aliases: &[],
-    direction: DirectionEvidence::NONE,
-    codec_status: CodecStatus::ExcludedExtension,
-};
-
-pub(super) const TC9_SMSG_INFO: OpcodeInfo = OpcodeInfo {
-    opcode: 0x0520,
-    canonical_name: "TC9_SMSG_READY_FOR_REDIRECT",
-    aliases: &[],
-    direction: DirectionEvidence::NONE,
-    codec_status: CodecStatus::ExcludedExtension,
-};
-
-pub(super) const NUM_MSG_TYPES_INFO: OpcodeInfo = OpcodeInfo {
-    opcode: 0x0521,
-    canonical_name: "NUM_MSG_TYPES",
-    aliases: &[],
-    direction: DirectionEvidence::NONE,
-    codec_status: CodecStatus::Sentinel,
-};

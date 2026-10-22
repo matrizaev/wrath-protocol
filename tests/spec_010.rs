@@ -410,50 +410,24 @@ fn one_sided_msg_direction_claims_remain_explicit() {
 }
 
 #[test]
-fn sentinels_and_custom_extensions_are_not_native_packets() {
-    let null = opcode_info(0).unwrap();
-    assert_eq!(null.canonical_name(), "NULL_OPCODE");
-    assert_eq!(null.codec_status(), CodecStatus::Sentinel);
-    assert!(matches!(
-        resolve_client_opcode(ClientOpcode::new(0)),
-        Err(OpcodeError::Sentinel { .. })
-    ));
-
-    let client_extension = opcode_info(0x051F).unwrap();
-    assert_eq!(
-        client_extension.canonical_name(),
-        "TC9_CMSG_PREPARE_FOR_REDIRECT"
-    );
-    assert_eq!(
-        client_extension.codec_status(),
-        CodecStatus::ExcludedExtension
-    );
-    assert!(matches!(
-        resolve_client_opcode(ClientOpcode::new(0x051F)),
-        Err(OpcodeError::ExcludedExtension { .. })
-    ));
-
-    let server_extension = opcode_info(0x0520).unwrap();
-    assert_eq!(
-        server_extension.canonical_name(),
-        "TC9_SMSG_READY_FOR_REDIRECT"
-    );
-    assert_eq!(
-        server_extension.codec_status(),
-        CodecStatus::ExcludedExtension
-    );
-    assert!(matches!(
-        resolve_server_opcode(ServerOpcode::new(0x0520)),
-        Err(OpcodeError::ExcludedExtension { .. })
-    ));
-
-    let bound = opcode_info(0x0521).unwrap();
-    assert_eq!(bound.canonical_name(), "NUM_MSG_TYPES");
-    assert_eq!(bound.codec_status(), CodecStatus::Sentinel);
-    assert!(matches!(
-        resolve_server_opcode(ServerOpcode::new(0x0521)),
-        Err(OpcodeError::Sentinel { .. })
-    ));
+fn source_only_values_are_unknown_to_runtime_catalog() {
+    for opcode in [0x0000_u16, 0x051F, 0x0520, 0x0521] {
+        assert_eq!(opcode_info(u32::from(opcode)), None);
+        assert!(matches!(
+            resolve_client_opcode(ClientOpcode::new(u32::from(opcode))),
+            Err(OpcodeError::UnknownOpcode {
+                opcode: OpcodeValue::Client(raw),
+                direction: PacketDirection::ClientToServer,
+            }) if raw.value() == u32::from(opcode)
+        ));
+        assert!(matches!(
+            resolve_server_opcode(ServerOpcode::new(opcode)),
+            Err(OpcodeError::UnknownOpcode {
+                opcode: OpcodeValue::Server(raw),
+                direction: PacketDirection::ServerToClient,
+            }) if raw.value() == opcode
+        ));
+    }
 }
 
 #[test]

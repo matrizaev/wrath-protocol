@@ -64,18 +64,15 @@ exceptions. If native direction or layout remains unestablished, block the
 affected codec unless an explicit bounded exception applies. Independent
 hand-constructed fixtures test a chosen contract, but do not prove its native
 correctness.
-- When either source lacks the relevant path, record that absence, supporting
-  evidence and the contract decision; do not claim two-source agreement. If this
-  leaves layout, direction or native applicability ambiguous, obtain independent
-  native evidence rather than guessing from the available oracle. Missing
-  handlers and unexercised paths do not prove a packet is non-native. They also
-  do not make every catalog entry a permanent implementation blocker: use the
-  bounded reviewed catalog-only/nonblocking disposition in
-  [CONTRACT.md](../specs/CONTRACT.md), without claiming universal nonexistence.
+
+#### Catalog-only rows
+
+See [CONTRACT.md](../specs/CONTRACT.md) for catalog-only classification and
+review policy. It does not relax native evidence requirements for codecs.
+
 - Separate wire behavior from server gameplay policy, account restrictions,
   implementation resource caps and custom extensions. Never copy those as native
-  validity rules. Material unresolved conflicts or missing evidence block the
-  affected codec's implementation and the owning spec's completion.
+  validity rules.
 
 This is a mandatory **manual evidence-review gate**. No automated oracle-review
 checker is currently implemented. Normal builds/tests remain independent of

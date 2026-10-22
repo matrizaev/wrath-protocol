@@ -57,8 +57,8 @@ spell-ID tail and `0x0191` match the native two-u32 quest-ID/failure-reason
 route. SPEC-071 itself changed no catalog entries. See the [per-row evidence
 ledger](evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint).
 Keep source findings in owner specs/dossiers, not runtime availability states.
-Unnamed future messages are out of scope. SPEC-071 and SPEC-036 through SPEC-042
-are archived; numeric work resumes at SPEC-043. SPEC-041 admits six gossip/NPC
+Unnamed future messages are out of scope. SPEC-071 and SPEC-036 through SPEC-043
+are archived; numeric work resumes at SPEC-044. SPEC-041 admits six gossip/NPC
 codecs and closes `0x0181` and `0x01B6` as reviewed catalog-only/nonblocking
 rows; its eleven independent fixtures, native/source comparisons, 32-option
 clamp/cursor behavior, u32 NPC-text language and quest-level corrections, raw
@@ -86,6 +86,17 @@ captures and fuzz infrastructure remain unavailable. No universal native EOF or
 full compatibility claim is made. See [archived spec](../specs/implemented/SPEC-042-groups-and-raids.md),
 [evidence dossier](evidence/spec-042-review.md), and
 [fixture index](../tests/fixtures/spec_042/README.md).
+
+SPEC-043 is implemented and archived: all 24 social/contact/WHO opcode rows
+have exact-body codecs, including native-only `SMSG_RWHOIS`; 33 synthetic
+independent body fixtures and nine focused public tests cover layouts,
+conditional branches, truncation, trailing bytes, count bounds, raw values and
+arbitrary input. Per-row native traces, frozen source revisions, disagreements,
+and limits are in [the evidence dossier](evidence/spec-043-review.md) and
+[fixture index](../tests/fixtures/spec_043/README.md). Stand-state pair remains
+provisional under its bounded SPEC-071 evidence exception. No captures,
+differential oracle tests, fuzz infrastructure, or universal native EOF
+assurance are claimed.
 
 SPEC-016 is implemented and archived. Fourteen reviewed liveness, logout,
 time/speed, time-sync and movie bodies have public exact-byte/error/property
@@ -251,7 +262,7 @@ assurance remain unavailable.
 | SPEC-007 login framing and dispatch | `login::framing` | Pure client/server prefix and exact decoders for all16 directional pairs; message-specific checked boundaries, static owned enums, direct codec encoding and typed child errors |
 | SPEC-008 SRP and login-integrity boundary | `crypto::login` | Public wow_srp role adapters; fixed parameter/credential/public-key validation; redacted live-state diagnostics; caller-owned integrity and 2FA evidence |
 | SPEC-009 shared wire primitives | `types::{guid,calendar,vector,packed,u48,string}` | Lossless GUID/float/calendar/vector/U48/packed-word representations; distinct NUL and u32-sized-NUL strings; typed bounds/errors; public exact-byte tests |
-| SPEC-010 world opcode catalog | `world::opcode` | 1,310 named slots, five runtime aliases, raw client-u32/server-u16 wrappers, evidence/status metadata, typed direction resolution; no payload dispatch |
+| SPEC-010 world opcode catalog | `world::opcode` | 1,310 records, five aliases, raw client-u32/server-u16 wrappers, evidence metadata, and only `Implemented`/`Unimplemented` codec states; NULL/NUM sentinels and TC9 source labels are absent from runtime metadata and resolve as unknown |
 | SPEC-011 world framing | `world::framing` | Pure client/server prefix and exact decoders; canonical plaintext preparation; checked u16/23-bit bounds; raw opcodes; native client accepts marked extended headers for nonminimal sizes |
 | SPEC-012 Wrath header cryptography | `crypto::header`, `world::framing::encrypted` | Public wow_srp proof transitions; redacted role-specific halves; prepare-before-encrypt sealing; fixed-storage incremental decrypt progress; header-only crypto and terminal malformed-header errors |
 | SPEC-013 compression/envelopes | `compression`, `world::envelope` | Implemented bounded pure-Rust zlib and typed outer boundaries for compressed update/movement bodies; object-update child body is implemented by SPEC-026, movement children remain owned by their message specs |
@@ -326,10 +337,10 @@ packet codecs. This does not imply coverage for other messages.
 1. Read `AGENTS.md`, [architecture.md](architecture.md), the active spec,
    [shared contract](../specs/CONTRACT.md), and
    [known-oracle defects](../specs/KNOWN-ORACLE-BUGS.md).
-2. Apply mandatory [source hierarchy](oracles.md#mandatory-source-hierarchy-and-comparison)
-   before native codec/framing work: disassembly > wowdecomp > AzerothCore >
-   wow_messages. Record revisions/functions, source disagreements, selected
-   contract, independent bytes, and missing native traces in the owning spec.
+2. Follow [source comparison](oracles.md#mandatory-source-hierarchy-and-comparison)
+   and [row admission](../specs/CONTRACT.md#row-admission-and-nonblocking-catalog-only-dispositions).
+   Record row-specific evidence and fixtures in the owning spec; continue work
+   on independently evidenced codecs when a row is catalog-only.
 3. Place code in its canonical family. Feature-private helper files are allowed;
    alternative generic cursors, endian utilities, framing, crypto, and compression
    implementations are not.

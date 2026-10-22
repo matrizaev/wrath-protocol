@@ -43,14 +43,15 @@ bounds, directions, errors, evidence and completion. Additional requirements:
   as an alias of `SMSG_NPC_TEXT_UPDATE` at `0x0180`.
 - Client header opcodes remain raw `u32`; server header opcodes remain raw
   `u16`. Unknown client values above `0xFFFF` are not narrowed.
-- `NULL_OPCODE` `0x0000` and `NUM_MSG_TYPES` `0x0521` are sentinels. TC9 slots
-  `0x051F`/`0x0520` are excluded extensions, not admitted client packets.
-  AzerothCore's handler-array bound does not define representable client
-  opcodes.
-- Catalog lookup reports metadata only. Directional resolution distinguishes
-  unknown, known-unimplemented, unresolved, disputed, wrong-direction,
-  excluded-extension, and sentinel states. It does not implement full payload
-  dispatch; SPEC-068 owns that integration.
+- Runtime metadata contains only opcode records in the build-12340 catalog.
+  `NULL_OPCODE` (`0x0000`), `NUM_MSG_TYPES` (`0x0521`), and the AzerothCore
+  `TC9_*` extension values (`0x051F`/`0x0520`) are source references, not runtime
+  records or public opcode constants. Lookups return `None` / `UnknownOpcode`
+  for these values; the handler-array bound does not define client opcode width.
+- `CodecStatus` has only `Implemented` and `Unimplemented`. Directional
+  resolution distinguishes unknown, known-unimplemented, unresolved, disputed,
+  and wrong-direction states. It does not implement full payload dispatch;
+  SPEC-068 owns that integration.
 
 ## Protocol boundary
 
@@ -82,8 +83,9 @@ documentation, never in runtime code.
   S→C evidence for `0x00C5` without ruling out gtker's C→S candidate.
 - `one_sided_msg_candidates_keep_opposite_direction_unresolved` checks all 15
   one-sided candidates: neither side resolves as wrong-direction without review.
-- `sentinels_and_custom_extensions_are_not_native_packets` checks NULL,
-  NUM_MSG_TYPES, and both TC9 extension classifications.
+- `source_only_values_are_unknown_to_runtime_catalog` checks that NULL,
+  NUM_MSG_TYPES, and both TC9 values have no metadata and resolve as unknown in
+  either direction.
 - `catalog_boundary_and_fixture_evidence_are_explicit` checks first/last
   slots, retained research findings, and bidirectional MSG direction claims.
 
@@ -114,10 +116,13 @@ all 1,310 values and canonical names match the coverage snapshot. gtker maps
 907 slots: 903 names match exactly, while four alternate names are retained as
 cross-catalog aliases. The native internal `SMSG_QUERY_NPC_TEXT_RESPONSE` name
 for `0x0180` is additionally retained as a source-derived alias by SPEC-041.
-The other 403 slots remain catalog-only, not excluded. `Opcodes.h` places the TC9
-extensions after `0x051E`, then defines `NUM_MSG_TYPES`; its `NULL_OPCODE` is a
-separate sentinel. The handler-table bounds are implementation details, not a
-client wire-width cap.
+The other 403 slots remain catalog-only, not excluded. Source-only boundary
+values are omitted from runtime metadata: wowdecomp's
+`WoW/Source/Net/Types.h:1319` names `0x051F` `NUM_MSG_TYPES`, while pinned
+AzerothCore names `0x051F`/`0x0520` as TC9 redirection extensions and sets its
+handler bound to `0x0521`; `NULL_OPCODE` is a separate AzerothCore sentinel.
+These reference-specific labels do not define build-12340 runtime opcodes or
+client header width.
 
 Named direction evidence does not mark payload codecs implemented:
 
