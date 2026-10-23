@@ -27,6 +27,8 @@ pub mod gameobject;
 pub mod gossip;
 /// Group, raid, and party message bodies.
 pub mod group;
+/// Guild queries, roster/rank updates, events, and permissions.
+pub mod guild;
 /// Provisional item and inventory message bodies owned by SPEC-034.
 pub mod inventory;
 /// World login/logout, ping/pong, keep-alive, movie and time-sync bodies.

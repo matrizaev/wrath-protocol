@@ -2839,3 +2839,32 @@ regression fixtures include `channel-list-high-bit-count.hex`,
 `channel-display-list-high-bit-count.hex`, `notify-24-native-case.hex`, `channel-notify-you-joined-no-extra.hex`,
 `channel-notify-you-joined-extra.hex`, `voice-session-roster-maximum.hex`,
 `empty.hex`, and `guid-a.hex`. These are synthetic exact-byte expectations, not captures.
+
+## ORACLE-046: Guild event-log selector branches
+
+Owner: [SPEC-046](implemented/SPEC-046-guilds.md), S→C opcode `0x03FF`.
+Native image SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`;
+wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`; AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`; wowdecomp
+`b1c71b8bd108823bca952f16c6f83a7ad33b9648`.
+
+- wow_messages `msg_guild_event_log_query.wowm:9–24` and generated
+  `world/shared/guild_log_event_tbc_wrath.rs::GuildLogEvent::{read,write_into_vec}`
+  use selectors 0/1 for a rank octet and 3/4 for a second GUID. Its closed
+  shared `GuildEvent` enum also rejects values above 19.
+- Native registered handler `Packet_MSG_GUILD_EVENT_LOG_QUERY`
+  (`0x005CA6A0–0x005CA86C`) reads count, then raw type and primary full GUID.
+  Its comparisons at `0x005CA79F–0x005CA7A7` omit the second GUID only for 2/6;
+  comparisons at `0x005CA7F5–0x005CA800` read rank only for 3/4, followed by
+  age `u32` at `0x005CA81D–0x005CA823`. Other raw types retain the default
+  second-GUID/no-rank shape. No enum validation rejects unknown raw selectors.
+- wowdecomp `Ui/GuildInfo.cpp::Packet_MSG_GUILD_EVENT_LOG_QUERY` reconstructs
+  those native branches. AzerothCore `GuildPackets.cpp::GuildEventLogQueryResults::Write`
+  writes the second GUID except for JOIN_GUILD=2 / LEAVE_GUILD=6 and rank only
+  for PROMOTE_PLAYER=3 / DEMOTE_PLAYER=4 (`Guild.h:208–216`); `Guild::SendEventLog`
+  uses that writer. Native instructions control over the wow_messages candidate.
+- Follow native raw selectors and branch predicates. Independent
+  `S046-SC-03FF-EVENT-LOG-BRANCHES` includes types 2, 3, 4, 6, and unknown
+  `0xFE`, and `tests/spec_046.rs` checks exact reads and separately constructed
+  writes. Bytes are synthetic, not captures. Full source findings and trace
+  limits are in [the SPEC-046 dossier](../docs/evidence/spec-046-review.md#four-source-comparison-and-adjudication).

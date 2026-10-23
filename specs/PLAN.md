@@ -1,11 +1,13 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-045 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-046 are implemented and archived.
 SPEC-045 admits 40 directional codecs across 40 codec-bearing rows and five
 reviewed catalog-only/nonblocking dispositions; native/source review and required
 local gates pass. It has 59 independent synthetic fixtures and 21 focused tests;
-no fuzz, capture, or hosted-client assurance is claimed.
+no fuzz, capture, or hosted-client assurance is claimed. SPEC-046 adds 31
+directional guild codecs across 28 slots, one reviewed catalog-only `0x0081`,
+24 valid synthetic fixtures plus one malformed `u32::MAX` roster-count fixture, and twelve public tests including separately constructed writes for all 31 directions, decoder-tested string boundaries, and flat wire-record fields; required local gates pass.
 SPEC-069 is implemented under its explicit approved out-of-order exception.
 SPEC-070's out-of-order Rustshire slice added 75 codecs and reused 57, with canonical payload ownership retained. These rows require audit under the native-trace rule. SPEC-071 is an implemented approved out-of-order slice retaining 69 of 73 messages named in queued-Rustshire audits (64 codec-work rows, two reviewed catalog-only dispositions, and three SPEC-034 reuses). Canonical SPEC-040 is now implemented and archived: all 41 slots resolve to 34 directional codecs across 33 codec-bearing slots and eight reviewed catalog-only/nonblocking slots. See [SPEC-040 evidence](../docs/evidence/spec-040-review.md). Native/source exceptions and compatibility limits remain explicit. The SPEC-071 bounded source-consensus exception applies only to `0x018B`, `0x018D`, `0x018F`, and `0x0192`. SPEC-042's S→C `0x03C6` body is valid empty under the active-handler rule; native EOF behavior remains untraced. See [SPEC-040 evidence](../docs/evidence/spec-040-review.md) and [SPEC-042 evidence](../docs/evidence/spec-042-review.md). SPEC-071 ran before SPEC-037.
 SPEC-016 covers 14 admitted bodies and a reviewed BOOTME catalog-only /
@@ -63,7 +65,7 @@ empty bodies under the general rule; native EOF behavior remains untraced.
 See
 [its dossier](../docs/evidence/spec-042-review.md). SPEC-043 is implemented
 and archived with all 24 directions, including native-only `SMSG_RWHOIS`; both
-stand-state layouts have direct native traces. SPEC-044 is implemented and archived: 24 typed codecs across 26 slots, two reviewed catalog-only/nonblocking dispositions, 71 valid body fixtures plus six malformed regressions (GM-count overlap and five defense-message cases), 39 public tests (including GM specialized routes, sender-name count boundary, and distinct inspectable negative MOTD counts), native bounded-CString limits enforced, and both direct/queued `CMSG_MESSAGECHAT` type-47 layouts audited; mandatory local gates pass. Numeric work resumes at SPEC-046. The complete build-12340
+stand-state layouts have direct native traces. SPEC-044 is implemented and archived: 24 typed codecs across 26 slots, two reviewed catalog-only/nonblocking dispositions, 71 valid body fixtures plus six malformed regressions (GM-count overlap and five defense-message cases), 39 public tests (including GM specialized routes, sender-name count boundary, and distinct inspectable negative MOTD counts), native bounded-CString limits enforced, and both direct/queued `CMSG_MESSAGECHAT` type-47 layouts audited; mandatory local gates pass. Numeric work resumes at SPEC-047. The complete build-12340
 catalog remains the final target.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
@@ -137,7 +139,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-043](implemented/SPEC-043-social-contacts-and-who.md) | Social contacts and who queries | 24 | 0 | 0 | implemented; 24 directional codecs; 34 synthetic fixtures; twelve focused tests; native/source review in dossier; no fuzz/capture assurance; native stand-state traces reviewed |
 | [SPEC-044](implemented/SPEC-044-chat-and-emotes.md) | Chat, emotes and user-list messages | 26 | 0 | 0 | implemented; 24 typed codecs, two reviewed catalog-only/nonblocking rows; 71 valid fixtures plus six malformed regressions (one GM-count overlap and five defense-message cases), 39 focused tests; native/source audit (including GM specialized routes, both type-47 chat layouts, and raw MOTD count accessor) and mandatory local gates pass; no fuzz/capture/hosted-CI assurance |
 | [SPEC-045](implemented/SPEC-045-channels-and-voice-control.md) | Channels and voice control | 45 | 0 | 0 | implemented; 40 directional codecs, five reviewed catalog-only/nonblocking rows; native/source review complete; 59 synthetic independent fixtures; 21 focused tests; explicit opcode identity and flat-record API regressions; required local gates pass; no fuzz/capture/hosted-client assurance |
-| [SPEC-046](SPEC-046-guilds.md) | Guild messages | 29 | 0 | 0 | unimplemented |
+| [SPEC-046](implemented/SPEC-046-guilds.md) | Guild messages | 29 | 0 | 0 | implemented; 28 codec-bearing slots / 31 directions and one reviewed catalog-only `0x0081`; 24 valid fixtures plus one malformed `u32::MAX` roster-count fixture, twelve focused tests with separately constructed exact-byte writes for all 31 directions, decoder-tested string bounds, and flat wire-record fields; native/source review and discrepancy adjudication in dossier; required local gates pass (`make check`, including architecture tests) |
 | [SPEC-047](SPEC-047-guild-banks.md) | Guild bank messages | 12 | 0 | 0 | unimplemented |
 | [SPEC-048](SPEC-048-petitions-and-tabards.md) | Petitions, charters and tabards | 16 | 0 | 1 | unimplemented |
 | [SPEC-049](SPEC-049-pets-and-stables.md) | Pets, stables and pet talents | 37 | 0 | 5 | unimplemented |

@@ -62,10 +62,10 @@ fn complete_catalog_matches_independent_metadata_fixture() {
     }
     assert_eq!(seen_values.len(), 1_310);
     assert_eq!(seen_names.len(), 1_316);
-    assert_eq!(fixture_evidence_count("LayoutCandidate"), 838);
+    assert_eq!(fixture_evidence_count("LayoutCandidate"), 840);
     assert_eq!(fixture_evidence_count("CatalogOnly"), 310);
-    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 66);
-    assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 19);
+    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 67);
+    assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 16);
     assert_eq!(fixture_evidence_count("CorrectionRequired"), 76);
     assert_eq!(fixture_evidence_count("DirectionDisputed"), 1);
     assert_eq!(
@@ -73,14 +73,14 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        730
+        758
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        580
+        552
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -93,7 +93,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 730);
+    assert_eq!(available.len(), 758);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {
