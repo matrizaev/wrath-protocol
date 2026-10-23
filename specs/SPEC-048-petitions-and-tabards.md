@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-047](SPEC-047-guild-banks.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-047](implemented/SPEC-047-guild-banks.md). Numeric implementation order still applies.
 
 ## Goal
 

@@ -25,8 +25,8 @@ pub enum GuildError {
         #[source]
         source: TryReserveError,
     },
-    /// A native bounded string or count exceeded its reviewed build-12340 maximum.
-    #[error("guild {field} value {actual} exceeds native maximum {maximum}")]
+    /// A reviewed native bound or wire-field width was exceeded.
+    #[error("guild {field} value {actual} exceeds maximum {maximum}")]
     OutOfRange {
         /// Field whose native bound was exceeded.
         field: &'static str,
@@ -42,6 +42,22 @@ pub enum GuildError {
         field: &'static str,
         /// Raw selector controlling its layout.
         selector: u8,
+    },
+    /// A selector has no native branch for this raw value.
+    #[error("guild {field} selector {value} has no native branch")]
+    InvalidSelector {
+        /// Selector field with no matching branch.
+        field: &'static str,
+        /// Exact selector byte.
+        value: u8,
+    },
+    /// A wire boolean is not encoded as canonical zero or one.
+    #[error("guild {field} boolean byte {value} is not zero or one")]
+    InvalidBoolean {
+        /// Boolean field with an invalid wire byte.
+        field: &'static str,
+        /// Exact invalid byte.
+        value: u8,
     },
     /// Checked count, offset, or body-size arithmetic overflowed.
     #[error("guild length arithmetic overflowed for {field}")]

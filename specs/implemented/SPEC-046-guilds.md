@@ -4,7 +4,7 @@ Status: implemented and archived.
 
 **Delivery:** 28 codec-bearing opcode slots / 31 directional codecs and one reviewed catalog-only/nonblocking slot. Public codecs live in `world::messages::guild`; no runtime, application model, generated source, reference-code dependency, or policy validation was added.
 
-Prerequisite: [SPEC-045](SPEC-045-channels-and-voice-control.md). The active work queue advances to SPEC-047; this record preserves SPEC-046 contract and delivery evidence.
+Prerequisite: [SPEC-045](SPEC-045-channels-and-voice-control.md). The active work queue advances to SPEC-048 after SPEC-047 completion; this record preserves SPEC-046 contract and delivery evidence.
 
 ## Scope and dispositions
 

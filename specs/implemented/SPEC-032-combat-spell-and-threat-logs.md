@@ -31,7 +31,7 @@ Encode and decode every independently admitted direction.
 | `0x0262` | `SMSG_DISPEL_FAILED` | S→C | gt-layout |
 | `0x0263` | `SMSG_SPELLORDAMAGE_IMMUNE` | S→C | gt-layout |
 | `0x027B` | `SMSG_SPELLDISPELLOG` | S→C | gt-layout |
-| `0x027C` | `SMSG_DAMAGE_CALC_LOG` | S→C | native-only signed-count diagnostics; 30-byte capped text plus preserved raw cap byte |
+| `0x027C` | `SMSG_DAMAGE_CALC_LOG` | S→C | native-only signed-count diagnostics; 30-byte `GetString` buffer including NUL, maximum 29 text bytes |
 | `0x032F` | `SMSG_SPELLINSTAKILLLOG` | S→C | gt-layout |
 | `0x0333` | `SMSG_SPELLSTEALLOG` | S→C | gt-layout |
 | `0x03AA` | `SMSG_SPELL_CHANCE_PROC_LOG` | S→C | reviewed catalog-only; no native receiver or matching source body |
@@ -92,7 +92,7 @@ Reviewed catalog-only dispositions: `0x01D6` is Vanilla-only with an explicit TO
 
 No unresolved material layout or direction ambiguity remains in the owned rows. Two accepted native-only contracts lack pinned server writer/body sources:
 
-- `0x027C` — native registered reader establishes the receive-side field sequence and capped string cursor behavior. No server-production claim is made.
+- `0x027C` — native registered reader establishes the receive-side field sequence and NUL-inclusive 30-byte `GetString` capacity. Maximum text is 29 bytes; missing NUL makes subsequent fields unreachable, and the codec rejects that input. No server-production claim is made.
 - `0x0514` — native registered wrapper establishes signed count, raw fields, exact table dispatch, parser-driven cursor consumption, and return-after-loop behavior. The wrapping difference is not a nested byte bound. No server-production or network EOF claim is made.
 
 `0x0250` has a native receiver trace for direction and conditional body layout; this does not establish captures or EOF policy. Catalog-only rows `0x01D6`, `0x03AA`, and `0x0404` have no inferred bodies. Fixture and row findings are indexed in the [evidence dossier](../../docs/evidence/spec-032-review.md) and [fixture dossier](../../tests/fixtures/spec_032/README.md). Implementation and row review are complete. `make check` passes locally, including nightly formatting, all-target/all-feature Clippy, all-feature tests/doctests, architecture tests, and warning-denied rustdoc. Synthetic fixtures are not captures; decoder fuzz infrastructure, hosted CI, server production for native-only receive contracts, and native network EOF policy remain unestablished.

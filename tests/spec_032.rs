@@ -1073,7 +1073,6 @@ fn damage_calc_log_matches_native_field_order_and_literal_body() {
     let bytes = fixture(include_str!("fixtures/spec_032/damage-calc-log.hex"));
     let entry = DamageCalcLogEntry::try_new(
         b"crit".to_vec(),
-        0,
         0x99AA_BBCC,
         F32Bits::from_bits(0x3F80_0000),
         F32Bits::from_bits(0x7FC1_2345),
@@ -1095,12 +1094,11 @@ fn damage_calc_log_matches_native_field_order_and_literal_body() {
 }
 
 #[test]
-fn damage_calc_log_preserves_native_capped_string_terminator_behavior() {
+fn damage_calc_log_obeys_native_string_buffer_capacity() {
     let maximum_text = vec![b'x'; DamageCalcLogEntry::MAX_TEXT_CONTENT_LEN];
     assert!(
         DamageCalcLogEntry::try_new(
             maximum_text,
-            0xFE,
             0,
             F32Bits::from_bits(0),
             F32Bits::from_bits(0),
@@ -1111,39 +1109,54 @@ fn damage_calc_log_preserves_native_capped_string_terminator_behavior() {
         DamageCalcLogEntry::try_new(
             vec![b'x'; DamageCalcLogEntry::MAX_TEXT_CONTENT_LEN + 1],
             0,
-            0,
             F32Bits::from_bits(0),
             F32Bits::from_bits(0),
         ),
         Err(CombatLogError::LengthLimit { .. })
     ));
     assert!(matches!(
-        DamageCalcLogEntry::try_new(
-            b"short".to_vec(),
-            0xFE,
-            0,
-            F32Bits::from_bits(0),
-            F32Bits::from_bits(0),
-        ),
-        Err(CombatLogError::InvalidStringTerminator { .. })
-    ));
-    assert!(matches!(
-        DamageCalcLogEntry::try_new(vec![0], 0, 0, F32Bits::from_bits(0), F32Bits::from_bits(0),),
+        DamageCalcLogEntry::try_new(vec![0], 0, F32Bits::from_bits(0), F32Bits::from_bits(0),),
         Err(CombatLogError::EmbeddedNul { .. })
     ));
 
     let bytes = fixture(include_str!(
-        "fixtures/spec_032/damage-calc-log-max-text-raw-terminator.hex"
+        "fixtures/spec_032/damage-calc-log-max-text.hex"
     ));
     let decoded = SmsgDamageCalcLog::decode_body(&bytes).unwrap();
     assert_eq!(
         decoded.entries()[0].text(),
-        b"abcdefghijklmnopqrstuvwxyz1234"
+        b"abcdefghijklmnopqrstuvwxyz123"
     );
-    assert_eq!(decoded.entries()[0].raw_terminator(), 0xFE);
     assert_eq!(decoded.entries()[0].selector(), 0x99AA_BBCC);
+    let constructed_entry = DamageCalcLogEntry::try_new(
+        b"abcdefghijklmnopqrstuvwxyz123".to_vec(),
+        0x99AA_BBCC,
+        F32Bits::from_bits(0x7FC1_2345),
+        F32Bits::from_bits(0x8000_0000),
+    )
+    .unwrap();
+    let constructed = SmsgDamageCalcLog::try_new(
+        Guid::new(0),
+        Guid::new(0),
+        0x1122_3344,
+        0x5566_7788,
+        vec![constructed_entry],
+    )
+    .unwrap();
+    assert_eq!(constructed.encoded_body_len().unwrap(), bytes.len());
+    assert_eq!(constructed.encode_body().unwrap(), bytes);
     assert_eq!(decoded.encode_body().unwrap(), bytes);
     assert_message_boundaries(&bytes, SmsgDamageCalcLog::decode_body);
+
+    let over_capacity = fixture(include_str!(
+        "fixtures/spec_032/damage-calc-log-capacity-overflow.hex"
+    ));
+    assert!(matches!(
+        SmsgDamageCalcLog::decode_body(&over_capacity),
+        Err(CombatLogError::Read(ReadError::MissingTerminator {
+            offset: 28
+        }))
+    ));
 
     let mut bytes = fixture(include_str!("fixtures/spec_032/damage-calc-log.hex"));
     bytes.truncate(28);

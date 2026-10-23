@@ -144,49 +144,6 @@ impl<'a> Reader<'a> {
         Ok(value)
     }
 
-    /// Reads a NUL-terminated byte string with a maximum number of content bytes.
-    ///
-    /// If no NUL occurs in the first `maximum` bytes, consumes one additional
-    /// byte as a raw terminator without validating its value. Failure leaves
-    /// the cursor unchanged.
-    pub(crate) fn c_string_with_content_limit(
-        &mut self,
-        maximum: usize,
-    ) -> Result<(&'a [u8], u8), ReadError> {
-        let start = self.offset;
-        let remaining = self.remaining()?;
-        let scan_length = remaining.min(maximum);
-        let scanned = self.peek(scan_length)?;
-        if let Some(terminator) = scanned.iter().position(|byte| *byte == 0) {
-            let value = scanned.get(..terminator).ok_or(ReadError::LengthOverflow {
-                field: "reader capped string value",
-            })?;
-            let consumed = terminator.checked_add(1).ok_or(ReadError::LengthOverflow {
-                field: "reader capped string terminator",
-            })?;
-            self.take(consumed)?;
-            return Ok((value, 0));
-        }
-        if remaining < maximum {
-            return Err(ReadError::MissingTerminator { offset: start });
-        }
-        let wire_length = maximum.checked_add(1).ok_or(ReadError::LengthOverflow {
-            field: "reader capped string wire length",
-        })?;
-        let wire = self.peek(wire_length)?;
-        let value = wire.get(..maximum).ok_or(ReadError::LengthOverflow {
-            field: "reader capped string content",
-        })?;
-        let raw_terminator = wire
-            .get(maximum)
-            .copied()
-            .ok_or(ReadError::LengthOverflow {
-                field: "reader capped string raw terminator",
-            })?;
-        self.take(wire_length)?;
-        Ok((value, raw_terminator))
-    }
-
     /// Borrows exactly `length` bytes, leaving the cursor unchanged on failure.
     pub(crate) fn take(&mut self, length: usize) -> Result<&'a [u8], ReadError> {
         let (end, bytes) = self.checked_region(length)?;

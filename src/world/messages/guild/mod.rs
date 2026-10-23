@@ -2,6 +2,15 @@
 
 pub use self::accept::CmsgGuildAccept;
 pub use self::add_rank::CmsgGuildAddRank;
+pub use self::bank::{
+    BankToBankSwap, CmsgGuildBankBuyTab, CmsgGuildBankDepositMoney, CmsgGuildBankLogQuery,
+    CmsgGuildBankMoneyWithdrawn, CmsgGuildBankQueryTab, CmsgGuildBankSwapItems,
+    CmsgGuildBankTextQuery, CmsgGuildBankUpdateTab, CmsgGuildBankWithdrawMoney,
+    CmsgGuildBankerActivate, CmsgSetGuildBankText, GuildBankItem, GuildBankLogEntry,
+    GuildBankLogEntryData, GuildBankSlotUpdate, GuildBankSocket, GuildBankSwap, GuildBankTab,
+    InventoryBankSwap, InventoryBankSwapMode, SmsgGuildBankList, SmsgGuildBankLogQuery,
+    SmsgGuildBankMoneyWithdrawn, SmsgGuildBankTextQuery,
+};
 pub use self::command_result::SmsgGuildCommandResult;
 pub use self::decline::CmsgGuildDecline;
 pub use self::decline_result::SmsgGuildDecline;
@@ -38,6 +47,8 @@ pub use self::types::{
     GuildRankPermissions, GuildRoster, GuildRosterMember,
 };
 pub use self::types_permissions::GuildPermissions;
+
+pub mod bank;
 
 mod accept;
 mod add_rank;

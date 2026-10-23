@@ -1,7 +1,29 @@
 use super::GuildError;
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
-use crate::types::WireCString;
+use crate::types::{Guid, WireCString};
+
+pub(super) fn read_guid(reader: &mut Reader<'_>) -> Result<Guid, GuildError> {
+    Ok(Guid::read_full(reader)?)
+}
+
+pub(super) fn write_guid(writer: &mut Writer, guid: Guid) -> Result<(), GuildError> {
+    writer.write_u64_le(guid.value())?;
+    Ok(())
+}
+
+pub(super) fn read_bool(reader: &mut Reader<'_>, field: &'static str) -> Result<bool, GuildError> {
+    match reader.read_u8()? {
+        0 => Ok(false),
+        1 => Ok(true),
+        value => Err(GuildError::InvalidBoolean { field, value }),
+    }
+}
+
+pub(super) fn write_bool(writer: &mut Writer, value: bool) -> Result<(), GuildError> {
+    writer.write_u8(u8::from(value))?;
+    Ok(())
+}
 
 pub(super) fn read_string(
     reader: &mut Reader<'_>,
@@ -16,6 +38,19 @@ pub(super) fn read_string(
         }
         None => WireCString::read_terminated_bytes(reader)?,
     };
+    Ok(WireCString::try_from_bytes(bytes)?)
+}
+
+/// Reads native `GetString` content within destination-buffer capacity.
+///
+/// Capacity includes the NUL byte. Missing NUL within capacity is rejected
+/// before following fields can be parsed; native advances its cursor past the
+/// datastore in this case.
+pub(super) fn read_native_bounded_string(
+    reader: &mut Reader<'_>,
+    buffer_capacity: usize,
+) -> Result<WireCString, GuildError> {
+    let bytes = reader.c_string_with_wire_limit(buffer_capacity)?;
     Ok(WireCString::try_from_bytes(bytes)?)
 }
 
@@ -65,6 +100,14 @@ pub(super) fn add_length(
     current
         .checked_add(amount)
         .ok_or(GuildError::LengthOverflow { field })
+}
+
+pub(super) fn count_u8(field: &'static str, count: usize) -> Result<u8, GuildError> {
+    u8::try_from(count).map_err(|_| GuildError::OutOfRange {
+        field,
+        actual: count,
+        maximum: usize::from(u8::MAX),
+    })
 }
 
 pub(super) fn count_u32(field: &'static str, count: usize) -> Result<u32, GuildError> {

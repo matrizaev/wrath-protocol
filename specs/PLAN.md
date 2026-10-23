@@ -1,7 +1,7 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-046 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-047 are implemented and archived.
 SPEC-045 admits 40 directional codecs across 40 codec-bearing rows and five
 reviewed catalog-only/nonblocking dispositions; native/source review and required
 local gates pass. It has 59 independent synthetic fixtures and 21 focused tests;
@@ -65,7 +65,7 @@ empty bodies under the general rule; native EOF behavior remains untraced.
 See
 [its dossier](../docs/evidence/spec-042-review.md). SPEC-043 is implemented
 and archived with all 24 directions, including native-only `SMSG_RWHOIS`; both
-stand-state layouts have direct native traces. SPEC-044 is implemented and archived: 24 typed codecs across 26 slots, two reviewed catalog-only/nonblocking dispositions, 71 valid body fixtures plus six malformed regressions (GM-count overlap and five defense-message cases), 39 public tests (including GM specialized routes, sender-name count boundary, and distinct inspectable negative MOTD counts), native bounded-CString limits enforced, and both direct/queued `CMSG_MESSAGECHAT` type-47 layouts audited; mandatory local gates pass. Numeric work resumes at SPEC-047. The complete build-12340
+stand-state layouts have direct native traces. SPEC-044 is implemented and archived: 24 typed codecs across 26 slots, two reviewed catalog-only/nonblocking dispositions, 71 valid body fixtures plus six malformed regressions (GM-count overlap and five defense-message cases), 39 public tests (including GM specialized routes, sender-name count boundary, and distinct inspectable negative MOTD counts), native bounded-CString limits enforced, and both direct/queued `CMSG_MESSAGECHAT` type-47 layouts audited; mandatory local gates pass. SPEC-047 implements 15 directional guild-bank codecs across 12 slots; 32 independent fixtures, 20 focused tests plus five public fixture integration tests, explicit log selector coverage for event types 4–9, four-oracle review, exhaustive dispositions for 193 native literal hits, and required local gates complete. `GetString` capacities include NUL; over-capacity strings missing an in-buffer terminator are rejected before later fields. Numeric work resumes at SPEC-048. The complete build-12340
 catalog remains the final target.
 
 SPEC-001 includes architecture foundations: fixed-target metadata, AST/Cargo
@@ -140,7 +140,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-044](implemented/SPEC-044-chat-and-emotes.md) | Chat, emotes and user-list messages | 26 | 0 | 0 | implemented; 24 typed codecs, two reviewed catalog-only/nonblocking rows; 71 valid fixtures plus six malformed regressions (one GM-count overlap and five defense-message cases), 39 focused tests; native/source audit (including GM specialized routes, both type-47 chat layouts, and raw MOTD count accessor) and mandatory local gates pass; no fuzz/capture/hosted-CI assurance |
 | [SPEC-045](implemented/SPEC-045-channels-and-voice-control.md) | Channels and voice control | 45 | 0 | 0 | implemented; 40 directional codecs, five reviewed catalog-only/nonblocking rows; native/source review complete; 59 synthetic independent fixtures; 21 focused tests; explicit opcode identity and flat-record API regressions; required local gates pass; no fuzz/capture/hosted-client assurance |
 | [SPEC-046](implemented/SPEC-046-guilds.md) | Guild messages | 29 | 0 | 0 | implemented; 28 codec-bearing slots / 31 directions and one reviewed catalog-only `0x0081`; 24 valid fixtures plus one malformed `u32::MAX` roster-count fixture, twelve focused tests with separately constructed exact-byte writes for all 31 directions, decoder-tested string bounds, and flat wire-record fields; native/source review and discrepancy adjudication in dossier; required local gates pass (`make check`, including architecture tests) |
-| [SPEC-047](SPEC-047-guild-banks.md) | Guild bank messages | 12 | 0 | 0 | unimplemented |
+| [SPEC-047](implemented/SPEC-047-guild-banks.md) | Guild bank messages | 12 | 0 | 0 | implemented; 15 directional codecs; 32 independent fixtures (28 ordinary canonical, two maximum-valid-capacity strings, two missing-terminator overflow inputs); 20 focused tests plus five public fixture integration tests; zero tab/slot counts and zero log entries tested; all explicit guild-bank log selectors covered; zero-random-property and raw nonzero-`unknown2` regressions; native NUL-inclusive `GetString` capacity tests plus maximum-plus-one S→C constructor rejection; fixed and variable body-length APIs return `Result<usize, GuildError>`; exhaustive four-oracle review and 193 native literal-hit dispositions complete; required local gates pass (`make check`); no capture/fuzz/hosted-CI assurance |
 | [SPEC-048](SPEC-048-petitions-and-tabards.md) | Petitions, charters and tabards | 16 | 0 | 1 | unimplemented |
 | [SPEC-049](SPEC-049-pets-and-stables.md) | Pets, stables and pet talents | 37 | 0 | 5 | unimplemented |
 | [SPEC-050](SPEC-050-progression-and-reputation.md) | Progression, reputation and titles | 14 | 0 | 3 | unimplemented |

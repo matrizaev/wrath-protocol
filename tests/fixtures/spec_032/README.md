@@ -45,8 +45,9 @@ and [archived spec](../../../specs/implemented/SPEC-032-combat-spell-and-threat-
 | `S032-0262-SC-DISPEL-FAILED` | `dispel-failed.hex` | Full GUIDs and two u32 values through remainder boundary | 24 |
 | `S032-027B-SC-SPELL-DISPEL-LOG` | `spell-dispel-log.hex` | Counted 5-byte records, raw method values | 23 |
 | `S032-027B-SC-SPELL-DISPEL-LOG-ZERO` | `spell-dispel-log-empty.hex` | Valid zero-record count | 11 |
-| `S032-027C-SC-DAMAGE-CALC-LOG` | `damage-calc-log.hex` | Full GUIDs, native-capped NUL text, selector and float bits | 45 |
-| `S032-027C-SC-DAMAGE-CALC-MAX-TEXT-RAW-TERMINATOR` | `damage-calc-log-max-text-raw-terminator.hex` | 30 text bytes plus preserved unvalidated byte consumed at native cap | 71 |
+| `S032-027C-SC-DAMAGE-CALC-LOG` | `damage-calc-log.hex` | Full GUIDs, NUL-terminated text, selector and float bits | 45 |
+| `S032-027C-SC-DAMAGE-CALC-MAX-TEXT` | `damage-calc-log-max-text.hex` | Maximum 29 text bytes plus NUL in native 30-byte buffer | 70 |
+| `S032-027C-SC-DAMAGE-CALC-CAPACITY-OVERFLOW` | `damage-calc-log-capacity-overflow.hex` | 30 non-NUL text bytes exhaust native buffer; later selector/float fields are unreachable and decode rejects | 71 |
 | `S032-027C-SC-DAMAGE-CALC-NEGATIVE-COUNT` | `damage-calc-log-negative-count.hex` | Signed count `-1` selects zero entries; raw word retained | 28 |
 | `S032-027C-SC-DAMAGE-CALC-ZERO-COUNT` | `damage-calc-log-zero-count.hex` | Signed count zero selects no entries | 28 |
 | `S032-0333-SC-SPELL-STEAL-LOG` | `spell-steal-log.hex` | Counted 5-byte records, raw action values | 37 |
@@ -130,14 +131,16 @@ claimed. Cached instruction windows and all 232 table entries are reproducible
 with `.upstream/native-12340/cache-spec-032-evidence.py`.
 
 For native-only `0x027C`, `OnDamageCalcLog` at `0x006D3F10` reads two full
-u64 GUIDs, two raw u32 words, a signed count, then entries of capped text,
-selector u32, and two f32 words. `GetString` at `0x0047B480` copies up to 30
-non-NUL bytes; on reaching that cap it advances over one extra byte without
-checking its value. The codec preserves that raw byte and signed count. It
-exposes a prefix decoder because native returns after count-driven reads; full
-body decoding rejects trailing bytes. No matching pinned source writer or
-layout exists, so the contract is explicitly native-client receive behavior,
-not server-production proof.
+u64 GUIDs, two raw u32 words, a signed count, then entries of bounded text,
+selector u32, and two f32 words. `GetString` at `0x0047B480` receives a 30-byte
+destination capacity including NUL, so valid content is at most 29 bytes. If
+capacity is exhausted without NUL, native advances its cursor to `size + 1` and
+later fields cannot be read; the codec returns `MissingTerminator` instead of
+preserving an unreachable raw byte. Fixtures cover exact maximum valid text and
+30 non-NUL bytes that overflow the native buffer. The decoder exposes a prefix
+API because native returns after count-driven reads; full-body decoding rejects
+trailing bytes. No matching pinned source writer or layout exists, so the
+contract is native-client receive behavior, not server-production proof.
 
 For provisional `0x0250`, ten literal cases cover all known `HitInfo` group
 combinations and extension-zero suppression. Other fixtures cover zero, signed,

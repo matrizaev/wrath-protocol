@@ -5,34 +5,29 @@ use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 use crate::types::{F32Bits, Guid};
 
-/// One diagnostic entry: capped text bytes, raw terminator, selector, and two floats.
+/// One diagnostic entry: bounded NUL-free text, selector, and two raw floats.
 #[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct DamageCalcLogEntry {
     text: Vec<u8>,
-    raw_terminator: u8,
     selector: u32,
     value1: F32Bits,
     value2: F32Bits,
 }
 
 impl DamageCalcLogEntry {
-    /// Maximum text content bytes copied by native helper before it advances
-    /// over one additional, unvalidated terminator byte.
-    pub const MAX_TEXT_CONTENT_LEN: usize = 30;
+    /// Native `GetString` destination capacity, including the NUL byte.
+    pub const TEXT_BUFFER_CAPACITY: usize = 30;
 
-    /// Constructs one entry, preserving text, raw terminator, and float bits.
-    ///
-    /// Text shorter than the native 30-byte cap must have a NUL terminator.
-    /// At exactly 30 content bytes, native advances over one additional byte
-    /// without validating it; preserve that byte as `raw_terminator`.
+    /// Maximum text content bytes that leave room for native NUL termination.
+    pub const MAX_TEXT_CONTENT_LEN: usize = Self::TEXT_BUFFER_CAPACITY - 1;
+
+    /// Constructs one entry, preserving text and float bits.
     ///
     /// # Errors
-    /// Returns `LengthLimit` for over-cap text, `EmbeddedNul` for embedded NUL,
-    /// or `InvalidStringTerminator` when shorter text has a nonzero terminator.
+    /// Returns `LengthLimit` for over-cap text or `EmbeddedNul` for embedded NUL.
     pub fn try_new(
         text: Vec<u8>,
-        raw_terminator: u8,
         selector: u32,
         value1: F32Bits,
         value2: F32Bits,
@@ -49,14 +44,8 @@ impl DamageCalcLogEntry {
                 maximum: Self::MAX_TEXT_CONTENT_LEN,
             });
         }
-        if text.len() < Self::MAX_TEXT_CONTENT_LEN && raw_terminator != 0 {
-            return Err(CombatLogError::InvalidStringTerminator {
-                field: "damage-calc text",
-            });
-        }
         Ok(Self {
             text,
-            raw_terminator,
             selector,
             value1,
             value2,
@@ -67,13 +56,6 @@ impl DamageCalcLogEntry {
     #[must_use]
     pub fn text(&self) -> &[u8] {
         &self.text
-    }
-
-    /// Returns the consumed terminator byte without imposing NUL semantics at
-    /// the 30-byte native content cap.
-    #[must_use]
-    pub const fn raw_terminator(&self) -> u8 {
-        self.raw_terminator
     }
 
     /// Returns raw u32 selector.
@@ -103,7 +85,7 @@ impl DamageCalcLogEntry {
 
     fn write(&self, writer: &mut Writer) -> Result<(), CombatLogError> {
         writer.write_bytes(&self.text)?;
-        writer.write_u8(self.raw_terminator)?;
+        writer.write_u8(0)?;
         writer.write_u32_le(self.selector)?;
         writer.write_u32_le(self.value1.bits())?;
         writer.write_u32_le(self.value2.bits())?;
@@ -111,15 +93,13 @@ impl DamageCalcLogEntry {
     }
 
     fn read(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
-        let (text_bytes, raw_terminator) =
-            reader.c_string_with_content_limit(Self::MAX_TEXT_CONTENT_LEN)?;
+        let text_bytes = reader.c_string_with_wire_limit(Self::TEXT_BUFFER_CAPACITY)?;
         let mut text = Vec::new();
         text.try_reserve_exact(text_bytes.len())
             .map_err(|source| crate::codec::ReadError::Allocation { source })?;
         text.extend_from_slice(text_bytes);
         Self::try_new(
             text,
-            raw_terminator,
             reader.read_u32_le()?,
             F32Bits::from_bits(reader.read_u32_le()?),
             F32Bits::from_bits(reader.read_u32_le()?),
@@ -211,7 +191,7 @@ impl SmsgDamageCalcLog {
     /// Decodes one body prefix, preserving native nonpositive-count behavior.
     ///
     /// # Errors
-    /// Returns typed truncation, allocation, capped-string, or count errors.
+    /// Returns typed truncation, allocation, missing-terminator string, or count errors.
     pub fn decode_body_prefix(input: &[u8]) -> Result<(Self, usize), CombatLogError> {
         let mut reader = Reader::new(input);
         let guid1 = Guid::read_full(&mut reader)?;
@@ -256,7 +236,7 @@ impl SmsgDamageCalcLog {
     /// Decodes one complete body and rejects bytes after native count-driven entries.
     ///
     /// # Errors
-    /// Returns typed truncation, allocation, capped-string, count, or trailing-byte errors.
+    /// Returns typed truncation, allocation, missing-terminator string, count, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let (message, consumed) = Self::decode_body_prefix(input)?;
         let mut reader = Reader::new(input);

@@ -488,9 +488,11 @@ Native handler registration is at `.text 0x006E8582` (and teardown at
 `0x006CE585`). `Packet_SMSG_GROUP_SET_LEADER` at
 `.text 0x006CBD70..0x006CBE10` calls `CDataStore::GetString` at
 `0x0047B480` with a 48-byte destination. The helper copies bytes through NUL or
-until destination capacity, then advances by bytes copied. This establishes a
-native string read and local buffer behavior, not a packet maximum, EOF policy,
-or suffix tolerance. Pinned wowdecomp `Player_C.cpp::Packet_SMSG_GROUP_SET_LEADER`
+until destination capacity. If capacity is exhausted without NUL, it sets the
+cursor to `size + 1` and clears the destination's first byte; it does not consume
+one extra byte and continue. This establishes a native string read and local
+buffer behavior, not a packet maximum, EOF policy, or suffix tolerance. Pinned
+wowdecomp `Player_C.cpp::Packet_SMSG_GROUP_SET_LEADER`
 reconstructs it. Pinned wow_messages `smsg_group_set_leader.wowm` and generated
 shared codec use CString, but add a 255-byte cap and UTF-8 conversion. AzerothCore
 `Group.cpp:810–812` writes the leader name followed by CString terminator. Local
@@ -1116,10 +1118,11 @@ feasibility is checked before iterating. Fixture IDs `S042-007E-SC-MASK-*`,
 unknown bits, and the full prefix. Public tests cover every fixture prefix,
 aura/mask mismatch, unknown bits, and round trips. Native passes an 80-byte
 pet-name destination to `CDataStore::GetString` (`0x0047B480`). That helper
-copies through NUL or fills the destination; at capacity without NUL, it attempts
-one extra byte read and advances the datastore cursor, while caller does not
-validate the resulting string. This is local-buffer/truncation behavior, not an
-established wire maximum or rejected-wire rule. The codec models terminated raw
+copies through NUL or fills the destination; at capacity without NUL, it sets the
+cursor to `size + 1` and clears the destination's first byte. It does not read an
+extra byte or continue to later fields. The caller does not validate the
+resulting string. This is local-buffer behavior, not an established wire
+maximum or rejected-wire rule. The codec models terminated raw
 CString bytes without a guessed cap; over-cap native string handling is not
 normalized into protocol validity. All five exact `0x02F2` literal hits are
 classified: handler registration `0x006E88DD`, shutdown clear `0x006CE773`,

@@ -4,7 +4,7 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-046 are implemented and archived. SPEC-044
+reuse them. SPEC-001 through SPEC-047 are implemented and archived. SPEC-044
 covers 24 typed codecs across 26 slots, two reviewed catalog-only/nonblocking
 dispositions, 71 independent valid body fixtures, six malformed regression
 fixtures, and 39 focused tests. SPEC-045 covers 40 directional codecs, five
@@ -23,7 +23,7 @@ cover exact reads, separately constructed writes, selector/count branches,
 decoder-verified string bounds, flat wire-record fields,
 malformed inputs, and arbitrary data. The [owner spec](../specs/implemented/SPEC-046-guilds.md),
 [review dossier](evidence/spec-046-review.md), and [fixture index](../tests/fixtures/spec_046/README.md)
-record contracts and evidence limits.
+record contracts and evidence limits. SPEC-047 adds 15 directional guild-bank codecs across 12 slots and 32 independent synthetic body fixtures: 28 ordinary canonical cases, two maximum-valid-capacity string cases, and two missing-terminator overflow inputs. Twenty focused tests plus five public fixture integration tests cover exact reads, separately constructed exact-byte writes and encoded-length agreement, zero tab/slot counts, zero log entries, and every money/move log selector, populated items with zero random-property ID and absent seed, nonzero raw swap `unknown2`, every fixture prefix/trailing byte, conditional layouts, count maxima/feasibility, invalid selectors/booleans, NUL-inclusive native `GetString` capacities `0x40`/`0x100`/`0x2000`, enforced by inbound decoders and fallible S→C constructors, with encode/length revalidation, missing-terminator rejection before parsing unreachable fields, and arbitrary-input properties that re-encode successful decodes and confirm they remain valid. Native/source findings, all 193 literal-hit dispositions, and evidence limits are recorded in the [archived owner spec](../specs/implemented/SPEC-047-guild-banks.md), [review dossier](../tests/fixtures/spec_047/native-review.md), and [fixture index](../tests/fixtures/spec_047/README.md). Nightly formatting, all-target/all-feature Clippy, all-feature tests/doctests, warning-denied rustdoc, and `make check` pass for this completion pass. Hosted CI, fuzz infrastructure, and live-client captures remain unavailable.
 MOTD exposes its preserved raw count, including distinct negative values. GM
 foreign-whisper, battleground `0x24..=0x26`, achievement `0x30..=0x31`, and GM
 count-boundary routes have independent GM-opcode fixtures proving GM-name
@@ -89,8 +89,8 @@ spell-ID tail and `0x0191` match the native two-u32 quest-ID/failure-reason
 route. SPEC-071 itself changed no catalog entries. See the [per-row evidence
 ledger](evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint).
 Keep source findings in owner specs/dossiers, not runtime availability states.
-Unnamed future messages are out of scope. SPEC-071 and SPEC-036 through SPEC-046
-are archived; numeric work resumes at SPEC-047. SPEC-041 admits seven gossip/NPC
+Unnamed future messages are out of scope. SPEC-071 and SPEC-036 through SPEC-047
+are archived; numeric work resumes at SPEC-048. SPEC-041 admits seven gossip/NPC
 codecs and closes only `0x0181` as reviewed catalog-only/nonblocking; `0x01B6`
 is a valid empty body under the active-handler rule. Its twelve independent
 fixtures, native/source comparisons, 32-option clamp/cursor behavior, u32

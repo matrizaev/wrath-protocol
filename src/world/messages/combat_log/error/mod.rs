@@ -46,12 +46,6 @@ pub enum CombatLogError {
         /// Field name.
         field: &'static str,
     },
-    /// A capped native string has a non-NUL terminator before its content cap.
-    #[error("combat-log field {field} has a non-NUL terminator before the content cap")]
-    InvalidStringTerminator {
-        /// String field name.
-        field: &'static str,
-    },
     /// A bounded native string exceeds its maximum wire width.
     #[error("combat-log field {field} has length {actual}, maximum is {maximum}")]
     LengthLimit {
