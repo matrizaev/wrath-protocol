@@ -183,12 +183,34 @@ pub struct OpcodeInfo {
 }
 
 impl OpcodeInfo {
-    const fn native(
+    const fn new(
+        opcode: u16,
+        canonical_name: &'static str,
+        aliases: &'static [&'static str],
+        direction: DirectionEvidence,
+        codec_status: CodecStatus,
+    ) -> Self {
+        Self {
+            opcode,
+            canonical_name,
+            aliases,
+            direction,
+            codec_status,
+        }
+    }
+
+    const fn unimplemented(
         opcode: u16,
         canonical_name: &'static str,
         direction: DirectionEvidence,
     ) -> Self {
-        Self::native_with_aliases(opcode, canonical_name, &[], direction)
+        Self::new(
+            opcode,
+            canonical_name,
+            &[],
+            direction,
+            CodecStatus::Unimplemented,
+        )
     }
 
     const fn implemented(
@@ -196,37 +218,13 @@ impl OpcodeInfo {
         canonical_name: &'static str,
         direction: DirectionEvidence,
     ) -> Self {
-        Self::implemented_with_aliases(opcode, canonical_name, &[], direction)
-    }
-
-    const fn implemented_with_aliases(
-        opcode: u16,
-        canonical_name: &'static str,
-        aliases: &'static [&'static str],
-        direction: DirectionEvidence,
-    ) -> Self {
-        Self {
+        Self::new(
             opcode,
             canonical_name,
-            aliases,
+            &[],
             direction,
-            codec_status: CodecStatus::Implemented,
-        }
-    }
-
-    const fn native_with_aliases(
-        opcode: u16,
-        canonical_name: &'static str,
-        aliases: &'static [&'static str],
-        direction: DirectionEvidence,
-    ) -> Self {
-        Self {
-            opcode,
-            canonical_name,
-            aliases,
-            direction,
-            codec_status: CodecStatus::Unimplemented,
-        }
+            CodecStatus::Implemented,
+        )
     }
 
     /// Returns this record's raw numeric slot.
