@@ -49,7 +49,7 @@ pub mod pet;
 pub mod player_movement;
 /// Provisional client-presentation message bodies owned by SPEC-057.
 pub mod presentation;
-/// Provisional progression, reputation, and faction message bodies owned by SPEC-050.
+/// Progression, reputation, and faction message bodies owned by SPEC-050.
 pub mod progression;
 /// Reviewed query bodies; other query opcodes remain unimplemented.
 pub mod query;

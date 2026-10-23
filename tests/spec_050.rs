@@ -1,4 +1,4 @@
-//! SPEC-050 provisional SPEC-070 faction and experience body tests.
+//! SPEC-050 faction, experience and reputation body tests.
 
 use proptest::collection;
 use proptest::prelude::any;
@@ -10,8 +10,8 @@ use wrath_protocol::world::messages::progression::{
     FactionInitialization, FactionStandingEntry, ForcedReaction, KillExperienceDetails,
     ProgressionError, RawToggle, ReputationListIndex, SmsgExplorationExperience,
     SmsgInitializeFactions, SmsgLevelUpInfo, SmsgLogXpGain, SmsgSetFactionAtwar,
-    SmsgSetFactionStanding, SmsgSetFactionVisible, SmsgSetForcedReactions, StandingBits,
-    WatchedFaction,
+    SmsgSetFactionStanding, SmsgSetFactionVisible, SmsgSetForcedReactions, SmsgToggleXpGain,
+    StandingBits, WatchedFaction,
 };
 
 #[expect(
@@ -310,7 +310,7 @@ fn xp_award_branches_and_levelup_words_match_literals() {
             0x5566_7788,
             F32Bits::from_bits(0x7FC1_2345),
         )),
-        true,
+        RawToggle::new(1),
     )
     .unwrap();
     let kill_decoded = SmsgLogXpGain::decode_body(&kill_bytes).unwrap();
@@ -331,7 +331,7 @@ fn xp_award_branches_and_levelup_words_match_literals() {
         0xAABB_CCDD,
         0xFE,
         None,
-        false,
+        RawToggle::new(0),
     )
     .unwrap();
     let other_decoded = SmsgLogXpGain::decode_body(&other_bytes).unwrap();
@@ -341,14 +341,15 @@ fn xp_award_branches_and_levelup_words_match_literals() {
     assert_eq!(other.encoded_body_len(), 14);
     assert_eq!(other.encode_body().unwrap(), other_bytes);
     assert_boundaries(&other_bytes, SmsgLogXpGain::decode_body);
-    assert!(SmsgLogXpGain::new(Guid::default(), 0, 0, None, false).is_err());
+
+    assert!(SmsgLogXpGain::new(Guid::default(), 0, 0, None, RawToggle::new(0)).is_err());
     assert!(
         SmsgLogXpGain::new(
             Guid::default(),
             0,
             1,
             Some(KillExperienceDetails::new(0, F32Bits::from_bits(0))),
-            false
+            RawToggle::new(0)
         )
         .is_err()
     );
@@ -378,6 +379,63 @@ fn xp_award_branches_and_levelup_words_match_literals() {
     assert_eq!(level.encoded_body_len(), 56);
     assert_eq!(level.encode_body().unwrap(), level_bytes);
     assert_boundaries(&level_bytes, SmsgLevelUpInfo::decode_body);
+}
+
+#[test]
+fn xp_log_recruit_a_friend_octets_are_lossless() {
+    for (literal, raw_toggle) in [
+        (
+            include_str!("fixtures/spec_050/xp-gain-recruit-raw-02.hex"),
+            2,
+        ),
+        (
+            include_str!("fixtures/spec_050/xp-gain-recruit-raw-ff.hex"),
+            u8::MAX,
+        ),
+    ] {
+        let bytes = fixture(literal);
+        let expected = SmsgLogXpGain::new(
+            Guid::new(0x8877_6655_4433_2211),
+            0xAABB_CCDD,
+            0xFE,
+            None,
+            RawToggle::new(raw_toggle),
+        )
+        .unwrap();
+        let decoded = SmsgLogXpGain::decode_body(&bytes).unwrap();
+        assert_eq!(decoded, expected);
+        assert_eq!(decoded.includes_recruit_a_friend_bonus().raw(), raw_toggle);
+        assert!(decoded.includes_recruit_a_friend_bonus().is_set());
+        assert_eq!(decoded.encoded_body_len(), bytes.len());
+        assert_eq!(decoded.encode_body().unwrap(), bytes);
+        assert_boundaries(&bytes, SmsgLogXpGain::decode_body);
+    }
+}
+
+#[test]
+fn xp_gain_toggle_preserves_raw_enabled_octets() {
+    let cases = [
+        (include_str!("fixtures/spec_050/xp-toggle-zero.hex"), 0),
+        (include_str!("fixtures/spec_050/xp-toggle-one.hex"), 1),
+        (include_str!("fixtures/spec_050/xp-toggle-raw-02.hex"), 2),
+        (
+            include_str!("fixtures/spec_050/xp-toggle-raw-ff.hex"),
+            u8::MAX,
+        ),
+    ];
+
+    for (literal, raw_enabled) in cases {
+        let bytes = fixture(literal);
+        let expected = SmsgToggleXpGain::new(RawToggle::new(raw_enabled));
+        let decoded = SmsgToggleXpGain::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgToggleXpGain::OPCODE, 0x04ED);
+        assert_eq!(decoded, expected);
+        assert_eq!(decoded.enabled().raw(), raw_enabled);
+        assert_eq!(decoded.enabled().is_set(), raw_enabled != 0);
+        assert_eq!(decoded.encoded_body_len(), 1);
+        assert_eq!(decoded.encode_body().unwrap(), bytes);
+        assert_boundaries(&bytes, SmsgToggleXpGain::decode_body);
+    }
 }
 
 #[test]
@@ -428,24 +486,11 @@ fn reputation_message_opcodes_keep_direction_widths() {
     assert_eq!(SmsgSetFactionAtwar::OPCODE, 0x0313);
     assert_eq!(CmsgSetFactionInactive::OPCODE, 0x0317);
     assert_eq!(CmsgSetWatchedFaction::OPCODE, 0x0318);
+    assert_eq!(SmsgToggleXpGain::OPCODE, 0x04ED);
 }
 
 #[test]
-fn invalid_xp_boolean_and_infeasible_counts_fail_before_iteration() {
-    let mut invalid_xp_boolean = fixture(include_str!(
-        "fixtures/spec_050/xp-gain-unknown-nonzero.hex"
-    ));
-    if let Some(last) = invalid_xp_boolean.last_mut() {
-        *last = 2;
-    }
-    assert!(matches!(
-        SmsgLogXpGain::decode_body(&invalid_xp_boolean),
-        Err(ProgressionError::InvalidBoolean {
-            field: "exp_includes_recruit_a_friend_bonus",
-            value: 2,
-        })
-    ));
-
+fn infeasible_counts_fail_before_iteration() {
     assert!(matches!(
         SmsgInitializeFactions::decode_body(&u32::MAX.to_le_bytes()),
         Err(ProgressionError::CountInfeasible { .. })
@@ -470,6 +515,7 @@ proptest! {
         prop_assert!(successful_round_trip(&input, SmsgSetFactionStanding::decode_body, SmsgSetFactionStanding::encode_body));
         prop_assert!(successful_round_trip(&input, CmsgSetFactionAtwar::decode_body, CmsgSetFactionAtwar::encode_body));
         prop_assert!(successful_round_trip(&input, SmsgLogXpGain::decode_body, SmsgLogXpGain::encode_body));
+        prop_assert!(successful_round_trip(&input, SmsgToggleXpGain::decode_body, SmsgToggleXpGain::encode_body));
         prop_assert!(successful_round_trip(&input, SmsgLevelUpInfo::decode_body, SmsgLevelUpInfo::encode_body));
         prop_assert!(successful_round_trip(&input, SmsgExplorationExperience::decode_body, SmsgExplorationExperience::encode_body));
         prop_assert!(successful_round_trip(&input, SmsgSetForcedReactions::decode_body, SmsgSetForcedReactions::encode_body));

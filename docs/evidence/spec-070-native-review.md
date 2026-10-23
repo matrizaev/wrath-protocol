@@ -1057,44 +1057,47 @@ bounded reviewed catalog-only disposition. See the
 [native/source review](../../tests/fixtures/spec_036/native-review.md). This
 historical section does not claim captures, client execution, or fuzz assurance.
 
-## SPEC-050 provisional codec handoff
+## SPEC-050 canonical owner follow-up
 
-Ten SPEC-070-selected messages now have public codecs in
-`src/world/messages/progression/{faction_state.rs,faction_requests.rs,experience.rs}`.
-Public owner tests are `tests/spec_050.rs`; 24 independent synthetic body
-fixtures and exact body contracts are indexed in
-[`tests/fixtures/spec_050/README.md`](../../tests/fixtures/spec_050/README.md).
-Fixture IDs cover initialization `REP-INIT-*`, visible indices `REP-VISIBLE-*`,
-standing `REP-STANDING-*`, request and server at-war `REP-ATWAR-*`,
-inactive/watched `REP-INACTIVE-RAW`/`REP-WATCH-NONE`, forced reactions
-`REP-FORCED-*`, XP `XP-LOG-*`, and level-up `XP-LEVELUP-ALL-WORDS`.
+SPEC-070 originally delivered a selected subset; SPEC-071 later supplied the
+exploration-XP codec. Canonical SPEC-050 is now archived: twelve admitted
+directional codecs cover twelve slots, while `0x03F7` and `0x04EC` have bounded
+reviewed catalog-only dispositions. All 14 owner rows, exact four-source
+findings, discrepancies, literal IDs, and limits are in the
+[canonical evidence dossier](spec-050-review.md) and
+[fixture index](../../tests/fixtures/spec_050/README.md). Public tests are
+`tests/spec_050.rs`: 35 hand-authored independent bodies across 11 focused
+tests.
 
-Native receiver/sender findings in faction tables above are governing when
+Native receiver/sender findings in the faction tables above govern when
 sources disagree. Secondary pinned AzerothCore comparisons:
 `ReputationMgr.cpp::{SendInitialReputations,SendVisible,SendState,SendForceReactions}`
-write u32 list counts/indices and native record widths; `CharacterHandler.cpp`
+write native u32 counts/indices and record widths; `CharacterHandler.cpp`
 `HandleSetFactionAtWar`, `HandleSetFactionInactiveOpcode`, and
 `HandleSetWatchedFactionOpcode` read u32 indices and u8 toggles;
-`Player.cpp::SendLogXPGain` branches on selector zero and writes the conditional
-kill fields; `MiscPackets.cpp::LevelUpInfo::Write` emits fourteen u32 words.
-The exact pinned source paths/revisions are listed in the fixture dossier.
-AzerothCore gameplay checks and normal reputation-table sizes do not become
-wire restrictions.
+`Player.cpp::SendLogXPGain` branches on selector zero and emits canonical
+recruit-a-friend 0/1; `MiscPackets.cpp::LevelUpInfo::Write` emits fourteen u32
+words. AzerothCore output conventions and gameplay/table limits do not become
+wire restrictions. It has no operational `0x0313` writer and no `0x04ED`
+sender; those do not negate the native receivers.
 
-Secondary pinned wow_messages declarations and codecs were inspected for each
-selected row. The generated faction types incorrectly narrow reputation-list
-IDs to u16, and its standing/forced-reaction entry shapes differ from native
-u32/u32 records. XP selector/level declarations also narrow the native raw
-selector/level words. `ORACLE-050` and `ORACLE-050-FORCED` document corrections.
-For `SMSG_SET_FACTION_ATWAR (0x0313)`, wow_messages has no body declaration and
-pinned AzerothCore has no operational writer; native registered receiver is
-sole body evidence, not two-source agreement.
+Pinned wow_messages faction types incorrectly narrow reputation-list IDs to
+u16, and standing/forced-reaction entries differ from native u32/u32 records.
+Its XP selector/level declarations narrow raw words; strict Bool for the
+recruit-a-friend field is overridden by native u8/nonzero behavior. Its empty
+`SMSG_TOGGLE_XP_GAIN` declaration is also defective: native registered
+`OnPlayerEvent` handler reads one raw u8 and uses zero/nonzero semantics.
+`ORACLE-050`, `ORACLE-050-FORCED`, and the archived owner spec document these
+corrections. `SMSG_SET_FACTION_ATWAR (0x0313)` remains native-only body evidence;
+pinned AzerothCore has no operational writer and wow_messages has no body
+declaration.
 
-Tests independently compare literal read/write bytes, exact size, strict
-prefixes, forbidden trailing bytes, count feasibility and arbitrary inputs;
-unknown raw selector/toggle/standing bits are retained. No fuzz assurance,
-capture-level confirmation or hosted test run is claimed. Full SPEC-050 and
-SPEC-070 compatibility remain open.
+Public tests compare independent literal read/write bytes, exact sizes, strict
+prefixes, trailing bytes, count feasibility, raw values and arbitrary inputs.
+Local `make check` and required local quality gates pass. No fuzz assurance,
+capture-level confirmation, client execution, native EOF policy, or hosted test
+run is claimed. SPEC-070's broader selected-slice audit remains open only for
+its other canonical owners; SPEC-050 is complete.
 
 ## SPEC-056 selected client-settings and account-data evidence
 
@@ -1151,17 +1154,17 @@ fixture dossier. No fuzz assurance or hosted run is claimed.
 
 `SMSG_SET_FACTION_ATWAR (0x0313)` is admitted based on this native registered
 receiver despite missing operational body code in both pinned source trees. Its
-literal regression is `REP-ATWAR-SERVER-RAW`; the other nine selected SPEC-050
-regressions and corrected namespaces/widths are recorded under ORACLE-050 and
-ORACLE-050-FORCED in [`KNOWN-ORACLE-BUGS.md`](../../specs/KNOWN-ORACLE-BUGS.md)
-and in the SPEC-050 fixture dossier.
+literal regression is `REP-ATWAR-SERVER-RAW`; its native-only evidence remains
+explicit in the canonical SPEC-050 dossier. All 35 owner fixtures and the other
+corrected namespaces/widths are indexed in the fixture README and ORACLE-050
+entries in [`KNOWN-ORACLE-BUGS.md`](../../specs/KNOWN-ORACLE-BUGS.md).
 
 For other SPEC-070 rows, the native cache survey is a reproducible endpoint
-locator census, not 67 additional body-layout reviews. Each implementation row
+locator census, not 67 additional body-layout reviews. Those canonical owners
 must still meet SPEC-070's approved source-evidence policy: exact selected source
 revision/path/function, complete field/condition/count contract, independent
-literal fixture, and explicitly provisional coverage. If a concrete native path
-is reviewed during implementation, record function/range and findings in its
-canonical owner's dossier. Do not represent locator hits or provisional fixtures
-as native confirmation. No new native disassembly, client execution, packet
-capture, or hosted test run is claimed.
+literal fixture, and explicitly provisional status until owner review. If a
+concrete native path is reviewed during implementation, record function/range
+and findings in its canonical owner's dossier. Do not represent locator hits or
+provisional fixtures as native confirmation. No new native disassembly, client
+execution, packet capture, or hosted test run is claimed.

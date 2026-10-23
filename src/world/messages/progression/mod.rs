@@ -1,7 +1,7 @@
 //! Experience, reputation and faction message bodies.
 
 pub use self::error::ProgressionError;
-pub use self::experience::{SmsgLevelUpInfo, SmsgLogXpGain};
+pub use self::experience::{SmsgLevelUpInfo, SmsgLogXpGain, SmsgToggleXpGain};
 pub use self::exploration_experience::SmsgExplorationExperience;
 pub use self::faction_requests::{
     CmsgSetFactionAtwar, CmsgSetFactionInactive, CmsgSetWatchedFaction,

@@ -1,8 +1,8 @@
-//! `SMSG_LOG_XPGAIN` (S→C, opcode `0x01D0`) and
-//! `SMSG_LEVELUP_INFO` (S→C, opcode `0x01D4`) bodies.
+//! `SMSG_LOG_XPGAIN` (S→C, opcode `0x01D0`), `SMSG_LEVELUP_INFO` (S→C,
+//! opcode `0x01D4`), and `SMSG_TOGGLE_XP_GAIN` (S→C, opcode `0x04ED`) bodies.
 
 use super::ProgressionError;
-use super::types::KillExperienceDetails;
+use super::types::{KillExperienceDetails, RawToggle};
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 use crate::types::{F32Bits, Guid};
@@ -11,8 +11,9 @@ use crate::types::{F32Bits, Guid};
 ///
 /// Body: full u64 target GUID, total u32 experience, raw u8 award selector,
 /// kill-only u32 experience-without-rested and f32 group-bonus words when the
-/// selector is zero, then `Bool<u8>` recruit-a-friend indicator. Nonzero unknown
-/// selector values use the no-kill branch and remain preserved.
+/// selector is zero, then a raw u8 recruit-a-friend indicator. Native behavior
+/// tests that byte for nonzero; all original octets remain preserved. Nonzero
+/// unknown selector values use the no-kill branch and remain preserved.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgLogXpGain {
@@ -20,7 +21,7 @@ pub struct SmsgLogXpGain {
     total_experience: u32,
     award_type: u8,
     kill_details: Option<KillExperienceDetails>,
-    includes_recruit_a_friend_bonus: bool,
+    includes_recruit_a_friend_bonus: RawToggle,
 }
 
 impl SmsgLogXpGain {
@@ -39,7 +40,7 @@ impl SmsgLogXpGain {
         total_experience: u32,
         award_type: u8,
         kill_details: Option<KillExperienceDetails>,
-        includes_recruit_a_friend_bonus: bool,
+        includes_recruit_a_friend_bonus: RawToggle,
     ) -> Result<Self, ProgressionError> {
         if (award_type == 0) != kill_details.is_some() {
             return Err(ProgressionError::ConditionalMismatch {
@@ -79,16 +80,15 @@ impl SmsgLogXpGain {
         self.kill_details
     }
 
-    /// Returns the validated recruit-a-friend boolean.
-    #[must_use]
-    pub const fn includes_recruit_a_friend_bonus(self) -> bool {
+    /// Returns the preserved recruit-a-friend octet with nonzero truth semantics.
+    pub const fn includes_recruit_a_friend_bonus(self) -> RawToggle {
         self.includes_recruit_a_friend_bonus
     }
 
     /// Decodes one complete body, selecting kill fields only for selector zero.
     ///
     /// # Errors
-    /// Returns typed truncation, trailing-byte, or invalid-boolean errors.
+    /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
         let target = Guid::new(reader.read_u64_le()?);
@@ -104,17 +104,7 @@ impl SmsgLogXpGain {
         } else {
             None
         };
-        let raw_boolean = reader.read_u8()?;
-        let includes_recruit_a_friend_bonus = match raw_boolean {
-            0 => false,
-            1 => true,
-            value => {
-                return Err(ProgressionError::InvalidBoolean {
-                    field: "exp_includes_recruit_a_friend_bonus",
-                    value,
-                });
-            }
-        };
+        let includes_recruit_a_friend_bonus = RawToggle::new(reader.read_u8()?);
         reader.finish()?;
         Self::new(
             target,
@@ -144,7 +134,59 @@ impl SmsgLogXpGain {
             writer.write_u32_le(details.experience_without_rested())?;
             writer.write_u32_le(details.group_bonus().bits())?;
         }
-        writer.write_u8(u8::from(self.includes_recruit_a_friend_bonus))?;
+        writer.write_u8(self.includes_recruit_a_friend_bonus.raw())?;
+        Ok(writer.finish())
+    }
+}
+
+/// XP-gain toggle result (`SMSG_TOGGLE_XP_GAIN`, S→C, opcode `0x04ED`).
+///
+/// Body: one raw u8 enabled value. Native behavior treats any nonzero byte as
+/// enabled; codec preserves original byte, including noncanonical values.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+#[must_use]
+pub struct SmsgToggleXpGain {
+    enabled: RawToggle,
+}
+
+impl SmsgToggleXpGain {
+    /// Server-to-client opcode.
+    pub const OPCODE: u16 = 0x04ED;
+
+    /// Constructs a result while preserving its raw enabled byte.
+    pub const fn new(enabled: RawToggle) -> Self {
+        Self { enabled }
+    }
+
+    /// Returns raw enabled byte and nonzero truth semantics.
+    pub const fn enabled(self) -> RawToggle {
+        self.enabled
+    }
+
+    /// Decodes exactly one complete body byte.
+    ///
+    /// # Errors
+    /// Returns typed truncation or trailing-byte errors.
+    pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
+        let mut reader = Reader::new(input);
+        let enabled = RawToggle::new(reader.read_u8()?);
+        reader.finish()?;
+        Ok(Self::new(enabled))
+    }
+
+    /// Returns exact body length, one byte.
+    #[must_use]
+    pub const fn encoded_body_len(&self) -> usize {
+        1
+    }
+
+    /// Encodes the complete body without opcode or frame header.
+    ///
+    /// # Errors
+    /// Returns output reservation or write errors; no partial buffer escapes.
+    pub fn encode_body(&self) -> Result<Vec<u8>, ProgressionError> {
+        let mut writer = Writer::with_capacity(self.encoded_body_len())?;
+        writer.write_u8(self.enabled.raw())?;
         Ok(writer.finish())
     }
 }

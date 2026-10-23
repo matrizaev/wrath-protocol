@@ -73,14 +73,14 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        796
+        797
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        514
+        513
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -93,7 +93,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 796);
+    assert_eq!(available.len(), 797);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {
@@ -113,6 +113,25 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
             );
         }
     }
+}
+
+#[test]
+fn spec_050_xp_toggle_resolves_as_implemented_server_codec() {
+    let info = opcode_info(0x04ED).unwrap();
+    assert_eq!(info.canonical_name(), "SMSG_TOGGLE_XP_GAIN");
+    assert_eq!(info.codec_status(), CodecStatus::Implemented);
+    assert_eq!(
+        info.direction().server_to_client(),
+        DirectionClaim::Catalogued
+    );
+    assert_eq!(
+        resolve_server_opcode(ServerOpcode::new(0x04ED)).unwrap(),
+        info
+    );
+    assert!(matches!(
+        resolve_client_opcode(ClientOpcode::new(0x04ED)),
+        Err(OpcodeError::WrongDirection { .. })
+    ));
 }
 
 #[test]

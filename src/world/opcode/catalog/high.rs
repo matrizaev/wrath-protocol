@@ -397,7 +397,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     ),
     OpcodeInfo::implemented(0x04EB, "MSG_SET_RAID_DIFFICULTY", BOTH),
     OpcodeInfo::native(0x04EC, "CMSG_TOGGLE_XP_GAIN", C2S),
-    OpcodeInfo::native(0x04ED, "SMSG_TOGGLE_XP_GAIN", S2C),
+    OpcodeInfo::implemented(0x04ED, "SMSG_TOGGLE_XP_GAIN", S2C),
     OpcodeInfo::native(0x04EE, "SMSG_GMRESPONSE_DB_ERROR", S2C),
     OpcodeInfo::native(0x04EF, "SMSG_GMRESPONSE_RECEIVED", S2C),
     OpcodeInfo::native(0x04F0, "CMSG_GMRESPONSE_RESOLVE", C2S),

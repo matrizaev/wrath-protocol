@@ -67,7 +67,7 @@ impl StandingBits {
     }
 }
 
-/// Lossless raw octet with nonzero truth semantics for faction toggles.
+/// Lossless raw octet with nonzero truth semantics where native uses a toggle.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct RawToggle(u8);

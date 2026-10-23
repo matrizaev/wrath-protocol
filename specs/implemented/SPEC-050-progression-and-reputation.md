@@ -1,28 +1,21 @@
 # SPEC-050: Progression, reputation and titles
 
-Status: **unimplemented as canonical full feature**. SPEC-070's ten-message
-subset has provisional codecs; no owner-spec promotion or full compatibility
-claim.
+Status: **implemented and archived**. Twelve admitted directional codecs cover
+twelve slots; `0x03F7` and `0x04EC` have bounded reviewed catalog-only
+(nonblocking) dispositions. Canonical owner review supersedes provisional
+SPEC-070/SPEC-071 labels.
 
-**Planning/evidence status:** remaining source-backed contracts and explicit
-blocking research obligations remain; selected rows and evidence are recorded
-below and in the fixture/native dossiers.
+Evidence and independent synthetic fixtures are indexed in
+[`docs/evidence/spec-050-review.md`](../../docs/evidence/spec-050-review.md) and
+[`tests/fixtures/spec_050/README.md`](../../tests/fixtures/spec_050/README.md).
+No captures, client execution, native EOF claim, fuzz assurance, or hosted CI run
+is claimed.
 
-## SPEC-070 provisional subset delivered
-
-Eleven selected faction, reputation, exploration-XP, XP-log and level-up rows are implemented
-under `src/world/messages/progression/` and tested in `tests/spec_050.rs`.
-Independent synthetic body literals and source comparisons are indexed in
-[`tests/fixtures/spec_050/README.md`](../tests/fixtures/spec_050/README.md).
-The subset retains raw indices, flags, standing words and toggle bytes, and
-bounds counted lists against remaining body bytes. Remaining SPEC-050 rows,
-captures, fuzzing and full build-12340 compatibility are not established.
-
-Prerequisites: [SPEC-049](implemented/SPEC-049-pets-and-stables.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-049](SPEC-049-pets-and-stables.md). Numeric implementation order still applies.
 
 ## Goal
 
-Cover experience/level/reputation/faction/title/played-time and XP-toggle payloads assigned here.
+Cover the 14 assigned experience/level/reputation/faction and XP-toggle opcode slots. No standalone played-time opcode is included.
 
 ## Scope
 
@@ -31,20 +24,20 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x0122` | `SMSG_INITIALIZE_FACTIONS` | S→C | gt-layout |
-| `0x0123` | `SMSG_SET_FACTION_VISIBLE` | S→C | gt-layout |
-| `0x0124` | `SMSG_SET_FACTION_STANDING` | S→C | gt-layout |
-| `0x0125` | `CMSG_SET_FACTION_ATWAR` | C→S | gt-layout |
-| `0x01D0` | `SMSG_LOG_XPGAIN` | S→C | gt-layout |
-| `0x01D4` | `SMSG_LEVELUP_INFO` | S→C | gt-layout |
-| `0x01F8` | `SMSG_EXPLORATION_EXPERIENCE` | S→C | SPEC-071 provisional two-u32 codec; native, ACore and wowm agree; EOF unproven |
-| `0x02A5` | `SMSG_SET_FORCED_REACTIONS` | S→C | gt-layout |
-| `0x0313` | `SMSG_SET_FACTION_ATWAR` | S→C | native receiver; no matching source body path |
-| `0x0317` | `CMSG_SET_FACTION_INACTIVE` | C→S | gt-layout |
-| `0x0318` | `CMSG_SET_WATCHED_FACTION` | C→S | gt-layout |
-| `0x03F7` | `CMSG_SET_TITLE_SUFFIX` | C→S | catalog-only |
-| `0x04EC` | `CMSG_TOGGLE_XP_GAIN` | C→S | catalog-only |
-| `0x04ED` | `SMSG_TOGGLE_XP_GAIN` | S→C | gt-layout |
+| `0x0122` | `SMSG_INITIALIZE_FACTIONS` | S→C | native count/u8/u32 records |
+| `0x0123` | `SMSG_SET_FACTION_VISIBLE` | S→C | native u32 |
+| `0x0124` | `SMSG_SET_FACTION_STANDING` | S→C | native f32/u8/u32 + u32/u32 records |
+| `0x0125` | `CMSG_SET_FACTION_ATWAR` | C→S | native u32/u8 |
+| `0x01D0` | `SMSG_LOG_XPGAIN` | S→C | native conditional body; raw selectors/toggle octets |
+| `0x01D4` | `SMSG_LEVELUP_INFO` | S→C | native fourteen u32s |
+| `0x01F8` | `SMSG_EXPLORATION_EXPERIENCE` | S→C | native two u32s; EOF policy unproven |
+| `0x02A5` | `SMSG_SET_FORCED_REACTIONS` | S→C | native u32 count + u32/u32 records |
+| `0x0313` | `SMSG_SET_FACTION_ATWAR` | S→C | native receiver u32/u8; bit `0x02` inspected |
+| `0x0317` | `CMSG_SET_FACTION_INACTIVE` | C→S | native u32/u8 |
+| `0x0318` | `CMSG_SET_WATCHED_FACTION` | C→S | native u32, including `0xFFFFFFFF` sentinel |
+| `0x03F7` | `CMSG_SET_TITLE_SUFFIX` | catalog name only | reviewed catalog-only / nonblocking |
+| `0x04EC` | `CMSG_TOGGLE_XP_GAIN` | catalog name only | reviewed catalog-only / nonblocking |
+| `0x04ED` | `SMSG_TOGGLE_XP_GAIN` | S→C | native one-u8 body; wowm empty-body defect corrected |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -52,17 +45,17 @@ reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- Experience award reasons and level-up records select creature/bonus/group/stat fields with exact widths and signedness. Faction initialization retains indexed records and actual `u8` flag masks. At-war/inactive requests instead carry scalar nonzero booleans, not those masks.
-- Title/set and XP-gain toggle forms preserve protocol IDs and empty/result structures; do not infer a title's existence or permission from its integer representation.
+- Experience award reasons and level-up records select creature/bonus/group/stat fields with exact widths and signedness. `SMSG_LOG_XPGAIN` retains raw award and recruit-a-friend octets; branch and boolean observations use zero versus nonzero without rejecting or normalizing unknown values. Faction initialization retains indexed records and actual `u8` flag masks. At-war/inactive requests instead carry scalar nonzero booleans, not those masks.
+- `SMSG_TOGGLE_XP_GAIN` carries one raw u8 enabled octet; any nonzero value is enabled. `CMSG_SET_TITLE_SUFFIX` and `CMSG_TOGGLE_XP_GAIN` remain metadata-only because bounded native review establishes no message-specific sender/receiver body contract. Do not infer a title's existence or permission from its integer representation.
 - No XP curve, reputation thresholds, stat calculation, faction hostility, PvP title eligibility or toggle entitlement. All calculations stay outside codecs.
 
 ### Reviewed reputation corrections
 
 The pinned fork still has the faction defects recorded in
-[KNOWN-ORACLE-BUGS.md](KNOWN-ORACLE-BUGS.md). These field tables override its
+[KNOWN-ORACLE-BUGS.md](../KNOWN-ORACLE-BUGS.md). These field tables override its
 `Faction<u16>` declarations and closed-enum readers; do not copy those codecs.
 All scalar words below are little-endian.
 
@@ -83,7 +76,7 @@ All scalar words below are little-endian.
 - Standing is a 32-bit two's-complement earned-offset word, not an unsigned nonnegative reputation total or a rank. Preserve all bits; a signed observation/construction must use bit-preserving byte conversions, not a lossy numeric cast.
 - Initialization has `u32 count`, then count × (`u8 flags`, `u32 standing_bits`). Native `CGReputationInfo__OnInitializeFactions` reads the count and consumes count five-byte records; no fixed 128-record wire cap appears. AzerothCore emits count 128, hence 644 payload bytes; fixture is structural and synthetic, not a capture. Enforce count feasibility against remaining bytes before looping or allocating; do not import the native DBC-application range or AzerothCore's standard count as wire validity.
 - `SMSG_SET_FACTION_ATWAR` (`0x0313`) is native-only evidence: client receiver reads a u32 list index and a raw u8 whose `0x02` bit sets/clears at-war state. Keep this distinct from `CMSG_SET_FACTION_ATWAR`, whose AC receiver treats any nonzero byte as true. Do not infer identical scalar semantics from matching field widths.
-- Check count multiplication, payload feasibility and encoded sizes before looping or allocating. Truncated six-byte standing/forced-reaction records and two-byte visible/watched payloads are invalid, not compatibility variants.
+- Check count multiplication, payload feasibility and encoded sizes before looping or allocating. Standing and forced-reaction records are eight bytes each; reject truncated records and two-byte visible/watched payloads rather than adopting faulty oracle widths.
 
 Independent literal bodies and required regression IDs are recorded in the bug
 ledger. They are structural fixtures, not assertions that synthetic large IDs
@@ -97,58 +90,55 @@ or eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
-- Freeze each XP reason tail, level-up stat array and full faction table with different visible/inactive/at-war bits. Initialization fixtures cover count 0, 1 and standard emitted count 128; native reader evidence shows five-byte records and no fixed 128 cap.
-- Test negative signed reputation and high raw flag bits, exact fixed array lengths, and title/played-time word order where assigned.
+- Freeze each XP reason tail, level-up stat array and full faction table with different visible/inactive/at-war bits. Initialization fixtures cover count 0, 1 and emitted count 128; native reader evidence shows five-byte records and no fixed 128 cap. XP selector and recruit-a-friend fields preserve noncanonical octets.
+- Test negative signed reputation and high raw flag bits; these codecs impose no title-content or played-time policy.
 - Assert application-disallowed but representable values remain encodable and decodable.
-- Named regressions use the bug ledger's literal four-/five-byte scalar bodies and 17-byte single-standing body. Cover list indices 0, 127, 128, 257, `u32::MAX - 1`, watched-none `0xFFFFFFFF`, negative standing bits, and raw `any_rank_increased` bytes 0/1/2/255. Assert sizes independently; same-bug round trips are insufficient.
+- Named regressions use the bug ledger's literal scalar, conditional and nested bodies. Cover list indices 0, 127, 128, 257, `u32::MAX - 1`, watched-none `0xFFFFFFFF`, negative standing bits, raw rank/selector/recruit-a-friend/toggle bytes 0/1/2/255, and exact sizes. Same-bug round trips are insufficient.
 - Verify each message in its admitted direction, every strict prefix, trailing bytes, impossible counts and count/size overflow. Initialization count feasibility must be checked before allocation/iteration. Forced-reaction base IDs must not be confused with list indices or narrowed to `u16`.
 
-## Evidence and completion gate
+## Evidence and completion record
 
-Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
-Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
-Paths in source notes are relative to the corresponding reference checkout.
-Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+Primary native artifact: pinned build-12340 client and retained `.text`
+disassembly, identity and checksums recorded in
+[the native cache README](../../.upstream/native-12340/README.md). Pinned
+secondary revisions: wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`, AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, wowdecomp
+`b1c71b8bd108823bca952f16c6f83a7ad33b9648`. Per-row source paths, native
+handler/sender traces, schema disagreements, catalog-only hit adjudication and
+trace limits are in [`docs/evidence/spec-050-review.md`](../../docs/evidence/spec-050-review.md).
+Opcode catalog cross-checks remain in [`COVERAGE.md`](../COVERAGE.md), but catalog
+status is never treated as a body contract.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+Independent body literals and public-path tests are indexed in
+[`tests/fixtures/spec_050/README.md`](../../tests/fixtures/spec_050/README.md) and
+[`tests/spec_050.rs`](../../tests/spec_050.rs). They cover admitted directions,
+exact sizes, conditional/nested layouts, every strict prefix, trailing bytes,
+raw values and count feasibility. Fixtures are synthetic—not captures. Runtime
+catalog entry `0x04ED` is implemented; `tests/spec_010.rs` verifies S→C resolver
+availability and rejects the opposite direction.
 
-- `src/server/game/Entities/Player/Player.cpp`: watched-field initialization and updates.
-- `src/server/game/Reputation/ReputationMgr.cpp:165–262`: forced reactions, standing, 128-entry initialization and visible-list writers.
-- `src/server/game/Reputation/ReputationMgr.h:39–49`: `RepListID` is `uint32`, distinct from base faction ID.
-- Original client binary `/tmp/wrath-protocol-research/native-fetch/archive-wow-0.exe`, SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`, Binana `3.3.5a-windows-386`: `CGReputationInfo__OnInitializeFactions` at `0x005D2E30–0x005D2EA3`, registered for `0x0122` by `CGReputationInfo__InitializeGame` at `0x005D2EB0–0x005D2F86`. Handler reads u32 count and loops count times, each iteration reading u8 then u32; no fixed 128 parser cap appears. It then calls `CGReputationInfo__EnterWorld`. Records beyond the DBC lookup range may not be applied, but remain parsed wire entries.
-- `src/server/game/Handlers/CharacterHandler.cpp:1292–1301`, `1338–1353`: at-war, watched and inactive readers.
-- `wow_message_parser/wowm/world/faction/` plus the corresponding Wrath codecs: still faulty `Faction<u16>` fields, with no attached fixtures for the five corrected request/visible/standing declarations. No operational `0x0313` body path exists in either oracle.
-- Cached native client receiver `CGReputationInfo__OnSetFactionAtWar` at `0x005D0850–0x005D08CE`, registered for `0x0313` at `0x005D2ECD`: reads `u32` via `0x0047B3C0`, then `u8` via `0x0047B340`; tests raw-byte bit `0x02` and updates the client's at-war state. This admits the S→C row and establishes five-byte minimum body shape; native EOF policy is not established. See [SPEC-070 native review](../docs/evidence/spec-070-native-review.md) and retained cache artifact `.upstream/native-12340/spec-070/`.
+Local verification passes: `cargo +nightly fmt --all --check`, all-target/all-feature
+Clippy with warnings denied, `cargo test --all-features` (including doctests and
+architecture tests), warning-denied rustdoc, explicit `cargo test --test
+architecture`, and `make check`.
 
-Blocking rows (2):
+Known evidence limits: no captured traffic, client execution, native
+packet-boundary/EOF policy, fuzz assurance, or hosted CI result. The two
+catalog-only dispositions establish no body and are bounded to this binary;
+they do not prove universal absence across other builds or custom clients.
 
-- `0x03F7` `CMSG_SET_TITLE_SUFFIX` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03F7` `CMSG_SET_TITLE_SUFFIX` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04EC` `CMSG_TOGGLE_XP_GAIN` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+## Oracle schema locators (not protocol authority)
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
-Run all project quality gates, update coverage/fixture statuses, then move only
-this completed active spec to `implemented/`.
-
-## Source-layout candidate appendix
-
-Field order below is a research baseline, not an unchecked adoption of oracle
-behavior. Scalars are little-endian unless framing/field evidence says
-otherwise. `mask predicate` retains the source selector names; review whether
-it tests any/all bits and its branch precedence. Optional tails and self-size
-coverage require field-specific review. Specialized types and nested records
-are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
-observations, not automatically valid input restrictions. The reputation-list
-fields below are explicit AzerothCore-backed corrections, not transcriptions of
-the still-buggy fork. Their original declarations remain evidence locators only.
+The following source declarations are retained as comparison locators, not as
+contracts to copy. Native instructions control body existence, direction and
+layout. Scalars are little-endian unless evidence states otherwise. Source
+constants/ranges are not automatically wire-validity restrictions. Reputation
+fields below record reviewed corrections to the pinned wow_messages fork.
 
 ### `SMSG_INITIALIZE_FACTIONS` (S→C declaration)
 
@@ -223,15 +213,16 @@ exp_type: ExperienceAwardType<u8; numeric catalog>
 if selector(exp_type; KILL):
     experience_without_rested: u32
     exp_group_bonus: f32 bits
-exp_includes_recruit_a_friend_bonus: Bool<u8>
+exp_includes_recruit_a_friend_bonus: raw u8; preserve all octets, native treats nonzero as true
 ```
 
-Native `CGChat__OnLogXPGain` reads the same fields and conditional: award type
-zero reads u32 experience-without-rested and f32 group bonus; nonzero skips both,
-then reads the recruit-a-friend byte. AzerothCore `Player::SendLogXPGain`,
-`Player.cpp:2385–2397`, emits 22-byte KILL and 14-byte NON_KILL bodies. Matches
-pinned wow_messages. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+Native `CGChat__OnLogXPGain` reads the same conditional: award type zero reads
+u32 experience-without-rested and f32 group bonus; nonzero skips both, then
+reads the recruit-a-friend byte and tests zero/nonzero. AzerothCore
+`Player::SendLogXPGain`, `Player.cpp:2385–2397`, emits canonical 0/1 and
+22-byte KILL / 14-byte NON_KILL bodies; pinned wow_messages incorrectly models
+the final byte as strict Bool. The local decoder preserves every octet. See
+[owner evidence review](../../docs/evidence/spec-050-review.md#admitted-message-contracts).
 
 ### `SMSG_LEVELUP_INFO` (S→C declaration)
 
@@ -262,16 +253,16 @@ spirit: u32
 Native `OnPlayerEvent` reads 14 u32s for this opcode. AzerothCore
 `LevelUpInfo::Write`, `MiscPackets.cpp:34–47`, writes level, health, seven power
 values, and five stats: exact 56-byte body. See
-[SPEC-070 native review](../docs/evidence/spec-070-native-review.md).
+[SPEC-070 native review](../../docs/evidence/spec-070-native-review.md).
 
 ### `SMSG_EXPLORATION_EXPERIENCE` (S→C)
 
-Provisional codec `SmsgExplorationExperience` in
+Canonical codec `SmsgExplorationExperience` in
 `src/world/messages/progression/exploration_experience.rs` reads/writes two raw
 u32 words, area ID then experience. Native dispatch/body reads, AzerothCore
 sender and wowm/generated codec agree on exact eight-byte body. No area catalog
 validation; native EOF remains unproven. See
-[progression evidence review](../docs/evidence/spec-071-progression-review.md).
+[owner evidence review](../../docs/evidence/spec-050-review.md#admitted-message-contracts).
 
 Fixtures `XP-EXPLORATION-ZERO/RAW/MAX`; test
 `exploration_experience_preserves_two_raw_words`.
@@ -327,5 +318,19 @@ Attached source fixture cases: 0; inspect actual version/build
 provenance. These are not independent local expected-byte fixtures.
 
 ```text
-(empty payload in this reference declaration; verify native applicability)
+enabled: raw u8; any nonzero value means enabled
 ```
+
+Native `OnPlayerEvent` registration and case read exactly one u8; this overrides
+the empty wowm/generated declaration. Preserve the byte without bool
+normalization. The opposite-direction `CMSG_TOGGLE_XP_GAIN` (`0x04EC`) is
+catalog-only, not an empty-body message. See
+[owner evidence review](../../docs/evidence/spec-050-review.md#admitted-message-contracts).
+
+### Catalog-only name rows
+
+`CMSG_SET_TITLE_SUFFIX` (`0x03F7`) and `CMSG_TOGGLE_XP_GAIN` (`0x04EC`) remain
+in opcode metadata, but this build has no reviewed message-specific native
+sender, registration or body path for either. No payload contract or empty body
+is inferred. Their all-source comparison and material literal-hit
+adjudication are recorded under [bounded catalog-only dispositions](../../docs/evidence/spec-050-review.md#final-bounded-catalog-only-dispositions).

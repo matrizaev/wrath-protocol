@@ -1259,7 +1259,7 @@
 04EA|CMSG_BATTLEFIELD_MANAGER_SET_NEXT_TRANSITION_TIME||Catalogued|NotIndicated|CatalogOnly|Unimplemented
 04EB|MSG_SET_RAID_DIFFICULTY||Catalogued|Catalogued|LayoutCandidate|Implemented
 04EC|CMSG_TOGGLE_XP_GAIN||Catalogued|NotIndicated|CatalogOnly|Unimplemented
-04ED|SMSG_TOGGLE_XP_GAIN||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
+04ED|SMSG_TOGGLE_XP_GAIN||NotIndicated|Catalogued|LayoutCandidate|Implemented
 04EE|SMSG_GMRESPONSE_DB_ERROR||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 04EF|SMSG_GMRESPONSE_RECEIVED||NotIndicated|Catalogued|LayoutCandidate|Unimplemented
 04F0|CMSG_GMRESPONSE_RESOLVE||Catalogued|NotIndicated|LayoutCandidate|Unimplemented

@@ -53,14 +53,6 @@ pub enum ProgressionError {
         /// Available bytes after the count field.
         available: usize,
     },
-    /// A boolean byte has a value other than zero or one.
-    #[error("invalid boolean {value} in `{field}`")]
-    InvalidBoolean {
-        /// Boolean field name.
-        field: &'static str,
-        /// Raw input byte.
-        value: u8,
-    },
     /// XP selector and conditional detail presence disagree.
     #[error("XP selector {selector} disagrees with conditional field `{field}`")]
     ConditionalMismatch {

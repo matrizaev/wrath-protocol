@@ -1047,8 +1047,8 @@ six-byte decoding misaligns following optional fields.
 
 ## ORACLE-050: Reputation list namespace and width defect
 
-Owner: [SPEC-050](SPEC-050-progression-and-reputation.md).
-Reference status: **still defective in `c649e09477`**; local codecs: provisional SPEC-070 subset.
+Owner: [SPEC-050](implemented/SPEC-050-progression-and-reputation.md).
+Reference status: **still defective in `c649e09477`**; corrected contracts and admitted codecs are implemented under canonical SPEC-050.
 
 The five visible/standing/watched/inactive/at-war messages use `u32` reputation
 list indices, not the two-byte closed base-faction enum. The generated watched
@@ -1093,8 +1093,8 @@ they are not claims that those IDs identify native client content.
 
 ### ORACLE-050-STANDING-RANK-RAW-OCTET: do not decode rank indicator as Bool
 
-Owner: [SPEC-050](SPEC-050-progression-and-reputation.md). Native-first correction
-for provisional SPEC-070 row `SMSG_SET_FACTION_STANDING` (`0x0124`).
+Owner: [SPEC-050](implemented/SPEC-050-progression-and-reputation.md). Native-first correction
+for canonical SPEC-050 row `SMSG_SET_FACTION_STANDING` (`0x0124`); originally delivered provisionally under SPEC-070.
 
 - Pinned wow_messages declares `any_rank_increased` as strict `Bool<u8>` and its
   generated reader rejects noncanonical nonzero octets. AzerothCore
@@ -1112,6 +1112,42 @@ rank octet `0x02` / `0xFF`, and count zero:
 | --- | --- | --- |
 | REP-STANDING-RANK-02 | `standing-rank-byte-02.hex` | `00 00 80 3f 02 00 00 00 00` |
 | REP-STANDING-RANK-FF | `standing-rank-byte-ff.hex` | `00 00 80 3f ff 00 00 00 00` |
+
+### ORACLE-050-XP-REFERRAL-RAW-OCTET: preserve noncanonical recruit-a-friend byte
+
+Owner: [SPEC-050](implemented/SPEC-050-progression-and-reputation.md),
+`SMSG_LOG_XPGAIN` (`0x01D0`).
+
+- Pinned `smsg_log_xpgain.wowm:30` and generated codec model the final field as
+  strict Bool<u8>; AzerothCore `Player::SendLogXPGain` emits canonical 0/1.
+- Native `CGChat__OnLogXPGain` (`0x0050C720..0x0050C803`) reads the final
+  octet through the u8 helper at `0x0050C787`; at `0x0050C7D0..0x0050C7E0` it
+  tests zero/nonzero for application behavior. It does not validate 0/1.
+  wowdecomp `Ui/ChatFrame.cpp` likewise uses `referAFriend != 0`.
+- Preserve every raw octet as `RawToggle`; do not reject or normalize values
+  such as `0x02` and `0xFF`. Canonical server output does not narrow client
+  decoding. Regression fixtures are hand-authored 14-byte non-kill bodies:
+
+| Fixture ID | File | Literal payload |
+| --- | --- | --- |
+| XP-LOG-REFER-A-FRIEND-RAW-02 | `xp-gain-recruit-raw-02.hex` | `11 22 33 44 55 66 77 88 dd cc bb aa fe 02` |
+| XP-LOG-REFER-A-FRIEND-RAW-FF | `xp-gain-recruit-raw-ff.hex` | `11 22 33 44 55 66 77 88 dd cc bb aa fe ff` |
+
+### ORACLE-050-XP-TOGGLE-EMPTY-BODY: native receiver reads one raw byte
+
+Owner: [SPEC-050](implemented/SPEC-050-progression-and-reputation.md),
+`SMSG_TOGGLE_XP_GAIN` (`0x04ED`).
+
+- Pinned wow_messages `smsg_toggle_xp_gain.wowm` and generated Wrath codec
+  declare an empty body.
+- Native build-12340 registers the message to `OnPlayerEvent`; selected handler
+  reads one u8 and tests zero/nonzero before showing enabled/disabled status.
+  wowdecomp `Player_C.cpp` reproduces the read/action. Native handler proves a
+  one-byte body layout, not packet-boundary or EOF behavior.
+- Local `SmsgToggleXpGain` preserves the raw byte as `RawToggle`; values
+  `0x00`, `0x01`, `0x02`, and `0xFF` have independent one-byte fixtures and
+  exact read/write/length/prefix tests. See
+  [native/four-source review](../docs/evidence/spec-050-review.md#admitted-message-contracts).
 
 ### Independent reputation body fixtures
 
