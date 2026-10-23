@@ -1,17 +1,20 @@
-//! Provisional pet-message bodies owned by SPEC-049.
+//! Pet-message bodies owned by SPEC-049.
 
 pub use self::abandon::CmsgPetAbandon;
 pub use self::action_feedback::SmsgPetActionFeedback;
-pub use self::action_request::CmsgPetAction;
+pub use self::action_request::{CmsgPetAction, PetAction};
 pub use self::action_sound::SmsgPetActionSound;
 pub use self::autocast::CmsgPetSpellAutocast;
 pub use self::broken::SmsgPetBroken;
 pub use self::cancel_aura::CmsgPetCancelAura;
+pub use self::combo_points::SmsgPetUpdateComboPoints;
 pub use self::declined_names::PetNameDeclinedNames;
+pub use self::dismiss_critter::CmsgDismissCritter;
 pub use self::dismiss_sound::SmsgPetDismissSound;
 pub use self::error::PetError;
 pub use self::godmode::SmsgPetGodMode;
 pub use self::guids::SmsgPetGuids;
+pub use self::learn_talent::CmsgPetLearnTalent;
 pub use self::mode::SmsgPetMode;
 pub use self::name_invalid::SmsgPetNameInvalid;
 pub use self::name_query::CmsgPetNameQuery;
@@ -22,7 +25,12 @@ pub use self::request_info::CmsgRequestPetInfo;
 pub use self::set_action::{CmsgPetSetAction, PetActionBarUpdate};
 pub use self::spell_changes::{SmsgPetLearnedSpell, SmsgPetUnlearnedSpell};
 pub use self::spells::{PetSpellActionBars, PetSpellCooldown, SmsgPetSpells};
+pub use self::stable::{
+    CmsgBuyStableSlot, CmsgStablePet, CmsgStableSwapPet, CmsgUnstablePet, SmsgStableResult,
+};
+pub use self::stable_list::{CmsgListStabledPets, SmsgListStabledPets, StablePetName, StabledPet};
 pub use self::stop_attack::CmsgPetStopAttack;
+pub use self::tame_failure::SmsgPetTameFailure;
 
 mod abandon;
 mod action_feedback;
@@ -31,11 +39,14 @@ mod action_sound;
 mod autocast;
 mod broken;
 mod cancel_aura;
+mod combo_points;
 mod declined_names;
+mod dismiss_critter;
 mod dismiss_sound;
 mod error;
 mod godmode;
 mod guids;
+mod learn_talent;
 mod mode;
 mod name_invalid;
 mod name_query;
@@ -46,4 +57,7 @@ mod request_info;
 mod set_action;
 mod spell_changes;
 mod spells;
+mod stable;
+mod stable_list;
 mod stop_attack;
+mod tame_failure;

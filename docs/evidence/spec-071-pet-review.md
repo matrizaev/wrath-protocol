@@ -1,5 +1,10 @@
 # SPEC-071 provisional pet-message review
 
+Historical delivery note: this review supported an out-of-order provisional pet
+slice. Canonical [SPEC-049](../../specs/implemented/SPEC-049-pets-and-stables.md)
+now owns these messages and records full per-direction review; use its
+[native/source dossier](spec-049-review.md) for current dispositions.
+
 Native addresses below use cached `.upstream/native-12340/client-12340.text.disassembly.txt`; reviewed receiver excerpts are in `.upstream/native-12340/message-handler-excerpts/`. The cache README/manifest identifies pinned-image checksums; these artifacts are static evidence, not captures.
 
 ## `SMSG_PETGODMODE` (`0x001D`, S→C)
@@ -16,8 +21,10 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   cross-source layout agreement is claimed.
 - Contract: exactly one raw octet; preserve all values, including nonzero
   values beyond 1. The public complete-body codec rejects trailing bytes as
-  local policy. Independent fixtures `S049-001D-PET-GODMODE-ZERO/RAW/MAX` and
-  test `pet_godmode_preserves_native_raw_octet` cover exact bytes, truncation,
+  local policy. Fixtures `S049-001D-SC-PET-GODMODE-ZERO-READ`,
+  `S049-001D-SC-PET-GODMODE-RAW-READ`, and
+  `S049-001D-SC-PET-GODMODE-MAX-READ`; test
+  `pet_godmode_preserves_native_raw_octet` covers exact bytes, truncation,
   and trailing data. No capture claim.
 
 ## `CMSG_REQUEST_PET_INFO` (`0x0279`, C→S)
@@ -36,7 +43,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   versions; no attached wowm `test` fixture. Generated shared codec
   `wow_world_messages/src/world/shared/cmsg_request_pet_info_vanilla_tbc_wrath.rs`
   requires size zero and writes no body fields.
-- Contract: empty body. Fixture `S049-0279-REQUEST-PET-INFO-EMPTY`; integration
+- Contract: empty body. Fixture `S049-0279-CS-CMSG-REQUEST-PET-INFO-EMPTY-READ`; integration
   test `request_pet_info_matches_native_empty_body_literal` checks exact body,
   encoded length and trailing-byte rejection.
 
@@ -56,8 +63,12 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   through `read_bool_u8`, but panics on other octets. Our codec maps malformed
   bool to typed `PetError::InvalidBoolean` and propagates no panic.
 - Contract: full u64 GUID, raw u32 spell ID, Bool u8 constrained to 0/1; exactly
-  13 bytes. Fixtures `S049-02F3-PET-SPELL-AUTOCAST-FALSE/TRUE/MAX` and invalid
-  bool 2; test `pet_spell_autocast_preserves_layout_and_checks_boolean_octet`
+  13 bytes. Fixtures
+  `S049-02F3-CS-PET-SPELL-AUTOCAST-FALSE-READ`,
+  `S049-02F3-CS-PET-SPELL-AUTOCAST-TRUE-READ`,
+  `S049-02F3-CS-PET-SPELL-AUTOCAST-MAX-READ`, and
+  `S049-02F3-CS-PET-SPELL-AUTOCAST-INVALID-BOOL-BOUNDARY`; test
+  `pet_spell_autocast_preserves_layout_and_checks_boolean_octet`
   checks exact bytes, all strict prefixes, invalid value, and trailing bytes.
 
 ## `CMSG_PET_SET_ACTION` (`0x0174`, C→S)
@@ -82,7 +93,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   and any trailing bytes.
 - Contract: u64 GUID, one required pair of u32 words, optional second pair;
   exactly 16 or 24 bytes. Fixtures
-  `S049-0174-PET-SET-ACTION-SINGLE-ZERO/SINGLE-RAW/DOUBLE-RAW/DOUBLE-MAX`; test
+  `S049-0174-CS-PET-SET-ACTION-SINGLE-ZERO-READ`, `S049-0174-CS-PET-SET-ACTION-SINGLE-RAW-READ`, `S049-0174-CS-PET-SET-ACTION-DOUBLE-RAW-READ`, and `S049-0174-CS-PET-SET-ACTION-DOUBLE-MAX-READ`; test
   `pet_set_action_preserves_single_and_optional_pair_layouts` checks exact
   bytes, both conditional forms, all truncation points, and trailing data.
 
@@ -117,7 +128,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
 - Pinned wowm `world/pet/cmsg_pet_action.wowm:3–7` declares the same order and
   widths; no standalone test case.
 - Contract: full little-endian pet GUID, unchanged u32 data, full target GUID;
-  exactly 20 bytes. Fixtures `S049-0175-PET-ACTION-ZERO/PACKED-TARGET/MAX`; test
+  exactly 20 bytes. Fixtures `S049-0175-CS-PET-ACTION-ZERO-READ`, `S049-0175-CS-PET-ACTION-PACKED-TARGET-READ`, and `S049-0175-CS-PET-ACTION-MAX-READ`; test
   `pet_action_matches_native_guid_data_target_layout` checks exact bytes, all
   strict prefixes, and trailing-byte rejection.
 
@@ -137,7 +148,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
 - Pinned wowm `world/queries/cmsg_pet_name_query.wowm:1–5` and generated
   `world/shared/cmsg_pet_name_query_vanilla_tbc_wrath.rs` agree on u32 plus
   full 8-byte GUID. Pinned wowm includes one source test case labeled 1.12;
-  local fixtures `S049-0052-PET-NAME-QUERY-FULL-GUID/ZERO/MAX` are independent.
+  local fixtures `S049-0052-CS-PET-NAME-QUERY-FULL-GUID-READ`, `S049-0052-CS-PET-NAME-QUERY-ZERO-READ`, and `S049-0052-CS-PET-NAME-QUERY-MAX-READ` are independent.
 - Contract: exactly 12 body bytes: u32 pet number, u64 GUID, little-endian.
   Test `pet_name_query_matches_exact_twelve_byte_native_and_oracle_layout`
   covers literals, bounds, every strict prefix, and trailing bytes. Static
@@ -157,10 +168,10 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   after parsing; those rules are not wire codec validation.
 - Pinned wowm `world/pet/cmsg_pet_rename.wowm:8–14` declares GUID, CString,
   and Bool only, omitting native/AC five-string tail. Track as
-  [ORACLE-049-PET-RENAME-DECLINED-TAIL](../../specs/KNOWN-ORACLE-BUGS.md#oracle-049-pet-rename-declined-tail).
+  [ORACLE-049-PET-RENAME-DECLINED-TAIL](../../specs/KNOWN-ORACLE-BUGS.md#oracle-049-pet-rename-declined-tail-wowm-omits-five-client-strings).
 - Contract: full u64 GUID, CString, raw selector u8, five CStrings iff selector
   nonzero. Arbitrary name bytes and nonzero selectors preserved. Fixtures
-  `S049-0177-PET-RENAME-SINGLE/MAX-GUID/INCLUDED`; test
+  `S049-0177-CS-PET-RENAME-SINGLE-READ`, `S049-0177-CS-PET-RENAME-MAX-GUID-READ`, and `S049-0177-CS-PET-RENAME-INCLUDED-READ`; test
   `pet_rename_matches_native_conditional_declined_name_layout` covers both
   branches, exact bytes, every truncation prefix, trailing bytes, and raw data.
 
@@ -183,7 +194,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   and unknown nonzero selector values, matching native zero/nonzero branch.
 - Contract: u32 pet number, CString name, u32 timestamp, selector u8, and five
   CStrings iff selector nonzero. Fixtures
-  `S049-0053-PET-NAME-QUERY-RESPONSE-EMPTY/MAX/RAW-INCLUDED`; test
+  `S049-0053-SC-PET-NAME-QUERY-RESPONSE-EMPTY-READ`, `S049-0053-SC-PET-NAME-QUERY-RESPONSE-MAX-READ`, and `S049-0053-SC-PET-NAME-QUERY-RESPONSE-RAW-INCLUDED-READ`; test
   `pet_name_query_response_preserves_raw_fields_and_conditional_names` checks
   both branches, exact bytes, prefixes, and trailing data.
 
@@ -210,7 +221,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   `NonZeroU8` and raw u32 reason. Strings remain arbitrary bytes, not UTF-8.
 - Contract: raw u32 reason, NUL-terminated name, selector u8, and exactly five
   NUL-terminated strings iff selector is nonzero. Fixtures
-  `S049-0178-PET-NAME-INVALID-NOT-INCLUDED/NO-NAMES-NAME/RAW-INCLUDED`; test
+  `S049-0178-SC-PET-NAME-INVALID-NOT-INCLUDED-READ`, `S049-0178-SC-PET-NAME-INVALID-NO-NAMES-NAME-READ`, and `S049-0178-SC-PET-NAME-INVALID-RAW-INCLUDED-READ`; test
   `pet_name_invalid_preserves_raw_reason_strings_and_conditional_tail` checks
   both conditional forms, arbitrary bytes, exact lengths, truncation, and
   trailing bytes.
@@ -234,7 +245,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
 - Contract: u32 count plus exactly count full u64 GUIDs; checked count
   conversion/multiplication, remaining-byte feasibility before allocation,
   typed allocation failure, and complete-body trailing check. Fixtures
-  `S049-04AA-PET-GUIDS-ZERO/ONE/MULTIPLE/COUNT-MAX-NO-ELEMENTS`; test
+  `S049-04AA-SC-PET-GUIDS-ZERO-COUNT-READ`, `S049-04AA-SC-PET-GUIDS-ONE-READ`, `S049-04AA-SC-PET-GUIDS-MULTIPLE-READ`, and `S049-04AA-SC-PET-GUIDS-COUNT-MAX-NO-ELEMENTS-BOUNDARY`; test
   `pet_guids_validate_count_and_match_independent_fixtures` checks exact bytes,
   all prefixes, impossible maximum count, and trailing-byte rejection.
 
@@ -261,7 +272,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
 - User approved correction under canonical SPEC-049. Runtime codec now retains
   every feedback octet and requires a raw u32 spell ID exactly for values 2/3;
   its body length is one or five bytes. Fixtures
-  `S049-02C6-PET-ACTION-FEEDBACK-ZERO/KNOWN/RAW/SPELL-ZERO/SPELL-MAX` cover
+  `S049-02C6-SC-PET-ACTION-FEEDBACK-ZERO-READ`, `S049-02C6-SC-PET-ACTION-FEEDBACK-KNOWN-READ`, `S049-02C6-SC-PET-ACTION-FEEDBACK-RAW-READ`, `S049-02C6-SC-PET-ACTION-FEEDBACK-SPELL-ZERO-READ`, and `S049-02C6-SC-PET-ACTION-FEEDBACK-SPELL-MAX-READ` cover
   no-tail and both conditional branches, with strict-prefix and trailing-byte
   rejection. Constructor tests enforce selector/tail presence. Native unread
   suffix and EOF behavior remain untraced.
@@ -281,7 +292,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   `pet_enabled`; generated codec requires 12 bytes. No wowm test case.
 - Contract: raw u64 GUID followed by four raw u8 fields, exactly 12 bytes.
   Catalog-like values remain raw to preserve unknown bytes. Fixtures
-  `S049-017A-PET-MODE-ZERO/RAW/MAX`; test
+  `S049-017A-SC-PET-MODE-ZERO-READ`, `S049-017A-SC-PET-MODE-RAW-READ`, and `S049-017A-SC-PET-MODE-MAX-READ`; test
   `pet_mode_preserves_raw_state_octets_and_native_body_length` checks exact
   bytes, all strict prefixes, and trailing-byte rejection.
 
@@ -316,7 +327,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   `Spell`; generated shared codec reads raw u64 + u32 and requires 12 bytes.
   No standalone wowm `test` case is attached.
 - Contract: full little-endian u64 GUID plus raw little-endian u32 spell ID,
-  exactly 12 bytes. Fixtures `S049-026B-PET-CANCEL-AURA-ZERO/RAW/MAX`; test
+  exactly 12 bytes. Fixtures `S049-026B-CS-PET-CANCEL-AURA-ZERO-READ`, `S049-026B-CS-PET-CANCEL-AURA-RAW-READ`, and `S049-026B-CS-PET-CANCEL-AURA-MAX-READ`; test
   `pet_cancel_aura_matches_native_guid_and_spell_layout` checks exact bytes,
   all strict prefixes, and trailing-byte rejection.
 
@@ -335,7 +346,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   generated shared codec uses full 8-byte Guid. No standalone wowm `test` case
   is attached.
 - Contract: one full little-endian u64 GUID, exactly eight bytes. Fixtures
-  `S049-02EA-PET-STOP-ATTACK-ZERO/GUID/MAX`; test
+  `S049-02EA-CS-PET-STOP-ATTACK-ZERO-READ`, `S049-02EA-CS-PET-STOP-ATTACK-GUID-READ`, and `S049-02EA-CS-PET-STOP-ATTACK-MAX-READ`; test
   `pet_stop_attack_matches_native_full_guid_literal` checks exact bytes, all
   strict prefixes, and trailing-byte rejection.
 
@@ -353,7 +364,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
 - Pinned wowm `world/pet/cmsg_pet_abandon.wowm:1–5` declares one `Guid`; generated
   shared codec uses full 8-byte Guid. No standalone wowm `test` case is attached.
 - Contract: one full little-endian u64 GUID, exactly eight bytes. Fixtures
-  `S049-0176-PET-ABANDON-ZERO/GUID/MAX`; test
+  `S049-0176-CS-PET-ABANDON-ZERO-READ`, `S049-0176-CS-PET-ABANDON-GUID-READ`, and `S049-0176-CS-PET-ABANDON-MAX-READ`; test
   `pet_abandon_matches_native_full_guid_literal` checks exact bytes, all strict
   prefixes and trailing-byte rejection.
 
@@ -379,7 +390,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   handler's branch values are broader than wowm's named enum set; codec keeps
   reason as raw u32 and preserves all values.
 - Contract: full little-endian u64 GUID plus raw little-endian u32 reason, exactly
-  12 bytes. Fixtures `S049-0324-PET-ACTION-SOUND-SPECIAL/ATTACK/RAW`; test
+  12 bytes. Fixtures `S049-0324-SC-PET-ACTION-SOUND-SPECIAL-READ`, `S049-0324-SC-PET-ACTION-SOUND-ATTACK-READ`, and `S049-0324-SC-PET-ACTION-SOUND-RAW-READ`; test
   `pet_action_sound_matches_independent_full_guid_and_reason_literals` checks
   exact bytes, every strict prefix and trailing-byte rejection.
 
@@ -406,7 +417,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   Native, AzerothCore sender, and wowm agree on widths/direction evidence; no
   gameplay bounds are copied into codec.
 - Contract: raw u32 plus three lossless IEEE-754 binary32 words, exactly 16
-  bytes. Fixtures `S049-0325-PET-DISMISS-SOUND-ZERO/FLOAT-BITS/MAXIMUM`; test
+  bytes. Fixtures `S049-0325-SC-PET-DISMISS-SOUND-ZERO-READ`, `S049-0325-SC-PET-DISMISS-SOUND-FLOAT-BITS-READ`, and `S049-0325-SC-PET-DISMISS-SOUND-MAXIMUM-READ`; test
   `pet_dismiss_sound_preserves_exact_position_float_words` checks exact bytes,
   every strict prefix, NaN payload/signed zero, and trailing-byte rejection.
 
@@ -428,8 +439,13 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   `Spell` u32 each and no attached `test` cases. Generated Wrath codecs keep
   each spell as u32 and require body size four.
 - Contract: one raw little-endian u32 per message; spell-catalog membership is
-  not codec validation. Fixtures `S049-0499-PET-LEARNED-SPELL-ZERO/RAW/MAX` and
-  `S049-049A-PET-UNLEARNED-SPELL-ZERO/RAW/MAX`; tests
+  not codec validation. Fixtures
+  `S049-0499-SC-PET-LEARNED-SPELL-ZERO-READ`,
+  `S049-0499-SC-PET-LEARNED-SPELL-RAW-READ`,
+  `S049-0499-SC-PET-LEARNED-SPELL-MAX-READ`,
+  `S049-049A-SC-PET-UNLEARNED-SPELL-ZERO-READ`,
+  `S049-049A-SC-PET-UNLEARNED-SPELL-RAW-READ`, and
+  `S049-049A-SC-PET-UNLEARNED-SPELL-MAX-READ`; tests
   `pet_learned_spell_preserves_raw_u32_body` and
   `pet_unlearned_spell_preserves_raw_u32_body` cover exact bytes, all strict
   prefixes, and trailing-byte rejection.
@@ -462,7 +478,7 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   empty-body codec support, not a catalog-only disposition or evidence exception.
   AzerothCore has no sender/body writer. Native EOF and trailing-byte behavior
   remain untraced; strict suffix rejection is local complete-body API policy.
-- Fixture `S049-02AF-PET-BROKEN-EMPTY`; integration test
+- Fixture `S049-02AF-SC-SMSG-PET-BROKEN-EMPTY-READ`; integration test
   `pet_broken_matches_independent_empty_body_literal`. Fixture is a synthetic
   independent empty byte literal, not a capture.
 
@@ -500,8 +516,8 @@ Native addresses below use cached `.upstream/native-12340/client-12340.text.disa
   removal separately from active state, preserves raw fields, validates both
   u8 counts, checks each count's minimum-byte feasibility before allocation,
   and rejects trailing bytes. No application count cap is added.
-- Independent fixture IDs `S049-0179-PET-SPELLS-REMOVE-ZERO` and
-  `S049-0179-PET-SPELLS-ACTIVE-RAW-ARRAYS`; public regression
+- Independent fixture IDs `S049-0179-SC-PET-SPELLS-REMOVE-ZERO-READ` and
+  `S049-0179-SC-PET-SPELLS-ACTIVE-RAW-ARRAYS-READ`; public regression
   `pet_spells_zero_guid_removes_action_bar` and
   `pet_spells_active_layout_matches_native_counted_arrays` check exact
   bytes/length, both branches, count arrays, strict prefixes, infeasible counts,

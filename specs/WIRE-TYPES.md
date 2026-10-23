@@ -1097,15 +1097,30 @@ unknown2: u32
 time_left: f32 bits
 ```
 
-#### `PetSpellCooldown`
+#### `PetAction`
 
-Definition: `wow_message_parser/wowm/world/pet/smsg_pet_spells.wowm:30–38`.
+For `CMSG_PET_ACTION` (`0x0175`), preserve complete u32. AzerothCore
+`Entities/Unit/CharmInfo.h:31–33` extracts low 24 action bits and high 8
+state bits; native client sender writes the entire word unchanged. Accessors
+expose both portions without enum/catalog validation or discarding unknown bits.
 
 ```text
-spell: Spell
-spell_category: u16
-cooldown: Milliseconds
-category_cooldown: Milliseconds
+raw_bits: u32
+  action_id: raw bits 0..23
+  state_bits: raw bits 24..31
+```
+
+#### `PetSpellCooldown`
+
+Native/Wrath record for `SMSG_PET_SPELLS` is 14 bytes. Preserve duration and
+sentinel bits without interpreting gameplay meaning; see the
+[build-12340 pet review](../docs/evidence/spec-049-review.md#direction-contracts-and-source-comparison).
+
+```text
+spell_id: raw u32
+category: raw u16
+cooldown: raw u32
+category_cooldown: raw u32
 ```
 
 #### `PetitionShowlist`
@@ -1463,16 +1478,28 @@ action: SpellStealAction<u8; numeric catalog>
 
 #### `StabledPet`
 
-Definition: `wow_message_parser/wowm/world/pet/msg_list_stabled_pets_server.wowm:3–13`.
+Native build-12340 reader: `CGStableInfo__OnStableList` at
+`0x005A11A0..0x005A132D`; matching AzerothCore writer:
+`Handlers/NPCHandler.cpp:355–415`. Pinned wowm declaration
+`world/pet/msg_list_stabled_pets_server.wowm:3–13` contains an extra
+`loyalty: u32` not read by native or written by AzerothCore; see
+[ORACLE-049-STABLED-PET-LOYALTY](KNOWN-ORACLE-BUGS.md#oracle-049-stabled-pet-loyalty-wowm-inserts-non-native-u32).
 
 ```text
 pet_number: u32
 entry: u32
-level: Level32
-name: CString<NUL>
-loyalty: u32
+level: u32
+name: StablePetName = CString; raw bytes; no codec-local length cap; body and required suffix bound scan
 slot: u8
 ```
+
+The public `StabledPet` fields are independently public; `StablePetName` keeps
+raw CString bytes without a codec-local length cap. Native
+`CGStableInfo__OnStableList` has an 80-byte destination; when filled, its helper
+skips the next byte without checking NUL and continues to the state field. An
+80-byte name followed by NUL is therefore consumed. Behavior beyond that
+buffer is not claimed as CString-equivalent. See
+[ORACLE-049-STABLED-PET-NAME-CAPACITY](KNOWN-ORACLE-BUGS.md#oracle-049-stabled-pet-name-capacity-full-native-name-buffer-does-not-validate-skipped-byte).
 
 #### `TalentInfoSpec`
 

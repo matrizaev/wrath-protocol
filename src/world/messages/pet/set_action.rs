@@ -43,7 +43,7 @@ pub struct CmsgPetSetAction {
 
 impl CmsgPetSetAction {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0174;
+    pub const OPCODE: u32 = 0x0174;
 
     /// Creates an update containing one or two ordered slot/data pairs.
     pub const fn new(

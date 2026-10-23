@@ -1,19 +1,22 @@
-//! SPEC-071 provisional SPEC-049 pet-message body tests.
+//! SPEC-049 pet-message body tests.
 
 use std::num::NonZeroU8;
 
 use proptest::collection;
 use proptest::prelude::any;
-use proptest::{prop_assert, prop_assert_eq, proptest};
-use wrath_protocol::codec::ReadError;
+use proptest::{prop_assert, proptest};
+use wrath_protocol::codec::{ReadError, WriteError};
 use wrath_protocol::types::{F32Bits, Guid, Vector3, WireCString};
 use wrath_protocol::world::messages::pet::{
-    CmsgPetAbandon, CmsgPetAction, CmsgPetCancelAura, CmsgPetNameQuery, CmsgPetRename,
-    CmsgPetSetAction, CmsgPetSpellAutocast, CmsgPetStopAttack, CmsgRequestPetInfo,
-    PetActionBarUpdate, PetError, PetNameDeclinedNames, PetSpellActionBars, PetSpellCooldown,
-    SmsgPetActionFeedback, SmsgPetActionSound, SmsgPetBroken, SmsgPetDismissSound, SmsgPetGodMode,
-    SmsgPetGuids, SmsgPetLearnedSpell, SmsgPetMode, SmsgPetNameInvalid, SmsgPetNameQueryResponse,
-    SmsgPetRenameable, SmsgPetSpells, SmsgPetUnlearnedSpell,
+    CmsgBuyStableSlot, CmsgDismissCritter, CmsgListStabledPets, CmsgPetAbandon, CmsgPetAction,
+    CmsgPetCancelAura, CmsgPetLearnTalent, CmsgPetNameQuery, CmsgPetRename, CmsgPetSetAction,
+    CmsgPetSpellAutocast, CmsgPetStopAttack, CmsgRequestPetInfo, CmsgStablePet, CmsgStableSwapPet,
+    CmsgUnstablePet, PetAction, PetActionBarUpdate, PetError, PetNameDeclinedNames,
+    PetSpellActionBars, PetSpellCooldown, SmsgListStabledPets, SmsgPetActionFeedback,
+    SmsgPetActionSound, SmsgPetBroken, SmsgPetDismissSound, SmsgPetGodMode, SmsgPetGuids,
+    SmsgPetLearnedSpell, SmsgPetMode, SmsgPetNameInvalid, SmsgPetNameQueryResponse,
+    SmsgPetRenameable, SmsgPetSpells, SmsgPetTameFailure, SmsgPetUnlearnedSpell,
+    SmsgPetUpdateComboPoints, SmsgStableResult, StablePetName, StabledPet,
 };
 use wrath_protocol::world::opcode::{
     CodecStatus, ServerOpcode, opcode_info, resolve_server_opcode,
@@ -29,6 +32,31 @@ fn fixture(text: &str) -> Vec<u8> {
         .collect()
 }
 
+#[expect(
+    clippy::expect_used,
+    reason = "property-test helper treats failure to encode a validated message as a test failure"
+)]
+fn assert_arbitrary_decode_is_canonical<T, DecodeError, EncodeError>(
+    input: &[u8],
+    decode: impl Fn(&[u8]) -> Result<T, DecodeError>,
+    encode: impl Fn(&T) -> Result<Vec<u8>, EncodeError>,
+) where
+    T: std::fmt::Debug + PartialEq,
+    DecodeError: std::fmt::Debug,
+    EncodeError: std::fmt::Debug,
+{
+    let Ok(message) = decode(input) else {
+        return;
+    };
+
+    let encoded = encode(&message).expect("successfully decoded message must encode");
+    let decoded_again = decode(&encoded).expect("canonical encoding must decode");
+    assert_eq!(
+        decoded_again, message,
+        "canonical re-encoding must preserve decoded wire meaning"
+    );
+}
+
 #[test]
 fn pet_godmode_codec_is_catalog_available() {
     let info = opcode_info(0x001D).unwrap();
@@ -40,8 +68,48 @@ fn pet_godmode_codec_is_catalog_available() {
 }
 
 #[test]
-fn unimplemented_pet_controls_are_reviewed_catalog_only_for_build_12340() {
-    for opcode in [0x001C, 0x0274, 0x047B] {
+fn pet_stable_opcodes_match_catalog_and_client_width_contract() {
+    for opcode in [
+        0x0173, 0x026F, 0x0270, 0x0271, 0x0272, 0x0273, 0x0275, 0x047A, 0x048D, 0x0492,
+    ] {
+        assert_eq!(
+            opcode_info(opcode).unwrap().codec_status(),
+            CodecStatus::Implemented,
+            "opcode {opcode:#06X}"
+        );
+    }
+
+    let client_opcodes: [u32; 16] = [
+        CmsgPetNameQuery::OPCODE,
+        CmsgPetSetAction::OPCODE,
+        CmsgPetAction::OPCODE,
+        CmsgPetAbandon::OPCODE,
+        CmsgPetRename::OPCODE,
+        CmsgPetCancelAura::OPCODE,
+        CmsgListStabledPets::OPCODE,
+        CmsgStablePet::OPCODE,
+        CmsgUnstablePet::OPCODE,
+        CmsgBuyStableSlot::OPCODE,
+        CmsgStableSwapPet::OPCODE,
+        CmsgRequestPetInfo::OPCODE,
+        CmsgPetStopAttack::OPCODE,
+        CmsgPetSpellAutocast::OPCODE,
+        CmsgPetLearnTalent::OPCODE,
+        CmsgDismissCritter::OPCODE,
+    ];
+    assert_eq!(
+        client_opcodes,
+        [
+            0x0052, 0x0174, 0x0175, 0x0176, 0x0177, 0x026B, 0x026F, 0x0270, 0x0271, 0x0272, 0x0275,
+            0x0279, 0x02EA, 0x02F3, 0x047A, 0x048D,
+        ],
+        "client opcode API uses u32 without changing opcode values"
+    );
+}
+
+#[test]
+fn pet_catalog_only_controls_have_no_body_codec_for_build_12340() {
+    for opcode in [0x001C, 0x0274, 0x02F0, 0x02F1, 0x047B] {
         assert_eq!(
             opcode_info(opcode).unwrap().codec_status(),
             CodecStatus::Unimplemented,
@@ -733,12 +801,14 @@ fn pet_action_matches_native_guid_data_target_layout() {
         ),
     ] {
         let bytes = fixture(text);
-        let expected = CmsgPetAction::new(Guid::new(pet), data, Guid::new(target));
+        let expected = CmsgPetAction::new(Guid::new(pet), PetAction::new(data), Guid::new(target));
         let decoded = CmsgPetAction::decode_body(&bytes).unwrap();
         assert_eq!(CmsgPetAction::OPCODE, 0x0175, "{name}");
         assert_eq!(decoded, expected, "{name}");
         assert_eq!(decoded.pet().value(), pet, "{name}");
-        assert_eq!(decoded.data(), data, "{name}");
+        assert_eq!(decoded.data().raw_bits(), data, "{name}");
+        assert_eq!(decoded.data().action_id(), data & 0x00FF_FFFF, "{name}");
+        assert_eq!(decoded.data().state_bits(), data >> 24, "{name}");
         assert_eq!(decoded.target().value(), target, "{name}");
         assert_eq!(decoded.encoded_body_len().unwrap(), 20, "{name}");
         assert_eq!(decoded.encode_body().unwrap(), bytes, "{name}");
@@ -1159,35 +1229,803 @@ fn pet_spell_autocast_preserves_layout_and_checks_boolean_octet() {
     ));
 }
 
+#[test]
+fn pet_tame_failure_preserves_native_raw_reason_octet() {
+    for (name, text, reason) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_049/pet-tame-failure-zero.hex"),
+            0,
+        ),
+        (
+            "known",
+            include_str!("fixtures/spec_049/pet-tame-failure-known.hex"),
+            7,
+        ),
+        (
+            "raw maximum",
+            include_str!("fixtures/spec_049/pet-tame-failure-raw.hex"),
+            u8::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = SmsgPetTameFailure::new(reason);
+        let decoded = SmsgPetTameFailure::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgPetTameFailure::OPCODE, 0x0173, "{name}");
+        assert_eq!(decoded, expected, "{name}");
+        assert_eq!(decoded.reason(), reason, "{name}");
+        assert_eq!(expected.encoded_body_len().unwrap(), 1, "{name}");
+        assert_eq!(expected.encode_body().unwrap(), bytes, "{name}");
+        assert!(
+            SmsgPetTameFailure::decode_body(&[]).is_err(),
+            "{name}: empty prefix"
+        );
+        assert!(matches!(
+            SmsgPetTameFailure::decode_body(&[bytes.as_slice(), &[0xEE]].concat()),
+            Err(PetError::Read(ReadError::TrailingBytes { .. }))
+        ));
+    }
+}
+
+#[test]
+fn pet_learn_talent_matches_full_guid_and_two_raw_words() {
+    for (name, text, pet, talent, rank) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_049/pet-learn-talent-zero.hex"),
+            0,
+            0,
+            0,
+        ),
+        (
+            "raw",
+            include_str!("fixtures/spec_049/pet-learn-talent-raw.hex"),
+            0x8877_6655_4433_2211,
+            0x1234_5678,
+            0xAABB_CCDD,
+        ),
+        (
+            "maximum",
+            include_str!("fixtures/spec_049/pet-learn-talent-max.hex"),
+            u64::MAX,
+            u32::MAX,
+            u32::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = CmsgPetLearnTalent::new(Guid::new(pet), talent, rank);
+        let decoded = CmsgPetLearnTalent::decode_body(&bytes).unwrap();
+        assert_eq!(CmsgPetLearnTalent::OPCODE, 0x047A, "{name}");
+        assert_eq!(decoded, expected, "{name}");
+        assert_eq!(expected.encoded_body_len().unwrap(), 16, "{name}");
+        assert_eq!(expected.encode_body().unwrap(), bytes, "{name}");
+        for end in 0..bytes.len() {
+            assert!(
+                CmsgPetLearnTalent::decode_body(&bytes[..end]).is_err(),
+                "{name}: prefix {end}"
+            );
+        }
+        assert!(matches!(
+            CmsgPetLearnTalent::decode_body(&[bytes.as_slice(), &[0xEE]].concat()),
+            Err(PetError::Read(ReadError::TrailingBytes { .. }))
+        ));
+    }
+}
+
+#[test]
+fn dismiss_critter_matches_native_full_guid_body() {
+    for (name, text, critter) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_049/dismiss-critter-zero.hex"),
+            0,
+        ),
+        (
+            "raw",
+            include_str!("fixtures/spec_049/dismiss-critter-guid.hex"),
+            0x8877_6655_4433_2211,
+        ),
+        (
+            "maximum",
+            include_str!("fixtures/spec_049/dismiss-critter-max.hex"),
+            u64::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = CmsgDismissCritter::new(Guid::new(critter));
+        let decoded = CmsgDismissCritter::decode_body(&bytes).unwrap();
+        assert_eq!(CmsgDismissCritter::OPCODE, 0x048D, "{name}");
+        assert_eq!(decoded, expected, "{name}");
+        assert_eq!(expected.encoded_body_len().unwrap(), 8, "{name}");
+        assert_eq!(expected.encode_body().unwrap(), bytes, "{name}");
+        for end in 0..bytes.len() {
+            assert!(
+                CmsgDismissCritter::decode_body(&bytes[..end]).is_err(),
+                "{name}: prefix {end}"
+            );
+        }
+        assert!(matches!(
+            CmsgDismissCritter::decode_body(&[bytes.as_slice(), &[0xEE]].concat()),
+            Err(PetError::Read(ReadError::TrailingBytes { .. }))
+        ));
+    }
+}
+
+#[test]
+fn pet_combo_points_uses_two_packed_guids_and_raw_octet() {
+    for (name, text, unit, target, points) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_049/pet-combo-points-zero.hex"),
+            0,
+            0,
+            0,
+        ),
+        (
+            "multiple",
+            include_str!("fixtures/spec_049/pet-combo-points-multiple.hex"),
+            0x8877_6655_4433_2211,
+            0xAA,
+            5,
+        ),
+        (
+            "maximum",
+            include_str!("fixtures/spec_049/pet-combo-points-max.hex"),
+            u64::MAX,
+            u64::MAX,
+            u8::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = SmsgPetUpdateComboPoints::new(Guid::new(unit), Guid::new(target), points);
+        let decoded = SmsgPetUpdateComboPoints::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgPetUpdateComboPoints::OPCODE, 0x0492, "{name}");
+        assert_eq!(decoded, expected, "{name}");
+        assert_eq!(decoded.combo_points(), points, "{name}");
+        assert_eq!(expected.encoded_body_len().unwrap(), bytes.len(), "{name}");
+        assert_eq!(expected.encode_body().unwrap(), bytes, "{name}");
+        for end in 0..bytes.len() {
+            assert!(
+                SmsgPetUpdateComboPoints::decode_body(&bytes[..end]).is_err(),
+                "{name}: prefix {end}"
+            );
+        }
+        assert!(matches!(
+            SmsgPetUpdateComboPoints::decode_body(&[bytes.as_slice(), &[0xEE]].concat()),
+            Err(PetError::Read(ReadError::TrailingBytes { .. }))
+        ));
+    }
+
+    let noncanonical = [0x01, 0x00, 0x00, 0x00];
+    let decoded = SmsgPetUpdateComboPoints::decode_body(&noncanonical).unwrap();
+    assert_eq!(decoded.unit(), Guid::new(0));
+    assert_eq!(decoded.target(), Guid::new(0));
+    assert_eq!(decoded.combo_points(), 0);
+    assert_eq!(decoded.encode_body().unwrap(), [0x00, 0x00, 0x00]);
+}
+
+#[test]
+fn stable_result_messages_match_exact_wire_layouts_and_boundaries() {
+    for (name, text, result) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_049/stable-result-zero.hex"),
+            0,
+        ),
+        (
+            "known",
+            include_str!("fixtures/spec_049/stable-result-known.hex"),
+            8,
+        ),
+        (
+            "raw",
+            include_str!("fixtures/spec_049/stable-result-raw.hex"),
+            u8::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let message = SmsgStableResult::new(result);
+        assert_eq!(SmsgStableResult::OPCODE, 0x0273, "{name}");
+        assert_eq!(
+            SmsgStableResult::decode_body(&bytes).unwrap(),
+            message,
+            "{name}"
+        );
+        assert_eq!(message.result(), result, "{name}");
+        assert_eq!(message.encoded_body_len().unwrap(), 1, "{name}");
+        assert_eq!(message.encode_body().unwrap(), bytes, "{name}");
+        assert!(matches!(
+            SmsgStableResult::decode_body(&[]),
+            Err(PetError::Read(ReadError::Truncated { .. }))
+        ));
+        assert!(matches!(
+            SmsgStableResult::decode_body(&[bytes.as_slice(), &[0xEE]].concat()),
+            Err(PetError::Read(ReadError::TrailingBytes { .. }))
+        ));
+    }
+}
+
+#[test]
+fn stable_request_messages_match_exact_wire_layouts() {
+    let full_guid = Guid::new(0x8877_6655_4433_2211);
+    let list = fixture(include_str!("fixtures/spec_049/stable-list-client.hex"));
+    let list_message = CmsgListStabledPets::new(full_guid);
+    assert_eq!(CmsgListStabledPets::OPCODE, 0x026F);
+    assert_eq!(
+        CmsgListStabledPets::decode_body(&list).unwrap(),
+        list_message
+    );
+    assert_eq!(list_message.encoded_body_len().unwrap(), 8);
+    assert_eq!(list_message.encode_body().unwrap(), list);
+    for end in 0..list.len() {
+        assert!(CmsgListStabledPets::decode_body(&list[..end]).is_err());
+    }
+    assert!(matches!(
+        CmsgListStabledPets::decode_body(&[list.as_slice(), &[0xEE]].concat()),
+        Err(PetError::Read(ReadError::TrailingBytes { .. }))
+    ));
+
+    let stable = fixture(include_str!("fixtures/spec_049/stable-pet-request.hex"));
+    let stable_message = CmsgStablePet::new(full_guid);
+    assert_eq!(CmsgStablePet::OPCODE, 0x0270);
+    assert_eq!(CmsgStablePet::decode_body(&stable).unwrap(), stable_message);
+    assert_eq!(stable_message.encoded_body_len().unwrap(), 8);
+    assert_eq!(stable_message.encode_body().unwrap(), stable);
+    for end in 0..stable.len() {
+        assert!(CmsgStablePet::decode_body(&stable[..end]).is_err());
+    }
+    assert!(matches!(
+        CmsgStablePet::decode_body(&[stable.as_slice(), &[0xEE]].concat()),
+        Err(PetError::Read(ReadError::TrailingBytes { .. }))
+    ));
+
+    let unstable = fixture(include_str!("fixtures/spec_049/stable-unstable-pet.hex"));
+    let unstable_message = CmsgUnstablePet::new(full_guid, 0xDEAD_BEEF);
+    assert_eq!(CmsgUnstablePet::OPCODE, 0x0271);
+    assert_eq!(
+        CmsgUnstablePet::decode_body(&unstable).unwrap(),
+        unstable_message
+    );
+    assert_eq!(unstable_message.encoded_body_len().unwrap(), 12);
+    assert_eq!(unstable_message.encode_body().unwrap(), unstable);
+
+    let buy = fixture(include_str!("fixtures/spec_049/stable-buy-slot.hex"));
+    let buy_message = CmsgBuyStableSlot::new(Guid::new(0x0123_4567_89AB_CDEF));
+    assert_eq!(CmsgBuyStableSlot::OPCODE, 0x0272);
+    assert_eq!(CmsgBuyStableSlot::decode_body(&buy).unwrap(), buy_message);
+    assert_eq!(buy_message.encoded_body_len().unwrap(), 8);
+    assert_eq!(buy_message.encode_body().unwrap(), buy);
+    assert!(matches!(
+        CmsgBuyStableSlot::decode_body(&[buy.as_slice(), &[0xEE]].concat()),
+        Err(PetError::Read(ReadError::TrailingBytes { .. }))
+    ));
+
+    let swap = fixture(include_str!("fixtures/spec_049/stable-swap-pet.hex"));
+    let swap_message = CmsgStableSwapPet::new(Guid::new(u64::MAX), 0x0102_0304);
+    assert_eq!(CmsgStableSwapPet::OPCODE, 0x0275);
+    assert_eq!(CmsgStableSwapPet::decode_body(&swap).unwrap(), swap_message);
+    assert_eq!(swap_message.encoded_body_len().unwrap(), 12);
+    assert_eq!(swap_message.encode_body().unwrap(), swap);
+    assert!(matches!(
+        CmsgStableSwapPet::decode_body(&[swap.as_slice(), &[0xEE]].concat()),
+        Err(PetError::Read(ReadError::TrailingBytes { .. }))
+    ));
+    for end in 0..unstable.len() {
+        assert!(CmsgUnstablePet::decode_body(&unstable[..end]).is_err());
+    }
+    for end in 0..buy.len() {
+        assert!(CmsgBuyStableSlot::decode_body(&buy[..end]).is_err());
+    }
+    for end in 0..swap.len() {
+        assert!(CmsgStableSwapPet::decode_body(&swap[..end]).is_err());
+    }
+    assert!(matches!(
+        CmsgUnstablePet::decode_body(&[unstable.as_slice(), &[0xEE]].concat()),
+        Err(PetError::Read(ReadError::TrailingBytes { .. }))
+    ));
+}
+
+#[test]
+fn stable_list_server_validates_count_and_preserves_nested_records() {
+    let empty = fixture(include_str!(
+        "fixtures/spec_049/stable-list-server-empty.hex"
+    ));
+    let empty_message =
+        SmsgListStabledPets::try_new(Guid::new(0x8877_6655_4433_2211), 4, Vec::new()).unwrap();
+    assert_eq!(SmsgListStabledPets::OPCODE, 0x026F);
+    assert_eq!(
+        SmsgListStabledPets::decode_body(&empty).unwrap(),
+        empty_message
+    );
+    assert_eq!(empty_message.encoded_body_len().unwrap(), 10);
+    assert_eq!(empty_message.encode_body().unwrap(), empty);
+
+    let bytes = fixture(include_str!(
+        "fixtures/spec_049/stable-list-server-multiple.hex"
+    ));
+    let decoded = SmsgListStabledPets::decode_body(&bytes).unwrap();
+    assert_eq!(decoded.npc(), Guid::new(0x8877_6655_4433_2211));
+    assert_eq!(decoded.stable_slots(), 4);
+    assert_eq!(decoded.pets().len(), 2);
+    assert_eq!(decoded.pets()[0].pet_number, 0x0102_0304);
+    assert_eq!(decoded.pets()[0].entry, 0xAABB_CCDD);
+    assert_eq!(decoded.pets()[0].level, 80);
+    assert_eq!(decoded.pets()[0].name.as_bytes(), b"Mite");
+    assert_eq!(decoded.pets()[0].slot, 1);
+    assert_eq!(decoded.pets()[1].pet_number, 0x0506_0708);
+    assert_eq!(decoded.pets()[1].entry, 0x1122_3344);
+    assert_eq!(decoded.pets()[1].level, 70);
+    assert_eq!(decoded.pets()[1].name.as_bytes(), b"Wolf");
+    assert_eq!(decoded.pets()[1].slot, 2);
+    assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len());
+    assert_eq!(decoded.encode_body().unwrap(), bytes);
+    for end in 0..bytes.len() {
+        assert!(
+            SmsgListStabledPets::decode_body(&bytes[..end]).is_err(),
+            "prefix {end}"
+        );
+    }
+    assert!(matches!(
+        SmsgListStabledPets::decode_body(&[bytes.as_slice(), &[0xEE]].concat()),
+        Err(PetError::Read(ReadError::TrailingBytes { .. }))
+    ));
+
+    let impossible = fixture(include_str!(
+        "fixtures/spec_049/stable-list-server-count-max.hex"
+    ));
+    assert!(matches!(
+        SmsgListStabledPets::decode_body(&impossible),
+        Err(PetError::Read(ReadError::Truncated { .. }))
+    ));
+
+    let maximum_pets: Vec<StabledPet> = (0..u8::MAX)
+        .map(|index| StabledPet {
+            pet_number: u32::from(index),
+            entry: u32::from(index),
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: 0xFD,
+        })
+        .collect();
+    let expected_first = StabledPet {
+        pet_number: 0,
+        entry: 0,
+        level: 80,
+        name: StablePetName::try_from_bytes(&[]).unwrap(),
+        slot: 0xFD,
+    };
+    let expected_last = StabledPet {
+        pet_number: 254,
+        entry: 254,
+        level: 80,
+        name: StablePetName::try_from_bytes(&[]).unwrap(),
+        slot: 0xFD,
+    };
+    let maximum =
+        SmsgListStabledPets::try_new(Guid::new(0x8877_6655_4433_2211), 4, maximum_pets).unwrap();
+    let maximum_fixture = fixture(include_str!(
+        "fixtures/spec_049/stable-list-server-count-u8-max-active-reuse.hex"
+    ));
+    assert_eq!(maximum_fixture.len(), 3_580);
+    assert_eq!(maximum.encoded_body_len().unwrap(), maximum_fixture.len());
+    assert_eq!(maximum.encode_body().unwrap(), maximum_fixture);
+    let maximum_decoded = SmsgListStabledPets::decode_body(&maximum_fixture).unwrap();
+    assert_eq!(maximum_decoded, maximum);
+    assert_eq!(maximum_decoded.pets().len(), usize::from(u8::MAX));
+    assert_eq!(maximum_decoded.pets().first(), Some(&expected_first));
+    assert_eq!(maximum_decoded.pets().last(), Some(&expected_last));
+    for end in 0..maximum_fixture.len() {
+        assert!(SmsgListStabledPets::decode_body(&maximum_fixture[..end]).is_err());
+    }
+
+    let over_count: Vec<StabledPet> = (0..=u8::MAX)
+        .map(|index| StabledPet {
+            pet_number: u32::from(index),
+            entry: u32::from(index),
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: index,
+        })
+        .collect();
+    assert!(matches!(
+        SmsgListStabledPets::try_new(Guid::new(0), 4, over_count),
+        Err(PetError::Write(WriteError::LengthOverflow { .. }))
+    ));
+}
+
+#[test]
+fn stable_list_rejects_native_array_overflow_conditionally() {
+    let maximum_stabled = fixture(include_str!(
+        "fixtures/spec_049/stable-list-server-stabled-max.hex"
+    ));
+    let expected_pets = vec![
+        StabledPet {
+            pet_number: 1,
+            entry: 0x11,
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: 2,
+        },
+        StabledPet {
+            pet_number: 2,
+            entry: 0x12,
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: 2,
+        },
+        StabledPet {
+            pet_number: 3,
+            entry: 0x13,
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: 2,
+        },
+        StabledPet {
+            pet_number: 4,
+            entry: 0x14,
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: 2,
+        },
+        StabledPet {
+            pet_number: 5,
+            entry: 0x15,
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: 2,
+        },
+    ];
+    let expected =
+        SmsgListStabledPets::try_new(Guid::new(0x8877_6655_4433_2211), 4, expected_pets).unwrap();
+    let decoded = SmsgListStabledPets::decode_body(&maximum_stabled).unwrap();
+    assert_eq!(maximum_stabled.len(), 80);
+    assert_eq!(decoded, expected);
+    assert_eq!(expected.encoded_body_len().unwrap(), maximum_stabled.len());
+    assert_eq!(expected.encode_body().unwrap(), maximum_stabled);
+    for end in 0..maximum_stabled.len() {
+        assert!(SmsgListStabledPets::decode_body(&maximum_stabled[..end]).is_err());
+    }
+
+    for (label, input) in [
+        (
+            "sixth stabled row",
+            fixture(include_str!(
+                "fixtures/spec_049/stable-list-server-stabled-overflow.hex"
+            )),
+        ),
+        (
+            "row after fifth stabled row, even when active",
+            fixture(include_str!(
+                "fixtures/spec_049/stable-list-server-stabled-max-then-active-overflow.hex"
+            )),
+        ),
+    ] {
+        assert_eq!(input.len(), 94, "{label} fixture length");
+        assert!(matches!(
+            SmsgListStabledPets::decode_body(&input),
+            Err(PetError::NativeStableListCapacity {
+                record_index: 5,
+                stabled_records: 5,
+            })
+        ));
+    }
+
+    let invalid_pets: Vec<StabledPet> = (1_u32..=6)
+        .map(|pet_number| StabledPet {
+            pet_number,
+            entry: pet_number,
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: if pet_number == 6 { 1 } else { 2 },
+        })
+        .collect();
+    assert!(matches!(
+        SmsgListStabledPets::try_new(Guid::new(0), 4, invalid_pets),
+        Err(PetError::NativeStableListCapacity {
+            record_index: 5,
+            stabled_records: 5,
+        })
+    ));
+}
+
+#[test]
+fn stable_list_active_rows_reuse_native_storage_without_advancing_stable_index() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_049/stable-list-server-active-reuse.hex"
+    ));
+    let expected_pets = vec![
+        StabledPet {
+            pet_number: 1,
+            entry: 0x11,
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: 2,
+        },
+        StabledPet {
+            pet_number: 2,
+            entry: 0x12,
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: 2,
+        },
+        StabledPet {
+            pet_number: 3,
+            entry: 0x13,
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: 2,
+        },
+        StabledPet {
+            pet_number: 4,
+            entry: 0x14,
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: 2,
+        },
+        StabledPet {
+            pet_number: 5,
+            entry: 0x15,
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: 1,
+        },
+        StabledPet {
+            pet_number: 6,
+            entry: 0x16,
+            level: 80,
+            name: StablePetName::try_from_bytes(&[]).unwrap(),
+            slot: 1,
+        },
+    ];
+    let expected =
+        SmsgListStabledPets::try_new(Guid::new(0x8877_6655_4433_2211), 4, expected_pets).unwrap();
+    let decoded = SmsgListStabledPets::decode_body(&bytes).unwrap();
+    assert_eq!(bytes.len(), 94);
+    assert_eq!(decoded, expected);
+    assert_eq!(expected.encoded_body_len().unwrap(), bytes.len());
+    assert_eq!(expected.encode_body().unwrap(), bytes);
+    for end in 0..bytes.len() {
+        assert!(SmsgListStabledPets::decode_body(&bytes[..end]).is_err());
+    }
+}
+
+#[test]
+fn stable_list_accepts_name_filling_native_buffer_before_state_byte() {
+    let max_safe_bytes = fixture(include_str!(
+        "fixtures/spec_049/stable-list-server-name-79-content.hex"
+    ));
+    let max_safe_name = [0x41; 79];
+    let max_safe_pet = StabledPet {
+        pet_number: 0x0102_0304,
+        entry: 0x1122_3344,
+        level: 80,
+        name: StablePetName::try_from_bytes(&max_safe_name).unwrap(),
+        slot: 2,
+    };
+    let max_safe =
+        SmsgListStabledPets::try_new(Guid::new(0x8877_6655_4433_2211), 4, vec![max_safe_pet])
+            .unwrap();
+    let decoded_max_safe = SmsgListStabledPets::decode_body(&max_safe_bytes).unwrap();
+    assert_eq!(max_safe_bytes.len(), 103);
+    assert_eq!(decoded_max_safe, max_safe);
+    assert_eq!(max_safe.encode_body().unwrap(), max_safe_bytes);
+
+    let bytes = fixture(include_str!(
+        "fixtures/spec_049/stable-list-server-name-80-content.hex"
+    ));
+    let name_bytes = [0x41; 80];
+    let expected_pet = StabledPet {
+        pet_number: 0x0102_0304,
+        entry: 0x1122_3344,
+        level: 80,
+        name: StablePetName::try_from_bytes(&name_bytes).unwrap(),
+        slot: 2,
+    };
+    let expected =
+        SmsgListStabledPets::try_new(Guid::new(0x8877_6655_4433_2211), 4, vec![expected_pet])
+            .unwrap();
+    let decoded = SmsgListStabledPets::decode_body(&bytes).unwrap();
+
+    assert_eq!(bytes.len(), 104);
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.pets()[0].name.as_bytes(), name_bytes);
+    assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len());
+    assert_eq!(expected.encode_body().unwrap(), bytes);
+    assert_eq!(decoded.encode_body().unwrap(), bytes);
+    for end in 0..bytes.len() {
+        assert!(
+            SmsgListStabledPets::decode_body(&bytes[..end]).is_err(),
+            "full-native-buffer name prefix {end}"
+        );
+    }
+}
+
+fn assert_arbitrary_fixed_pet_decoders_are_canonical(input: &[u8]) {
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetBroken::decode_body,
+        SmsgPetBroken::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetGodMode::decode_body,
+        SmsgPetGodMode::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(input, SmsgPetMode::decode_body, SmsgPetMode::encode_body);
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetRenameable::decode_body,
+        SmsgPetRenameable::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetTameFailure::decode_body,
+        SmsgPetTameFailure::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgStableResult::decode_body,
+        SmsgStableResult::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetLearnedSpell::decode_body,
+        SmsgPetLearnedSpell::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetUnlearnedSpell::decode_body,
+        SmsgPetUnlearnedSpell::encode_body,
+    );
+}
+
+fn assert_arbitrary_pet_request_decoders_are_canonical(input: &[u8]) {
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetNameInvalid::decode_body,
+        SmsgPetNameInvalid::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetNameQueryResponse::decode_body,
+        SmsgPetNameQueryResponse::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgPetAbandon::decode_body,
+        CmsgPetAbandon::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgPetAction::decode_body,
+        CmsgPetAction::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgPetRename::decode_body,
+        CmsgPetRename::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgPetNameQuery::decode_body,
+        CmsgPetNameQuery::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgPetSetAction::decode_body,
+        CmsgPetSetAction::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgPetCancelAura::decode_body,
+        CmsgPetCancelAura::encode_body,
+    );
+}
+
+fn assert_arbitrary_pet_spell_decoders_are_canonical(input: &[u8]) {
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgPetSpellAutocast::decode_body,
+        CmsgPetSpellAutocast::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgPetStopAttack::decode_body,
+        CmsgPetStopAttack::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgDismissCritter::decode_body,
+        CmsgDismissCritter::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgPetLearnTalent::decode_body,
+        CmsgPetLearnTalent::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgRequestPetInfo::decode_body,
+        CmsgRequestPetInfo::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetGuids::decode_body,
+        SmsgPetGuids::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetSpells::decode_body,
+        SmsgPetSpells::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetActionFeedback::decode_body,
+        SmsgPetActionFeedback::encode_body,
+    );
+}
+
+fn assert_arbitrary_pet_stable_decoders_are_canonical(input: &[u8]) {
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetActionSound::decode_body,
+        SmsgPetActionSound::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetDismissSound::decode_body,
+        SmsgPetDismissSound::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgPetUpdateComboPoints::decode_body,
+        SmsgPetUpdateComboPoints::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgListStabledPets::decode_body,
+        CmsgListStabledPets::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgStablePet::decode_body,
+        CmsgStablePet::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgUnstablePet::decode_body,
+        CmsgUnstablePet::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgBuyStableSlot::decode_body,
+        CmsgBuyStableSlot::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        CmsgStableSwapPet::decode_body,
+        CmsgStableSwapPet::encode_body,
+    );
+    assert_arbitrary_decode_is_canonical(
+        input,
+        SmsgListStabledPets::decode_body,
+        SmsgListStabledPets::encode_body,
+    );
+}
+
+fn assert_all_pet_decoders_are_canonical(input: &[u8]) {
+    // Packed GUID input may be noncanonical, so compare decoded meaning rather
+    // than requiring re-encoded bytes to equal input.
+    assert_arbitrary_fixed_pet_decoders_are_canonical(input);
+    assert_arbitrary_pet_request_decoders_are_canonical(input);
+    assert_arbitrary_pet_spell_decoders_are_canonical(input);
+    assert_arbitrary_pet_stable_decoders_are_canonical(input);
+}
+
 proptest! {
     #[test]
     fn arbitrary_pet_message_bodies_do_not_panic(input in collection::vec(any::<u8>(), 0..256)) {
-        drop(SmsgPetBroken::decode_body(&input));
-        if let Ok(message) = SmsgPetGodMode::decode_body(&input) {
-            prop_assert_eq!(input.len(), 1);
-            let encoded = message.encode_body().unwrap();
-            prop_assert_eq!(encoded.as_slice(), input.as_slice());
-        }
-        drop(SmsgPetMode::decode_body(&input));
-        drop(SmsgPetNameInvalid::decode_body(&input));
-        drop(SmsgPetNameQueryResponse::decode_body(&input));
-        drop(SmsgPetRenameable::decode_body(&input));
-        drop(CmsgPetAbandon::decode_body(&input));
-        drop(CmsgPetAction::decode_body(&input));
-        drop(CmsgPetRename::decode_body(&input));
-        drop(CmsgPetNameQuery::decode_body(&input));
-        drop(CmsgPetSetAction::decode_body(&input));
-        drop(CmsgPetCancelAura::decode_body(&input));
-        drop(CmsgPetSpellAutocast::decode_body(&input));
-        drop(CmsgPetStopAttack::decode_body(&input));
-        drop(CmsgRequestPetInfo::decode_body(&input));
-        drop(SmsgPetGuids::decode_body(&input));
-        drop(SmsgPetSpells::decode_body(&input));
-        drop(SmsgPetActionFeedback::decode_body(&input));
-        drop(SmsgPetActionSound::decode_body(&input));
-        drop(SmsgPetDismissSound::decode_body(&input));
-        drop(SmsgPetLearnedSpell::decode_body(&input));
-        drop(SmsgPetUnlearnedSpell::decode_body(&input));
+        assert_all_pet_decoders_are_canonical(&input);
         prop_assert!(input.len() <= 255);
     }
 }

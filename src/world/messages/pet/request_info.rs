@@ -11,7 +11,7 @@ pub struct CmsgRequestPetInfo;
 
 impl CmsgRequestPetInfo {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0279;
+    pub const OPCODE: u32 = 0x0279;
 
     /// Creates an empty pet-info request.
     pub const fn new() -> Self {

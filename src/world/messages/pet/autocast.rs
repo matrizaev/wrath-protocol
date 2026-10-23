@@ -16,7 +16,7 @@ pub struct CmsgPetSpellAutocast {
 
 impl CmsgPetSpellAutocast {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x02F3;
+    pub const OPCODE: u32 = 0x02F3;
 
     /// Creates an autocast update with raw spell identifier.
     pub const fn new(pet: Guid, spell: u32, autocast_enabled: bool) -> Self {

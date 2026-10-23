@@ -26,6 +26,16 @@ pub enum PetError {
         /// Raw octet from the body.
         value: u8,
     },
+    /// A stable-list row would address beyond native `CGStableInfo::m_pets`.
+    #[error(
+        "stable-list record {record_index} exceeds native pet storage after {stabled_records} stabled records"
+    )]
+    NativeStableListCapacity {
+        /// Zero-based row that would address outside the six-entry native array.
+        record_index: usize,
+        /// Earlier rows whose state octet has bit `0x02` set.
+        stabled_records: usize,
+    },
     /// Active pet-spell data cannot use the native zero-GUID removal selector.
     #[error("pet spell action-bar data requires a nonzero pet GUID")]
     ZeroPetGuidWithActionBars,

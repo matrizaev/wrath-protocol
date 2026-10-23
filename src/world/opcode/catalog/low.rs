@@ -373,7 +373,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::native(0x0170, "SMSG_REMOVED_FROM_PVP_QUEUE", S2C),
     OpcodeInfo::implemented(0x0171, "CMSG_MOUNTSPECIAL_ANIM", C2S),
     OpcodeInfo::implemented(0x0172, "SMSG_MOUNTSPECIAL_ANIM", S2C),
-    OpcodeInfo::native(0x0173, "SMSG_PET_TAME_FAILURE", S2C),
+    OpcodeInfo::implemented(0x0173, "SMSG_PET_TAME_FAILURE", S2C),
     OpcodeInfo::implemented(0x0174, "CMSG_PET_SET_ACTION", C2S),
     OpcodeInfo::implemented(0x0175, "CMSG_PET_ACTION", C2S),
     OpcodeInfo::implemented(0x0176, "CMSG_PET_ABANDON", C2S),

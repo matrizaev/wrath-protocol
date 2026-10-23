@@ -15,7 +15,7 @@ pub struct CmsgPetCancelAura {
 
 impl CmsgPetCancelAura {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x026B;
+    pub const OPCODE: u32 = 0x026B;
 
     /// Creates a request with full GUID and raw spell identifier.
     pub const fn new(pet: Guid, spell: u32) -> Self {

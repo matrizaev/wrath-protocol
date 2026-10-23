@@ -18,7 +18,7 @@ The subset retains raw indices, flags, standing words and toggle bytes, and
 bounds counted lists against remaining body bytes. Remaining SPEC-050 rows,
 captures, fuzzing and full build-12340 compatibility are not established.
 
-Prerequisites: [SPEC-049](SPEC-049-pets-and-stables.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-049](implemented/SPEC-049-pets-and-stables.md). Numeric implementation order still applies.
 
 ## Goal
 

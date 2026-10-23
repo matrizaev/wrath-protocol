@@ -14,7 +14,7 @@ pub struct CmsgPetAbandon {
 
 impl CmsgPetAbandon {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0176;
+    pub const OPCODE: u32 = 0x0176;
 
     /// Creates an abandon request for the full GUID.
     pub const fn new(pet: Guid) -> Self {

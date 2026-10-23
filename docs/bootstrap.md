@@ -4,7 +4,7 @@ The architecture in [architecture.md](architecture.md) is binding. This page
 records what exists, what remains to implement, and how feature work reuses it.
 The bootstrap records shared foundations established while implementing
 [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md); later specs
-reuse them. SPEC-001 through SPEC-048 are implemented and archived. SPEC-044
+reuse them. SPEC-001 through SPEC-049 are implemented and archived. SPEC-044
 covers 24 typed codecs across 26 slots, two reviewed catalog-only/nonblocking
 dispositions, 71 independent valid body fixtures, six malformed regression
 fixtures, and 39 focused tests. SPEC-045 covers 40 directional codecs, five
@@ -38,6 +38,21 @@ showlist count-11 rejection, and active `0x038F` handler are preserved. No captu
 [archived spec](../specs/implemented/SPEC-048-petitions-and-tabards.md),
 [native review](../tests/fixtures/spec_048/native-review.md), and
 [fixture index](../tests/fixtures/spec_048/README.md).
+SPEC-049 implementation and native/source review are complete: 33 codecs across
+38 directions, five reviewed catalog-only dispositions, 94 independent synthetic
+fixtures and 37 public tests. Stable-pet names have no codec-local length cap;
+the native full-buffer path consumes an 80-byte name followed by NUL and then
+reads state. Stable-list native receiver safety allows at most five state-bit-2
+rows with no following row, while clear-bit rows reuse native index. `StabledPet`
+exposes independent wire fields with a validated name newtype. Exact per-direction
+contracts, source comparisons, false-positive literal review, stable-list loyalty,
+capacity and GUID-only corrections are in the
+[archived owner spec](../specs/implemented/SPEC-049-pets-and-stables.md),
+[native dossier](evidence/spec-049-review.md), and
+[fixture index](../tests/fixtures/spec_049/README.md). Nightly formatting,
+all-target/all-feature Clippy, all-feature tests/doctests, warning-denied rustdoc,
+and `make check` passed. Fuzz, capture and hosted-client assurance are not
+claimed.
 MOTD exposes its preserved raw count, including distinct negative values. GM
 foreign-whisper, battleground `0x24..=0x26`, achievement `0x30..=0x31`, and GM
 count-boundary routes have independent GM-opcode fixtures proving GM-name
@@ -96,15 +111,18 @@ catalog-only/nonblocking rows; `0x01B6` has a valid empty body under the
 active-handler rule. Canonical SPEC-044 now adopts its three retained SPEC-071
 codecs (`0x0299`, `0x0331`, `0x0332`), closes `0x03B2` as reviewed
 catalog-only/nonblocking, and traces both direct and queued `CMSG_MESSAGECHAT`
-Battle.net layouts. Separate SPEC-049 backlog rows include the existing
-`0x001D` codec and reviewed catalog-only dispositions for `0x001C`, `0x0274`,
-and `0x047B`. Native corrections make runtime `0x02C6` match the conditional
-spell-ID tail and `0x0191` match the native two-u32 quest-ID/failure-reason
-route. SPEC-071 itself changed no catalog entries. See the [per-row evidence
-ledger](evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint).
+Battle.net layouts. Canonical SPEC-049 now owns the pet-message codecs and five reviewed
+catalog-only dispositions; stable-list names have no codec-local length cap.
+The codec accepts an 80-byte content name plus NUL; native `GetString` skips
+that NUL after filling its 80-byte destination, and handler reads state. No
+later rejection was established.
+Native corrections make runtime `0x02C6` match the
+conditional spell-ID tail and `0x0191` match the native two-u32 quest-ID/failure-
+reason route. SPEC-071 itself changed no catalog entries. See the
+[per-row evidence ledger](evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint).
 Keep source findings in owner specs/dossiers, not runtime availability states.
-Unnamed future messages are out of scope. SPEC-071 and SPEC-036 through SPEC-048
-are archived; numeric work resumes at SPEC-049. SPEC-041 admits seven gossip/NPC
+Unnamed future messages are out of scope. SPEC-071 and SPEC-036 through SPEC-049
+are archived; numeric work resumes at SPEC-050. SPEC-041 admits seven gossip/NPC
 codecs and closes only `0x0181` as reviewed catalog-only/nonblocking; `0x01B6`
 is a valid empty body under the active-handler rule. Its twelve independent
 fixtures, native/source comparisons, 32-option clamp/cursor behavior, u32

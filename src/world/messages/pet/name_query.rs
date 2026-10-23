@@ -15,7 +15,7 @@ pub struct CmsgPetNameQuery {
 
 impl CmsgPetNameQuery {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0052;
+    pub const OPCODE: u32 = 0x0052;
 
     /// Creates a query without interpreting pet number or GUID.
     pub const fn new(pet_number: u32, pet: Guid) -> Self {

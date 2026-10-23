@@ -19,7 +19,7 @@ pub struct CmsgPetRename {
 
 impl CmsgPetRename {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0177;
+    pub const OPCODE: u32 = 0x0177;
 
     /// Creates a rename request without name encoding or marker normalization.
     pub const fn new(pet: Guid, name: WireCString, declined_names: PetNameDeclinedNames) -> Self {

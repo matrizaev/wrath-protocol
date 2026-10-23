@@ -14,7 +14,7 @@ pub struct CmsgPetStopAttack {
 
 impl CmsgPetStopAttack {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x02EA;
+    pub const OPCODE: u32 = 0x02EA;
 
     /// Creates a stop-attack request for the full GUID.
     pub const fn new(pet: Guid) -> Self {

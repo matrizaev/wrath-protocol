@@ -6,8 +6,8 @@ use crate::codec::writer::Writer;
 
 /// Empty body for `SMSG_PET_BROKEN`.
 ///
-/// This provisional layout follows pinned wowm's empty declaration. The native
-/// registered handler performs no body reads, but does not establish EOF policy;
+/// The native registered handler performs its message-specific error action
+/// without body reads. This establishes an empty body, not native EOF policy;
 /// `AzerothCore` registers no server send path for this message.
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
 #[must_use]

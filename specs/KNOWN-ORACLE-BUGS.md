@@ -2336,7 +2336,7 @@ and `tests/spec_042.rs`. No captured traffic or native EOF policy is claimed.
 
 ## ORACLE-049-PET-RENAME-DECLINED-TAIL: wowm omits five client strings
 
-Owner: [SPEC-049](SPEC-049-pets-and-stables.md). Pins: AzerothCore
+Owner: [SPEC-049](implemented/SPEC-049-pets-and-stables.md). Pins: AzerothCore
 `015976f5298ad374c4e6f8a8d22665946cb4ec32`, wow_messages
 `c649e09477528a36472f8c05baff60c0fc7db4d6`, and native build 12340 SHA-256
 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
@@ -2354,14 +2354,15 @@ Owner: [SPEC-049](SPEC-049-pets-and-stables.md). Pins: AzerothCore
   is nonzero. Preserve raw nonzero selector and name bytes; do not impose name
   policy in codec.
 
-Independent fixtures `S049-0177-PET-RENAME-SINGLE`, `-MAX-GUID`, and `-INCLUDED`
-and public regression `pet_rename_matches_native_conditional_declined_name_layout`
-are tracked in [SPEC-049 fixtures](../tests/fixtures/spec_049/README.md).
+Independent fixtures `S049-0177-CS-PET-RENAME-SINGLE-READ`,
+`S049-0177-CS-PET-RENAME-MAX-GUID-READ`, and
+`S049-0177-CS-PET-RENAME-INCLUDED-READ`, plus public regression
+`pet_rename_matches_native_conditional_declined_name_layout`, are tracked in [SPEC-049 fixtures](../tests/fixtures/spec_049/README.md).
 Synthetic bodies do not establish captures or native EOF behavior.
 
 ## ORACLE-049-PET-ACTION-FEEDBACK-TAIL: native conditional spell ID
 
-Owner: [SPEC-049](SPEC-049-pets-and-stables.md). Pins: AzerothCore
+Owner: [SPEC-049](implemented/SPEC-049-pets-and-stables.md). Pins: AzerothCore
 `015976f5298ad374c4e6f8a8d22665946cb4ec32`, wow_messages
 `c649e09477528a36472f8c05baff60c0fc7db4d6`, pinned wowdecomp
 `b1c71b8bd108823bca952f16c6f83a7ad33b9648`, and native build 12340 SHA-256
@@ -2388,9 +2389,151 @@ feedback is 2 or 3; other values consume no additional fields on the traced
 handler path. The corrected runtime codec preserves unknown feedback octets and
 protects selector/tail presence at construction. User approved this canonical
 SPEC-049 correction under SPEC-071. Fixtures
-`S049-02C6-PET-ACTION-FEEDBACK-ZERO/KNOWN/RAW/SPELL-ZERO/SPELL-MAX` cover all
-no-tail/conditional branches, exact sizes, every strict prefix, and trailing
+`S049-02C6-SC-PET-ACTION-FEEDBACK-ZERO-READ`,
+`S049-02C6-SC-PET-ACTION-FEEDBACK-KNOWN-READ`,
+`S049-02C6-SC-PET-ACTION-FEEDBACK-RAW-READ`,
+`S049-02C6-SC-PET-ACTION-FEEDBACK-SPELL-ZERO-READ`, and
+`S049-02C6-SC-PET-ACTION-FEEDBACK-SPELL-MAX-READ` cover all no-tail/conditional
+branches, exact sizes, every strict prefix, and trailing
 bytes. Static evidence establishes no capture or EOF/unread-suffix claim.
+
+## ORACLE-049-STABLED-PET-LOYALTY: wowm inserts non-native u32
+
+Owner: [SPEC-049](implemented/SPEC-049-pets-and-stables.md). Pins: AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`, and native build 12340 SHA-256
+`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+
+- Native `CGStableInfo__OnStableList` (`0x005A11A0..0x005A132D`) reads each
+  record as three u32 words, NUL-terminated name, then one u8 flags/slot word.
+  Loop count comes from the prior u8 pet count. No fourth u32 is read.
+- AzerothCore `WorldSession::SendStablePet`, `Handlers/NPCHandler.cpp:355–415`,
+  writes the same pet-number, creature-entry, level, name, and u8 flags sequence.
+- Pinned wowm `world/pet/msg_list_stabled_pets_server.wowm:3–13` inserts
+  `loyalty: u32` between name and slot. This field is absent from both native
+  client parsing and matching exercised AzerothCore writer.
+
+Selected native body contract omits loyalty. Independent fixtures
+`stable-list-server-empty.hex` and `stable-list-server-multiple.hex` retain
+three u32 words, CString, u8 per record. Public regression
+`stable_list_server_validates_count_and_preserves_nested_records` verifies exact
+bytes, every truncation prefix, and trailing-byte rejection.
+
+## ORACLE-049-STABLED-PET-NAME-CAPACITY: full native name buffer does not validate skipped byte
+
+Owner: [SPEC-049](implemented/SPEC-049-pets-and-stables.md). Pins: native
+build-12340 PE SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
+wowdecomp `b1c71b8bd108823bca952f16c6f83a7ad33b9648`, AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`.
+
+- Native `CGStableInfo__OnStableList` (`0x005A11A0..0x005A132D`) passes
+  destination `0x00C0F4EC` and capacity `0x50` to `CDataStore::GetString`
+  (`0x0047B480`) at `0x005A127B..0x005A1284`, after three u32 record fields
+  and before the slot u8. The native receiver structure declares
+  `char m_name[80]` (`StableInfo.h`, `StablePetInfo`, offsets `0x000C..0x005B`);
+  the helper implementation is at `0x0047B480..0x0047B55D`. It copies up to the
+  supplied capacity and stops early on NUL. If all 80 bytes are copied without
+  NUL, instructions `0x0047B53E..0x0047B554` advance the datastore cursor by one
+  more byte without checking its value; the handler then reads state at
+  `0x005A1289..0x005A1290` and continues. An 80-byte content string followed by
+  NUL therefore reaches state parsing even though NUL is not copied into
+  `char[80]`. No native rejection limit for longer content was established.
+- wowdecomp `WoW/Source/Ui/StableInfo.cpp::Packet_MSG_LIST_STABLED_PETS`
+  uses `sizeof(pet.m_name)` and `StableInfo.h` confirms the 80-byte array.
+  AzerothCore `WorldSession::SendStablePet`,
+  `Handlers/NPCHandler.cpp:355–415`, writes pet names with
+  `ByteBuffer::operator<<(std::string_view)` (`src/server/shared/Packets/ByteBuffer.h:212–220`),
+  which appends all bytes plus NUL without a length cap. wow_messages
+  `msg_list_stabled_pets_server.wowm` declares CString; generated
+  `world/shared/stabled_pet_vanilla_tbc_wrath.rs::read` calls shared
+  `util/functions/base.rs::read_c_string_to_vec`, which has a generic 256-byte
+  limit, then reads the non-native loyalty word. That generator cap is not a
+  native limit. Searches of both pinned trees found no feature-specific
+  stable-list test case; operational handler/writer and generated reader code
+  are the available source comparison. None establishes a native rejection
+  limit.
+
+`GetString` does not establish a rejection limit at 80 content bytes. A
+standard 80-byte CString body contains 80 name bytes followed by NUL; native
+copies the 80 bytes, advances over NUL without validating it, then reads the
+state octet. The codec therefore imposes no local name-length cap and accepts
+this body. It models the field as a complete CString bounded by the supplied
+body and required following fields; native behavior for names exceeding its
+80-byte destination is not claimed as CString-equivalent. Independent synthetic
+fixtures `S049-026F-SC-NAME-79-CONTENT-READ` (79 content bytes + NUL) and
+`S049-026F-SC-NAME-80-CONTENT-READ` (80 content bytes + NUL) verify decoding,
+separately constructed encoding, and all strict prefixes. The latter reaches
+native's full-buffer path and is not an invalid-input fixture. Public regression
+`stable_list_accepts_name_filling_native_buffer_before_state_byte` covers the
+80-byte case. Fixtures are not captures; no native EOF policy is claimed. Full
+trace and source comparison: [SPEC-049 dossier](../docs/evidence/spec-049-review.md#contract-corrections-and-fixture-evidence).
+
+## ORACLE-049-STABLED-PET-NATIVE-ARRAY-CAPACITY: state-dependent record bound
+
+Owner: [SPEC-049](implemented/SPEC-049-pets-and-stables.md). Pins: native
+build-12340 PE SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`,
+`.text` SHA-256 `cfb4c98f727135309b699f3a6ac7ffab7e6928a30a3df68b7e3195cf14f23e2a`,
+wowdecomp `b1c71b8bd108823bca952f16c6f83a7ad33b9648`, AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`.
+
+- Native `CGStableInfo__InitializeGame` pushes null, callback `0x005A11A0`, and
+  opcode `0x026F` at `0x005A1ED0..0x005A1EDC`, then calls registration helper
+  `0x006B0B80`; this establishes runtime routing to
+  `Packet_MSG_LIST_STABLED_PETS` (`0x005A11A0..0x005A132D`). Disassembly then loads the
+  two u8 header counts into `m_numPets`/`m_numSlots`
+  (`0x005A1210..0x005A1226`), initializes the per-record destination at
+  `m_pets[1]` and loop index zero (`0x005A123E..0x005A125C`), then writes three
+  u32 values, a bounded CString and state (`0x005A1260..0x005A1295`). State bit
+  `0x02` is tested at `0x005A1298..0x005A129C`. If clear, native copies the row
+  to `m_pets[0]`, decrements `m_numPets` and loop index (`0x005A12D8..0x005A12DE`);
+  common logic increments the index and record pointers (`0x005A12FA..0x005A130C`),
+  canceling the index decrement and reusing the same temporary row slot. If bit
+  `0x02` is set, the index advances normally. `StableInfo.h::CGStableInfo::m_pets`
+  is six `StablePetInfo` records; native pointers advance by `0x60` from
+  `0x00C0F4E0` (`m_pets[1]`) and the next global `m_stableMaster` begins at
+  `0x00C0F6C0`.
+- Every row is written before state is examined. Five preceding state-bit-set
+  rows fill `m_pets[1..=5]`; any subsequent row, even with the bit clear, first
+  writes `m_pets[6]` beyond the array. Six ordinary stabled rows therefore
+  corrupt adjacent storage. The exact memory-safe condition is at most five rows
+  with bit `0x02` set and no later row after the fifth. This is not a total
+  record cap: state-clear rows leave the native index unchanged, so the full u8
+  count can be processed without this array overrun when all rows have the bit
+  clear. All other state bits remain uninterpreted and preserved.
+- Pinned wowm `msg_list_stabled_pets_server.wowm` declares a u8 count with a
+  `StabledPet` array. Its generated shared reader reserves that count and loops
+  every row without the native state-dependent capacity check; its row codec
+  also includes the separately documented non-native loyalty u32. The Wireshark
+  generated parser likewise trusts count and loyalty layout. These source
+  implementations do not override native indexing behavior.
+- AzerothCore `WorldSession::SendStablePet`, `NPCHandler.cpp:355–415`, writes
+  current-pet state 1 before state-2 stabled rows and patches the count. Its
+  `MAX_PET_STABLES = 4` is server/gameplay configuration, not a native decoder
+  validity cap; the codec does not copy it.
+
+After `j` rows, native loop index equals the number of state-bit-set rows and
+`m_numPets` equals the original count minus state-clear rows. Therefore its loop
+condition `i < m_numPets` is equivalent to `j < original_count`: native processes
+every count-delimited row, including any row after a fifth state-bit-set row.
+The codec rejects the first row that would address beyond the six-entry native
+array during `decode_body` and `try_new`; accepted messages preserve this
+invariant for later encoding. Independent synthetic fixtures
+`S049-026F-SC-STABLE-LIST-SERVER-STABLED-MAX-READ` (five state-2 rows),
+`S049-026F-SC-STABLE-LIST-SERVER-STABLED-OVERFLOW-BOUNDARY` (six state-2 rows),
+`S049-026F-SC-STABLE-LIST-SERVER-STABLED-MAX-THEN-ACTIVE-OVERFLOW-BOUNDARY`
+(state-clear row after fifth),
+`S049-026F-SC-STABLE-LIST-SERVER-ACTIVE-REUSE-READ` (four state-2 then two
+state-clear rows), and
+`S049-026F-SC-STABLE-LIST-SERVER-COUNT-U8-MAX-ACTIVE-REUSE-READ` (255 raw
+`0xFD` rows) pin the boundary
+and conditional loop behavior. The last case is a structural/safety boundary,
+not a claim of normal server emission. Named public regressions are
+`stable_list_rejects_native_array_overflow_conditionally` and
+`stable_list_active_rows_reuse_native_storage_without_advancing_stable_index`.
+No capture or native EOF policy is claimed; full source comparison and
+instruction review are in the [SPEC-049 dossier](../docs/evidence/spec-049-review.md).
 
 ## ORACLE-040-QUEST-FAILED-RAW-REASON: generated enum narrows raw u32
 

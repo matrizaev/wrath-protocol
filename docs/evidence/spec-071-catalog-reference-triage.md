@@ -101,7 +101,9 @@ specs or establish captures, server production, or native EOF behavior.
   (`Opcodes.cpp:160`); no writer or pinned wowm declaration was found.
 - Native layout is one raw octet. Provisional codec is
   `src/world/messages/pet/godmode.rs`; independent zero, nonzero, and maximum
-  fixtures `S049-001D-PET-GODMODE-*` and public test
+  fixtures `S049-001D-SC-PET-GODMODE-ZERO-READ`,
+   `S049-001D-SC-PET-GODMODE-RAW-READ`, and
+   `S049-001D-SC-PET-GODMODE-MAX-READ`, plus public test
   `pet_godmode_preserves_native_raw_octet` cover exact bytes, truncation, and
   trailing data. AzerothCore has catalog metadata only and wowm no body
   declaration; no cross-source agreement or native EOF claim.
