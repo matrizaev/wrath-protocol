@@ -16,7 +16,7 @@ pub struct SmsgServerMessage {
 }
 
 impl SmsgServerMessage {
-    /// Server-to-client opcode; `SMSG_SERVER_MESSAGE` is an alias.
+    /// Server-to-client `SMSG_CHAT_SERVER_MESSAGE` opcode.
     pub const OPCODE: u16 = 0x0291;
 
     /// Constructs server message if text fits native 1024-byte wire capacity.

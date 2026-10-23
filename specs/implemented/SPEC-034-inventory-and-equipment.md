@@ -48,8 +48,8 @@ reusing query's validated item-template representation.
 | `0x01EA` | `SMSG_ITEM_TIME_UPDATE` | S→C | native receiver; full GUID + u32 duration |
 | `0x01EB` | `SMSG_ITEM_ENCHANT_TIME_UPDATE` | S→C | native receiver; GUID + slot/duration + GUID |
 | `0x0268` | `CMSG_SET_AMMO` | C→S | native u32 item ID; 4-byte codec implemented |
-| `0x02B9` | `CMSG_SHOWING_HELM`, `CMSG_TOGGLE_HELM` | C→S | native show/hide senders each write one u8 (1/0); codec implemented; empty wow_messages declaration contradicted |
-| `0x02BA` | `CMSG_SHOWING_CLOAK`, `CMSG_TOGGLE_CLOAK` | C→S | native show/hide senders each write one u8 (1/0); codec implemented; empty wow_messages declaration contradicted |
+| `0x02B9` | `CMSG_SHOWING_HELM` | C→S | native show/hide senders each write one u8 (1/0); codec implemented; empty wow_messages declaration contradicted |
+| `0x02BA` | `CMSG_SHOWING_CLOAK` | C→S | native show/hide senders each write one u8 (1/0); codec implemented; empty wow_messages declaration contradicted |
 | `0x0347` | `CMSG_SOCKET_GEMS` | C→S | native `CGItemSocketInfo__Accept`: full item GUID + three full gem GUIDs; 32-byte codec implemented |
 | `0x04B2` | `SMSG_ITEM_REFUND_INFO_RESPONSE` | S→C | native full GUID + three cost u32s + five item/amount pairs + two tail u32s; 68-byte codec implemented |
 | `0x04B3` | `CMSG_ITEM_REFUND_INFO` | C→S | native `CGItem_C__RequestItemPurchaseData`: one full GUID; 8-byte codec implemented |
@@ -74,7 +74,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - Use-item includes the complete cast/target payload, not only bag/slot/spell. Equipment-set lists/use/save records include the exact equipment count and ignore/sentinel GUID semantics.
 - `CMSG_USE_ITEM` follows native `SendCast`: three u8s, spell u32, full item GUID, glyph u32, raw flags, shared targets, then bit-02-selected elevation/speed and movement-selector branches. Targets precede trajectory; nonzero movement selectors preserve raw values and add nested opcode u32, packed GUID and `MovementInfo`. Native sender's opcode is 00B7; nested opcode remains raw. AzerothCore reader agrees on prefix/order and consumes flags as bitmask; wow_messages' extra spell-index byte, enum-equality flag check and trajectory-before-targets order are contradicted. Base zero-target size is 24 bytes. See [native review and fixtures](../../docs/evidence/spec-034-native-review.md) and [item-use fixture matrix](../../tests/fixtures/spec_034/README.md).
 - `CMSG_WRAP_ITEM` is four raw u8s in gift bag/slot then item bag/slot order. Native `CGPlayer_C__GiftWrap` constructs opcode `0x01D3`, emits exactly those four bytes and sends; both pinned declarations/readers agree. No inventory-position validation belongs in codec.
-- `CMSG_TOGGLE_HELM` and `CMSG_TOGGLE_CLOAK` each carry one raw visibility u8: native hide/show senders emit 0/1. Both wow_messages declarations incorrectly specify empty bodies; AzerothCore readers consume one-byte bools. Codec retains raw octets instead of narrowing them to application booleans.
+- `CMSG_SHOWING_HELM` and `CMSG_SHOWING_CLOAK` each carry one raw visibility u8: native hide/show senders emit 0/1. The wow_messages declarations incorrectly specify empty bodies; AzerothCore readers consume one-byte bools. Codec retains raw octets instead of narrowing them to application booleans.
 - `CMSG_SOCKET_GEMS` contains one full item GUID followed by exactly three full gem GUIDs, for 32 bytes. Native sender, wow_messages and AzerothCore agree; sender's no-gems suppression is UI behavior, not codec validation.
 - `SMSG_EQUIPMENT_SET_LIST` has a u32 record count; each record is packed set GUID, u32 index, name and icon-name C strings bounded to 128/256 wire bytes including NUL, then exactly 19 packed equipment GUIDs. Native client reads maximum string widths 0x80/0x100; content limits are therefore 127/255 bytes. Native's ten-record UI loop limit is not a wire count cap. The pinned wow_messages layout omits index and uses full GUIDs; native and AzerothCore writer evidence controls.
 - `CMSG_EQUIPMENT_SET_SAVE` has packed set GUID, u32 index, two raw NUL strings, and exactly 19 packed equipment GUIDs. Native writer imposes no name/icon byte cap; AzerothCore's UTF-8 and 16/100-byte checks are handler policy. The pinned wow_messages record uses full-width equipment GUIDs; native and AzerothCore reader evidence controls. Both save and list codecs preserve zero and raw-one GUID sentinels without interpreting slot policy.
@@ -541,7 +541,7 @@ AzerothCore reader agree on the four-byte raw `Item` ID. Fixture
 item_id: u32
 ```
 
-### `CMSG_TOGGLE_HELM` / `CMSG_SHOWING_HELM` (C→S)
+### `CMSG_SHOWING_HELM` (C→S)
 
 Definition: `wow_message_parser/wowm/world/item/cmsg_toggle_helm.wowm:3–5`;
 pinned declaration is empty and contradicted by native senders.
@@ -556,7 +556,7 @@ Local synthetic literals `S034-02B9-CS-HELM-HIDE` and
 show_helm: raw u8
 ```
 
-### `CMSG_TOGGLE_CLOAK` / `CMSG_SHOWING_CLOAK` (C→S)
+### `CMSG_SHOWING_CLOAK` (C→S)
 
 Definition: `wow_message_parser/wowm/world/item/cmsg_toggle_cloak.wowm:3–4`;
 pinned declaration is empty and contradicted by native senders.

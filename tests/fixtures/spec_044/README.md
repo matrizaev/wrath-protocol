@@ -48,7 +48,7 @@ Native/source findings and trace limits:
 | `S044-0105-SC-TEXT-EMOTE-EMPTY-INCLUSIVE-COUNT` | `server-text-emote-empty-inclusive-count.hex` | 21 | `SMSG_TEXT_EMOTE`, S→C, `0x0105` | Empty name, NUL-inclusive count one. |
 | `S044-01CB-SC-NOTIFICATION` | `smsg-notification.hex` | 3 | `SMSG_NOTIFICATION`, S→C, `0x01CB` | NUL-terminated notification text. |
 | `S044-0219-SC-WRONG-FACTION-EMPTY` | `smsg-chat-wrong-faction.hex` | 0 | `SMSG_CHAT_WRONG_FACTION`, S→C, `0x0219` | Active native action with no body reads; valid empty body. |
-| `S044-0225-CS-CHAT-IGNORED` | `cmsg-chat-ignored.hex` | 9 | `CMSG_CHAT_IGNORED` / native `CMSG_CHAT_REPORT_IGNORED`, C→S, `0x0225` | Full GUID plus raw metadata octet. |
+| `S044-0225-CS-CHAT-IGNORED` | `cmsg-chat-ignored.hex` | 9 | `CMSG_CHAT_IGNORED`, native internal name `CMSG_CHAT_REPORT_IGNORED`, C→S, `0x0225` | Full GUID plus raw metadata octet. |
 | `S044-0291-SC-SERVER-MESSAGE` | `smsg-server-message.hex` | 7 | `SMSG_CHAT_SERVER_MESSAGE`, S→C, `0x0291` | Raw u32 message ID and CString argument. |
 | `S044-0299-SC-CHAT-NOT-IN-PARTY-ZERO` | `chat-not-in-party-error-zero.hex` | 4 | `SMSG_CHAT_NOT_IN_PARTY`, S→C, `0x0299` | Zero raw error word. |
 | `S044-0299-SC-CHAT-NOT-IN-PARTY-RAW` | `chat-not-in-party-error-raw.hex` | 4 | `SMSG_CHAT_NOT_IN_PARTY`, S→C, `0x0299` | Raw reference error word 51 preserved. |

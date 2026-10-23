@@ -1,10 +1,10 @@
-//! Wire message `CMSG_TOGGLE_CLOAK` (C→S, opcode `0x02BA`).
+//! Wire message `CMSG_SHOWING_CLOAK` (C→S, opcode `0x02BA`).
 
 use super::InventoryError;
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 
-/// Requests cloak visibility (`CMSG_TOGGLE_CLOAK` / `CMSG_SHOWING_CLOAK`, C→S).
+/// Requests cloak visibility (`CMSG_SHOWING_CLOAK`, C→S).
 ///
 /// Body is one raw visibility octet. Native senders emit 0 to hide and 1 to
 /// show; codec preserves the octet rather than narrowing it to a Rust `bool`.

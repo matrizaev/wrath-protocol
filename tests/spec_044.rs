@@ -976,13 +976,6 @@ fn message_opcode_constants_match_catalog_rows_and_directional_widths() {
 }
 
 #[test]
-fn native_chat_ignored_opcode_name_is_preserved_as_alias() {
-    let info = opcode_info(0x0225).unwrap();
-    assert_eq!(info.canonical_name(), "CMSG_CHAT_IGNORED");
-    assert_eq!(info.aliases(), &["CMSG_CHAT_REPORT_IGNORED"]);
-}
-
-#[test]
 fn ambiguous_chat_and_gm_whisper_remain_reviewed_catalog_only() {
     for opcode in [0x032D_u16, 0x03B2] {
         assert_eq!(

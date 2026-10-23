@@ -1,6 +1,6 @@
 //! Static build-12340 world opcode catalog tables.
 
-use super::{CodecStatus, DirectionClaim, DirectionEvidence, OpcodeInfo};
+use super::{DirectionClaim, DirectionEvidence, OpcodeInfo};
 
 mod high;
 mod low;

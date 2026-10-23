@@ -15,19 +15,20 @@ Prerequisite: [SPEC-040](SPEC-040-quests.md). Implementation follows the
 Own eight world opcode rows. Socket/session orchestration, application-model
 conversion, persistence, and gameplay policy remain caller-owned.
 
-| Opcode | Name / alias | Direction | Disposition |
+| Opcode | Canonical name | Direction | Disposition |
 | --- | --- | --- | --- |
 | `0x017B` | `CMSG_GOSSIP_HELLO` | C→S | codec |
 | `0x017C` | `CMSG_GOSSIP_SELECT_OPTION` | C→S | codec |
 | `0x017D` | `SMSG_GOSSIP_MESSAGE` | S→C | codec |
 | `0x017E` | `SMSG_GOSSIP_COMPLETE` | S→C | codec |
-| `0x0180` | `SMSG_NPC_TEXT_UPDATE`; native alias `SMSG_QUERY_NPC_TEXT_RESPONSE` | S→C | codec |
+| `0x0180` | `SMSG_NPC_TEXT_UPDATE` | S→C | codec |
 | `0x0181` | `SMSG_NPC_WONT_TALK` | S→C catalog metadata | reviewed catalog-only / nonblocking; no native protocol endpoint in bounded review |
 | `0x01B6` | `SMSG_PLAYERBINDERROR` | S→C | `death::SmsgPlayerBindError`; valid empty body; native/wowdecomp fixed-error handler reads no body fields; EOF untraced |
 | `0x0224` | `SMSG_GOSSIP_POI` | S→C | codec |
 
-The alias at `0x0180` preserves the native internal `Net/Types.h` name; public
-canonical name remains `SMSG_NPC_TEXT_UPDATE`.
+Native `Net/Types.h` uses internal name `SMSG_QUERY_NPC_TEXT_RESPONSE` for
+numeric opcode `0x0180`; record this as source evidence only. Runtime metadata
+uses canonical name `SMSG_NPC_TEXT_UPDATE` and exposes no alternate-name API.
 
 ## Wire contracts
 

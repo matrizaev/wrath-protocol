@@ -17,14 +17,12 @@ fn complete_catalog_matches_independent_metadata_fixture() {
     let catalog: Vec<_> = opcode_catalog().collect();
     assert_eq!(
         CATALOG_FIXTURE.lines().next(),
-        Some(
-            "# value|canonical name|aliases|C-to-S claim|S-to-C claim|evidence status|codec status"
-        )
+        Some("# value|canonical name|C-to-S claim|S-to-C claim|evidence status|codec status")
     );
     assert_eq!(catalog.len(), 1_310);
 
     let mut seen_values = HashSet::new();
-    let mut seen_names = HashSet::new();
+    let mut seen_canonical_names = HashSet::new();
     for (index, line) in CATALOG_FIXTURE.lines().skip(1).enumerate() {
         let fields: Vec<_> = line.split('|').collect();
         let value = u16::from_str_radix(fields[0], 16).unwrap();
@@ -33,17 +31,16 @@ fn complete_catalog_matches_independent_metadata_fixture() {
         assert_eq!(usize::from(info.opcode()), index + 1);
         assert_eq!(info.opcode(), value);
         assert_eq!(info.canonical_name(), fields[1]);
-        assert_eq!(info.aliases(), &parse_names(fields[2]));
         assert_eq!(
             format!("{:?}", info.direction().client_to_server()),
-            fields[3]
+            fields[2]
         );
         assert_eq!(
             format!("{:?}", info.direction().server_to_client()),
-            fields[4]
+            fields[3]
         );
         assert!(matches!(
-            fields[5],
+            fields[4],
             "LayoutCandidate"
                 | "CatalogOnly"
                 | "ReviewedCatalogOnly"
@@ -52,16 +49,13 @@ fn complete_catalog_matches_independent_metadata_fixture() {
                 | "DirectionDisputed"
                 | "NotApplicable"
         ));
-        assert_eq!(format!("{:?}", info.codec_status()), fields[6]);
+        assert_eq!(format!("{:?}", info.codec_status()), fields[5]);
         assert!(seen_values.insert(info.opcode()));
-        assert!(seen_names.insert(info.canonical_name()));
-        for alias in info.aliases() {
-            assert!(seen_names.insert(alias));
-        }
+        assert!(seen_canonical_names.insert(info.canonical_name()));
         assert_eq!(opcode_info(u32::from(value)), Some(*info));
     }
     assert_eq!(seen_values.len(), 1_310);
-    assert_eq!(seen_names.len(), 1_316);
+    assert_eq!(seen_canonical_names.len(), 1_310);
     assert_eq!(fixture_evidence_count("LayoutCandidate"), 846);
     assert_eq!(fixture_evidence_count("CatalogOnly"), 309);
     assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 69);
@@ -84,7 +78,7 @@ fn complete_catalog_matches_independent_metadata_fixture() {
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
-        fields[5] != "ReviewedCatalogOnly" || fields[6] == "Unimplemented"
+        fields[4] != "ReviewedCatalogOnly" || fields[5] == "Unimplemented"
     }));
 }
 
@@ -249,28 +243,6 @@ fn public_codec_availability_does_not_depend_on_fixture_evidence() {
             }
         }
         assert_ne!(fixture_evidence_status(opcode), "");
-    }
-}
-
-#[test]
-fn six_aliases_share_single_numeric_records() {
-    let cases = [
-        (
-            0x0180,
-            "SMSG_NPC_TEXT_UPDATE",
-            "SMSG_QUERY_NPC_TEXT_RESPONSE",
-        ),
-        (0x01E0, "CMSG_SET_SHEATHED", "CMSG_SETSHEATHED"),
-        (0x0225, "CMSG_CHAT_IGNORED", "CMSG_CHAT_REPORT_IGNORED"),
-        (0x0291, "SMSG_CHAT_SERVER_MESSAGE", "SMSG_SERVER_MESSAGE"),
-        (0x02B9, "CMSG_SHOWING_HELM", "CMSG_TOGGLE_HELM"),
-        (0x02BA, "CMSG_SHOWING_CLOAK", "CMSG_TOGGLE_CLOAK"),
-    ];
-
-    for (opcode, canonical, alias) in cases {
-        let info = opcode_info(opcode).unwrap();
-        assert_eq!(info.canonical_name(), canonical);
-        assert_eq!(info.aliases(), &[alias]);
     }
 }
 
@@ -690,7 +662,7 @@ fn fixture_evidence_count(status: &str) -> usize {
     CATALOG_FIXTURE
         .lines()
         .skip(1)
-        .filter(|line| line.split('|').nth(5) == Some(status))
+        .filter(|line| line.split('|').nth(4) == Some(status))
         .count()
 }
 
@@ -704,14 +676,6 @@ fn fixture_evidence_status(opcode: u32) -> &'static str {
         .lines()
         .skip(1)
         .find(|line| line.starts_with(&prefix))
-        .and_then(|line| line.split('|').nth(5))
+        .and_then(|line| line.split('|').nth(4))
         .unwrap()
-}
-
-fn parse_names(value: &str) -> Vec<&str> {
-    if value.is_empty() {
-        Vec::new()
-    } else {
-        value.split(',').collect()
-    }
 }

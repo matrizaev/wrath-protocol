@@ -5,7 +5,7 @@ Every protocol behavior change starts with a numbered spec in this directory.
 ## Documentation map
 
 - [PLAN.md](PLAN.md): SPEC-001 through SPEC-071, implementation order and feature ownership, including approved out-of-order exceptions SPEC-069–071.
-- [COVERAGE.md](COVERAGE.md): legacy reference-catalog inventory, native-source findings, 16 login message/direction pairs, aliases, and special classifications. The runtime world count still requires native-disassembly reconciliation.
+- [COVERAGE.md](COVERAGE.md): legacy reference-catalog inventory, native-source findings, 16 login message/direction pairs, source-name discrepancies, and special classifications. The runtime world count still requires native-disassembly reconciliation.
 - [CONTRACT.md](CONTRACT.md): shared validation, native-trace, direction, and exact-byte acceptance requirements.
 - [WIRE-TYPES.md](WIRE-TYPES.md): nested structure candidates, enum/flag catalogs, specialized helpers and all 324 reference update-field groups.
 - [ORACLE-LOCATORS.md](ORACLE-LOCATORS.md): exact protocol-8/Wrath codec re-exports and 429 non-null receiver method locators.

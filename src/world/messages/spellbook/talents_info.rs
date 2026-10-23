@@ -164,7 +164,7 @@ pub struct SmsgTalentsInfo {
 }
 
 impl SmsgTalentsInfo {
-    /// Server-to-client opcode; catalog also aliases `SMSG_UPDATE_TALENT_DATA`.
+    /// Server-to-client opcode; canonical catalog name is `SMSG_TALENTS_INFO`.
     pub const OPCODE: u16 = 0x04C0;
 
     /// Constructs after validating selector/branch agreement and count widths.

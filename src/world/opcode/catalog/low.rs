@@ -1,6 +1,6 @@
 //! Static opcode records for numeric range 0x0001..=0x01B8.
 
-use super::{BOTH, C2S, CodecStatus, OpcodeInfo, S2C, UNRESOLVED};
+use super::{BOTH, C2S, OpcodeInfo, S2C, UNRESOLVED};
 
 pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::unimplemented(0x0001, "CMSG_BOOTME", C2S),
@@ -386,13 +386,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x017D, "SMSG_GOSSIP_MESSAGE", S2C),
     OpcodeInfo::implemented(0x017E, "SMSG_GOSSIP_COMPLETE", S2C),
     OpcodeInfo::implemented(0x017F, "CMSG_NPC_TEXT_QUERY", C2S),
-    OpcodeInfo::new(
-        0x0180,
-        "SMSG_NPC_TEXT_UPDATE",
-        &["SMSG_QUERY_NPC_TEXT_RESPONSE"],
-        S2C,
-        CodecStatus::Implemented,
-    ),
+    OpcodeInfo::implemented(0x0180, "SMSG_NPC_TEXT_UPDATE", S2C),
     OpcodeInfo::unimplemented(0x0181, "SMSG_NPC_WONT_TALK", S2C),
     OpcodeInfo::implemented(0x0182, "CMSG_QUESTGIVER_STATUS_QUERY", C2S),
     OpcodeInfo::implemented(0x0183, "SMSG_QUESTGIVER_STATUS", S2C),

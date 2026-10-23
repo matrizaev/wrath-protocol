@@ -1,10 +1,10 @@
-//! Wire message `CMSG_TOGGLE_HELM` (C→S, opcode `0x02B9`).
+//! Wire message `CMSG_SHOWING_HELM` (C→S, opcode `0x02B9`).
 
 use super::InventoryError;
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 
-/// Requests helm visibility (`CMSG_TOGGLE_HELM` / `CMSG_SHOWING_HELM`, C→S).
+/// Requests helm visibility (`CMSG_SHOWING_HELM`, C→S).
 ///
 /// Body is one raw visibility octet. Native senders emit 0 to hide and 1 to
 /// show; codec preserves the octet rather than narrowing it to a Rust `bool`.

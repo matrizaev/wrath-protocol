@@ -71,7 +71,7 @@ src/
 │   └── framing/mod.rs      message-specific boundaries and directional dispatch
 ├── world/
 │   ├── mod.rs
-│   ├── opcode/mod.rs       numeric catalog, aliases, direction metadata
+│   ├── opcode/mod.rs       numeric catalog, canonical names, direction metadata
 │   ├── messages/mod.rs     cohesive message-family children
 │   ├── movement/mod.rs     shared wire structures and packing, not route policy
 │   ├── update/mod.rs       field catalog, sparse masks, named views

@@ -13,7 +13,7 @@ Numeric implementation order remains binding.
 
 ## Scope and final row dispositions
 
-| Opcode | Message / alias | Direction | Final contract / disposition | Rust type or evidence |
+| Opcode | Canonical message name | Direction | Final contract / disposition | Rust type or evidence |
 | --- | --- | --- | --- | --- |
 | `0x008C` | `CMSG_GUILD_DEMOTE` | C→S | one CString name | `CmsgGuildDemote` |
 | `0x0095` | `CMSG_MESSAGECHAT` | C→S | raw u32 type/language; target CString required for types 7/17, optional for type 47; message CString | `CmsgMessageChat` |
@@ -26,8 +26,8 @@ Numeric implementation order remains binding.
 | `0x0105` | `SMSG_TEXT_EMOTE` | S→C | GUID, two u32 words, counted name | `SmsgTextEmote` |
 | `0x01CB` | `SMSG_NOTIFICATION` | S→C | CString max 4096 wire bytes including NUL | `SmsgNotification` |
 | `0x0219` | `SMSG_CHAT_WRONG_FACTION` | S→C | valid empty body | `SmsgChatWrongFaction` |
-| `0x0225` | `CMSG_CHAT_IGNORED` / native `CMSG_CHAT_REPORT_IGNORED` | C→S | full GUID plus raw u8 | `CmsgChatIgnored`; native name is catalog alias |
-| `0x0291` | `SMSG_CHAT_SERVER_MESSAGE` / `SMSG_SERVER_MESSAGE` | S→C | raw u32 ID plus CString max 1024 wire bytes | `SmsgServerMessage`; alias shares opcode |
+| `0x0225` | `CMSG_CHAT_IGNORED` | C→S | full GUID plus raw u8 | `CmsgChatIgnored`; native internal name is evidence only |
+| `0x0291` | `SMSG_CHAT_SERVER_MESSAGE` | S→C | raw u32 ID plus CString max 1024 wire bytes | `SmsgServerMessage` |
 | `0x0299` | `SMSG_CHAT_NOT_IN_PARTY` | S→C | one raw u32 | `SmsgChatNotInParty` |
 | `0x02A9` | `SMSG_CHAT_PLAYER_NOT_FOUND` | S→C | CString max 305 wire bytes | `SmsgChatPlayerNotFound` |
 | `0x02FD` | `SMSG_CHAT_RESTRICTED` | S→C | one raw u8; preserve all octets | `SmsgChatRestricted` |
@@ -99,9 +99,10 @@ completion.
   writer was found. Local `WireSizedNul` follows that convention and rejects
   zero counts, missing final NUL, truncated declared spans, and complete-body
   trailing bytes.
-- `CMSG_CHAT_IGNORED` is the pinned catalog spelling at `0x0225`; native calls
-  the same numeric message `CMSG_CHAT_REPORT_IGNORED` and writes GUID plus one
-  raw octet. The 1.12 GUID-only declaration is not the Wrath contract.
+- `CMSG_CHAT_IGNORED` is the canonical catalog name at `0x0225`; the native
+  sender's internal symbol is `CMSG_CHAT_REPORT_IGNORED`. That source spelling
+  is traceability evidence only. Native writes GUID plus one raw octet. The 1.12
+  GUID-only declaration is not the Wrath contract.
 - Native active `SMSG_CHAT_WRONG_FACTION` handler performs its defined UI action
   without reading fields; matching AzerothCore sender emits zero body bytes.
   This establishes an empty body, not native suffix policy.

@@ -1,6 +1,6 @@
 //! Build-12340 world opcode catalog.
 //!
-//! This catalog owns names, aliases, numeric slots, direction evidence, and
+//! This catalog owns canonical names, numeric slots, direction evidence, and
 //! implementation status. It does not imply that a catalog candidate is a
 //! native client message. Payload dispatch remains owned by message features
 //! and is completed by SPEC-068.
@@ -177,40 +177,22 @@ pub enum OpcodeValue {
 pub struct OpcodeInfo {
     opcode: u16,
     canonical_name: &'static str,
-    aliases: &'static [&'static str],
     direction: DirectionEvidence,
     codec_status: CodecStatus,
 }
 
 impl OpcodeInfo {
-    const fn new(
-        opcode: u16,
-        canonical_name: &'static str,
-        aliases: &'static [&'static str],
-        direction: DirectionEvidence,
-        codec_status: CodecStatus,
-    ) -> Self {
-        Self {
-            opcode,
-            canonical_name,
-            aliases,
-            direction,
-            codec_status,
-        }
-    }
-
     const fn unimplemented(
         opcode: u16,
         canonical_name: &'static str,
         direction: DirectionEvidence,
     ) -> Self {
-        Self::new(
+        Self {
             opcode,
             canonical_name,
-            &[],
             direction,
-            CodecStatus::Unimplemented,
-        )
+            codec_status: CodecStatus::Unimplemented,
+        }
     }
 
     const fn implemented(
@@ -218,13 +200,12 @@ impl OpcodeInfo {
         canonical_name: &'static str,
         direction: DirectionEvidence,
     ) -> Self {
-        Self::new(
+        Self {
             opcode,
             canonical_name,
-            &[],
             direction,
-            CodecStatus::Implemented,
-        )
+            codec_status: CodecStatus::Implemented,
+        }
     }
 
     /// Returns this record's raw numeric slot.
@@ -237,12 +218,6 @@ impl OpcodeInfo {
     #[must_use]
     pub const fn canonical_name(&self) -> &'static str {
         self.canonical_name
-    }
-
-    /// Returns alternate names for this same numeric slot.
-    #[must_use]
-    pub const fn aliases(&self) -> &'static [&'static str] {
-        self.aliases
     }
 
     /// Returns catalogued direction claims, not native-message admission.

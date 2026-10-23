@@ -1,6 +1,6 @@
 //! Static opcode records for numeric range 0x01B9..=0x0370.
 
-use super::{BOTH, BOTH_UNREVIEWED, C2S, C2S_UNREVIEWED, CodecStatus, OpcodeInfo, S2C, UNRESOLVED};
+use super::{BOTH, BOTH_UNREVIEWED, C2S, C2S_UNREVIEWED, OpcodeInfo, S2C, UNRESOLVED};
 
 pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x01B9, "CMSG_BUY_BANK_SLOT", C2S),
@@ -42,13 +42,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x01DD, "SMSG_PONG", S2C),
     OpcodeInfo::implemented(0x01DE, "SMSG_CLEAR_COOLDOWN", S2C),
     OpcodeInfo::implemented(0x01DF, "SMSG_GAMEOBJECT_PAGETEXT", S2C),
-    OpcodeInfo::new(
-        0x01E0,
-        "CMSG_SET_SHEATHED",
-        &["CMSG_SETSHEATHED"],
-        C2S,
-        CodecStatus::Implemented,
-    ),
+    OpcodeInfo::implemented(0x01E0, "CMSG_SET_SHEATHED", C2S),
     OpcodeInfo::unimplemented(0x01E1, "SMSG_COOLDOWN_CHEAT", S2C),
     OpcodeInfo::implemented(0x01E2, "SMSG_SPELL_DELAYED", S2C),
     OpcodeInfo::implemented(0x01E3, "CMSG_QUEST_POI_QUERY", C2S),
@@ -117,13 +111,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x0222, "SMSG_SPIRIT_HEALER_CONFIRM", S2C),
     OpcodeInfo::unimplemented(0x0223, "CMSG_CHARACTER_POINT_CHEAT", C2S),
     OpcodeInfo::implemented(0x0224, "SMSG_GOSSIP_POI", S2C),
-    OpcodeInfo::new(
-        0x0225,
-        "CMSG_CHAT_IGNORED",
-        &["CMSG_CHAT_REPORT_IGNORED"],
-        C2S,
-        CodecStatus::Implemented,
-    ),
+    OpcodeInfo::implemented(0x0225, "CMSG_CHAT_IGNORED", C2S),
     OpcodeInfo::unimplemented(0x0226, "CMSG_GM_VISION", C2S),
     OpcodeInfo::unimplemented(0x0227, "CMSG_SERVER_COMMAND", C2S),
     OpcodeInfo::unimplemented(0x0228, "CMSG_GM_SILENCE", C2S),
@@ -231,13 +219,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x028E, "CMSG_GROUP_RAID_CONVERT", C2S),
     OpcodeInfo::implemented(0x028F, "CMSG_GROUP_ASSISTANT_LEADER", C2S),
     OpcodeInfo::implemented(0x0290, "CMSG_BUYBACK_ITEM", C2S),
-    OpcodeInfo::new(
-        0x0291,
-        "SMSG_CHAT_SERVER_MESSAGE",
-        &["SMSG_SERVER_MESSAGE"],
-        S2C,
-        CodecStatus::Implemented,
-    ),
+    OpcodeInfo::implemented(0x0291, "SMSG_CHAT_SERVER_MESSAGE", S2C),
     OpcodeInfo::implemented(0x0292, "CMSG_SET_SAVED_INSTANCE_EXTEND", C2S),
     OpcodeInfo::unimplemented(0x0293, "SMSG_LFG_OFFER_CONTINUE", S2C),
     OpcodeInfo::unimplemented(0x0294, "CMSG_TEST_DROP_RATE", C2S),
@@ -277,20 +259,8 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::unimplemented(0x02B6, "SMSG_SCRIPT_MESSAGE", S2C),
     OpcodeInfo::implemented(0x02B7, "SMSG_DUEL_COUNTDOWN", S2C),
     OpcodeInfo::implemented(0x02B8, "SMSG_AREA_TRIGGER_MESSAGE", S2C),
-    OpcodeInfo::new(
-        0x02B9,
-        "CMSG_SHOWING_HELM",
-        &["CMSG_TOGGLE_HELM"],
-        C2S,
-        CodecStatus::Implemented,
-    ),
-    OpcodeInfo::new(
-        0x02BA,
-        "CMSG_SHOWING_CLOAK",
-        &["CMSG_TOGGLE_CLOAK"],
-        C2S,
-        CodecStatus::Implemented,
-    ),
+    OpcodeInfo::implemented(0x02B9, "CMSG_SHOWING_HELM", C2S),
+    OpcodeInfo::implemented(0x02BA, "CMSG_SHOWING_CLOAK", C2S),
     OpcodeInfo::unimplemented(0x02BB, "SMSG_LFG_ROLE_CHOSEN", S2C),
     OpcodeInfo::implemented(0x02BC, "SMSG_PLAYER_SKINNED", S2C),
     OpcodeInfo::implemented(0x02BD, "SMSG_DURABILITY_DAMAGE_DEATH", S2C),

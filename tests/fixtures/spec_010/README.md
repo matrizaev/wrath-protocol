@@ -1,7 +1,7 @@
 # SPEC-010 opcode catalog fixture
 
 `catalog.tsv` records each build-12340 candidate numeric slot, canonical name,
-aliases, direction claims, review-only source findings, and codec state. It is an
+direction claims, review-only source findings, and codec state. It is an
 independent metadata expectation for public catalog tests. Source findings are
 fixture documentation only, not runtime catalog/API state. This is not packet
 bytes, a native capture, or proof that every candidate is admitted by the client.
@@ -10,8 +10,8 @@ The 1,310 canonical numeric/name pairs were compared against AzerothCore's
 `enum Opcodes : uint16` in `src/server/game/Server/Protocol/Opcodes.h` at
 `015976f5298ad374c4e6f8a8d22665946cb4ec32`. Overlapping gtker names were
 compared against `opcode_to_name` and Wrath directional dispatch at
-`c649e09477528a36472f8c05baff60c0fc7db4d6`; four alternate gtker names remain
-aliases on their single AzerothCore numeric record. Direction and research-only source-finding columns retain the reviewed snapshot
+`c649e09477528a36472f8c05baff60c0fc7db4d6`; source-name differences remain
+research findings only, not runtime aliases. Direction and research-only source-finding columns retain the reviewed snapshot
 in `specs/COVERAGE.md`, including unresolved MSG candidates and the
 teleport/calendar disputes. Codec-state columns track actual
 later delivery: SPEC-014/015 and fourteen reviewed SPEC-016 payloads are marked
@@ -29,7 +29,7 @@ rows (`0x0116–0x0121`) implemented after native/source review; the independent
 codec-status snapshot changes do not alter their catalog direction/evidence columns. SPEC-042 has codecs for 55 opcode slots across 61 direction-specific contracts: `0x006E`–`0x006F`, `0x0071`–`0x0074`, `0x0076`–`0x007F`, `0x013F`, `0x01D5`, `0x0214`, `0x027E`–`0x0280`, `0x0286`, `0x028E`–`0x028F`, `0x0292`, `0x02CB`–`0x02CD`, `0x02E8`, `0x02F2`, `0x02FA`, `0x031D`–`0x0322`, `0x032B`, `0x033B`, `0x0371`, `0x038E`, `0x0396`–`0x0397`, `0x03AE`, `0x03C6`, `0x03DD`–`0x03DF`, `0x03F6`, `0x0408`, `0x0411`, `0x047C`, `0x04EB`, and `0x0506`. Bidirectional codecs cover `0x01D5`, `0x0321`, `0x0322`, `0x03C6`, and `0x04EB`; `0x03AE` and `0x03DF` have S→C codecs only. Three slots (`0x0070`, `0x0075`, `0x0415`) have reviewed catalog-only/nonblocking dispositions. Two additional direction dispositions (C→S for `0x03AE` and `0x03DF`) are reviewed catalog-only/nonblocking, with no body claims. `0x03C6` and six other active-handler messages have valid empty bodies; native EOF behavior remains untraced. All 58 opcode rows and candidate directions have completed native/source review; 1,561 literal hits are classified. The archived spec and [review dossier](../../../docs/evidence/spec-042-review.md) record contracts, discrepancies, limits, and fixture IDs. The last recorded `make check` predates the empty-handler additions and was not rerun; hosted CI and fuzz infrastructure remain unavailable. SPEC-045 adds 40 independently recorded `Implemented` codec states in both-direction catalog resolution and preserves five rows as `Unimplemented`: `0x00A8`, `0x03A0`, `0x03A1`, `0x03B0`, and `0x03D4`. SPEC-046 adds 28 implemented guild opcode slots, moves the three guild `MSG` rows (`0x01F1`, `0x03FD`, `0x03FF`) from unresolved direction review to catalogued both-directions, and marks `0x0081 CMSG_GUILD_CREATE` `ReviewedCatalogOnly` while leaving its codec unimplemented. Native/source review and reasons are in the [SPEC-046 dossier](../../../docs/evidence/spec-046-review.md). SPEC-047 adds 12 implemented codec states and updates the three guild-bank `MSG` rows (`0x03EE`, `0x03FE`, `0x040A`) from unreviewed candidates to catalogued both-directions after native review. The independent status snapshot now records 770 implemented and 540 unimplemented rows; this remains a codec-availability count, not proof of the full native opcode catalog.
 
 `tests/spec_010.rs` compares every row against the public production catalog,
-checks each numeric slot once, checks aliases do not create duplicate names, and
-exercises width, direction, unknown source-only sentinel/extension values, and
+checks each numeric slot and canonical name once, and exercises width,
+direction, unknown source-only sentinel/extension values, and
 unresolved-state behavior. NULL/NUM and TC9 reference labels have no runtime
 records or extension-specific status.

@@ -52,7 +52,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Account data identifies type, owner where present, timestamp and inflated byte length; compressed binary contents use bounded SPEC-013 operations and preserve original data semantics.
 - Account-data timestamp masks preserve every raw u32 bit. Build-12340 selects timestamp words only from low eight bits; see [ORACLE-056-ACCOUNT-DATA-MASK](KNOWN-ORACLE-BUGS.md#oracle-056-account-data-mask-native-timestamp-count-uses-low-eight-mask-bits). Action button words contain action/type fields; tutorial flag arrays and toggles have fixed Wrath sizes.
-- Settings such as zone/selection/sheath and equipment-set deletion retain message-specific IDs/GUIDs; aliases at 0x01E0 must not create another numeric opcode.
+- Settings such as zone/selection/sheath and equipment-set deletion retain message-specific IDs/GUIDs; source spellings at 0x01E0 refer to one numeric slot, with one canonical runtime name.
 - No cache storage, client-option interpretation, action eligibility or tutorial progress rules. Zero-sized data and acknowledgement forms require explicit empty-versus-compressed behavior.
 
 ## Provisional selected subset (SPEC-070 and SPEC-071)

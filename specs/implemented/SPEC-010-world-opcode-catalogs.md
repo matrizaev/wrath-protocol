@@ -37,10 +37,10 @@ bounds, directions, errors, evidence and completion. Additional requirements:
   UMSG candidates retain unresolved claims until message-specific review. For a
   one-sided MSG candidate, the unclaimed direction remains `Unresolved`, not
   `NotIndicated`/`WrongDirection`. Disputed claims remain distinct from both.
-- Keep the four cross-catalog aliases at `0x01E0`, `0x0291`, `0x02B9`, and
-  `0x02BA` on their single numeric records; aliases are not duplicate opcode
-  entries. SPEC-041 adds native-internal name `SMSG_QUERY_NPC_TEXT_RESPONSE`
-  as an alias of `SMSG_NPC_TEXT_UPDATE` at `0x0180`.
+- Runtime catalog records expose exactly one canonical name. Do not retain
+  alternate spellings from gtker/wow_messages or native internal labels as
+  opcode aliases. Record source-name discrepancies only in evidence documents;
+  they do not drive runtime naming, membership, direction, or codec decisions.
 - Client header opcodes remain raw `u32`; server header opcodes remain raw
   `u16`. Unknown client values above `0xFFFF` are not narrowed.
 - Runtime metadata contains only opcode records in the build-12340 catalog.
@@ -68,10 +68,9 @@ with exact direction/layout trace locators. Research-only candidates remain in
 documentation, never in runtime code.
 
 - `complete_catalog_matches_independent_metadata_fixture` checks all 1,310
-  values/names, uniqueness, all five runtime aliases, codec availability counts,
-  and the fixture's research-only findings.
-- `five_aliases_share_single_numeric_records` checks each alias's canonical name
-  and shared numeric slot directly.
+  values and canonical names, uniqueness, codec availability counts, and the
+  fixture's research-only findings. The public catalog exposes no alternate-name
+  metadata.
 - `client_and_server_opcodes_keep_distinct_wire_widths` checks full-width
   unknown client values including `0x0001_0000` and `u32::MAX`, plus unknown
   server `u16::MAX`, without narrowing.
@@ -113,10 +112,10 @@ Catalog comparison reviewed:
 
 At the pinned revisions, AzerothCore names every slot `0x0001..=0x051E`;
 all 1,310 values and canonical names match the coverage snapshot. gtker maps
-907 slots: 903 names match exactly, while four alternate names are retained as
-cross-catalog aliases. The native internal `SMSG_QUERY_NPC_TEXT_RESPONSE` name
-for `0x0180` is additionally retained as a source-derived alias by SPEC-041.
-The other 403 slots remain catalog-only, not excluded. Source-only boundary
+907 slots: 903 names match exactly; four source spellings differ. The native
+internal `SMSG_QUERY_NPC_TEXT_RESPONSE` name for `0x0180` is another source-name
+difference. These names remain evidence only and are not runtime aliases. The
+other 403 slots remain catalog-only, not excluded. Source-only boundary
 values are omitted from runtime metadata: wowdecomp's
 `WoW/Source/Net/Types.h:1319` names `0x051F` `NUM_MSG_TYPES`, while pinned
 AzerothCore names `0x051F`/`0x0520` as TC9 redirection extensions and sets its

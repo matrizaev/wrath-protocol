@@ -202,8 +202,9 @@ AzerothCore `WorldSession::HandleNpcTextQueryOpcode`
 Wrath `world/wrath/npc_text_update.rs::NpcTextUpdate::read` reads it as u8.
 Native instructions and exercised AzerothCore writer control: preserve raw u32.
 The reconstructed native enum `WoW/Source/Net/Types.h:392` uses name
-`SMSG_QUERY_NPC_TEXT_RESPONSE`; the public/AzerothCore name remains canonical
-`SMSG_NPC_TEXT_UPDATE`, with native name retained as alias. Contract minimum is
+`SMSG_QUERY_NPC_TEXT_RESPONSE`; the public/AzerothCore canonical name remains
+`SMSG_NPC_TEXT_UPDATE`. The internal name is evidence only, not runtime alias
+metadata. Contract minimum is
 276 bytes: text ID plus eight 34-byte minimum records. Fixture
 `S041-0180-SC-SMSG_NPC_TEXT_UPDATE-EIGHT-RECORDS` has distinct probabilities,
 strings, language `0x11223344`, and emotes. See

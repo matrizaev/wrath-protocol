@@ -342,7 +342,7 @@ without universal-absence claims.
 | `0x0128` | `CMSG_SET_ACTION_BUTTON` | C→S | Required for player action-bar behavior; native sender writes u8 slot/u32 raw word and returns after send; implemented provisionally under SPEC-056 |
 | `0x0129` | `SMSG_ACTION_BUTTONS` | S→C | Required for player action-bar projection; native receiver branches through return: 0/1 read 144 u32s, 2/other selectors read no array; implemented provisionally under SPEC-056 with raw-u32 records; EOF remains untraced |
 | `0x02BF` | `CMSG_SET_ACTIONBAR_TOGGLES` | C→S | Required by audit; native sender writes one u8 and returns after send; raw-u8 codec delivered provisionally under SPEC-056 |
-| `0x01E0` | `CMSG_SET_SHEATHED` / `CMSG_SETSHEATHED` | C→S | Required ordinary weapon-state request; native sender writes one u32 and returns through both post-send paths |
+| `0x01E0` | `CMSG_SET_SHEATHED` | C→S | Required ordinary weapon-state request; native sender writes one u32 and returns through both post-send paths |
 | `0x01F4` | `CMSG_ZONEUPDATE` | C→S | Required by audit; raw-u32 sender/body directly traced; provisional codec under SPEC-056; server receive/EOF untraced |
 | `0x01F8` | `SMSG_EXPLORATION_EXPERIENCE` | S→C | Required for RS-115/117 discovery XP; implemented under canonical SPEC-050 as two raw u32 words; native EOF remains untraced; see [owner dossier](../../docs/evidence/spec-050-review.md#admitted-message-contracts) |
 | `0x00FE` | `CMSG_TUTORIAL_FLAG` | C→S | Required by audit; native sender conditionally writes one u32, sends on changed flag, and returns; raw-u32 codec delivered provisionally under SPEC-056 |

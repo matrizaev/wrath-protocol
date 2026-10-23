@@ -362,7 +362,8 @@ Research found issues that must not become local codec behavior:
   reactions separately need `u32` base faction IDs, not list indices or `u16`.
 - gtker's world catalog covers 907 opcode values; AzerothCore names 1,310 slots
   through `0x051E`. The difference is an evidence backlog, not an unsupported
-  packet list. Four opcode names differ between the catalogs; retain aliases.
+  packet list. Source-name discrepancies are evidence only; runtime metadata
+  keeps one canonical name per numeric slot and exposes no opcode aliases.
 - `MSG_MOVE_TELEPORT` (`0x00C5`) has a `_Server` name/comment but a `cmsg`
   declaration and client dispatch in pinned gtker. Native build-12340 client
   registration plus AzerothCore's sender establish S→C use, but do not disprove
