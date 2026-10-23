@@ -35,7 +35,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x038C, "CMSG_REALM_SPLIT", C2S),
     OpcodeInfo::implemented(0x038D, "CMSG_MOVE_CHNG_TRANSPORT", C2S),
     OpcodeInfo::implemented(0x038E, "MSG_PARTY_ASSIGNMENT", C2S),
-    OpcodeInfo::native(0x038F, "SMSG_OFFER_PETITION_ERROR", S2C),
+    OpcodeInfo::implemented(0x038F, "SMSG_OFFER_PETITION_ERROR", S2C),
     OpcodeInfo::implemented(0x0390, "SMSG_TIME_SYNC_REQ", S2C),
     OpcodeInfo::implemented(0x0391, "CMSG_TIME_SYNC_RESP", C2S),
     OpcodeInfo::native(0x0392, "CMSG_SEND_LOCAL_EVENT", C2S),

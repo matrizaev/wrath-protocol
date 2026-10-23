@@ -118,6 +118,82 @@ impl<'a> Reader<'a> {
         Ok(value)
     }
 
+    /// Reads a NUL-terminated string while preserving a required suffix.
+    ///
+    /// Failure leaves the cursor unchanged. The field must contain a NUL
+    /// before `minimum_remaining` bytes reserved for later fields.
+    pub(crate) fn c_string_with_minimum_remaining(
+        &mut self,
+        minimum_remaining: usize,
+    ) -> Result<&'a [u8], ReadError> {
+        let start = self.offset;
+        let minimum_field_length =
+            minimum_remaining
+                .checked_add(1)
+                .ok_or(ReadError::LengthOverflow {
+                    field: "C string with required suffix",
+                })?;
+        self.require_remaining(minimum_field_length)?;
+        let scan_length =
+            self.remaining()?
+                .checked_sub(minimum_remaining)
+                .ok_or(ReadError::LengthOverflow {
+                    field: "C string suffix boundary",
+                })?;
+        let scanned = self.peek(scan_length)?;
+        let terminator = scanned
+            .iter()
+            .position(|byte| *byte == 0)
+            .ok_or(ReadError::MissingTerminator { offset: start })?;
+        let value = scanned.get(..terminator).ok_or(ReadError::LengthOverflow {
+            field: "C string value",
+        })?;
+        let consumed = terminator.checked_add(1).ok_or(ReadError::LengthOverflow {
+            field: "C string terminator",
+        })?;
+        self.take(consumed)?;
+        Ok(value)
+    }
+
+    /// Reads a NUL-terminated string only if its terminator fits within the
+    /// maximum wire-byte width and leaves the required suffix available.
+    ///
+    /// The maximum includes the terminator. Failure leaves the cursor unchanged.
+    pub(crate) fn c_string_with_wire_limit_and_minimum_remaining(
+        &mut self,
+        maximum_wire_len: usize,
+        minimum_remaining: usize,
+    ) -> Result<&'a [u8], ReadError> {
+        let start = self.offset;
+        let minimum_field_length =
+            minimum_remaining
+                .checked_add(1)
+                .ok_or(ReadError::LengthOverflow {
+                    field: "bounded C string with required suffix",
+                })?;
+        self.require_remaining(minimum_field_length)?;
+        let available_field_length =
+            self.remaining()?
+                .checked_sub(minimum_remaining)
+                .ok_or(ReadError::LengthOverflow {
+                    field: "bounded C string suffix boundary",
+                })?;
+        let scan_length = available_field_length.min(maximum_wire_len);
+        let scanned = self.peek(scan_length)?;
+        let terminator = scanned
+            .iter()
+            .position(|byte| *byte == 0)
+            .ok_or(ReadError::MissingTerminator { offset: start })?;
+        let value = scanned.get(..terminator).ok_or(ReadError::LengthOverflow {
+            field: "bounded C string value",
+        })?;
+        let consumed = terminator.checked_add(1).ok_or(ReadError::LengthOverflow {
+            field: "bounded C string terminator",
+        })?;
+        self.take(consumed)?;
+        Ok(value)
+    }
+
     /// Reads a NUL-terminated string only if its terminator fits within the
     /// maximum wire-byte width.
     ///

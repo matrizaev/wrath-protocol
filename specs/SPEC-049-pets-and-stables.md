@@ -5,7 +5,7 @@ Status: unimplemented as canonical full feature; `CMSG_PET_ABANDON`, `CMSG_PET_A
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-048](SPEC-048-petitions-and-tabards.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-048](implemented/SPEC-048-petitions-and-tabards.md). Numeric implementation order still applies.
 
 ## Goal
 

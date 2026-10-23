@@ -2840,6 +2840,21 @@ regression fixtures include `channel-list-high-bit-count.hex`,
 `channel-notify-you-joined-extra.hex`, `voice-session-roster-maximum.hex`,
 `empty.hex`, and `guid-a.hex`. These are synthetic exact-byte expectations, not captures.
 
+## ORACLE-048: Petition record fields, bounds, and turn-in tails
+
+Owner: [SPEC-048](implemented/SPEC-048-petitions-and-tabards.md). Native review and regression IDs are in the [SPEC-048 dossier](../tests/fixtures/spec_048/native-review.md) and [fixture index](../tests/fixtures/spec_048/README.md). Pins: wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`; AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`; wowdecomp `b1c71b8bd108823bca952f16c6f83a7ad33b9648`.
+
+- Native `CGPetition::Pack`/`Unpack` serialize ten independent NUL-terminated choice strings, each read through a 64-byte destination. Pinned wowm and generated Wrath Rust model ten opaque bytes. AzerothCore currently writes ten zero bytes, which happen to be ten empty C strings; this does not establish fixed ten-byte native layout. Preserve ten separate raw C strings, with 64-byte NUL-inclusive capacity.
+- Native petition title/body buffers are 256/4096 bytes including NUL. The record can reach 5,054 bytes, and `CMSG_PETITION_BUY` can reach 5,062 bytes including vendor GUID. Pinned generated buy/query readers impose smaller body maxima (3,142/584), and convert strings to UTF-8. Those generated bounds/conversions do not match the native storage/read paths; use `PetitionTitle`, `PetitionBodyText`, and `PetitionChoiceText` bounded public field types, retain encoder/length checks, and preserve raw bytes instead.
+- Generated `SMSG_PETITION_QUERY_RESPONSE` narrows the final native `u32` charter type through `u8` and a closed enum. Native `CGPetition::Unpack` reads the full word into `m_staticType`. Keep all bits. Petition sign/turn-in result words are likewise raw `u32` values; do not reject unknown results based on the common enum catalog.
+- Generated `CMSG_TURN_IN_PETITION` contains only GUID. Native build-12340 sends both an 8-byte GUID-only form and a 28-byte GUID-plus-five-`u32` form, including all-ones sentinel words. Accept exactly these lengths and preserve every tail word.
+- wowm calls the leading `CMSG_PETITION_QUERY` word `guild_id`; native cache code writes a petition record/cache key followed by callback GUID. Preserve the word raw and do not infer guild authorization or other application semantics.
+- Native `MSG_PETITION_RENAME` receiver calls `CDataStore::GetString` with a 96-byte local buffer. If content exceeds 95 bytes, native helper consumes to body end and clears the destination, so handler returns without action; it does not report malformed wire input. Preserve variable-length raw CStrings in the codec rather than treating this action buffer as a wire cap. Named public boundary regressions cover 95/96-byte content.
+
+- `SMSG_PETITION_SHOWLIST` has a native receiver storage bound that neither the `u8` width nor pinned generated reader enforces. `CGPlayer_C::OnPetitionShowList` (`0x006D69F0`, instructions `0x006D6A26..0x006D6A83`) loops over the received count and writes 24-byte records into a zeroed ten-record static array. `CGPetitionVendorInfo::ShowPetitionList` only clamps count to ten later (`0x005A22EB..0x005A22F5`), after those writes. Therefore this codec accepts at most ten records, with maximum body length 249 bytes; reject count 11 before feasibility checks, allocation, or reads. The generated wow_messages codec allows up to 255 and AzerothCore emits only one/three records, so neither lower-priority fact overrides native safety evidence. Independent regressions are `S048-01BC-SC-SHOWLIST-MAX-10` and `S048-01BC-SC-SHOWLIST-COUNT-11`.
+
+Independent regressions include minimum empty records (`S048-01BD-CS-BUY-EMPTY-STRINGS`, `S048-01C7-SC-QUERY-MINIMUM`), distinct nonempty choice C strings, maximum 255-signature bytes (`S048-01BF-SC-SIGNATURES-MAX-255`), max/max-plus-one title/body/choice capacities, unknown charter/result words, both turn-in body forms, and showlist count boundary 10/11. Synthetic bytes are not captures. Native code does not establish generic EOF or transport framing behavior.
+
 ## ORACLE-046: Guild event-log selector branches
 
 Owner: [SPEC-046](implemented/SPEC-046-guilds.md), S→C opcode `0x03FF`.

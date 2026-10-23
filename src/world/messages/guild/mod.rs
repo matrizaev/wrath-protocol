@@ -30,6 +30,14 @@ pub use self::leave::CmsgGuildLeave;
 pub use self::motd::CmsgGuildMotd;
 pub use self::permissions_client::CmsgGuildPermissions;
 pub use self::permissions_server::SmsgGuildPermissions;
+pub use self::petition::{
+    CmsgOfferPetition, CmsgPetitionBuy, CmsgPetitionQuery, CmsgPetitionShowSignatures,
+    CmsgPetitionShowlist, CmsgPetitionSign, CmsgTurnInPetition, MsgPetitionDecline,
+    MsgPetitionRename, MsgTabardVendorActivate, PetitionBodyText, PetitionChoiceText,
+    PetitionEmblem, PetitionRecord, PetitionShowlistEntry, PetitionSignature, PetitionTitle,
+    SmsgOfferPetitionError, SmsgPetitionQueryResponse, SmsgPetitionShowSignatures,
+    SmsgPetitionShowlist, SmsgPetitionSignResults, SmsgTurnInPetitionResults,
+};
 pub use self::promote::CmsgGuildPromote;
 pub use self::query::CmsgGuildQuery;
 pub use self::query_response::SmsgGuildQueryResponse;
@@ -49,6 +57,8 @@ pub use self::types::{
 pub use self::types_permissions::GuildPermissions;
 
 pub mod bank;
+/// Petition, charter, and tabard payloads.
+pub mod petition;
 
 mod accept;
 mod add_rank;

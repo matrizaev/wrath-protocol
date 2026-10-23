@@ -8,7 +8,7 @@ use crate::codec::writer::Writer;
 ///
 /// Values are not interpreted as UTF-8. Field-specific protocol boundaries
 /// apply limits separately; this shared primitive has no global byte cap.
-#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+#[derive(Clone, Debug, Default, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct WireCString {
     bytes: Vec<u8>,
@@ -97,6 +97,36 @@ impl WireCString {
         reader: &mut Reader<'a>,
     ) -> Result<&'a [u8], PrimitiveError> {
         Ok(reader.c_string()?)
+    }
+
+    /// Reads one owned C string while preserving a required suffix.
+    ///
+    /// Terminator/bounds errors leave the reader unchanged. Allocation failure
+    /// is returned after consuming the field; no cursor rollback is attempted.
+    pub(crate) fn read_from_reader_with_minimum_remaining(
+        reader: &mut Reader<'_>,
+        minimum_remaining: usize,
+    ) -> Result<Self, PrimitiveError> {
+        let bytes = reader.c_string_with_minimum_remaining(minimum_remaining)?;
+        Ok(Self {
+            bytes: copy_bytes(bytes)?,
+        })
+    }
+
+    /// Reads one bounded owned C string while preserving a required suffix.
+    ///
+    /// Terminator/bounds errors leave the reader unchanged. Allocation failure
+    /// is returned after consuming the field; no cursor rollback is attempted.
+    pub(crate) fn read_from_reader_with_wire_limit_and_minimum_remaining(
+        reader: &mut Reader<'_>,
+        maximum_wire_len: usize,
+        minimum_remaining: usize,
+    ) -> Result<Self, PrimitiveError> {
+        let bytes = reader
+            .c_string_with_wire_limit_and_minimum_remaining(maximum_wire_len, minimum_remaining)?;
+        Ok(Self {
+            bytes: copy_bytes(bytes)?,
+        })
     }
 
     pub(crate) fn write_terminated(&self, writer: &mut Writer) -> Result<(), PrimitiveError> {

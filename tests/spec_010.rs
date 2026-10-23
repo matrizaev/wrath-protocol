@@ -62,10 +62,10 @@ fn complete_catalog_matches_independent_metadata_fixture() {
     }
     assert_eq!(seen_values.len(), 1_310);
     assert_eq!(seen_names.len(), 1_316);
-    assert_eq!(fixture_evidence_count("LayoutCandidate"), 843);
+    assert_eq!(fixture_evidence_count("LayoutCandidate"), 846);
     assert_eq!(fixture_evidence_count("CatalogOnly"), 310);
     assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 67);
-    assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 13);
+    assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 10);
     assert_eq!(fixture_evidence_count("CorrectionRequired"), 76);
     assert_eq!(fixture_evidence_count("DirectionDisputed"), 1);
     assert_eq!(
@@ -73,14 +73,14 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        770
+        786
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        540
+        524
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -93,7 +93,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 770);
+    assert_eq!(available.len(), 786);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {
@@ -137,6 +137,62 @@ fn raid_ready_check_finished_has_codecs_for_both_catalogued_directions() {
         resolve_server_opcode(ServerOpcode::new(0x03C6)).unwrap(),
         info
     );
+}
+
+#[test]
+fn spec_048_petition_and_tabard_codec_directions_resolve() {
+    let rows: [(u16, PacketDirection); 19] = [
+        (0x01BB, PacketDirection::ClientToServer),
+        (0x01BC, PacketDirection::ServerToClient),
+        (0x01BD, PacketDirection::ClientToServer),
+        (0x01BE, PacketDirection::ClientToServer),
+        (0x01BF, PacketDirection::ServerToClient),
+        (0x01C0, PacketDirection::ClientToServer),
+        (0x01C1, PacketDirection::ServerToClient),
+        (0x01C2, PacketDirection::ClientToServer),
+        (0x01C2, PacketDirection::ServerToClient),
+        (0x01C3, PacketDirection::ClientToServer),
+        (0x01C4, PacketDirection::ClientToServer),
+        (0x01C5, PacketDirection::ServerToClient),
+        (0x01C6, PacketDirection::ClientToServer),
+        (0x01C7, PacketDirection::ServerToClient),
+        (0x01F2, PacketDirection::ClientToServer),
+        (0x01F2, PacketDirection::ServerToClient),
+        (0x02C1, PacketDirection::ClientToServer),
+        (0x02C1, PacketDirection::ServerToClient),
+        (0x038F, PacketDirection::ServerToClient),
+    ];
+
+    for (opcode, direction) in rows {
+        let info = opcode_info(u32::from(opcode)).unwrap();
+        assert_eq!(info.codec_status(), CodecStatus::Implemented);
+        match direction {
+            PacketDirection::ClientToServer => {
+                assert_eq!(
+                    info.direction().client_to_server(),
+                    DirectionClaim::Catalogued,
+                    "client direction for {opcode:#06X}"
+                );
+                assert_eq!(
+                    resolve_client_opcode(ClientOpcode::new(u32::from(opcode))).unwrap(),
+                    info,
+                    "client resolver for {opcode:#06X}"
+                );
+            }
+            PacketDirection::ServerToClient => {
+                assert_eq!(
+                    info.direction().server_to_client(),
+                    DirectionClaim::Catalogued,
+                    "server direction for {opcode:#06X}"
+                );
+                assert_eq!(
+                    resolve_server_opcode(ServerOpcode::new(opcode)).unwrap(),
+                    info,
+                    "server resolver for {opcode:#06X}"
+                );
+            }
+        }
+    }
 }
 
 #[test]
