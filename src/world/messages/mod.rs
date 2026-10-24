@@ -35,6 +35,8 @@ pub mod group;
 pub mod guild;
 /// Provisional item and inventory message bodies owned by SPEC-034.
 pub mod inventory;
+/// Reviewed LFG and meetingstone message bodies owned by SPEC-053.
+pub mod lfg;
 /// World login/logout, ping/pong, keep-alive, movie and time-sync bodies.
 pub mod liveness;
 /// Loot requests, result-selected response bodies and item records.

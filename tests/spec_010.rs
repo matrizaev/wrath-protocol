@@ -56,9 +56,9 @@ fn complete_catalog_matches_independent_metadata_fixture() {
     }
     assert_eq!(seen_values.len(), 1_310);
     assert_eq!(seen_canonical_names.len(), 1_310);
-    assert_eq!(fixture_evidence_count("LayoutCandidate"), 861);
-    assert_eq!(fixture_evidence_count("CatalogOnly"), 297);
-    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 70);
+    assert_eq!(fixture_evidence_count("LayoutCandidate"), 862);
+    assert_eq!(fixture_evidence_count("CatalogOnly"), 295);
+    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 71);
     assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 5);
     assert_eq!(fixture_evidence_count("CorrectionRequired"), 76);
     assert_eq!(fixture_evidence_count("DirectionDisputed"), 1);
@@ -67,14 +67,14 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        862
+        889
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        448
+        421
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -87,7 +87,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 862);
+    assert_eq!(available.len(), 889);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {
@@ -125,6 +125,25 @@ fn spec_051_046f_remains_catalogued_without_an_admitted_codec() {
             direction: PacketDirection::ServerToClient,
             ..
         }) if raw.value() == 0x046F
+    ));
+}
+
+#[test]
+fn spec_053_036b_remains_catalogued_without_an_admitted_codec() {
+    let info = opcode_info(0x036B).unwrap();
+    assert_eq!(info.canonical_name(), "CMSG_LFG_SET_NEEDS");
+    assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
+    assert_eq!(
+        info.direction().client_to_server(),
+        DirectionClaim::Catalogued
+    );
+    assert!(matches!(
+        resolve_client_opcode(ClientOpcode::new(0x036B)),
+        Err(OpcodeError::KnownUnimplemented {
+            opcode: OpcodeValue::Client(raw),
+            direction: PacketDirection::ClientToServer,
+            ..
+        }) if raw.value() == 0x036B
     ));
 }
 

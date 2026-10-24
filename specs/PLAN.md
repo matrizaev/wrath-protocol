@@ -1,7 +1,7 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-052 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-053 are implemented and archived.
 SPEC-050 resolves all 14 owned slots: twelve admitted directional codecs and two
 bounded reviewed catalog-only/nonblocking dispositions; see its per-row four-source
 dossier and fixture index. Native EOF, capture, fuzz, and hosted-CI assurance are not claimed.
@@ -14,7 +14,7 @@ remains catalog-only because native
 instructions establish only an 8-byte read prefix, not complete body length;
 see its native/four-source dossier and fixture index. Required local gates pass;
 capture, native EOF, fuzz and hosted-CI assurance are not claimed.
-SPEC-052 implements 31 codec-bearing slots / 32 directions and closes nine rows as reviewed catalog-only/nonblocking; 57 synthetic literals, 13 public tests, per-row four-source/native review, receiver-compatible bounded CString handling, and required local gates complete. No capture/fuzz/native EOF/hosted-CI assurance is claimed. Numeric work resumes at SPEC-053.
+SPEC-052 implements 31 codec-bearing slots / 32 directions and closes nine rows as reviewed catalog-only/nonblocking; 57 synthetic literals, 13 public tests, per-row four-source/native review, receiver-compatible bounded CString handling, and required local gates complete. No capture/fuzz/native EOF/hosted-CI assurance is claimed. SPEC-053 resolves 28 slots: 27 native-evidenced codec directions and one reviewed catalog-only/nonblocking row; 47 valid independent literals, nine malformed count/string-feasibility regressions, 16 public tests including successful arbitrary-decode re-encoding/length/re-decode properties, row-by-row native/source dossier, and required local gates pass. No capture/fuzz/native EOF/hosted-CI assurance is claimed. Numeric work resumes at SPEC-054.
 SPEC-045 admits 40 directional codecs across 40 codec-bearing rows and five
 reviewed catalog-only/nonblocking dispositions; native/source review and required
 local gates pass. It has 59 independent synthetic fixtures and 21 focused tests;
@@ -159,7 +159,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-050](implemented/SPEC-050-progression-and-reputation.md) | Progression, reputation and titles | 14 | 0 | 0 | implemented; twelve admitted directional codecs, two bounded reviewed catalog-only rows, 35 independent literals, eleven public tests; four-source dossier complete; `make check` passes locally; no capture/EOF/fuzz/hosted-CI assurance |
 | [SPEC-051](implemented/SPEC-051-battlegrounds-and-pvp.md) | Battlegrounds and PvP | 47 | 0 | 0 | implemented; 34 codec-bearing slots / 37 directions, 13 reviewed catalog-only/nonblocking dispositions; 47 independent literals, five malformed count fixtures, one malformed arena-name decoder fixture, three named count regressions, 22 public tests including all 37 opcode value/directional-width checks; `0x046F` exact body shape unresolved and no codec claimed; per-row four-source review and required local gates complete; capture/native EOF/fuzz/hosted-CI assurance not claimed |
 | [SPEC-052](implemented/SPEC-052-arena-teams-and-commentator.md) | Arena teams and commentator messages | 40 | 0 | 0 | implemented; 31 codec-bearing slots / 32 directions, nine reviewed catalog-only/nonblocking dispositions, 57 synthetic body fixtures, 13 public tests; native bounded-string decode/encode limits and native/source dossier; required local gates complete; no capture/fuzz/EOF/hosted-CI assurance |
-| [SPEC-053](SPEC-053-lfg-and-meetingstone.md) | Looking-for-group and meetingstone messages | 28 | 0 | 2 | unimplemented |
+| [SPEC-053](implemented/SPEC-053-lfg-and-meetingstone.md) | Looking-for-group and meetingstone messages | 28 | 0 | 0 | implemented; 27 codec directions, one reviewed catalog-only/nonblocking row, 47 valid literals, nine malformed count/string-boundary regressions, 16 public tests; native/source dossier; required local gates pass; no capture/fuzz/EOF/hosted-CI assurance |
 | [SPEC-054](SPEC-054-achievements.md) | Achievement messages | 9 | 0 | 1 | unimplemented |
 | [SPEC-055](SPEC-055-calendar.md) | Calendar messages | 37 | 0 | 1 | unimplemented |
 | [SPEC-056](SPEC-056-account-cache-and-client-settings.md) | Account cache and client settings | 19 | 0 | 0 | unimplemented |

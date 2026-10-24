@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-053](SPEC-053-lfg-and-meetingstone.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-053](implemented/SPEC-053-lfg-and-meetingstone.md). Numeric implementation order still applies.
 
 ## Goal
 
