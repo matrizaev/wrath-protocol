@@ -1,11 +1,13 @@
 # SPEC-051: Battlegrounds and PvP
 
-Status: unimplemented.
+Status: implemented; ready for independent review.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Delivery:** 34 codec-bearing slots / 37 admitted directional codecs and 13
+reviewed catalog-only/nonblocking slots. All 47 owned catalog rows have final
+per-row dispositions. `0x046F` is catalog-only because native trace does not
+establish complete body layout; no cross-build or application-policy behavior added.
 
-Prerequisites: [SPEC-050](implemented/SPEC-050-progression-and-reputation.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-050](SPEC-050-progression-and-reputation.md). Numeric implementation order was followed.
 
 ## Goal
 
@@ -18,53 +20,53 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x014B` | `SMSG_BATTLEFIELD_PORT_DENIED` | S→C | catalog-only |
-| `0x0170` | `SMSG_REMOVED_FROM_PVP_QUEUE` | S→C | catalog-only |
-| `0x023C` | `CMSG_BATTLEFIELD_LIST` | C→S | gt-layout |
-| `0x023D` | `SMSG_BATTLEFIELD_LIST` | S→C | gt-layout |
-| `0x023E` | `CMSG_BATTLEFIELD_JOIN` | C→S | catalog-only |
-| `0x0253` | `CMSG_TOGGLE_PVP` | C→S | gt-layout |
-| `0x028B` | `CMSG_SET_PVP_TITLE` | C→S | catalog-only |
-| `0x028C` | `SMSG_PVP_CREDIT` | S→C | gt-layout |
-| `0x02D3` | `CMSG_BATTLEFIELD_STATUS` | C→S | gt-layout |
-| `0x02D4` | `SMSG_BATTLEFIELD_STATUS` | S→C | gt-layout |
-| `0x02D5` | `CMSG_BATTLEFIELD_PORT` | C→S | gt-layout |
-| `0x02D6` | `MSG_INSPECT_HONOR_STATS` | C↔S | gt-layout; MSG review |
-| `0x02D7` | `CMSG_BATTLEMASTER_HELLO` | C→S | gt-layout |
-| `0x02E0` | `MSG_PVP_LOG_DATA` | C→S | gt-layout; MSG review |
-| `0x02E1` | `CMSG_LEAVE_BATTLEFIELD` | C→S | gt-layout |
-| `0x02E3` | `CMSG_AREA_SPIRIT_HEALER_QUEUE` | C→S | gt-layout |
-| `0x02E4` | `SMSG_AREA_SPIRIT_HEALER_TIME` | S→C | gt-layout |
-| `0x02E9` | `MSG_BATTLEGROUND_PLAYER_POSITIONS` | C↔S | gt-layout; MSG review |
-| `0x02EC` | `SMSG_BATTLEGROUND_PLAYER_JOINED` | S→C | gt-layout |
-| `0x02ED` | `SMSG_BATTLEGROUND_PLAYER_LEFT` | S→C | gt-layout |
-| `0x02EE` | `CMSG_BATTLEMASTER_JOIN` | C→S | gt-layout |
-| `0x0358` | `CMSG_BATTLEMASTER_JOIN_ARENA` | C→S | gt-layout |
-| `0x038A` | `SMSG_JOINED_BATTLEGROUND_QUEUE` | S→C | catalog-only |
-| `0x03E4` | `CMSG_REPORT_PVP_AFK` | C→S | gt-layout |
-| `0x03E5` | `SMSG_REPORT_PVP_AFK_RESULT` | S→C | catalog-only |
-| `0x046F` | `SMSG_QUESTUPDATE_ADD_PVP_KILL` | S→C | gt-layout |
-| `0x04A6` | `SMSG_BATTLEGROUND_INFO_THROTTLED` | S→C | gt-layout |
-| `0x04DB` | `CMSG_PVP_QUEUE_STATS_REQUEST` | C→S | catalog-only |
-| `0x04DC` | `SMSG_PVP_QUEUE_STATS` | S→C | catalog-only |
-| `0x04DE` | `SMSG_BATTLEFIELD_MGR_ENTRY_INVITE` | S→C | gt-layout |
-| `0x04DF` | `CMSG_BATTLEFIELD_MGR_ENTRY_INVITE_RESPONSE` | C→S | gt-layout |
-| `0x04E0` | `SMSG_BATTLEFIELD_MGR_ENTERED` | S→C | gt-layout |
-| `0x04E1` | `SMSG_BATTLEFIELD_MGR_QUEUE_INVITE` | S→C | gt-layout |
-| `0x04E2` | `CMSG_BATTLEFIELD_MGR_QUEUE_INVITE_RESPONSE` | C→S | gt-layout |
-| `0x04E3` | `CMSG_BATTLEFIELD_MGR_QUEUE_REQUEST` | C→S | catalog-only |
-| `0x04E4` | `SMSG_BATTLEFIELD_MGR_QUEUE_REQUEST_RESPONSE` | S→C | gt-layout |
-| `0x04E5` | `SMSG_BATTLEFIELD_MGR_EJECT_PENDING` | S→C | gt-layout |
-| `0x04E6` | `SMSG_BATTLEFIELD_MGR_EJECTED` | S→C | gt-layout |
-| `0x04E7` | `CMSG_BATTLEFIELD_MGR_EXIT_REQUEST` | C→S | gt-layout |
-| `0x04E8` | `SMSG_BATTLEFIELD_MGR_STATE_CHANGE` | S→C | gt-layout |
-| `0x04E9` | `CMSG_BATTLEFIELD_MANAGER_ADVANCE_STATE` | C→S | catalog-only |
-| `0x04EA` | `CMSG_BATTLEFIELD_MANAGER_SET_NEXT_TRANSITION_TIME` | C→S | catalog-only |
-| `0x0503` | `CMSG_AFK_MONITOR_INFO_REQUEST` | C→S | catalog-only |
-| `0x0504` | `SMSG_AFK_MONITOR_INFO_RESPONSE` | S→C | catalog-only |
-| `0x0505` | `CMSG_AFK_MONITOR_INFO_CLEAR` | C→S | catalog-only |
-| `0x0519` | `CMSG_CLEAR_RANDOM_BG_WIN_TIME` | C→S | catalog-only |
-| `0x051A` | `CMSG_CLEAR_HOLIDAY_BG_WIN_TIME` | C→S | catalog-only |
+| `0x014B` | `SMSG_BATTLEFIELD_PORT_DENIED` | S→C | native-reviewed active empty handler |
+| `0x0170` | `SMSG_REMOVED_FROM_PVP_QUEUE` | S→C | native-reviewed u32 body |
+| `0x023C` | `CMSG_BATTLEFIELD_LIST` | C→S | native-reviewed; see dossier |
+| `0x023D` | `SMSG_BATTLEFIELD_LIST` | S→C | native-reviewed; see dossier |
+| `0x023E` | `CMSG_BATTLEFIELD_JOIN` | catalog-only; no build-12340 endpoint | reviewed catalog-only/nonblocking |
+| `0x0253` | `CMSG_TOGGLE_PVP` | C→S | native-reviewed; see dossier |
+| `0x028B` | `CMSG_SET_PVP_TITLE` | catalog-only; no build-12340 sender | reviewed catalog-only/nonblocking |
+| `0x028C` | `SMSG_PVP_CREDIT` | S→C | native-reviewed; see dossier |
+| `0x02D3` | `CMSG_BATTLEFIELD_STATUS` | C→S | native-reviewed empty sender |
+| `0x02D4` | `SMSG_BATTLEFIELD_STATUS` | S→C | native-reviewed; see dossier |
+| `0x02D5` | `CMSG_BATTLEFIELD_PORT` | C→S | native-reviewed; see dossier |
+| `0x02D6` | `MSG_INSPECT_HONOR_STATS` | C↔S | native-reviewed both directions |
+| `0x02D7` | `CMSG_BATTLEMASTER_HELLO` | C→S | native-reviewed; see dossier |
+| `0x02E0` | `MSG_PVP_LOG_DATA` | C↔S | native-reviewed both directions |
+| `0x02E1` | `CMSG_LEAVE_BATTLEFIELD` | C→S | native-reviewed; see dossier |
+| `0x02E3` | `CMSG_AREA_SPIRIT_HEALER_QUEUE` | C→S | native-reviewed; see dossier |
+| `0x02E4` | `SMSG_AREA_SPIRIT_HEALER_TIME` | S→C | native-reviewed; see dossier |
+| `0x02E9` | `MSG_BATTLEGROUND_PLAYER_POSITIONS` | C↔S | native-reviewed both directions |
+| `0x02EC` | `SMSG_BATTLEGROUND_PLAYER_JOINED` | S→C | native-reviewed; see dossier |
+| `0x02ED` | `SMSG_BATTLEGROUND_PLAYER_LEFT` | S→C | native-reviewed; see dossier |
+| `0x02EE` | `CMSG_BATTLEMASTER_JOIN` | C→S | native-reviewed; see dossier |
+| `0x0358` | `CMSG_BATTLEMASTER_JOIN_ARENA` | C→S | native-reviewed; see dossier |
+| `0x038A` | `SMSG_JOINED_BATTLEGROUND_QUEUE` | no native receiver or sender | reviewed catalog-only/nonblocking |
+| `0x03E4` | `CMSG_REPORT_PVP_AFK` | C→S | native-reviewed; see dossier |
+| `0x03E5` | `SMSG_REPORT_PVP_AFK_RESULT` | S→C | native-reviewed active handler |
+| `0x046F` | `SMSG_QUESTUPDATE_ADD_PVP_KILL` | S→C | native handler reads an 8-byte prefix; exact body layout unresolved; reviewed catalog-only/nonblocking |
+| `0x04A6` | `SMSG_BATTLEGROUND_INFO_THROTTLED` | S→C | native-reviewed active empty handler |
+| `0x04DB` | `CMSG_PVP_QUEUE_STATS_REQUEST` | no native sender | reviewed catalog-only/nonblocking |
+| `0x04DC` | `SMSG_PVP_QUEUE_STATS` | no native handler or sender | reviewed catalog-only/nonblocking |
+| `0x04DE` | `SMSG_BATTLEFIELD_MGR_ENTRY_INVITE` | S→C | native-reviewed; see dossier |
+| `0x04DF` | `CMSG_BATTLEFIELD_MGR_ENTRY_INVITE_RESPONSE` | C→S | native-reviewed; see dossier |
+| `0x04E0` | `SMSG_BATTLEFIELD_MGR_ENTERED` | S→C | native-reviewed; see dossier |
+| `0x04E1` | `SMSG_BATTLEFIELD_MGR_QUEUE_INVITE` | S→C | native-reviewed; see dossier |
+| `0x04E2` | `CMSG_BATTLEFIELD_MGR_QUEUE_INVITE_RESPONSE` | C→S | native-reviewed; see dossier |
+| `0x04E3` | `CMSG_BATTLEFIELD_MGR_QUEUE_REQUEST` | C→S | native-reviewed sender; no A handler body |
+| `0x04E4` | `SMSG_BATTLEFIELD_MGR_QUEUE_REQUEST_RESPONSE` | S→C | native-reviewed; see dossier |
+| `0x04E5` | `SMSG_BATTLEFIELD_MGR_EJECT_PENDING` | S→C | native-reviewed; see dossier |
+| `0x04E6` | `SMSG_BATTLEFIELD_MGR_EJECTED` | S→C | native-reviewed; see dossier |
+| `0x04E7` | `CMSG_BATTLEFIELD_MGR_EXIT_REQUEST` | C→S | native-reviewed; see dossier |
+| `0x04E8` | `SMSG_BATTLEFIELD_MGR_STATE_CHANGE` | S→C | native-reviewed; see dossier |
+| `0x04E9` | `CMSG_BATTLEFIELD_MANAGER_ADVANCE_STATE` | no native sender | reviewed catalog-only/nonblocking |
+| `0x04EA` | `CMSG_BATTLEFIELD_MANAGER_SET_NEXT_TRANSITION_TIME` | no native sender | reviewed catalog-only/nonblocking |
+| `0x0503` | `CMSG_AFK_MONITOR_INFO_REQUEST` | no native sender | reviewed catalog-only/nonblocking |
+| `0x0504` | `SMSG_AFK_MONITOR_INFO_RESPONSE` | no native handler or sender | reviewed catalog-only/nonblocking |
+| `0x0505` | `CMSG_AFK_MONITOR_INFO_CLEAR` | no native sender | reviewed catalog-only/nonblocking |
+| `0x0519` | `CMSG_CLEAR_RANDOM_BG_WIN_TIME` | no native sender | reviewed catalog-only/nonblocking |
+| `0x051A` | `CMSG_CLEAR_HOLIDAY_BG_WIN_TIME` | no native endpoint | reviewed catalog-only/nonblocking |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -72,12 +74,13 @@ reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Battlefield status is selector-dependent: not queued, queued, invited and active forms have distinct map/instance/team/time tails. Do not flatten absent state data into zero-filled structs.
-- PvP logs and battleground objectives preserve score/player GUID/count and arena-like conditional fields where the packet itself requires them. Battlefield-manager forms have their own invite/queue/entry/exit structures.
-- AFK reports/monitoring, healer queue/time, PvP options/rewards and catalog-only queue statistics retain exact data without running PvP policy.
+- PvP logs and battleground objectives preserve score/player GUID/count and arena-like conditional fields where the packet itself requires them. Battlefield-manager forms have their own invite/queue/entry/exit structures. The PvP-log score count is `u32`; native initialization allocates 80 score-record pointer slots, while the receiver loops over the declared count without an 80-record check. This codec enforces 80 as a fixed-receiver-storage safety bound, not as an observed native count validation. Arena team names use native `GetString` destinations of 96 bytes including NUL (maximum 95 content bytes); exact caller/helper trace and source comparison are in the [native review](../../docs/evidence/spec-051-review.md#native-arena-team-name-capacity).
+- Derived counts must fit wire widths in both `encode_body()` and `encoded_body_len()`; a length query cannot succeed where encoding fails. This includes the `u32` battlefield-instance count and each `u32` PvP objective count. Before allocation or iteration, the teammate-position count must leave the carrier-count word, and each PvP objective count must leave minimum fixed records for every later score.
+- Admitted AFK reports, healer queue/time, and PvP option/reward codecs preserve raw wire data without running PvP policy. Queue-statistics rows remain reviewed catalog-only and have no codec.
 - No matchmaking, eligibility, queue timeout, faction assignment, result scoring or battlefield state machine. Preserve documented unknown fields and bits.
 
 ## Protocol boundary
@@ -88,62 +91,60 @@ or eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
 - Independent fixtures for every battlefield-status selector, multiple-instance lists, battleground versus arena-like score tails and manager invites.
-- Use multiple player scores with different GUIDs and objective counts; test zero counts, invite-response branches, AFK result fields and healer timing.
+- Use multiple player scores with different GUIDs and objective counts; test zero counts, raw invite-response octets, AFK result fields and healer timing.
 - Named regression: status packet length differs by selector and queue-related timers are distinct words, not interchangeable fields.
 
-## Evidence and completion gate
+## Final evidence and completion status
 
-Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
-Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
-Paths in source notes are relative to the corresponding reference checkout.
-Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+The final [native review and four-source adjudication](../../docs/evidence/spec-051-review.md)
+records the pinned client/disassembly hashes, exact native endpoints and helper
+widths, all 47 row dispositions, source conflicts, native EOF limits and fixture
+IDs. The [fixture index](../../tests/fixtures/spec_051/README.md) identifies all 47
+accepted independent synthetic literals, five malformed count fixtures, one
+malformed arena-name decoder fixture, and three named count regressions, plus
+displaced unresolved inspect-honor and three-u32 PvP-quest source candidates. Pinned revisions: wow_messages
+`c649e09477528a36472f8c05baff60c0fc7db4d6`, AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wowdecomp
+`b1c71b8bd108823bca952f16c6f83a7ad33b9648`. Exact AzerothCore registration and
+body-use locators are in [coverage](../COVERAGE.md); registration alone is not a
+wire-validity rule.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+The codec suite has 22 public integration tests covering exact bytes, matching
+`encoded_body_len()` to literal length for every admitted direction and
+conditional fixture, all 37 public opcode constants and directional widths,
+all representative strict prefixes and trailing bytes, conditional layouts,
+raw selectors, native capacities, count feasibility and arbitrary input.
+Malformed count fixtures prove teammate/score suffix feasibility and reject
+`u32::MAX` objective counts in both battleground and arena records before
+allocation. The arena-name decoder regression rejects 96 content bytes before
+NUL, while the maximum-valid case accepts 95. Named count regressions
+`teammate_count_requires_carrier_count_before_reserving_records`,
+`pvp_objective_count_reserves_later_score_before_allocating_values`, and
+`maximum_objective_counts_reject_before_array_allocation` preserve these cases.
+Focused tests, nightly formatting, Clippy, all-feature tests/doctests,
+warning-denied rustdoc, architecture checks, and `make check` passed locally
+after this correction. No packet capture, native execution, hosted CI,
+or fuzz assurance is claimed; fuzz infrastructure remains a project gap.
 
-- `src/server/game/Handlers/BattleGroundHandler.cpp`
-- `src/server/game/Battlegrounds`
-- `src/server/game/Server/Packets/InstancePackets.cpp`
+The source-layout appendix below is retained as a pinned lower-priority
+candidate record, not as accepted field contracts. Native dispositions and
+selected wire contracts are authoritative in the linked review dossier and
+implemented codecs.
 
-Blocking rows (16):
+## Pinned source-layout candidate appendix
 
-- `0x014B` `SMSG_BATTLEFIELD_PORT_DENIED` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0170` `SMSG_REMOVED_FROM_PVP_QUEUE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x023E` `CMSG_BATTLEFIELD_JOIN` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x028B` `CMSG_SET_PVP_TITLE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x038A` `SMSG_JOINED_BATTLEGROUND_QUEUE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03E5` `SMSG_REPORT_PVP_AFK_RESULT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04DB` `CMSG_PVP_QUEUE_STATS_REQUEST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04DC` `SMSG_PVP_QUEUE_STATS` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04E3` `CMSG_BATTLEFIELD_MGR_QUEUE_REQUEST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04E9` `CMSG_BATTLEFIELD_MANAGER_ADVANCE_STATE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04EA` `CMSG_BATTLEFIELD_MANAGER_SET_NEXT_TRANSITION_TIME` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0503` `CMSG_AFK_MONITOR_INFO_REQUEST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0504` `SMSG_AFK_MONITOR_INFO_RESPONSE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0505` `CMSG_AFK_MONITOR_INFO_CLEAR` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0519` `CMSG_CLEAR_RANDOM_BG_WIN_TIME` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x051A` `CMSG_CLEAR_HOLIDAY_BG_WIN_TIME` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
-Run all project quality gates, update coverage/fixture statuses, then move only
-this completed active spec to `implemented/`.
-
-## Source-layout candidate appendix
-
-Field order below is a research baseline, not an unchecked adoption of oracle
-behavior. Scalars are little-endian unless framing/field evidence says
+Field order below records lower-priority source candidates for comparison; it
+is not the accepted contract. Native dispositions and conflicts are resolved in
+the linked review dossier and codec docs. Scalars are little-endian unless framing/field evidence says
 otherwise. `mask predicate` retains the source selector names; review whether
 it tests any/all bits and its branch precedence. Optional tails and self-size
 coverage require field-specific review. Specialized types and nested records
-are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
+are indexed in [WIRE-TYPES.md](../WIRE-TYPES.md). Source constants/ranges are
 observations, not automatically valid input restrictions.
 
 ### `CMSG_BATTLEFIELD_LIST` (C→S declaration)
@@ -483,14 +484,14 @@ provenance. These are not independent local expected-byte fixtures.
 player: Guid<u64>
 ```
 
-### `SMSG_QUESTUPDATE_ADD_PVP_KILL` (S→C declaration)
+### `SMSG_QUESTUPDATE_ADD_PVP_KILL` (S→C lower-source candidate; not admitted)
 
-Definition: `wow_message_parser/wowm/world/quest/smsg_questupdate_add_pvp_kill.wowm:1–7`.
-
-Rust codec/re-export: `wow_world_messages/src/world/wrath/smsg_questupdate_add_pvp_kill.rs`.
-
-Attached source fixture cases: 0; inspect actual version/build
-provenance. These are not independent local expected-byte fixtures.
+Pinned wowm `wow_message_parser/wowm/world/quest/smsg_questupdate_add_pvp_kill.wowm:1–7`
+and AzerothCore `QuestUpdateAddPvpKill::Write` both emit three `u32`s. Native
+`OnQuestUpdate` reads only quest ID and one further word and does not establish
+complete body length. This candidate is not an accepted contract; its 12 bytes
+are retained under `tests/fixtures/spec_051/unresolved/`. See the [native
+dossier](../../docs/evidence/spec-051-review.md#reviewed-catalog-only-rows-13).
 
 ```text
 quest_id: u32

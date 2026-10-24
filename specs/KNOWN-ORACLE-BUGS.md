@@ -3062,3 +3062,68 @@ wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`; AzerothCore
   `0xFE`, and `tests/spec_046.rs` checks exact reads and separately constructed
   writes. Bytes are synthetic, not captures. Full source findings and trace
   limits are in [the SPEC-046 dossier](../docs/evidence/spec-046-review.md#four-source-comparison-and-adjudication).
+
+## ORACLE-051: Inspect-honor widths and report-AFK admission
+
+Owner: [SPEC-051](implemented/SPEC-051-battlegrounds-and-pvp.md). Pins:
+client build 12340 SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`;
+wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`; AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`; wowdecomp
+`b1c71b8bd108823bca952f16c6f83a7ad33b9648`.
+
+- Native `CGCharacterInfo::Packet_MSG_INSPECT_HONOR_STATS` at `0x005E7A50`
+  reads GUID through 8-byte helper `0x0047B400`, then calls 1-byte
+  `0x0047B340`, 2-byte `0x0047B380` twice, and 4-byte `0x0047B3C0` three
+  times. Mapping globals via `PaperDollInfoFrame.h` gives rank `u8`, today's
+  honorable kills `u16`, yesterday's honorable kills `u16`, then today's
+  honor, yesterday's honor, lifetime honorable kills as `u32`. Correct body is
+  25 bytes, not 32. wowdecomp `Ui/PaperDollInfoFrame.cpp` reconstructs this
+  order; `PaperDollInfoFrame.h` confirms destination widths.
+- Pinned `msg_inspect_honor_stats_server.wowm` and generated
+  `world/shared/msg_inspect_honor_stats_server_vanilla_tbc_wrath.rs` define
+  a 25-byte body but different word boundaries/meanings (`u8` then four
+  `u32`s). AzerothCore `WorldSession::HandleInspectHonorStatsOpcode`,
+  `Handlers/MiscHandler.cpp:1019–1044`, reads request GUID and writes a 25-byte
+  response (`u8` then four `u32`s). Native total length corroborates; native
+  destination widths and semantics override both lower-priority layouts.
+- Independent fixture `msg-inspect-honor-server-native-mixed-width.hex` and
+  public regression `inspect_honor_server_uses_native_mixed_width_reads_not_reference_words`
+  establish exact 25-byte read/write and reject the former 32-byte candidate
+  as trailing input. The displaced 32-byte bytes remain under
+  `tests/fixtures/spec_051/unresolved/`; they are not accepted wire evidence.
+- `CMSG_REPORT_PVP_AFK` is sent by native `CGPlayer_C::ReportPVPAFK`
+  (`0x006D74B0`). Instructions `0x006D74BE–0x006D74FC` write opcode `0x03E4`,
+  pass the complete target GUID to 8-byte helper `0x0047B100`, then send through
+  `0x006B0B50`. wowdecomp `Object/ObjectClient/Player_C.cpp` and pinned
+  `cmsg_report_pvp_afk.wowm` corroborate the full-GUID body;
+  AzerothCore `WorldSession::HandleReportPvPAFK`,
+  `BattleGroundHandler.cpp:928–943`, reads a complete `ObjectGuid`. The
+  name-focused literal report misses the sender because native enum spelling is
+  `CMSG_REPORT_PVP_PLAYER_AFK`; numeric all-literal report identifies the
+  function and Send2 call. Admit the 8-byte C→S codec from native trace, not
+  lower-priority consensus alone.
+
+The disassembly and source review are static evidence, not client execution or
+captures. SPEC-051 fixture index records derivation and limits.
+
+## ORACLE-051-PVP-QUEST-BODY: three-u32 source candidate lacks complete native proof
+
+Owner: [SPEC-051](implemented/SPEC-051-battlegrounds-and-pvp.md). Native build
+12340 SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`;
+wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`; AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`.
+
+- Native handler registration maps `0x046F` to `OnQuestUpdate` (`0x006D8030`).
+  The common path reads quest ID with a four-byte helper; the `0x046F` branch
+  reads one more `u32` at `0x006D82F7–0x006D8303`, then uses local quest data.
+  Reviewed instructions do not read a third word or check packet end.
+- Both pinned wowm `smsg_questupdate_add_pvp_kill.wowm:1–7` and AzerothCore
+  `QuestUpdateAddPvPKill::Write` (`QuestPackets.cpp:89–95`, declaration `QuestPackets.h:142`, caller `PlayerQuest.cpp:2559`)
+  emit 12 bytes as three `u32`s. This source agreement does not establish a
+  complete native body length or suffix policy.
+- Disposition: reviewed catalog-only/nonblocking. Do not implement an exact
+  8-byte or 12-byte body from incomplete evidence. The three-u32 bytes are kept
+  in `tests/fixtures/spec_051/unresolved/`, not accepted or malformed fixtures.
+  All four native numeric literal hits are adjudicated in the
+  [SPEC-051 dossier](../docs/evidence/spec-051-review.md#reviewed-catalog-only-rows-13).
+  No universal absence or no-traffic claim is made.

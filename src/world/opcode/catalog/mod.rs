@@ -13,7 +13,6 @@ const BOTH: DirectionEvidence = DirectionEvidence {
     server_to_client: DirectionClaim::Catalogued,
 };
 const BOTH_UNREVIEWED: DirectionEvidence = DirectionEvidence::BOTH_UNREVIEWED;
-const C2S_UNREVIEWED: DirectionEvidence = DirectionEvidence::CLIENT_TO_SERVER_UNREVIEWED;
 const S2C_CLIENT_UNRESOLVED: DirectionEvidence =
     DirectionEvidence::SERVER_TO_CLIENT_CLIENT_UNRESOLVED;
 const UNRESOLVED: DirectionEvidence = DirectionEvidence::UNRESOLVED;

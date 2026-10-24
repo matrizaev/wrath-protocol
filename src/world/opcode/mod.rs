@@ -112,10 +112,6 @@ impl DirectionEvidence {
         client_to_server: DirectionClaim::CandidateUnreviewed,
         server_to_client: DirectionClaim::CandidateUnreviewed,
     };
-    const CLIENT_TO_SERVER_UNREVIEWED: Self = Self {
-        client_to_server: DirectionClaim::CandidateUnreviewed,
-        server_to_client: DirectionClaim::Unresolved,
-    };
     const SERVER_TO_CLIENT_CLIENT_UNRESOLVED: Self = Self {
         client_to_server: DirectionClaim::Unresolved,
         server_to_client: DirectionClaim::Catalogued,

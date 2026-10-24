@@ -4,6 +4,8 @@
 pub mod auction;
 /// Authentication exchange and contextual addon negotiation messages.
 pub mod authentication;
+/// Reviewed battleground queue, status, PvP log, and metadata bodies owned by SPEC-051.
+pub mod battleground;
 /// Channel administration, channel rosters, and world voice-control message bodies.
 pub mod channel;
 /// Character-screen and character-service message bodies.

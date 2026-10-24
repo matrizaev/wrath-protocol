@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-051](SPEC-051-battlegrounds-and-pvp.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-051](implemented/SPEC-051-battlegrounds-and-pvp.md). Numeric implementation order still applies.
 
 ## Goal
 

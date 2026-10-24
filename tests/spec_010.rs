@@ -56,10 +56,10 @@ fn complete_catalog_matches_independent_metadata_fixture() {
     }
     assert_eq!(seen_values.len(), 1_310);
     assert_eq!(seen_canonical_names.len(), 1_310);
-    assert_eq!(fixture_evidence_count("LayoutCandidate"), 846);
+    assert_eq!(fixture_evidence_count("LayoutCandidate"), 848);
     assert_eq!(fixture_evidence_count("CatalogOnly"), 309);
-    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 69);
-    assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 9);
+    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 70);
+    assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 6);
     assert_eq!(fixture_evidence_count("CorrectionRequired"), 76);
     assert_eq!(fixture_evidence_count("DirectionDisputed"), 1);
     assert_eq!(
@@ -67,14 +67,14 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        797
+        831
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        513
+        479
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -87,7 +87,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 797);
+    assert_eq!(available.len(), 831);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {
@@ -107,6 +107,25 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
             );
         }
     }
+}
+
+#[test]
+fn spec_051_046f_remains_catalogued_without_an_admitted_codec() {
+    let info = opcode_info(0x046F).unwrap();
+    assert_eq!(info.canonical_name(), "SMSG_QUESTUPDATE_ADD_PVP_KILL");
+    assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
+    assert_eq!(
+        info.direction().server_to_client(),
+        DirectionClaim::Catalogued
+    );
+    assert!(matches!(
+        resolve_server_opcode(ServerOpcode::new(0x046F)),
+        Err(OpcodeError::KnownUnimplemented {
+            opcode: OpcodeValue::Server(raw),
+            direction: PacketDirection::ServerToClient,
+            ..
+        }) if raw.value() == 0x046F
+    ));
 }
 
 #[test]
@@ -375,40 +394,26 @@ fn native_teleport_server_direction_closes_reviewed_client_candidate() {
 }
 
 #[test]
-fn one_sided_msg_direction_claims_remain_explicit() {
-    let cases = [(0x02E0, PacketDirection::ClientToServer)];
-
-    for (opcode, candidate_direction) in cases {
+fn msg_directions_and_one_sided_claims_remain_explicit() {
+    for opcode in [0x02D6_u16, 0x02E0, 0x02E9] {
         let info = opcode_info(u32::from(opcode)).unwrap();
-        let (client_claim, server_claim) = (
+        assert_eq!(
             info.direction().client_to_server(),
-            info.direction().server_to_client(),
+            DirectionClaim::Catalogued
         );
-        match candidate_direction {
-            PacketDirection::ClientToServer => {
-                assert_eq!(client_claim, DirectionClaim::CandidateUnreviewed);
-                assert_eq!(server_claim, DirectionClaim::Unresolved);
-            }
-            PacketDirection::ServerToClient => {
-                assert_eq!(client_claim, DirectionClaim::Unresolved);
-                assert_eq!(server_claim, DirectionClaim::CandidateUnreviewed);
-            }
-        }
-
-        assert!(matches!(
-            resolve_client_opcode(ClientOpcode::new(u32::from(opcode))),
-            Err(OpcodeError::DirectionUnresolved {
-                direction: PacketDirection::ClientToServer,
-                ..
-            })
-        ));
-        assert!(matches!(
-            resolve_server_opcode(ServerOpcode::new(opcode)),
-            Err(OpcodeError::DirectionUnresolved {
-                direction: PacketDirection::ServerToClient,
-                ..
-            })
-        ));
+        assert_eq!(
+            info.direction().server_to_client(),
+            DirectionClaim::Catalogued
+        );
+        assert_eq!(
+            resolve_client_opcode(ClientOpcode::new(u32::from(opcode))).unwrap(),
+            info
+        );
+        assert_eq!(
+            resolve_server_opcode(ServerOpcode::new(opcode)).unwrap(),
+            info
+        );
+        assert_eq!(info.codec_status(), CodecStatus::Implemented);
     }
 
     let party_assignment = opcode_info(0x038E).unwrap();
