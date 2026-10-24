@@ -1,11 +1,12 @@
 # SPEC-052: Arena teams and commentator messages
 
-Status: unimplemented.
+Status: implemented; archived after full row-by-row native/source review.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Delivery:** 31 codec-bearing slots / 32 directional codecs, nine reviewed
+catalog-only/nonblocking rows, 57 independent synthetic body fixtures, and 13
+focused public tests. Native/source findings and limitations: [review dossier](../../docs/evidence/spec-052-review.md).
 
-Prerequisites: [SPEC-051](implemented/SPEC-051-battlegrounds-and-pvp.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-051](SPEC-051-battlegrounds-and-pvp.md). Numeric implementation order still applies.
 
 ## Goal
 
@@ -16,48 +17,48 @@ Cover arena-team roster/query/events/membership/inspection and native commentato
 Own the following 40 world opcode slots, including catalog-only rows.
 Encode and decode every independently admitted direction.
 
-| Opcode | Message / aliases | Direction evidence | Layout evidence |
-| --- | --- | --- | --- |
-| `0x0348` | `CMSG_ARENA_TEAM_CREATE` | C→S | catalog-only |
-| `0x0349` | `SMSG_ARENA_TEAM_COMMAND_RESULT` | S→C | gt-layout |
-| `0x034B` | `CMSG_ARENA_TEAM_QUERY` | C→S | catalog-only |
-| `0x034C` | `SMSG_ARENA_TEAM_QUERY_RESPONSE` | S→C | gt-layout |
-| `0x034D` | `CMSG_ARENA_TEAM_ROSTER` | C→S | gt-layout |
-| `0x034E` | `SMSG_ARENA_TEAM_ROSTER` | S→C | gt-layout |
-| `0x034F` | `CMSG_ARENA_TEAM_INVITE` | C→S | gt-layout |
-| `0x0350` | `SMSG_ARENA_TEAM_INVITE` | S→C | gt-layout |
-| `0x0351` | `CMSG_ARENA_TEAM_ACCEPT` | C→S | gt-layout |
-| `0x0352` | `CMSG_ARENA_TEAM_DECLINE` | C→S | gt-layout |
-| `0x0353` | `CMSG_ARENA_TEAM_LEAVE` | C→S | gt-layout |
-| `0x0354` | `CMSG_ARENA_TEAM_REMOVE` | C→S | gt-layout |
-| `0x0355` | `CMSG_ARENA_TEAM_DISBAND` | C→S | gt-layout |
-| `0x0356` | `CMSG_ARENA_TEAM_LEADER` | C→S | gt-layout |
-| `0x0357` | `SMSG_ARENA_TEAM_EVENT` | S→C | gt-layout |
-| `0x035B` | `SMSG_ARENA_TEAM_STATS` | S→C | gt-layout |
-| `0x0376` | `SMSG_ARENA_ERROR` | S→C | gt-layout |
-| `0x0377` | `MSG_INSPECT_ARENA_TEAMS` | C↔S | gt-layout; MSG review |
-| `0x03B5` | `CMSG_COMMENTATOR_ENABLE` | C→S | gt-layout |
-| `0x03B6` | `SMSG_COMMENTATOR_STATE_CHANGED` | S→C | catalog-only |
-| `0x03B7` | `CMSG_COMMENTATOR_GET_MAP_INFO` | C→S | catalog-only |
-| `0x03B8` | `SMSG_COMMENTATOR_MAP_INFO` | S→C | catalog-only |
-| `0x03B9` | `CMSG_COMMENTATOR_GET_PLAYER_INFO` | C→S | catalog-only |
-| `0x03BA` | `SMSG_COMMENTATOR_GET_PLAYER_INFO` | S→C | catalog-only |
-| `0x03BB` | `SMSG_COMMENTATOR_PLAYER_INFO` | S→C | catalog-only |
-| `0x03BC` | `CMSG_COMMENTATOR_ENTER_INSTANCE` | C→S | catalog-only |
-| `0x03BD` | `CMSG_COMMENTATOR_EXIT_INSTANCE` | C→S | catalog-only |
-| `0x03BE` | `CMSG_COMMENTATOR_INSTANCE_COMMAND` | C→S | catalog-only |
-| `0x0425` | `CMSG_CHANGE_PERSONAL_ARENA_RATING` | C→S | catalog-only |
-| `0x04AC` | `CMSG_CHANGE_GDF_ARENA_RATING` | C→S | catalog-only |
-| `0x04AD` | `CMSG_SET_ARENA_TEAM_RATING_BY_INDEX` | C→S | catalog-only |
-| `0x04AE` | `CMSG_SET_ARENA_TEAM_WEEKLY_GAMES` | C→S | catalog-only |
-| `0x04AF` | `CMSG_SET_ARENA_TEAM_SEASON_GAMES` | C→S | catalog-only |
-| `0x04B0` | `CMSG_SET_ARENA_MEMBER_WEEKLY_GAMES` | C→S | catalog-only |
-| `0x04B1` | `CMSG_SET_ARENA_MEMBER_SEASON_GAMES` | C→S | catalog-only |
-| `0x04C7` | `SMSG_ARENA_UNIT_DESTROYED` | S→C | gt-layout |
-| `0x04C8` | `SMSG_ARENA_TEAM_CHANGE_FAILED_QUEUED` | S→C | gt-layout |
-| `0x051B` | `CMSG_COMMENTATOR_SKIRMISH_QUEUE_COMMAND` | C→S | catalog-only |
-| `0x051C` | `SMSG_COMMENTATOR_SKIRMISH_QUEUE_RESULT1` | S→C | catalog-only |
-| `0x051D` | `SMSG_COMMENTATOR_SKIRMISH_QUEUE_RESULT2` | S→C | catalog-only |
+| Opcode | Message / aliases | Reviewed disposition |
+| --- | --- | --- |
+| `0x0348` | `CMSG_ARENA_TEAM_CREATE` | Reviewed catalog-only; direction/body not admitted |
+| `0x0349` | `SMSG_ARENA_TEAM_COMMAND_RESULT` | S→C codec |
+| `0x034B` | `CMSG_ARENA_TEAM_QUERY` | C→S codec |
+| `0x034C` | `SMSG_ARENA_TEAM_QUERY_RESPONSE` | S→C codec |
+| `0x034D` | `CMSG_ARENA_TEAM_ROSTER` | C→S codec |
+| `0x034E` | `SMSG_ARENA_TEAM_ROSTER` | S→C codec |
+| `0x034F` | `CMSG_ARENA_TEAM_INVITE` | C→S codec |
+| `0x0350` | `SMSG_ARENA_TEAM_INVITE` | S→C codec |
+| `0x0351` | `CMSG_ARENA_TEAM_ACCEPT` | C→S codec; empty body |
+| `0x0352` | `CMSG_ARENA_TEAM_DECLINE` | C→S codec; empty body |
+| `0x0353` | `CMSG_ARENA_TEAM_LEAVE` | C→S codec |
+| `0x0354` | `CMSG_ARENA_TEAM_REMOVE` | C→S codec |
+| `0x0355` | `CMSG_ARENA_TEAM_DISBAND` | C→S codec |
+| `0x0356` | `CMSG_ARENA_TEAM_LEADER` | C→S codec |
+| `0x0357` | `SMSG_ARENA_TEAM_EVENT` | S→C codec |
+| `0x035B` | `SMSG_ARENA_TEAM_STATS` | S→C codec |
+| `0x0376` | `SMSG_ARENA_ERROR` | S→C codec |
+| `0x0377` | `MSG_INSPECT_ARENA_TEAMS` | C→S and S→C codecs |
+| `0x03B5` | `CMSG_COMMENTATOR_ENABLE` | C→S codec |
+| `0x03B6` | `SMSG_COMMENTATOR_STATE_CHANGED` | S→C codec |
+| `0x03B7` | `CMSG_COMMENTATOR_GET_MAP_INFO` | C→S codec |
+| `0x03B8` | `SMSG_COMMENTATOR_MAP_INFO` | S→C codec |
+| `0x03B9` | `CMSG_COMMENTATOR_GET_PLAYER_INFO` | C→S codec |
+| `0x03BA` | `SMSG_COMMENTATOR_GET_PLAYER_INFO` | Reviewed catalog-only; direction/body not admitted |
+| `0x03BB` | `SMSG_COMMENTATOR_PLAYER_INFO` | S→C codec |
+| `0x03BC` | `CMSG_COMMENTATOR_ENTER_INSTANCE` | C→S codec |
+| `0x03BD` | `CMSG_COMMENTATOR_EXIT_INSTANCE` | C→S codec; empty body |
+| `0x03BE` | `CMSG_COMMENTATOR_INSTANCE_COMMAND` | C→S codec |
+| `0x0425` | `CMSG_CHANGE_PERSONAL_ARENA_RATING` | Reviewed catalog-only; direction/body not admitted |
+| `0x04AC` | `CMSG_CHANGE_GDF_ARENA_RATING` | Reviewed catalog-only; direction/body not admitted |
+| `0x04AD` | `CMSG_SET_ARENA_TEAM_RATING_BY_INDEX` | Reviewed catalog-only; direction/body not admitted |
+| `0x04AE` | `CMSG_SET_ARENA_TEAM_WEEKLY_GAMES` | Reviewed catalog-only; direction/body not admitted |
+| `0x04AF` | `CMSG_SET_ARENA_TEAM_SEASON_GAMES` | Reviewed catalog-only; direction/body not admitted |
+| `0x04B0` | `CMSG_SET_ARENA_MEMBER_WEEKLY_GAMES` | Reviewed catalog-only; direction/body not admitted |
+| `0x04B1` | `CMSG_SET_ARENA_MEMBER_SEASON_GAMES` | Reviewed catalog-only; direction/body not admitted |
+| `0x04C7` | `SMSG_ARENA_UNIT_DESTROYED` | S→C codec |
+| `0x04C8` | `SMSG_ARENA_TEAM_CHANGE_FAILED_QUEUED` | S→C codec |
+| `0x051B` | `CMSG_COMMENTATOR_SKIRMISH_QUEUE_COMMAND` | C→S codec |
+| `0x051C` | `SMSG_COMMENTATOR_SKIRMISH_QUEUE_RESULT1` | S→C codec |
+| `0x051D` | `SMSG_COMMENTATOR_SKIRMISH_QUEUE_RESULT2` | S→C codec |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -65,13 +66,14 @@ reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- Arena team records retain team size/type, emblem fields, season/week stats, member GUID/name/class/online fields and command/event result tails.
-- Commentator map/player/instance/enable/command forms and skirmish queue results need separately verified counts, IDs and flags. No assumption that an unhandled commentator packet is empty.
+- Arena team records retain team size/type, emblem fields, season/week stats, member GUID/name/class/online fields and command/event result tails. Native client `GetString` destination capacities include NUL: command-result team/player names allow 95/47 content bytes, query-response team names 95, roster member names 47, invite names 47/95, event strings 255, and commentator player names 47. Decoders require terminators within these widths; constructors and encoded-size checks reject overlong server-to-client strings so writers cannot emit bodies the native bounded reader would parse at different field boundaries. Client-to-server strings remain unrestricted by these receive-buffer capacities.
+- `MSG_INSPECT_ARENA_TEAMS` (`0x0377`) has distinct directional layouts and types: `CmsgInspectArenaTeamsClient` for C→S and `SmsgInspectArenaTeamsServer` for S→C. Preserve the native `_Client`/`_Server` distinction; do not expose a shared `Msg` codec for these different bodies.
+- Commentator map/player/instance/enable/command forms and skirmish queue results preserve native counts, IDs, raw flags and signedness; exact nested layouts and empty-body cases are recorded in the review dossier. No assumption that an unhandled commentator packet is empty.
 - No team authorization, rating calculation, game-count validation, roster eligibility or commentator control service. Preserve wire identifiers and signedness.
-- Catalog-only team-query/create/rating control and commentator records remain assigned until layout/direction evidence is resolved.
+- The nine catalog-only dispositions are `0x0348`, `0x03BA`, `0x0425`, and `0x04AC`–`0x04B1`. Their opcode metadata remains assigned, but no body, empty layout, or native direction is claimed; see the bounded per-row findings in the review dossier.
 
 ## Protocol boundary
 
@@ -81,68 +83,48 @@ or eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
-- Freeze zero/multiple-member rosters, every event/result shape and unequal week/season statistics.
-- Require independent commentator map/player/instance fixtures with nonzero list counts and high GUID bytes.
-- Test command-result string tails, count overflows and client/server differences in inspection messages.
+- `tests/fixtures/spec_052/bodies.hex` contains 57 independent synthetic payload bodies, indexed in [`tests/fixtures/spec_052/README.md`](../../tests/fixtures/spec_052/README.md); expected bytes are separately constructed in `tests/spec_052.rs`.
+- Tests cover zero/multiple-member rosters, raw rating selectors, event selectors 3–8, unequal week/season statistics, both inspect directions, commentator nested lists, full GUIDs, all command/result selectors, exact lengths, every fixture prefix, trailing bytes, count failures, native bounded-string maximum/maximum-plus-one cases, and arbitrary input. Each successful arbitrary decode is re-encoded, checked against `encoded_body_len`, and decoded again for equality.
+- Independent `CommentatorMap`, `CommentatorInstanceKey`, `CommentatorInstance`, and `SkirmishQueueEntry` records expose public fields and use struct literals; `CommentatorMap::instances` count derives during encoding.
+- Synthetic fixtures do not claim native captures. Fuzz targets are unavailable; arbitrary-input property coverage is recorded without claiming fuzz assurance.
 
-## Evidence and completion gate
+## Evidence and completion record
 
-Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
-Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
-Paths in source notes are relative to the corresponding reference checkout.
-Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+Source pins: wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`,
+AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wowdecomp
+`b1c71b8bd108823bca952f16c6f83a7ad33b9648`. Native target identity, exact
+function/control-flow traces, per-row body contracts, source disagreements,
+catalog-only dispositions, literal-hit triage, and trace limits are recorded in
+[the review dossier](../../docs/evidence/spec-052-review.md). Coverage rows link
+native/source locators and fixture IDs; registration status is not a wire-validity
+rule. Nine bounded catalog-only rows remain explicitly nonblocking and do not
+claim no traffic or empty bodies.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+The evidence review resolved every row and applicable direction/branch in the
+40-slot scope. Native traces override reference discrepancies for query-response
+type width, inspect-response words, arena-event GUID branches, commentator
+signed/count layouts, and receiver-side bounded C-string capacities. For an
+input without NUL within native buffer capacity, `CDataStore::GetString` advances
+only through its bounded read; the codec rejects it rather than claiming native
+explicit rejection or allowing subsequent fields to be parsed at a different
+boundary. Outgoing codecs enforce the same receiver-compatible content widths.
+Tests and local gate results are maintained in the coverage/bootstrap records;
+no packet captures, native EOF/trailing-byte policy, fuzz assurance, or
+hosted-CI result is claimed.
 
-- `src/server/game/Handlers/ArenaTeamHandler.cpp`
-- `src/server/game/Battlegrounds/ArenaTeam.cpp`
-- `src/server/game/Handlers/MiscHandler.cpp`
+## Historical source-layout candidate appendix (superseded)
 
-Blocking rows (21):
-
-- `0x0348` `CMSG_ARENA_TEAM_CREATE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x034B` `CMSG_ARENA_TEAM_QUERY` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03B6` `SMSG_COMMENTATOR_STATE_CHANGED` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03B7` `CMSG_COMMENTATOR_GET_MAP_INFO` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03B8` `SMSG_COMMENTATOR_MAP_INFO` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03B9` `CMSG_COMMENTATOR_GET_PLAYER_INFO` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03BA` `SMSG_COMMENTATOR_GET_PLAYER_INFO` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03BB` `SMSG_COMMENTATOR_PLAYER_INFO` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03BC` `CMSG_COMMENTATOR_ENTER_INSTANCE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03BD` `CMSG_COMMENTATOR_EXIT_INSTANCE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03BE` `CMSG_COMMENTATOR_INSTANCE_COMMAND` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0425` `CMSG_CHANGE_PERSONAL_ARENA_RATING` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04AC` `CMSG_CHANGE_GDF_ARENA_RATING` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04AD` `CMSG_SET_ARENA_TEAM_RATING_BY_INDEX` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04AE` `CMSG_SET_ARENA_TEAM_WEEKLY_GAMES` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04AF` `CMSG_SET_ARENA_TEAM_SEASON_GAMES` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04B0` `CMSG_SET_ARENA_MEMBER_WEEKLY_GAMES` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04B1` `CMSG_SET_ARENA_MEMBER_SEASON_GAMES` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x051B` `CMSG_COMMENTATOR_SKIRMISH_QUEUE_COMMAND` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x051C` `SMSG_COMMENTATOR_SKIRMISH_QUEUE_RESULT1` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x051D` `SMSG_COMMENTATOR_SKIRMISH_QUEUE_RESULT2` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
-Run all project quality gates, update coverage/fixture statuses, then move only
-this completed active spec to `implemented/`.
-
-## Source-layout candidate appendix
-
-Field order below is a research baseline, not an unchecked adoption of oracle
-behavior. Scalars are little-endian unless framing/field evidence says
-otherwise. `mask predicate` retains the source selector names; review whether
-it tests any/all bits and its branch precedence. Optional tails and self-size
-coverage require field-specific review. Specialized types and nested records
-are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
-observations, not automatically valid input restrictions.
+This appendix preserves initial research only. Its candidate field tables,
+provisional codec/re-export locators, and fixture counts are not current
+contracts or gates. Native-reviewed contracts, source corrections, fixture IDs,
+and limits in the final delivery record and [review dossier](../../docs/evidence/spec-052-review.md)
+supersede this entire appendix. Scalars remain little-endian unless the final
+contract says otherwise; source constants/ranges are not automatically valid
+input restrictions.
 
 ### `SMSG_ARENA_TEAM_COMMAND_RESULT` (S→C declaration)
 

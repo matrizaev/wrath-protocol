@@ -1,0 +1,37 @@
+query	evidence_kind	address_or_function	classification
+CMSG_ARENA_TEAM_CREATE	literal	0x004ABD98 jpeg_set_defaults	JPEG setup call; not transport
+CMSG_ARENA_TEAM_CREATE	literal	0x007BCA51,0x007BCB7C,0x007BD185,0x00874C9E,0x00874F34	Arithmetic immediates in non-network functions; no message-handler or ClientServices::Send dataflow
+CMSG_ARENA_TEAM_CREATE	endpoint	0	No native handler registration or send call
+SMSG_COMMENTATOR_GET_PLAYER_INFO	name-overlap	Script_CommentatorGetNumPlayers 0x00569820	Local script accessor; no opcode construction or handler
+SMSG_COMMENTATOR_GET_PLAYER_INFO	name-overlap	Script_CommentatorGetPlayerInfo 0x00569910	Local script accessor; no opcode construction or handler
+SMSG_COMMENTATOR_GET_PLAYER_INFO	name-overlap	Script_CommentatorGetSkirmishQueuePlayerInfo 0x0056AFC0	Local script accessor; no opcode construction or handler
+SMSG_COMMENTATOR_GET_PLAYER_INFO	literal/endpoint	0	No numeric opcode hit, registered client handler, or correlated client send
+CMSG_CHANGE_PERSONAL_ARENA_RATING	literal/endpoint	0	No numeric opcode hit, registered client handler, or correlated client send
+CMSG_CHANGE_GDF_ARENA_RATING	literal	0x006F69EA	Argument to local allocation/list helper 0x0076E540; no packet builder or send dataflow
+CMSG_CHANGE_GDF_ARENA_RATING	literal	0x009548DF	Arithmetic in non-network array/render path; no packet builder or send dataflow
+CMSG_CHANGE_GDF_ARENA_RATING	endpoint	0	No native handler registration or correlated client send
+CMSG_SET_ARENA_TEAM_RATING_BY_INDEX	literal	0x00910774	Argument to non-transport helper with static diagnostic pointer; no packet builder or send dataflow
+CMSG_SET_ARENA_TEAM_RATING_BY_INDEX	endpoint	0	No native handler registration or correlated client send
+CMSG_SET_ARENA_TEAM_WEEKLY_GAMES	literal/endpoint	0	No numeric opcode hit, native handler registration, or correlated client send
+CMSG_SET_ARENA_TEAM_SEASON_GAMES	literal	0x004EDB9A,0x004EDC7B	Geometry/render argument pairs in CCharacterComponent__GeosRenderPrep
+CMSG_SET_ARENA_TEAM_SEASON_GAMES	literal	0x007450BC	Argument in CGObject_C__GetFocusObject; no packet builder or send dataflow
+CMSG_SET_ARENA_TEAM_SEASON_GAMES	endpoint	0	No native handler registration or correlated client send
+CMSG_SET_ARENA_MEMBER_WEEKLY_GAMES	literal	0x0040582A	ClientInitializeGame stores numeric constant to global; unrelated initialization, not handler/send
+CMSG_SET_ARENA_MEMBER_WEEKLY_GAMES	literal	0x00474FFA,0x005DEEFE,0x005E28EB,0x005E293E,0x005E2C26,0x005E31CC,0x005E38BB,0x005E3A4A,0x005E5BEE,0x005E707D,0x005E7239,0x005E73EF	Quest/POI numeric comparisons; no opcode or transport flow
+CMSG_SET_ARENA_MEMBER_WEEKLY_GAMES	literal	0x0054F199,0x0076A3F6,0x0076AD2B,0x009CDA2A	Non-network setup/move immediates; no packet construction or send flow
+CMSG_SET_ARENA_MEMBER_WEEKLY_GAMES	literal	0x0068A616,0x0068A79F,0x00788A9D	Graphics/array-size arithmetic; no packet construction or send flow
+CMSG_SET_ARENA_MEMBER_WEEKLY_GAMES	literal	0x00769E3E	Format validation; no packet construction or send flow
+CMSG_SET_ARENA_MEMBER_WEEKLY_GAMES	literal	0x009D27F0	Non-network push-immediate context; no handler or send dataflow
+CMSG_SET_ARENA_MEMBER_WEEKLY_GAMES	endpoint	0	No native handler registration or correlated client send
+CMSG_SET_ARENA_MEMBER_SEASON_GAMES	literal	0x004DFE3D	ComponentData constructor writes component metadata, not opcode dispatch
+CMSG_SET_ARENA_MEMBER_SEASON_GAMES	literal	0x004EDE31,0x004EDE51,0x004EDE56	Geometry/render arithmetic and arguments in CCharacterComponent__GeosRenderPrep
+CMSG_SET_ARENA_MEMBER_SEASON_GAMES	endpoint	0	No native handler registration or correlated client send
+CMSG_SET_ARENA_TEAM_CREATE	endpoint	0	No native handler registration or correlated client send
+CMSG_CHANGE_PERSONAL_ARENA_RATING	endpoint	0	No native handler registration or correlated client send
+CMSG_CHANGE_GDF_ARENA_RATING	endpoint	0	No native handler registration or correlated client send
+CMSG_SET_ARENA_TEAM_RATING_BY_INDEX	endpoint	0	No native handler registration or correlated client send
+CMSG_SET_ARENA_TEAM_WEEKLY_GAMES	endpoint	0	No native handler registration or correlated client send
+CMSG_SET_ARENA_TEAM_SEASON_GAMES	endpoint	0	No native handler registration or correlated client send
+CMSG_SET_ARENA_MEMBER_WEEKLY_GAMES	endpoint	0	No native handler registration or correlated client send
+CMSG_SET_ARENA_MEMBER_SEASON_GAMES	endpoint	0	No native handler registration or correlated client send
+SMSG_COMMENTATOR_GET_PLAYER_INFO	endpoint	0	No native receiver route or server sender evidence in reviewed client/source paths

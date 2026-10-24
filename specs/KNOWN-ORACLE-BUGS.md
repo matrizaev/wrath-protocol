@@ -3127,3 +3127,34 @@ wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`; AzerothCore
   All four native numeric literal hits are adjudicated in the
   [SPEC-051 dossier](../docs/evidence/spec-051-review.md#reviewed-catalog-only-rows-13).
   No universal absence or no-traffic claim is made.
+
+## ORACLE-052: Arena query type width and selector-dependent layouts
+
+Owner: [SPEC-052](implemented/SPEC-052-arena-teams-and-commentator.md). Native
+build 12340 SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`;
+wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`; AzerothCore
+`015976f5298ad374c4e6f8a8d22665946cb4ec32`; wowdecomp
+`b1c71b8bd108823bca952f16c6f83a7ad33b9648`.
+
+- `smsg_arena_team_query_response.wowm` declares arena type as `u8`, while
+  native `ArenaTeamCache::Unpack` (`0x0098D220`) reads the field with the
+  four-byte helper and AzerothCore writes a `uint32`. The admitted response
+  codec retains full `u32`; `team-query-response` exercises high bits.
+- Native arena event receiver `OnArenaTeamEvent` (`0x006CC980`) reads the
+  optional GUID only for event selectors 3 and 4. AzerothCore's generic event
+  writer appends a nonempty GUID; selector branch in native is controlling
+  receive contract. Receiver's `char strings[3][256]` bounds the event count to
+  three before parsing/allocation.
+- Native `MSG_INSPECT_ARENA_TEAMS` response reads six `u32` words after slot,
+  not the candidate eight-word response shape; native read order is team ID,
+  rating, weekly games/wins, season games, personal rating.
+- Native commentator player-info count is signed `i32`; nonpositive counts
+  have no records. Map/player nested counts and each branch's widths follow
+  native reads, not candidate abstractions.
+- Numeric opcode `0x04C7` has source-name aliases: Binana/wowdecomp call it
+  `SMSG_ARENA_OPPONENT_UPDATE`; AzerothCore calls it
+  `SMSG_ARENA_UNIT_DESTROYED`. Native registration routes `0x04C7` to a
+  handler that reads a full GUID before gating the destruction action by
+  instance type, agreeing with AzerothCore's GUID sender. See [SPEC-052 native/source review](../docs/evidence/spec-052-review.md)
+  and exact synthetic body fixture index at
+  [tests/fixtures/spec_052/README.md](../tests/fixtures/spec_052/README.md).

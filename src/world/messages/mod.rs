@@ -1,5 +1,7 @@
 //! Typed build-12340 world message payloads.
 
+/// Reviewed arena-team, inspect, commentator, and skirmish bodies owned by SPEC-052.
+pub mod arena;
 /// Reviewed build-12340 auction requests, results, and notifications.
 pub mod auction;
 /// Authentication exchange and contextual addon negotiation messages.

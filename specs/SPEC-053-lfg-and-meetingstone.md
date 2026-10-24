@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-052](SPEC-052-arena-teams-and-commentator.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-052](implemented/SPEC-052-arena-teams-and-commentator.md). Numeric implementation order still applies.
 
 ## Goal
 
