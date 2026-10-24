@@ -67,14 +67,14 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        889
+        897
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        421
+        413
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -87,7 +87,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 889);
+    assert_eq!(available.len(), 897);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {

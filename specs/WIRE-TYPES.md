@@ -34,7 +34,7 @@ All `.wowm` paths are relative to the pinned gtker fork
 | `InspectTalentGearMask` / `EnchantMask` | gear/enchant slot masks with selected records; SPEC-033/034 |
 | `CacheMask` | selected account timestamp entries; SPEC-056 |
 | `AddonArray` | complete count/record/key/ban-list contracts and compression boundary; SPEC-014 |
-| `AchievementDoneArray` / `AchievementInProgressArray` | record streams each ending with u32 0xFFFFFFFF; SPEC-054 |
+| `AchievementDoneArray` / `AchievementInProgressArray` | record streams ending at any negative signed i32; exact terminator word retained; SPEC-054 |
 
 Specialized helpers do not get an opaque-body exemption from complete support.
 The feature using each helper must verify its public read/write bytes and errors.

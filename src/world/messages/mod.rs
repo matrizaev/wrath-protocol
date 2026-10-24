@@ -1,5 +1,7 @@
 //! Typed build-12340 world message payloads.
 
+/// Reviewed achievement earned/progress, inspect, and data-list bodies owned by SPEC-054.
+pub mod achievement;
 /// Reviewed arena-team, inspect, commentator, and skirmish bodies owned by SPEC-052.
 pub mod arena;
 /// Reviewed build-12340 auction requests, results, and notifications.

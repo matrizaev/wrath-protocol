@@ -33,6 +33,36 @@ under `unresolved/` must not be mistaken for accepted or rejected native bytes.
   without checking the affected contracts. Do not copy codegen's expanded
   selector lists as native validity restrictions or lose any-bit/negation rules.
 
+## ORACLE-054: Achievement sentinel, calendar, and size discrepancies
+
+Owner: [SPEC-054](implemented/SPEC-054-achievements.md). Reference status:
+defective at pinned wow_messages revision
+`c649e09477528a36472f8c05baff60c0fc7db4d6`. Native dispositions and exact
+source locations are recorded in the [evidence dossier](../docs/evidence/spec-054-review.md).
+
+- Generated achievement arrays recognize only `0xFFFFFFFF`, while native
+  handlers terminate on any negative signed i32. The generated progress-array
+  helper converts flags with `u32 != 0`, losing the original word, and its
+  writer emits only 0/1; native retains raw u32 flags. Local codecs preserve
+  both native semantics.
+- Generated calendar conversion validates civil fields. Native reads the
+  packed u32 and extracts masked components, with all-ones component sentinels
+  and no invalid-date rejection. Local `PackedCalendarTime` remains raw.
+- Generated `size()` methods for all-achievement and inspect-achievement
+  responses count completed IDs as four bytes, omit completed dates, and omit
+  both four-byte sentinels, although generated writers emit those bytes. Local
+  checked encoded lengths match output. Regression
+  `achievement_data_length_counts_full_records_and_both_terminators` checks
+  independent fixture lengths and bytes.
+- Generated server-first reader uses one-byte link type and generic UTF-8
+  CString handling; native reads u32 link and uses a 96-byte byte-string
+  destination. Local codec follows native widths and bounded `WireCString`.
+
+Pinned wow_messages tree has no matching standalone achievement tests or
+fixtures; generated testcase rendering panics for the array fields. Local
+regressions use independent literal fixtures. See SPEC-054 for implementation
+status and explicit limits; this entry does not claim capture or fuzz evidence.
+
 ## ORACLE-002: Challenge result catalog and security state
 
 Owner: [SPEC-002](implemented/SPEC-002-login-logon-challenge-replies.md).
