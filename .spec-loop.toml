@@ -1,4 +1,4 @@
-schema_version = 1
+schema_version = 2
 
 [specs]
 active_globs = ["specs/SPEC-[0-9][0-9][0-9]-*.md"]
@@ -32,7 +32,6 @@ plan_review = [
     ".codex/IMPLEMENTATION-CONTRACT.md",
     ".codex/EVIDENCE-BLOCKERS.md",
 ]
-plan_review_status_audit = []
 plan_audit = [
     "AGENTS.md",
     "specs/README.md",
@@ -66,7 +65,6 @@ review = [
     ".codex/IMPLEMENTATION-CONTRACT.md",
     ".codex/EVIDENCE-BLOCKERS.md",
 ]
-review_status_audit = []
 review_audit = [
     "AGENTS.md",
     "specs/README.md",
@@ -79,15 +77,16 @@ review_audit = [
     ".codex/EVIDENCE-BLOCKERS.md",
 ]
 
+[review.context]
+argv = ["git", "diff"]
+
 [[checks]]
 name = "focused integration tests"
 argv = ["cargo", "test", "--test", "spec_{spec_id}"]
-cwd = "."
 
 [[checks]]
 name = "make check"
 argv = ["make", "check"]
-cwd = "."
 
 [agent]
 backend = "pi"
@@ -99,7 +98,3 @@ destination = "specs/implemented/"
 
 [completion]
 max_passes = 0
-commit_message = "Implement SPEC-{spec_id}"
-
-[acceptance]
-manual_gates = []
