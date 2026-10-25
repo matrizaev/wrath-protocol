@@ -204,8 +204,9 @@ post-implementation review.
 
 Raw preservation APIs are useful for research and forward-facing tooling, but
 raw byte forwarding does not count as typed codec coverage for a defined layout.
-The Warden specs distinguish their known outer envelopes from unresolved inner
-subcommands and cryptographic support for this reason.
+SPEC-058 specifically defines each Warden outer body as one `encrypted_data`
+byte-remainder field. Its typed message codecs cover that field byte-for-byte;
+they make no claim about the contents' inner Warden commands or cryptography.
 
 ## Shared architecture integration
 

@@ -941,7 +941,7 @@ not complete field tables; `registration` is emulator metadata, not a codec poli
 | `0x02E4` | `SMSG_AREA_SPIRIT_HEALER_TIME` | S→C | [SPEC-051](implemented/SPEC-051-battlegrounds-and-pvp.md) | implemented | native-reviewed; see SPEC-051 dossier | `Opcodes.h:770; Opcodes.cpp:871; STATUS_NEVER/server` | `src/server/game/Battlegrounds/BattlegroundMgr.cpp:667`; `src/server/game/Battlefield/Battlefield.cpp:732` |
 | `0x02E5` | `CMSG_GM_UNTEACH` | C→S | [SPEC-063](SPEC-063-gm-administration-catalog.md) | unimplemented | catalog-only | `Opcodes.h:771; Opcodes.cpp:872; STATUS_NEVER/Handle_NULL` | none found in game sources; research required |
 | `0x02E6` | `SMSG_WARDEN_DATA` | S→C | [SPEC-058](SPEC-058-warden-wire-contract.md) | unimplemented | gt-layout; native outer remainder | `Opcodes.h:772; Opcodes.cpp:873; STATUS_NEVER/server` | `WardenWin.cpp:208,225,547`; native `WardenClient_Initialize 0x7DA8C0–0x7DA92C` registers outer handler `0x7DA850–0x7DA8BF` |
-| `0x02E7` | `CMSG_WARDEN_DATA` | C→S | [SPEC-058](SPEC-058-warden-wire-contract.md) | unimplemented | gt-layout | `Opcodes.h:773; Opcodes.cpp:874; STATUS_AUTHED/HandleWardenDataOpcode` | `src/server/game/Server/WorldSocket.cpp:490` |
+| `0x02E7` | `CMSG_WARDEN_DATA` | C→S | [SPEC-058](SPEC-058-warden-wire-contract.md) | unimplemented | gt-layout; native supplied-byte body | `Opcodes.h:773; Opcodes.cpp:874; STATUS_AUTHED/HandleWardenDataOpcode` | `src/server/game/Server/WorldSocket.cpp:490` |
 | `0x02E8` | `SMSG_GROUP_JOINED_BATTLEGROUND` | S→C | [SPEC-042](implemented/SPEC-042-groups-and-raids.md) | implemented; result-selected optional GUID layout | three independent selector fixtures; raw selector and GUID retained | `Opcodes.h:774; Opcodes.cpp:875; STATUS_NEVER/server` | native conditional GUID reads; AC `BattlegroundMgr.cpp:250`; wow_messages comparison in [SPEC-042 dossier](../docs/evidence/spec-042-review.md) |
 | `0x02E9` | `MSG_BATTLEGROUND_PLAYER_POSITIONS` | C↔S | [SPEC-051](implemented/SPEC-051-battlegrounds-and-pvp.md) | implemented | native-reviewed; see SPEC-051 dossier | `Opcodes.h:775; Opcodes.cpp:876; STATUS_LOGGEDIN/HandleBattlegroundPlayerPositionsOpcode` | `src/server/game/Handlers/BattleGroundHandler.cpp:300`; `src/server/game/Handlers/BattleGroundHandler.cpp:324` |
 | `0x02EA` | `CMSG_PET_STOP_ATTACK` | C→S | [SPEC-049](implemented/SPEC-049-pets-and-stables.md) | implemented; full pet GUID (8 bytes); [fixture index](../tests/fixtures/spec_049/README.md) | Native sender and ACore/wowm comparison in dossier. | `Opcodes.h:776; Opcodes.cpp:877; STATUS_LOGGEDIN/HandlePetStopAttack` | Pinned native trace and source comparison: [SPEC-049 dossier](../docs/evidence/spec-049-review.md). |
@@ -1547,30 +1547,32 @@ enum is not proof of a complete inner catalog. SPEC-068 owns `SMSG_MULTIPLE_PACK
 (`0x04CD`): native client establishes an unlength-delimited stream of ordinary
 typed server messages, so its codec is integrated with full static dispatch.
 
-SPEC-058 owns both Warden envelopes and all native plaintext subcommands.
-AzerothCore `src/server/game/Warden/Warden.h:28–62` supplies the following
-candidate inner catalog; module/OS-specific layouts and crypto still need review.
-These are subcommands inside world packets, not additional world header opcodes.
+SPEC-058 owns the two outer Warden message bodies as opaque `encrypted_data`
+byte remainders. It does not own or parse decrypted Warden subcommands. The
+following AzerothCore `src/server/game/Warden/Warden.h:28–62` entries are
+server-side candidates only; they are not admitted build-12340 client layouts,
+not additional world header opcodes, and not SPEC-058 implementation obligations.
 
-| Warden subcommand | Direction | Name | Owner/status |
+| Candidate subcommand | Direction | Name | Evidence status |
 | --- | --- | --- | --- |
-| `0x00` | C→S | `WARDEN_CMSG_MODULE_MISSING` | SPEC-058 / unimplemented; inner layout review |
-| `0x01` | C→S | `WARDEN_CMSG_MODULE_OK` | SPEC-058 / unimplemented; inner layout review |
-| `0x02` | C→S | `WARDEN_CMSG_CHEAT_CHECKS_RESULT` | SPEC-058 / unimplemented; inner layout review |
-| `0x03` | C→S | `WARDEN_CMSG_MEM_CHECKS_RESULT` | SPEC-058 / unimplemented; inner layout review |
-| `0x04` | C→S | `WARDEN_CMSG_HASH_RESULT` | SPEC-058 / unimplemented; inner layout review |
-| `0x05` | C→S | `WARDEN_CMSG_MODULE_FAILED` | SPEC-058 / unimplemented; inner layout review |
-| `0x00` | S→C | `WARDEN_SMSG_MODULE_USE` | SPEC-058 / unimplemented; inner layout review |
-| `0x01` | S→C | `WARDEN_SMSG_MODULE_CACHE` | SPEC-058 / unimplemented; inner layout review |
-| `0x02` | S→C | `WARDEN_SMSG_CHEAT_CHECKS_REQUEST` | SPEC-058 / unimplemented; inner layout review |
-| `0x03` | S→C | `WARDEN_SMSG_MODULE_INITIALIZE` | SPEC-058 / unimplemented; inner layout review |
-| `0x04` | S→C | `WARDEN_SMSG_MEM_CHECKS_REQUEST` | SPEC-058 / unimplemented; inner layout review |
-| `0x05` | S→C | `WARDEN_SMSG_HASH_REQUEST` | SPEC-058 / unimplemented; inner layout review |
+| `0x00` | C→S | `WARDEN_CMSG_MODULE_MISSING` | AzerothCore candidate; outside SPEC-058 |
+| `0x01` | C→S | `WARDEN_CMSG_MODULE_OK` | AzerothCore candidate; outside SPEC-058 |
+| `0x02` | C→S | `WARDEN_CMSG_CHEAT_CHECKS_RESULT` | AzerothCore candidate; outside SPEC-058 |
+| `0x03` | C→S | `WARDEN_CMSG_MEM_CHECKS_RESULT` | AzerothCore candidate; outside SPEC-058 |
+| `0x04` | C→S | `WARDEN_CMSG_HASH_RESULT` | AzerothCore candidate; outside SPEC-058 |
+| `0x05` | C→S | `WARDEN_CMSG_MODULE_FAILED` | AzerothCore candidate; outside SPEC-058 |
+| `0x00` | S→C | `WARDEN_SMSG_MODULE_USE` | AzerothCore candidate; outside SPEC-058 |
+| `0x01` | S→C | `WARDEN_SMSG_MODULE_CACHE` | AzerothCore candidate; outside SPEC-058 |
+| `0x02` | S→C | `WARDEN_SMSG_CHEAT_CHECKS_REQUEST` | AzerothCore candidate; outside SPEC-058 |
+| `0x03` | S→C | `WARDEN_SMSG_MODULE_INITIALIZE` | AzerothCore candidate; outside SPEC-058 |
+| `0x04` | S→C | `WARDEN_SMSG_MEM_CHECKS_REQUEST` | AzerothCore candidate; outside SPEC-058 |
+| `0x05` | S→C | `WARDEN_SMSG_HASH_REQUEST` | AzerothCore candidate; outside SPEC-058 |
 
-Warden check-record type candidates: `MEM_CHECK=0xF3`, `PAGE_CHECK_A=0xB2`,
-`PAGE_CHECK_B=0xBF`, `MPQ_CHECK=0x98`, `LUA_EVAL_CHECK=0x8B`,
-`DRIVER_CHECK=0x71`, `TIMING_CHECK=0x57`, `PROC_CHECK=0x7E`,
-`MODULE_CHECK=0xD9`. All belong to SPEC-058; none authorizes execution of checks.
+AzerothCore check-record type candidates: `MEM_CHECK=0xF3`,
+`PAGE_CHECK_A=0xB2`, `PAGE_CHECK_B=0xBF`, `MPQ_CHECK=0x98`,
+`LUA_EVAL_CHECK=0x8B`, `DRIVER_CHECK=0x71`, `TIMING_CHECK=0x57`,
+`PROC_CHECK=0x7E`, `MODULE_CHECK=0xD9`. These values are not admitted or
+implemented by SPEC-058; none authorizes execution of checks.
 
 ## Keeping coverage honest
 
@@ -1579,7 +1581,9 @@ independent fixture IDs, then update status and owner links when moving a spec
 to `implemented/`. Do not drop an opcode because an application or oracle does
 not use it. Reviewed non-native/internal exclusions retain evidence in this
 inventory. New native discoveries extend the inventory and require new specs.
-Final closure is SPEC-068; no unresolved, wrongly directed or opaque-only support
-row can satisfy a claim of complete native protocol coverage. Reviewed
-catalog-only/nonblocking rows remain visible with evidence but are excluded from
+Final closure is SPEC-068; no unresolved, wrongly directed, or untyped opaque-
+forwarding row can satisfy a claim of complete native protocol coverage. An
+explicitly defined remainder field such as SPEC-058's `encrypted_data` is typed
+coverage of that outer field only and makes no claim about nested contents.
+Reviewed catalog-only/nonblocking rows remain visible with evidence but are excluded from
 typed codec coverage; report them as dispositions, never as implemented codecs.
