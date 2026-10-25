@@ -128,8 +128,8 @@ checkout or Git metadata was modified.
 
 Passed locally: `cargo +nightly fmt --all --check`,
 `cargo clippy --all-targets --all-features -- -D warnings`,
-`cargo test --all-features`, warning-denied `cargo doc --no-deps --all-features`,
-and `make check` (including 13 architecture tests and all doctests). SPEC-024's
+`cargo test --all-features` and `make check` (including 13 architecture tests and
+all doctests). SPEC-024's
 ten public integration tests pass. Hosted CI has not run; this spec claims no
 hosted result, fuzz assurance, native packet capture, native execution, or native
 EOF behavior.

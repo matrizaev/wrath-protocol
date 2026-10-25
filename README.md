@@ -76,11 +76,11 @@ The root `Makefile` is the sole completion-gate definition:
 
 ```sh
 make check          # Full gate; also the default `make` target
-make quality        # Nightly format check, Clippy, tests/doctests, rustdoc
+make quality        # Nightly format check, Clippy, tests/doctests
 make architecture   # Focused structural checks
 ```
 
-Focused `fmt`, `clippy`, `test`, and `doc` targets are also available. Checks use
+Focused `fmt`, `clippy`, and `test` targets are also available. Checks use
 the installed Rust toolchain, plus nightly rustfmt for import grouping. GNU Make
 and a POSIX shell are required for the Make targets.
 

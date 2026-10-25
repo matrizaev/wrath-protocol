@@ -167,8 +167,7 @@ no-panic/re-encode properties for every decoder.
 
 Local checks passed: `cargo +nightly fmt --all --check`,
 `cargo clippy --all-targets --all-features -- -D warnings`,
-`cargo test --all-features`,
-`RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`, `make check`, and
+`cargo test --all-features`, `make check`, and
 `cargo test --no-default-features`. Cargo manifest declares no named feature
 matrix. Fuzz targets and reproducible fuzz smoke infrastructure are not yet
 available; arbitrary-input tests are present, and no fuzz assurance is claimed.

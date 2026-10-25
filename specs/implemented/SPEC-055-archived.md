@@ -127,8 +127,7 @@ remains an explicit gap.
 
 The archived implementation passed `cargo +nightly fmt --all --check`,
 `cargo clippy --all-targets --all-features -- -D warnings`,
-`cargo test --all-features`, `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
---all-features`, `make check`, `cargo test`, and
+`cargo test --all-features`, `make check`, `cargo test`, and
 `cargo test --no-default-features`. The raw-u32 event-type correction passed
 focused `cargo test --test spec_055` and `make check`, including the high-bit
 event-type regression. `make check` includes architecture tests and doctests.

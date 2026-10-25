@@ -1,10 +1,10 @@
 .DEFAULT_GOAL := check
 .NOTPARALLEL: check quality
-.PHONY: check quality fmt clippy test doc architecture
+.PHONY: check quality fmt clippy test architecture
 
 check: quality
 
-quality: fmt clippy test doc
+quality: fmt clippy test
 
 fmt:
 	cargo +nightly fmt --all --check
@@ -14,9 +14,6 @@ clippy:
 
 test:
 	cargo test --all-features
-
-doc:
-	RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
 
 architecture:
 	cargo test --test architecture

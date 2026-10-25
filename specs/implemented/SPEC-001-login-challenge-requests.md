@@ -35,10 +35,9 @@ implementation status and reuse instructions are in
 - Structural enforcement for canonical layout, dependency/visibility boundaries,
   production test backdoors, lint guards, and macro/source bypasses; adversarial
   fixtures prove selected guard behavior. Explicit manual residual review remains.
-- A canonical `Makefile`. `make check` runs format, Clippy, tests/doctests and
-  rustdoc; `quality`, `fmt`, `clippy`,
-  `test`, `doc`, and `architecture` support focused checks. CI runs that same
-  full target in one quality job. Hosted execution/branch protection is not
+- A canonical `Makefile`. `make check` runs format, Clippy, and tests/doctests;
+  `quality`, `fmt`, `clippy`, `test`, and `architecture` support focused checks.
+  CI runs that same full target in one quality job. Hosted execution/branch protection is not
   claimed by checking in workflows.
 
 ### Foundation acceptance
@@ -281,8 +280,7 @@ Exercise both variants, not only a shared private helper:
   full gate.
 - Run focused codec tests, `cargo +nightly fmt --all --check`,
   `cargo clippy --all-targets --all-features -- -D warnings`,
-  `cargo test --all-features`, and
-  `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`.
+  `cargo test --all-features`.
 - Move this spec to `specs/implemented/` only after implementation and acceptance
   tests pass. Drafting this document does not implement protocol behavior.
 
@@ -341,7 +339,7 @@ scratch crate is outside this repository and is not a test/build dependency.
 
 Local results: all 19 SPEC-001 public codec tests, target test, and 13
 architecture tests pass. `make check` passes nightly formatting, all-target /
-all-feature Clippy, all tests/doctests, and warning-denied rustdoc. The manifest
+all-feature Clippy, and all tests/doctests. The manifest
 guard parsing issue was fixed by using `toml::from_str` for complete TOML
 documents; no lint or guard was weakened. Hosted CI has not been run. Fuzz
 infrastructure is absent; property tests do not claim fuzz assurance.

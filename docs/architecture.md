@@ -335,9 +335,9 @@ checkouts. Fuzz targets/smoke commands accompany decoder/compression work throug
 approved scope; absent fuzzing must be reported, not claimed.
 
 `AGENTS.md` and Cargo lint policy remain authoritative. Nightly formatting,
-all-target Clippy with warnings denied, tests/doctests and warning-free rustdoc
-form the completion gate. The root `Makefile` is its sole definition:
-`make check`, also used by CI. Checks use the installed compiler.
+all-target Clippy with warnings denied, and tests/doctests form the completion
+gate. The root `Makefile` is its sole definition: `make check`, also used by CI.
+Checks use the installed compiler.
 Supported feature combinations require explicit matrix checks when approved
 features exist.
 Production behavior has one path; test predicates may gate only external test

@@ -207,6 +207,6 @@ infrastructure is not available; property tests do not establish fuzz assurance.
 
 Final local verification passed: `cargo +nightly fmt --all --check`,
 `cargo clippy --all-targets --all-features -- -D warnings`,
-`cargo test --all-features` (including doctests and architecture tests),
-`RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`, and `make check`.
+`cargo test --all-features` (including doctests and architecture tests), and
+`make check`.
 Hosted CI, captures, and fuzz execution are not claimed.

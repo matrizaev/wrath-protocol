@@ -326,13 +326,12 @@ subcommands and cryptographic support for this reason.
    actual approved use; normal tests need no references or running game client/server.
 
 Run focused public codec and architecture tests while iterating. The full shared
-gate is `make check`: nightly formatting, Clippy, tests including architecture,
-and warning-free rustdoc using the installed compiler.
+gate is `make check`: nightly formatting, Clippy, and tests including
+architecture and doctests, using the installed compiler.
 Before completion run
 `cargo +nightly fmt --all --check`,
-`cargo clippy --all-targets --all-features -- -D warnings`,
-`cargo test --all-features`, and
-`RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`.
+`cargo clippy --all-targets --all-features -- -D warnings`, and
+`cargo test --all-features`.
 Move only the completed active spec into `implemented/`, update coverage
 statuses and index links, and leave higher-numbered specs unimplemented.
 

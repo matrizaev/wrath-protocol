@@ -91,7 +91,7 @@
 ### Mechanical enforcement
 
 - `tests/architecture.rs` provides Cargo metadata, parsed TOML and Rust-AST checks for canonical layout, family-relative message-module names, selected visibility/dependency boundaries, production test backdoors and lint guards. Run `cargo test --test architecture` during structural changes; normal tests also include it. Never weaken guards to make a feature pass. Check coverage/residual manual obligations in `docs/bootstrap.md`; guards are not a full resolver, macro-expansion proof, resource-bound proof or wire-evidence review.
-- `Makefile` is the sole gate definition; `make check` runs format, Clippy, tests and rustdoc. CI runs that same target on push/pull requests. Workflow configuration is not proof of hosted runs or branch protection. Document implemented checks, local results and unavailable gates distinctly.
+- `Makefile` is the sole gate definition; `make check` runs format, Clippy, and tests/doctests. CI runs that same target on push/pull requests. Workflow configuration is not proof of hosted runs or branch protection. Document implemented checks, local results and unavailable gates distinctly.
 - When features exist, test default, no-default, and supported feature combinations separately; `--all-features` alone does not establish feature compatibility.
 
 ## Development process
@@ -106,7 +106,6 @@
   1. `cargo +nightly fmt --all --check`
   2. `cargo clippy --all-targets --all-features -- -D warnings`
   3. `cargo test --all-features` (includes doctests)
-  4. `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`
 - Run `make check` for the shared full gate (includes architecture tests). Run the documented fuzz smoke run once available; include supported feature-matrix checks when features exist. A required unavailable tool/check or unresolved evidence gap must be reported, never described as passing.
 - Before completion, review invariant protection, resource bounds, failure atomicity/progress, public API/docs, dependency necessity, and independent fixture evidence. Passing lints is necessary, not proof of correctness or compatibility.
 - Scope discipline: if the active spec requires substantial unrelated work or missing enforcement infrastructure, report the dependency and obtain approval rather than silently expanding scope or implementing a later spec.

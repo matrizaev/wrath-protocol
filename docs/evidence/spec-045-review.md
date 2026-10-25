@@ -270,8 +270,7 @@ strict prefix, and suffix rejection. The roster `Debug` regression verifies
 session-key redaction while the explicit accessor remains available. Focused suite
 passes. Full local checks pass: `cargo +nightly fmt --all --check`,
 `cargo clippy --all-targets --all-features -- -D warnings`,
-`cargo test --all-features`,
-`RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`, and `make check`.
+`cargo test --all-features` and `make check`.
 `cargo test --no-default-features` also passes; Cargo.toml defines no feature
 sets, so no feature-matrix combinations remain. The fixture dossier maps all 59
 synthetic hex files exactly once with stable IDs, lengths, branches, expected

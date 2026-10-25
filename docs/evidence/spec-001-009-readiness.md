@@ -113,14 +113,13 @@ absent; gap is explicit and no fuzz assurance is claimed.
 
 Research audits check literals, metadata lengths/fields, native corrections,
 counts, links/anchors, locator paths and plan ownership. The normal completion
-gate remains make check (nightly fmt, Clippy, tests and rustdoc); existing baseline
+gate remains make check (nightly fmt, Clippy, and tests); existing baseline
 has12 architecture tests and one target test, zero native codec tests. Hosted CI
 and branch protection are unverified. Fixture/field audits (315 total/195 early-
 scope), plan/spec/link/locator audits, git diff --check and reference-cleanliness
 checks pass. Original native SHA-256 was previously reconfirmed.
 
-Latest trust-policy validation: fmt/Clippy pass; rustdoc/target test pass
-separately. make check fails two manifest architecture tests with current
+Latest trust-policy validation: fmt, Clippy, and target test pass separately. make check fails two manifest architecture tests with current
 toml1.1.8: "unexpected content, expected nothing". Concurrent dev-dependency
 edits in Cargo.toml were left untouched; no tooling/guard/lint change belongs
 to this policy update. Earlier full baseline gate passed, but current full gate

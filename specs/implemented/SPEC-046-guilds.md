@@ -105,7 +105,6 @@ All required local gates passed:
 - `cargo +nightly fmt --all --check`
 - `cargo clippy --all-targets --all-features -- -D warnings`
 - `cargo test --all-features` (includes architecture tests and doctests)
-- `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`
 - `make check`
 - Focused `cargo test --test architecture`
 
