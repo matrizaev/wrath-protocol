@@ -3235,3 +3235,39 @@ wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`; AzerothCore
   instance type, agreeing with AzerothCore's GUID sender. See [SPEC-052 native/source review](../docs/evidence/spec-052-review.md)
   and exact synthetic body fixture index at
   [tests/fixtures/spec_052/README.md](../tests/fixtures/spec_052/README.md).
+
+## ORACLE-057: Raw client-presentation values and counted world-state bounds
+
+Owner: [SPEC-057](implemented/SPEC-057-world-state-and-client-presentation.md). Pinned
+wow_messages revision `c649e09477528a36472f8c05baff60c0fc7db4d6`, AzerothCore
+revision `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and native build-12340
+SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`.
+The [SPEC-057 dossier](../docs/evidence/spec-057-review.md) records native
+instruction paths and fixture provenance.
+
+- Generated `SMSG_INIT_WORLD_STATES` treats `Map` and `Area` as closed enums,
+  reserves from the untrusted count before checking count/remaining-byte
+  feasibility, bounds body size at 524302 instead of the native u16-count
+  maximum 524294, and serializes `states.len()` with a narrowing `as u16`.
+  Native reads map/zone/area as raw u32s and then a u16 count of eight-byte
+  records. Local codecs preserve raw IDs, check feasibility before allocation,
+  enforce the u16 constructor limit, and use checked length math.
+- Generated `WeatherType` and `WeatherChangeType` reject unlisted numeric
+  values. Native reads a raw u32 weather ID, f32 bits, and u8 abrupt value; it
+  performs a weather-database lookup and tests only `abrupt == 0`. Unknown IDs
+  and noncanonical abrupt octets remain valid wire values. Local `weather.hex`
+  exercises an unlisted ID and abrupt `FE`.
+- Generated `CinematicSequenceId` and `DungeonDifficulty` conversions reject
+  values outside named catalogs. Native `SMSG_TRIGGER_CINEMATIC` reads a raw
+  u32; native `MSG_SET_DUNGEON_DIFFICULTY` sends/reads a raw u32 selector, and
+  AzerothCore's request field is u32. Local codecs preserve these values
+  without application-catalog checks.
+- Generated `MSG_SET_DUNGEON_DIFFICULTY` server codec maps `Bool32 is_in_group`
+  to Rust `bool`; its `read_bool_u32` panics on values other than 0 or 1.
+  Native reads the third word as u32 and AzerothCore stores/writes `uint32`.
+  Local server fixture uses value 2 and codec retains all bits.
+
+These are source defects/contract mismatches, not claims that any specific
+unknown value was captured. Exact synthetic regressions are indexed in
+[`tests/fixtures/spec_057/README.md`](../tests/fixtures/spec_057/README.md) and
+exercised through public codecs in `tests/spec_057.rs`.

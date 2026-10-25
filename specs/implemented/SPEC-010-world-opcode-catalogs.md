@@ -143,6 +143,14 @@ but leaves possible C→S use. Calendar `0x0447` direction/body are resolved by
 [SPEC-055](SPEC-055-archived.md). Per-message payload review remains owned by
 message specs; this catalog records codec availability only.
 
+A later SPEC-057 review follow-up synchronized codec status for its 15
+codec-bearing catalog slots, changed `0x0329` from unreviewed to reviewed
+C→S/S→C direction claims, and added resolver coverage for all 22 owned
+message directions. The metadata fixture now records 949 implemented and 361
+unimplemented codec slots. This does not reconcile the legacy 1,310-candidate
+table with the native runtime-catalog count, nor close SPEC-010's broader
+native-membership audit.
+
 Local verification: `cargo test --test spec_010`,
 `cargo test --test architecture --test target`,
 `cargo clippy --all-targets --all-features -- -D warnings`, and `make check`.

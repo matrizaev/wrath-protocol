@@ -57,7 +57,7 @@ pub mod object_update;
 pub mod pet;
 /// Player movement events with reviewed mover GUID and shared movement state.
 pub mod player_movement;
-/// Provisional client-presentation message bodies owned by SPEC-057.
+/// Reviewed client-presentation message bodies owned by SPEC-057.
 pub mod presentation;
 /// Progression, reputation, and faction message bodies owned by SPEC-050.
 pub mod progression;

@@ -9,6 +9,11 @@ see the [final SPEC-040 evidence dossier](spec-040-review.md). This document
 retains their partial traces and does not claim the exhaustive SPEC-116 binding
 inventory is complete or that every retained message has an observed invocation.
 
+Promotion note: the four cinematic and two standalone music/sound codecs first
+delivered under SPEC-071 are now canonically owned by archived SPEC-057. Any
+“provisional” labels below describe that historical delivery checkpoint; current
+wire contracts and row dispositions are in the [SPEC-057 dossier](spec-057-review.md).
+
 ## Pinned inputs
 
 - Rustshire queued specs: HEAD
@@ -33,7 +38,7 @@ inventory is complete or that every retained message has an observed invocation.
 
 | Source binding / flow | Evidence reviewed | Required protocol rows | Canonical owner | Disposition and limits |
 | --- | --- | --- | --- | --- |
-| First-login class/race cinematic when configured | AzerothCore `CharacterHandler.cpp` first-login path; `CinematicMgr::StartCinematic`; `Player::SendCinematicStart`; native `OnPlayerEvent` `0x006E2E90..0x006E418F`; native senders at `0x00526370..0x005264ED` and `0x0051D7C0..0x0051D95B`; wow_messages Wrath declarations. Full field findings: [cinematic review](spec-071-cinematic-review.md). | `0x00FA` `SMSG_TRIGGER_CINEMATIC`, `0x00FB` `CMSG_NEXT_CINEMATIC_CAMERA`, `0x00FC` `CMSG_COMPLETE_CINEMATIC` | SPEC-057 | **Required; implemented provisionally.** Native `0x00FA` carries raw u32; `0x00FB/FC` send empty bodies. Does not establish that every character has a configured sequence. |
+| First-login class/race cinematic when configured | AzerothCore `CharacterHandler.cpp` first-login path; `CinematicMgr::StartCinematic`; `Player::SendCinematicStart`; native handler registered at VA `0x006E2E90` (opcode branch traced in the cinematic dossier; Binana name is locator only); native senders at `0x00526370..0x005264ED` and `0x0051D7C0..0x0051D95B`; wow_messages Wrath declarations. Full field findings: [cinematic review](spec-071-cinematic-review.md). | `0x00FA` `SMSG_TRIGGER_CINEMATIC`, `0x00FB` `CMSG_NEXT_CINEMATIC_CAMERA`, `0x00FC` `CMSG_COMPLETE_CINEMATIC` | SPEC-057 | **Required; implemented provisionally.** Native `0x00FA` carries raw u32; `0x00FB/FC` send empty bodies. Does not establish that every character has a configured sequence. |
 | Client-created `CMSG_OPENING_CINEMATIC` path | Native `Script_OpeningCinematic` `0x005166F0..0x00516758` sends empty `0x00F9`; AzerothCore registers `STATUS_NEVER/Handle_NULL`; wow_messages has no declaration. Invocation by Rustshire creation content remains untraced. | `0x00F9` | SPEC-057 | **Required by audit; empty-body contract evidenced.** No claim that a Rustshire creation binding invokes it. Full limits: [cinematic review](spec-071-cinematic-review.md). |
 | Stand-state interaction | Native client sender/receiver, AzerothCore reader/writer, and wow_messages layouts compared. Full findings: [stand-state review](spec-071-stand-state-review.md). | `0x0101` C→S u32; `0x029D` S→C u8 | SPEC-043 | **Ordinary required flow; directly evidenced and implemented under SPEC-043.** No SPEC-071 exception applies. Handler's accepted-state switch is not codec validation. Does not establish which source content invokes sitting. |
 | Static gossip menu/POI/NPC text protocol | Native menu sender/receiver and POI receiver; full NPC-text path `ReceiveNPCText` → `DBCache__NPCText__AddItems` → `NPCText__Unpack`; AzerothCore `GossipDef.cpp`, `QueryHandler.cpp`, and `MiscHandler.cpp`; wow_messages definitions/codecs compared. Full findings and limits: [final SPEC-041 review](spec-041-gossip-review.md). | `0x017B`, `0x017C`, `0x017D`, `0x017E`, `0x0180`, `0x0224` | SPEC-041 | **Current: seven admitted codecs and one reviewed catalog-only row (`0x0181`); `0x01B6` has a valid empty body under the active-handler rule.** Native and AzerothCore establish NPC-text language as u32; wow_messages generated u8 conflicts and is corrected. No native EOF claim. |

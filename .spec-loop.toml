@@ -2,11 +2,9 @@ schema_version = 1
 
 [specs]
 active_globs = ["specs/SPEC-[0-9][0-9][0-9]-*.md"]
-archived_globs = ["specs/implemented/SPEC-[0-9][0-9][0-9]-*.md"]
 id_regex = '^specs/(?:implemented/)?SPEC-(?P<id>[0-9]{3})(?:-[a-z0-9-]+)?\.md$'
 ordering = "numeric"
 selection = "next"
-allow_archived_review = true
 
 [plan]
 path_template = ".codex/spec-{spec_id}-implementation-plan.md"
@@ -97,7 +95,7 @@ executable = "pi"
 
 [archive]
 enabled = true
-destination_template = "specs/implemented/SPEC-{spec_id}-archived.md"
+destination = "specs/implemented/"
 
 [completion]
 max_passes = 0

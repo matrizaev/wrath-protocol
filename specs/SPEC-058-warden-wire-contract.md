@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-057](SPEC-057-world-state-and-client-presentation.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-057](implemented/SPEC-057-world-state-and-client-presentation.md). Numeric implementation order still applies.
 
 ## Goal
 

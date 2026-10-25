@@ -60,22 +60,22 @@ fn complete_catalog_matches_independent_metadata_fixture() {
     assert_eq!(fixture_evidence_count("LayoutCandidate"), 862);
     assert_eq!(fixture_evidence_count("CatalogOnly"), 293);
     assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 72);
-    assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 5);
-    assert_eq!(fixture_evidence_count("CorrectionRequired"), 78);
+    assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 4);
+    assert_eq!(fixture_evidence_count("CorrectionRequired"), 79);
     assert_eq!(fixture_evidence_count("DirectionDisputed"), 0);
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        934
+        949
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        376
+        361
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -88,7 +88,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 934);
+    assert_eq!(available.len(), 949);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {
@@ -106,6 +106,97 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
                 "server opcode {:#06X}",
                 info.opcode()
             );
+        }
+    }
+}
+
+#[test]
+fn spec_057_codec_directions_match_catalog_and_resolvers() {
+    let rows: [(u16, PacketDirection); 22] = [
+        (0x0043, PacketDirection::ServerToClient),
+        (0x0045, PacketDirection::ServerToClient),
+        (0x0047, PacketDirection::ServerToClient),
+        (0x0049, PacketDirection::ServerToClient),
+        (0x00F9, PacketDirection::ClientToServer),
+        (0x00FA, PacketDirection::ServerToClient),
+        (0x00FB, PacketDirection::ClientToServer),
+        (0x00FC, PacketDirection::ClientToServer),
+        (0x01FD, PacketDirection::ClientToServer),
+        (0x020E, PacketDirection::ServerToClient),
+        (0x0277, PacketDirection::ServerToClient),
+        (0x02C2, PacketDirection::ServerToClient),
+        (0x02C3, PacketDirection::ServerToClient),
+        (0x02D2, PacketDirection::ServerToClient),
+        (0x02F4, PacketDirection::ServerToClient),
+        (0x02F5, PacketDirection::ServerToClient),
+        (0x0329, PacketDirection::ClientToServer),
+        (0x0329, PacketDirection::ServerToClient),
+        (0x0403, PacketDirection::ServerToClient),
+        (0x0412, PacketDirection::ServerToClient),
+        (0x0424, PacketDirection::ServerToClient),
+        (0x050A, PacketDirection::ServerToClient),
+    ];
+
+    for (opcode, direction) in rows {
+        let info = opcode_info(u32::from(opcode)).unwrap();
+        assert_eq!(
+            info.codec_status(),
+            CodecStatus::Implemented,
+            "{opcode:#06X}"
+        );
+        match direction {
+            PacketDirection::ClientToServer => {
+                assert_eq!(
+                    info.direction().client_to_server(),
+                    DirectionClaim::Catalogued,
+                    "client direction for {opcode:#06X}"
+                );
+                assert_eq!(
+                    resolve_client_opcode(ClientOpcode::new(u32::from(opcode))).unwrap(),
+                    info,
+                    "client resolver for {opcode:#06X}"
+                );
+                if opcode != 0x0329 {
+                    assert_eq!(
+                        info.direction().server_to_client(),
+                        DirectionClaim::NotIndicated,
+                        "no server direction for {opcode:#06X}"
+                    );
+                    assert!(matches!(
+                        resolve_server_opcode(ServerOpcode::new(opcode)),
+                        Err(OpcodeError::WrongDirection {
+                            direction: PacketDirection::ServerToClient,
+                            ..
+                        })
+                    ));
+                }
+            }
+            PacketDirection::ServerToClient => {
+                assert_eq!(
+                    info.direction().server_to_client(),
+                    DirectionClaim::Catalogued,
+                    "server direction for {opcode:#06X}"
+                );
+                assert_eq!(
+                    resolve_server_opcode(ServerOpcode::new(opcode)).unwrap(),
+                    info,
+                    "server resolver for {opcode:#06X}"
+                );
+                if opcode != 0x0329 {
+                    assert_eq!(
+                        info.direction().client_to_server(),
+                        DirectionClaim::NotIndicated,
+                        "no client direction for {opcode:#06X}"
+                    );
+                    assert!(matches!(
+                        resolve_client_opcode(ClientOpcode::new(u32::from(opcode))),
+                        Err(OpcodeError::WrongDirection {
+                            direction: PacketDirection::ClientToServer,
+                            ..
+                        })
+                    ));
+                }
+            }
         }
     }
 }

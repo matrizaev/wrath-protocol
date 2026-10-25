@@ -68,7 +68,7 @@ rows remains a later full-coverage gate under [CONTRACT.md](../CONTRACT.md).
   `known difficulty result selector {selector} cannot use the unknown variant`.
 - `audio.rs`: music and sound each carry one raw sound-kit u32. Object-sound
   messages are distinct and not included.
-- `world_state.rs`: map/area IDs and state/value words preserve all raw u32s.
+- `world_state.rs`: map/zone/area IDs and state/value words preserve all raw u32s.
   Initialization count is u16; each record is eight bytes. Maximum valid body
   is 524294 bytes. Construction rejects more than 65535 entries; decoding
   proves count feasibility against remaining bytes before fallible reservation
@@ -97,8 +97,9 @@ write into owned buffers; no caller buffer or crypto state is involved.
 
 ## Evidence and source comparison
 
-Native build 12340 is primary. Full pins, exact handler/sender paths, branch
-layouts, source disagreements, catalog-only evidence and trace limits are in
+Native build 12340 is primary. Full pins, row-by-row four-source comparisons,
+exact handler/sender paths, branch layouts, source disagreements, catalog-only
+evidence and trace limits are in
 [the evidence dossier](../../docs/evidence/spec-057-review.md). The dossier also
 links the focused SPEC-071 cinematic/audio reviews without changing their
 bounded scope. Pinned references:
@@ -130,13 +131,23 @@ harness or smoke command exists.
 
 ## Completion record
 
-Local validation after final evidence and coverage edits passed:
+After review follow-up (row-by-row wowdecomp findings, retained native-cache
+inventory, and an explicit canonical packed-GUID encoded-length assertion),
+local validation passed:
 
 1. `cargo +nightly fmt --all --check`
 2. `cargo clippy --all-targets --all-features -- -D warnings`
 3. `cargo test --all-features`, including doctests
 4. `make check`, including architecture tests
 5. `cargo test --test spec_057` (13 tests) and `cargo test --test architecture` (14 tests)
+6. `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features`
+
+A review follow-up corrected opcode catalog metadata for all 15 implemented
+slots: status is now `Implemented`, and `0x0329` direction claims are both
+reviewed. `tests/spec_010.rs` resolves all 22 SPEC-057 directions through the
+public client/server resolvers; its independent catalog fixture now records
+949 implemented and 361 unimplemented codec slots. This targeted synchronization
+does not claim completion of SPEC-010's native catalog census.
 
 Hosted CI, fuzzing, native execution, packet captures and native EOF behavior
 are not claimed.

@@ -4,6 +4,10 @@ Scope: first-login cinematic exchange and `CMSG_OPENING_CINEMATIC` applicability
 This review resolves source paths for the four SPEC-071 cinematic candidates; it
 is not a complete SPEC-116 starter-binding inventory or a compatibility claim.
 
+Promotion note: these four codecs are now canonically owned by archived SPEC-057.
+Any “provisional” wording below describes original SPEC-071 delivery status;
+current wire contracts and dispositions are in the [SPEC-057 dossier](spec-057-review.md).
+
 ## Pinned sources
 
 - Native build 12340 image SHA-256:
@@ -32,12 +36,16 @@ separate native validity contract proves otherwise.
 
 Native evidence is retained in the ignored `.upstream/native-12340/` cache:
 
-- `spec-070/native-paths/0x006E2E90_OnPlayerEvent.asm` covers receiver
-  `OnPlayerEvent` (`0x006E2E90..0x006E418F`). Its `0x00FA` branch at
-  `0x006E2F3E..0x006E2F69` calls the datastore `u32` reader at `0x0047B3C0`
-  (`0x006E2F44`) and passes the value to `CGGameUI__StartCinematic`
-  (`0x00528AF0`). This independently establishes the native receiver direction
-  and four-byte sequence field.
+- `client-12340.text.disassembly.txt` shows registration at
+  `0x006E8997..0x006E89A3`: opcode `0x00FA` maps to handler target VA
+  `0x006E2E90`. At that target, `cmp $0xFA` at `0x006E2EAC` and the equal
+  branch at `0x006E2EB7` route to `0x006E2F3E..0x006E2F69`; it calls the
+  datastore `u32` reader `0x0047B3C0` at `0x006E2F44` and passes the value to
+  `CGGameUI__StartCinematic` (`0x00528AF0`) at `0x006E2F5A`. This establishes
+  native receiver direction and four-byte sequence field. The cached
+  `0x006E2E90_OnPlayerEvent.asm` filename uses a Binana locator label, not a
+  native symbol; wowdecomp labels its shared source routine
+  `Player_C::Packet_Group_9`.
 - `client-12340.text.disassembly.txt`, `Script_OpeningCinematic`
   (`0x005166F0..0x00516758`), pushes opcode `0x00F9` at `0x005166F9`,
   initializes a datastore, writes that opcode word through the u32 writer at
