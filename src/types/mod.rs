@@ -7,7 +7,9 @@
 //! These constants identify the only supported native client. They are not a
 //! version negotiation API or evidence that message codecs are implemented.
 
-pub use self::calendar::PackedCalendarTime;
+pub use self::calendar::{
+    CalendarEventId, CalendarInstanceId, CalendarInviteId, CalendarMapId, PackedCalendarTime,
+};
 pub use self::error::PrimitiveError;
 pub use self::float::F32Bits;
 pub use self::guid::Guid;

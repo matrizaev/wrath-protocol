@@ -41,7 +41,7 @@ fixtures does not authorize later implementation.
 
 ## Current inventory
 
-**1,574 `.hex` files across 57 fixture-bearing specs: 1,548 outside SPEC-048 plus 26 SPEC-048 fixtures. SPEC-051 contributes 47 accepted synthetic literals, five malformed count fixtures for three named regressions, one malformed arena-name decoder fixture, and two unresolved source candidates. SPEC-052 contributes 57 independent synthetic payload bodies. SPEC-054 contributes 13 accepted and seven malformed independent body literals. Fixtures are synthetic or research artifacts, not necessarily native captures or codec tests. There are 59 spec directories, 57 with `.hex` fixtures; SPEC-023 contributes 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
+**1,617 `.hex` files across 57 fixture-bearing specs: 1,591 outside SPEC-048 plus 26 SPEC-048 fixtures. SPEC-051 contributes 47 accepted synthetic literals, five malformed count fixtures for three named regressions, one malformed arena-name decoder fixture, and two unresolved source candidates. SPEC-052 contributes 57 independent synthetic payload bodies. SPEC-054 contributes 13 accepted and seven malformed independent body literals. SPEC-055 adds 45 independent synthetic body fixtures exercised by 18 focused public tests and one arbitrary-input proptest case. Fixtures are synthetic or research artifacts, not necessarily native captures or codec tests. There are 59 spec directories, 57 with `.hex` fixtures; SPEC-023 contributes 20 `bodies.tsv` literals. SPEC-010 adds catalog metadata TSV.**
 Data/research evidence, not native codec coverage. [SPEC-001–009 readiness and remaining API decision](../../docs/evidence/spec-001-009-readiness.md)
 separates contract review, dependency limits and still-required implementation tests.
 
@@ -99,7 +99,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-054](spec_054/README.md) | Complete: eight native-evidenced achievement codecs, one reviewed catalog-only/nonblocking row; 13 valid and seven malformed independent bodies, including separate maximum-name decode and encode fixture checks; eleven focused tests; per-row native/four-source evidence; no capture/fuzz/native EOF/hosted-CI assurance |
 | [SPEC-056](spec_056/README.md) | Eight SPEC-070 provisional codecs; 19 independent literals and six public tests, including low-eight-bit cache-mask correction and bounded account-data zlib branches; full SPEC-056 remains incomplete |
 | [SPEC-057](spec_057/README.md) | Four provisional cinematic bodies plus standalone music/sound; eight literal files, ten indexed fixture cases and four public tests; native-only opening-cinematic body and EOF gaps remain |
-| [SPEC-055](spec_055/README.md) | Native empty C→S pending-count request and 17-byte S→C invite-status reader; calendar codecs unimplemented |
+| [SPEC-055](spec_055/README.md) | 36 admitted directional codecs across 36 slots; one reviewed catalog-only `0x045F`; 45 independent body fixtures; 18 focused public tests plus one arbitrary-input proptest case cover exact bytes, every fixture prefix/trailing byte, conditional branches, bounded strings, count failures, and arbitrary inputs; native/source review complete; no capture/native-EOF/fuzz assurance |
 | [SPEC-060](spec_060/README.md) | Reviewed referral result width and narrowing regressions |
 
 No empty directories or placeholder fixtures for unresearched specs. Extend this

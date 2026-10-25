@@ -78,6 +78,29 @@ impl<'a> Reader<'a> {
         Ok(())
     }
 
+    /// Requires a counted collection's minimum encoded width to fit before
+    /// callers allocate or iterate. Failure leaves this reader unchanged.
+    pub(crate) fn require_count_fits(
+        &self,
+        count: usize,
+        minimum_element_length: usize,
+        minimum_remaining: usize,
+    ) -> Result<(), ReadError> {
+        let elements_length =
+            count
+                .checked_mul(minimum_element_length)
+                .ok_or(ReadError::LengthOverflow {
+                    field: "counted collection minimum length",
+                })?;
+        let required_length =
+            elements_length
+                .checked_add(minimum_remaining)
+                .ok_or(ReadError::LengthOverflow {
+                    field: "counted collection suffix length",
+                })?;
+        self.require_remaining(required_length)
+    }
+
     /// Returns bytes remaining in this bounded region.
     pub(crate) fn remaining(&self) -> Result<usize, ReadError> {
         self.end

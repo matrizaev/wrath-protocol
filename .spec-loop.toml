@@ -1,0 +1,109 @@
+schema_version = 1
+
+[specs]
+active_globs = ["specs/SPEC-[0-9][0-9][0-9]-*.md"]
+archived_globs = ["specs/implemented/SPEC-[0-9][0-9][0-9]-*.md"]
+id_regex = '^specs/(?:implemented/)?SPEC-(?P<id>[0-9]{3})(?:-[a-z0-9-]+)?\.md$'
+ordering = "numeric"
+selection = "next"
+allow_archived_review = true
+
+[plan]
+path_template = ".codex/spec-{spec_id}-implementation-plan.md"
+
+[prompts]
+plan_author = [
+    "AGENTS.md",
+    "specs/README.md",
+    "specs/CONTRACT.md",
+    "docs/architecture.md",
+    "docs/bootstrap.md",
+    "docs/oracles.md",
+    "specs/KNOWN-ORACLE-BUGS.md",
+    ".codex/IMPLEMENTATION-CONTRACT.md",
+    ".codex/EVIDENCE-BLOCKERS.md",
+]
+plan_review = [
+    "AGENTS.md",
+    "specs/README.md",
+    "specs/CONTRACT.md",
+    "docs/architecture.md",
+    "docs/bootstrap.md",
+    "docs/oracles.md",
+    "specs/KNOWN-ORACLE-BUGS.md",
+    ".codex/IMPLEMENTATION-CONTRACT.md",
+    ".codex/EVIDENCE-BLOCKERS.md",
+]
+plan_review_status_audit = []
+plan_audit = [
+    "AGENTS.md",
+    "specs/README.md",
+    "specs/CONTRACT.md",
+    "docs/architecture.md",
+    "docs/bootstrap.md",
+    "docs/oracles.md",
+    "specs/KNOWN-ORACLE-BUGS.md",
+    ".codex/IMPLEMENTATION-CONTRACT.md",
+    ".codex/EVIDENCE-BLOCKERS.md",
+]
+implementation = [
+    "AGENTS.md",
+    "specs/README.md",
+    "specs/CONTRACT.md",
+    "docs/architecture.md",
+    "docs/bootstrap.md",
+    "docs/oracles.md",
+    "specs/KNOWN-ORACLE-BUGS.md",
+    ".codex/IMPLEMENTATION-CONTRACT.md",
+    ".codex/EVIDENCE-BLOCKERS.md",
+]
+review = [
+    "AGENTS.md",
+    "specs/README.md",
+    "specs/CONTRACT.md",
+    "docs/architecture.md",
+    "docs/bootstrap.md",
+    "docs/oracles.md",
+    "specs/KNOWN-ORACLE-BUGS.md",
+    ".codex/IMPLEMENTATION-CONTRACT.md",
+    ".codex/EVIDENCE-BLOCKERS.md",
+]
+review_status_audit = []
+review_audit = [
+    "AGENTS.md",
+    "specs/README.md",
+    "specs/CONTRACT.md",
+    "docs/architecture.md",
+    "docs/bootstrap.md",
+    "docs/oracles.md",
+    "specs/KNOWN-ORACLE-BUGS.md",
+    ".codex/IMPLEMENTATION-CONTRACT.md",
+    ".codex/EVIDENCE-BLOCKERS.md",
+]
+
+[[checks]]
+name = "focused integration tests"
+argv = ["cargo", "test", "--test", "spec_{spec_id}"]
+cwd = "."
+
+[[checks]]
+name = "make check"
+argv = ["make", "check"]
+cwd = "."
+
+[agent]
+backend = "pi"
+executable = "pi"
+
+[archive]
+enabled = true
+destination_template = "specs/implemented/SPEC-{spec_id}-archived.md"
+
+[completion]
+commit_allowed = false
+continue_allowed = true
+max_passes = 0
+commit_message = "Implement SPEC-{spec_id}"
+
+[acceptance]
+manual_gates = []

@@ -10,6 +10,8 @@ pub mod auction;
 pub mod authentication;
 /// Reviewed battleground queue, status, PvP log, and metadata bodies owned by SPEC-051.
 pub mod battleground;
+/// Calendar events, invitations, alerts, lockouts, and pending-count bodies.
+pub mod calendar;
 /// Channel administration, channel rosters, and world voice-control message bodies.
 pub mod channel;
 /// Character-screen and character-service message bodies.

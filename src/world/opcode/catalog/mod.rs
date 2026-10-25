@@ -16,7 +16,6 @@ const BOTH_UNREVIEWED: DirectionEvidence = DirectionEvidence::BOTH_UNREVIEWED;
 const S2C_CLIENT_UNRESOLVED: DirectionEvidence =
     DirectionEvidence::SERVER_TO_CLIENT_CLIENT_UNRESOLVED;
 const UNRESOLVED: DirectionEvidence = DirectionEvidence::UNRESOLVED;
-const CALENDAR: DirectionEvidence = DirectionEvidence::CLIENT_TO_SERVER_SERVER_DISPUTED;
 pub(super) fn iter() -> impl Iterator<Item = &'static OpcodeInfo> {
     low::ENTRIES
         .iter()

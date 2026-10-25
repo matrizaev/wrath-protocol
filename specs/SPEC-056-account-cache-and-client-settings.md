@@ -8,7 +8,7 @@ stay open.
 **Planning/evidence status:** source-backed contracts for selected rows, with
 remaining feature-wide research obligations; this is not a compatibility claim.
 
-Prerequisites: [SPEC-055](SPEC-055-calendar.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-055](implemented/SPEC-055-archived.md). Numeric implementation order still applies.
 
 ## Goal
 

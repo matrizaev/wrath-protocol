@@ -129,6 +129,17 @@ impl WireCString {
         })
     }
 
+    /// Reads one bounded owned C string, including its required wire NUL.
+    pub(crate) fn read_from_reader_with_wire_limit(
+        reader: &mut Reader<'_>,
+        maximum_wire_len: usize,
+    ) -> Result<Self, PrimitiveError> {
+        let bytes = reader.c_string_with_wire_limit(maximum_wire_len)?;
+        Ok(Self {
+            bytes: copy_bytes(bytes)?,
+        })
+    }
+
     pub(crate) fn write_terminated(&self, writer: &mut Writer) -> Result<(), PrimitiveError> {
         writer.write_bytes(&self.bytes)?;
         writer.write_u8(0)?;

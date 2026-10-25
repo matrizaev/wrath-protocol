@@ -76,8 +76,8 @@ documentation, never in runtime code.
   server `u16::MAX`, without narrowing.
 - `asymmetric_direction_lookups_preserve_known_unimplemented_and_wrong_direction`
   checks client/server asymmetry and raw-width preservation.
-- `unresolved_and_disputed_message_directions_remain_distinct` freezes
-  unresolved `0x00C4`, disputed calendar `0x0447`, and unresolved MSG claims.
+- `unresolved_message_directions_remain_distinct` freezes unresolved
+  `0x00C4` and unresolved MSG claims; SPEC-055 resolves calendar `0x0447`.
 - `native_teleport_server_direction_preserves_client_candidate` records native
   S→C evidence for `0x00C5` without ruling out gtker's C→S candidate.
 - `one_sided_msg_candidates_keep_opposite_direction_unresolved` checks all 15
@@ -134,13 +134,14 @@ Named direction evidence does not mark payload codecs implemented:
 - `CMSG_CALENDAR_GET_NUM_PENDING` `0x0447`: gtker declares `msg` and generated
   Wrath dispatch exposes both roles; AzerothCore receives the request in
   `HandleCalendarGetNumPending` and sends distinct
-  `SMSG_CALENDAR_SEND_NUM_PENDING`. Client-to-server claim is retained;
-  server-to-client claim remains disputed.
+  `SMSG_CALENDAR_SEND_NUM_PENDING`. The native sender is reviewed in
+  [SPEC-055](SPEC-055-archived.md): it emits the empty C→S request; no S→C
+  direction is admitted. Generic `msg` traits do not establish reverse traffic.
 
 No native capture is claimed. Native disassembly confirms S→C use of `0x00C5`
-but leaves possible C→S use and calendar `0x0447` server direction unresolved.
-Per-message payload reader/writer review remains owned by later specs; this
-catalog does not mark those codecs implemented.
+but leaves possible C→S use. Calendar `0x0447` direction/body are resolved by
+[SPEC-055](SPEC-055-archived.md). Per-message payload review remains owned by
+message specs; this catalog records codec availability only.
 
 Local verification: `cargo test --test spec_010`,
 `cargo test --test architecture --test target`,

@@ -1,6 +1,78 @@
 use super::PrimitiveError;
 use crate::codec::reader::Reader;
 
+/// Raw calendar event identifier; distinct from a character [`Guid`](crate::types::Guid).
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+#[must_use]
+pub struct CalendarEventId(u64);
+
+impl CalendarEventId {
+    /// Constructs an event ID without applying application-level validity rules.
+    pub const fn new(value: u64) -> Self {
+        Self(value)
+    }
+
+    /// Returns the complete wire value.
+    #[must_use]
+    pub const fn value(self) -> u64 {
+        self.0
+    }
+}
+
+/// Raw calendar invitation identifier; not a packed character GUID.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+#[must_use]
+pub struct CalendarInviteId(u64);
+
+impl CalendarInviteId {
+    /// Constructs an invitation ID without applying application-level rules.
+    pub const fn new(value: u64) -> Self {
+        Self(value)
+    }
+
+    /// Returns the complete wire value.
+    #[must_use]
+    pub const fn value(self) -> u64 {
+        self.0
+    }
+}
+
+/// Raw instance identifier carried by calendar lockout records.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+#[must_use]
+pub struct CalendarInstanceId(u64);
+
+impl CalendarInstanceId {
+    /// Constructs an instance ID without applying application-level rules.
+    pub const fn new(value: u64) -> Self {
+        Self(value)
+    }
+
+    /// Returns the complete wire value.
+    #[must_use]
+    pub const fn value(self) -> u64 {
+        self.0
+    }
+}
+
+/// Signed raw map identifier used only by the `0x043F` calendar lockout-removal body.
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
+#[must_use]
+pub struct CalendarMapId(i32);
+
+impl CalendarMapId {
+    /// Constructs a map ID while preserving its signed wire interpretation.
+    pub const fn new(value: i32) -> Self {
+        Self(value)
+    }
+
+    /// Returns the signed wire value.
+    #[must_use]
+    pub const fn value(self) -> i32 {
+        self.0
+    }
+}
+
 /// Raw packed Wrath calendar word with lossless unspecified components.
 ///
 /// Component fields occupy bits 0..28 and 29..30; bit 31 is retained but is

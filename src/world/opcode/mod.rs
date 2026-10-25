@@ -120,10 +120,6 @@ impl DirectionEvidence {
         client_to_server: DirectionClaim::Unresolved,
         server_to_client: DirectionClaim::Unresolved,
     };
-    const CLIENT_TO_SERVER_SERVER_DISPUTED: Self = Self {
-        client_to_server: DirectionClaim::Catalogued,
-        server_to_client: DirectionClaim::Disputed,
-    };
     /// Returns the evidence claim for client-to-server traffic.
     pub const fn client_to_server(self) -> DirectionClaim {
         self.client_to_server

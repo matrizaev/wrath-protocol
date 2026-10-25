@@ -57,24 +57,24 @@ fn complete_catalog_matches_independent_metadata_fixture() {
     assert_eq!(seen_values.len(), 1_310);
     assert_eq!(seen_canonical_names.len(), 1_310);
     assert_eq!(fixture_evidence_count("LayoutCandidate"), 862);
-    assert_eq!(fixture_evidence_count("CatalogOnly"), 295);
-    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 71);
+    assert_eq!(fixture_evidence_count("CatalogOnly"), 293);
+    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 72);
     assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 5);
-    assert_eq!(fixture_evidence_count("CorrectionRequired"), 76);
-    assert_eq!(fixture_evidence_count("DirectionDisputed"), 1);
+    assert_eq!(fixture_evidence_count("CorrectionRequired"), 78);
+    assert_eq!(fixture_evidence_count("DirectionDisputed"), 0);
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        897
+        933
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        413
+        377
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -87,7 +87,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 897);
+    assert_eq!(available.len(), 933);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {
@@ -354,7 +354,7 @@ fn asymmetric_direction_lookups_preserve_known_unimplemented_and_wrong_direction
 }
 
 #[test]
-fn unresolved_and_disputed_message_directions_remain_distinct() {
+fn unresolved_message_directions_remain_distinct() {
     assert!(matches!(
         resolve_client_opcode(ClientOpcode::new(0x00C4)),
         Err(OpcodeError::DirectionUnresolved {
@@ -370,20 +370,30 @@ fn unresolved_and_disputed_message_directions_remain_distinct() {
         })
     ));
 
-    assert!(matches!(
-        resolve_client_opcode(ClientOpcode::new(0x0447)),
-        Err(OpcodeError::KnownUnimplemented {
-            direction: PacketDirection::ClientToServer,
-            ..
-        })
-    ));
+    let pending_request = resolve_client_opcode(ClientOpcode::new(0x0447))
+        .expect("native evidence admits the empty client request");
+    assert_eq!(pending_request.codec_status(), CodecStatus::Implemented);
+    assert_eq!(
+        pending_request.direction().server_to_client(),
+        DirectionClaim::NotIndicated
+    );
     assert!(matches!(
         resolve_server_opcode(ServerOpcode::new(0x0447)),
-        Err(OpcodeError::DirectionDisputed {
+        Err(OpcodeError::WrongDirection {
             direction: PacketDirection::ServerToClient,
             ..
         })
     ));
+
+    let notes_claim = opcode_info(0x045F).unwrap();
+    assert_eq!(
+        notes_claim.direction().client_to_server(),
+        DirectionClaim::Unresolved
+    );
+    assert_eq!(
+        notes_claim.direction().server_to_client(),
+        DirectionClaim::Unresolved
+    );
 }
 
 #[test]
