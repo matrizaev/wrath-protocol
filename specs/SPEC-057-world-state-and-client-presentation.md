@@ -11,7 +11,7 @@ explicit blocking research obligations remain. See the
 [SPEC-071 cinematic review](../docs/evidence/spec-071-cinematic-review.md)
 and [fixture dossier](../tests/fixtures/spec_057/README.md).
 
-Prerequisites: [SPEC-056](SPEC-056-account-cache-and-client-settings.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-056](implemented/SPEC-056-account-cache-and-client-settings.md). Numeric implementation order still applies.
 
 ## Goal
 

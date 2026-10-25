@@ -1,4 +1,4 @@
-//! Server-to-client tutorial state (`SMSG_TUTORIAL_FLAGS`, opcode `0x00FD`).
+//! Tutorial messages, including the server-to-client bitmap remainder (`0x00FD`).
 
 use super::ClientSettingsError;
 use crate::codec::reader::Reader;
@@ -16,7 +16,7 @@ pub struct CmsgTutorialFlag {
 
 impl CmsgTutorialFlag {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x00FE;
+    pub const OPCODE: u32 = 0x00FE;
 
     /// Creates a request preserving the raw tutorial word.
     pub const fn new(tutorial_flag: u32) -> Self {
@@ -41,9 +41,11 @@ impl CmsgTutorialFlag {
     }
 
     /// Returns the fixed four-byte body length.
-    #[must_use]
-    pub const fn encoded_body_len(&self) -> usize {
-        4
+    ///
+    /// # Errors
+    /// This fixed-width length calculation cannot fail.
+    pub const fn encoded_body_len(&self) -> Result<usize, ClientSettingsError> {
+        Ok(4)
     }
 
     /// Encodes the tutorial word as little-endian u32.
@@ -66,7 +68,7 @@ pub struct CmsgTutorialClear;
 
 impl CmsgTutorialClear {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x00FF;
+    pub const OPCODE: u32 = 0x00FF;
 
     /// Constructs an empty clear request.
     pub const fn new() -> Self {
@@ -83,9 +85,11 @@ impl CmsgTutorialClear {
     }
 
     /// Returns the empty body length.
-    #[must_use]
-    pub const fn encoded_body_len(&self) -> usize {
-        0
+    ///
+    /// # Errors
+    /// This empty-body length calculation cannot fail.
+    pub const fn encoded_body_len(&self) -> Result<usize, ClientSettingsError> {
+        Ok(0)
     }
 
     /// Encodes an empty body.
@@ -106,7 +110,7 @@ pub struct CmsgTutorialReset;
 
 impl CmsgTutorialReset {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0100;
+    pub const OPCODE: u32 = 0x0100;
 
     /// Constructs an empty reset request.
     pub const fn new() -> Self {
@@ -123,9 +127,11 @@ impl CmsgTutorialReset {
     }
 
     /// Returns the empty body length.
-    #[must_use]
-    pub const fn encoded_body_len(&self) -> usize {
-        0
+    ///
+    /// # Errors
+    /// This empty-body length calculation cannot fail.
+    pub const fn encoded_body_len(&self) -> Result<usize, ClientSettingsError> {
+        Ok(0)
     }
 
     /// Encodes an empty body.
@@ -137,63 +143,64 @@ impl CmsgTutorialReset {
     }
 }
 
-/// Eight little-endian tutorial words sent by the server.
+/// Tutorial bitmap bytes from the complete remainder of `SMSG_TUTORIAL_FLAGS`.
 ///
-/// Native server output and both pinned source contracts use a fixed 32-byte
-/// body. Native client receiver consumes its remaining body region, but that
-/// permissive read does not change server output layout.
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+/// The native client consumes every remaining body byte and loads it into
+/// dynamically sized tutorial bitfields. `AzerothCore` and pinned
+/// `wow_messages` emit conventional eight-u32 (32-byte) form, but native receiver does not
+/// establish that as a validity bound. Bytes need not end on a u32 boundary.
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgTutorialFlags {
-    tutorial_data: [u32; 8],
+    tutorial_data: Vec<u8>,
 }
 
 impl SmsgTutorialFlags {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x00FD;
 
-    /// Creates a tutorial state from eight raw u32 words.
-    pub const fn new(tutorial_data: [u32; 8]) -> Self {
+    /// Creates tutorial bitmap data from owned wire bytes.
+    pub const fn new(tutorial_data: Vec<u8>) -> Self {
         Self { tutorial_data }
     }
 
-    /// Returns the eight raw tutorial words.
+    /// Returns the packed tutorial bitmap bytes.
     #[must_use]
-    pub const fn tutorial_data(&self) -> &[u32; 8] {
+    pub fn tutorial_data(&self) -> &[u8] {
         &self.tutorial_data
     }
 
-    /// Decodes one complete fixed 32-byte body.
+    /// Decodes all supplied bytes as the tutorial bitmap remainder.
+    ///
+    /// Every input length is a complete body because native handler consumes
+    /// the enclosing remainder. Allocation failure is reported before a value
+    /// is returned.
     ///
     /// # Errors
-    /// Returns typed truncation or trailing-byte errors.
+    /// Returns typed allocation or reader errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ClientSettingsError> {
         let mut reader = Reader::new(input);
-        let mut tutorial_data = [0_u32; 8];
-        for word in &mut tutorial_data {
-            *word = reader.read_u32_le()?;
-        }
+        let remaining = reader.remaining()?;
+        let tutorial_data = reader.take_owned(remaining)?;
         reader.finish()?;
         Ok(Self { tutorial_data })
     }
 
-    /// Returns exact body length.
+    /// Returns exact body length in bytes.
     ///
     /// # Errors
-    /// This fixed-width method cannot fail; result type follows body API convention.
+    /// This length calculation cannot fail.
     pub const fn encoded_body_len(&self) -> Result<usize, ClientSettingsError> {
-        Ok(32)
+        Ok(self.tutorial_data.len())
     }
 
-    /// Encodes eight little-endian u32 words without a frame header.
+    /// Encodes the packed tutorial bitmap without a frame header.
     ///
     /// # Errors
     /// Returns output-allocation errors; no partial buffer escapes on failure.
     pub fn encode_body(&self) -> Result<Vec<u8>, ClientSettingsError> {
-        let mut writer = Writer::with_capacity(32)?;
-        for word in self.tutorial_data {
-            writer.write_u32_le(word)?;
-        }
+        let mut writer = Writer::with_capacity(self.tutorial_data.len())?;
+        writer.write_bytes(&self.tutorial_data)?;
         Ok(writer.finish())
     }
 }

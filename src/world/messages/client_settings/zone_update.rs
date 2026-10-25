@@ -6,9 +6,9 @@ use crate::codec::writer::Writer;
 
 /// Client-to-server area update carrying one raw u32.
 ///
-/// This provisional contract follows the pinned `AzerothCore` reader's u32 field.
-/// It preserves values without validating against an area catalog. Reviewed
-/// native sender/body evidence remains unavailable; see SPEC-071 evidence notes.
+/// Native `AreaListSendZoneUpdate` emits the raw u32; wowdecomp and the pinned
+/// `AzerothCore` reader agree. The sender suppresses zero input, but that is not
+/// a wire-validity rule. Preserve values without area-catalog validation.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct CmsgZoneUpdate {
@@ -17,7 +17,7 @@ pub struct CmsgZoneUpdate {
 
 impl CmsgZoneUpdate {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x01F4;
+    pub const OPCODE: u32 = 0x01F4;
 
     /// Creates a request with the raw area word.
     pub const fn new(area: u32) -> Self {

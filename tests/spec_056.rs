@@ -1,8 +1,8 @@
-//! SPEC-056 provisional SPEC-070 client-settings and account-data body tests.
+//! SPEC-056 archived client-settings and account-data body tests.
 
 use proptest::collection;
 use proptest::prelude::any;
-use proptest::{prop_assert, proptest};
+use proptest::{prop_assert, prop_assert_eq, proptest};
 use wrath_protocol::codec::ReadError;
 use wrath_protocol::compression::{CompressionError, ZlibCompressionLevel};
 use wrath_protocol::types::{Guid, PrimitiveError};
@@ -12,9 +12,34 @@ use wrath_protocol::world::messages::client_settings::{
     CmsgReadyForAccountDataTimes, CmsgRepopRequest, CmsgRequestAccountData, CmsgSetActionButton,
     CmsgSetActionbarToggles, CmsgSetSelection, CmsgSetSheathed, CmsgTutorialClear,
     CmsgTutorialFlag, CmsgTutorialReset, CmsgUpdateAccountData, CmsgZoneUpdate,
-    SmsgAccountDataTimes, SmsgActionButtons, SmsgTutorialFlags, SmsgUpdateAccountData,
-    SmsgUpdateAccountDataComplete,
+    SmsgAccountDataTimes, SmsgActionButtons, SmsgClientcacheVersion, SmsgTutorialFlags,
+    SmsgUpdateAccountData, SmsgUpdateAccountDataComplete,
 };
+
+const CLIENT_OPCODE_VALUES: [u32; 13] = [
+    CmsgTutorialFlag::OPCODE,
+    CmsgTutorialClear::OPCODE,
+    CmsgTutorialReset::OPCODE,
+    CmsgSetActionButton::OPCODE,
+    CmsgSetSelection::OPCODE,
+    CmsgDeleteEquipmentSet::OPCODE,
+    CmsgRepopRequest::OPCODE,
+    CmsgSetSheathed::OPCODE,
+    CmsgZoneUpdate::OPCODE,
+    CmsgRequestAccountData::OPCODE,
+    CmsgUpdateAccountData::OPCODE,
+    CmsgSetActionbarToggles::OPCODE,
+    CmsgReadyForAccountDataTimes::OPCODE,
+];
+
+const SERVER_OPCODE_VALUES: [u16; 6] = [
+    SmsgTutorialFlags::OPCODE,
+    SmsgActionButtons::OPCODE,
+    SmsgAccountDataTimes::OPCODE,
+    SmsgUpdateAccountData::OPCODE,
+    SmsgUpdateAccountDataComplete::OPCODE,
+    SmsgClientcacheVersion::OPCODE,
+];
 
 #[expect(
     clippy::unwrap_used,
@@ -46,25 +71,85 @@ fn assert_fixed_prefixes<T>(bytes: &[u8], decode: fn(&[u8]) -> Result<T, ClientS
 }
 
 #[test]
-fn tutorial_words_and_selection_guid_match_independent_literals() {
+fn opcode_constants_use_directional_frame_widths() {
+    assert_eq!(
+        CLIENT_OPCODE_VALUES,
+        [
+            0x00FE, 0x00FF, 0x0100, 0x0128, 0x013D, 0x013E, 0x015A, 0x01E0, 0x01F4, 0x020A, 0x020B,
+            0x02BF, 0x04FF,
+        ]
+    );
+    assert_eq!(
+        SERVER_OPCODE_VALUES,
+        [0x00FD, 0x0129, 0x0209, 0x020C, 0x0463, 0x04AB]
+    );
+}
+
+#[test]
+fn tutorial_bitmap_remainders_and_selection_guid_match_independent_literals() {
+    let cases = [
+        (
+            "empty",
+            include_str!("fixtures/spec_056/tutorial-flags-empty.hex"),
+            Vec::new(),
+        ),
+        (
+            "one byte",
+            include_str!("fixtures/spec_056/tutorial-flags-one-byte.hex"),
+            vec![0xA5],
+        ),
+        (
+            "conventional 32-byte output",
+            include_str!("fixtures/spec_056/tutorial-flags-eight-words.hex"),
+            vec![
+                0x04, 0x03, 0x02, 0x01, 0x44, 0x33, 0x22, 0x11, 0x88, 0x77, 0x66, 0x55, 0xCC, 0xBB,
+                0xAA, 0x99, 0xFF, 0xFF, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x80, 0x01, 0x00, 0x00, 0x7F,
+                0x00, 0x00, 0x00, 0x00,
+            ],
+        ),
+        (
+            "33-byte unaligned remainder",
+            include_str!("fixtures/spec_056/tutorial-flags-33-bytes.hex"),
+            (0_u8..=0x20).collect(),
+        ),
+    ];
+
+    for (name, text, expected_data) in cases {
+        let bytes = fixture(text);
+        assert_eq!(bytes, expected_data, "{name} fixture bytes");
+        let expected = SmsgTutorialFlags::new(expected_data);
+        let decoded = SmsgTutorialFlags::decode_body(&bytes).unwrap();
+        assert_eq!(decoded, expected, "{name}");
+        assert_eq!(decoded.tutorial_data(), bytes, "{name}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len(), "{name}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{name}");
+    }
+
     let tutorial_bytes = fixture(include_str!(
         "fixtures/spec_056/tutorial-flags-eight-words.hex"
     ));
-    let tutorial = SmsgTutorialFlags::new([
-        0x0102_0304,
-        0x1122_3344,
-        0x5566_7788,
-        0x99AA_BBCC,
-        u32::MAX,
-        0x8000_0000,
-        0x7F00_0001,
-        0,
-    ]);
-    let decoded = SmsgTutorialFlags::decode_body(&tutorial_bytes).unwrap();
-    assert_eq!(decoded, tutorial);
-    assert_eq!(decoded.encoded_body_len().unwrap(), 32);
-    assert_eq!(decoded.encode_body().unwrap(), tutorial_bytes);
-    assert_fixed_prefixes(&tutorial_bytes, SmsgTutorialFlags::decode_body);
+    for end in 0..=tutorial_bytes.len() {
+        let prefix_bytes = prefix(&tutorial_bytes, end);
+        let decoded = SmsgTutorialFlags::decode_body(prefix_bytes).unwrap();
+        assert_eq!(
+            decoded.tutorial_data(),
+            prefix_bytes,
+            "remainder prefix {end}"
+        );
+        assert_eq!(
+            decoded.encode_body().unwrap(),
+            prefix_bytes,
+            "remainder prefix {end}"
+        );
+    }
+    let extended = [tutorial_bytes.as_slice(), &[0xEE]].concat();
+    assert_eq!(
+        SmsgTutorialFlags::decode_body(&extended)
+            .unwrap()
+            .tutorial_data(),
+        extended,
+        "all post-source bytes remain tutorial bitmap data"
+    );
 
     let selection_bytes = fixture(include_str!("fixtures/spec_056/selection-full-guid.hex"));
     let selection = CmsgSetSelection::new(Guid::new(0x8877_6655_4433_2211));
@@ -87,7 +172,7 @@ fn action_button_request_matches_native_packed_word_literal() {
     assert_eq!(CmsgSetActionButton::decode_body(&bytes).unwrap(), expected);
     assert_eq!(expected.button(), 0x2A);
     assert_eq!(expected.action().packed_data(), 0x7856_1234);
-    assert_eq!(expected.encoded_body_len(), 5);
+    assert_eq!(expected.encoded_body_len().unwrap(), 5);
     assert_eq!(expected.encode_body().unwrap(), bytes);
     assert_fixed_prefixes(&bytes, CmsgSetActionButton::decode_body);
 }
@@ -100,7 +185,7 @@ fn action_button_update_preserves_raw_words_and_conditional_layout() {
     assert_eq!(SmsgActionButtons::decode_body(&clear_bytes).unwrap(), clear);
     assert_eq!(clear.behavior(), 2);
     assert_eq!(clear.buttons(), None);
-    assert_eq!(clear.encoded_body_len(), 1);
+    assert_eq!(clear.encoded_body_len().unwrap(), 1);
     assert_eq!(clear.encode_body().unwrap(), clear_bytes);
     assert_fixed_prefixes(&clear_bytes, SmsgActionButtons::decode_body);
 
@@ -113,7 +198,7 @@ fn action_button_update_preserves_raw_words_and_conditional_layout() {
     assert_eq!(expected.behavior(), 1);
     assert_eq!(expected.buttons().unwrap()[0].packed_data(), 0x7856_3412);
     assert_eq!(expected.buttons().unwrap()[143].packed_data(), 0x89AB_CDEF);
-    assert_eq!(expected.encoded_body_len(), 577);
+    assert_eq!(expected.encoded_body_len().unwrap(), 577);
     assert_eq!(expected.encode_body().unwrap(), bytes);
     assert_fixed_prefixes(&bytes, SmsgActionButtons::decode_body);
 
@@ -130,20 +215,12 @@ fn action_button_update_preserves_raw_words_and_conditional_layout() {
         unknown_behavior_bytes
     );
     assert_fixed_prefixes(&unknown_behavior_bytes, SmsgActionButtons::decode_body);
-    let mut unknown_with_array = bytes.clone();
+    let mut unknown_with_array = bytes;
     unknown_with_array[0] = 0xFE;
     assert!(matches!(
         SmsgActionButtons::decode_body(&unknown_with_array),
         Err(ClientSettingsError::Read(ReadError::TrailingBytes { .. }))
     ));
-
-    let mut initial_bytes = bytes;
-    initial_bytes[0] = 0;
-    let initial = SmsgActionButtons::new(0, Some(buttons)).unwrap();
-    assert_eq!(
-        SmsgActionButtons::decode_body(&initial_bytes).unwrap(),
-        initial
-    );
 
     assert!(matches!(
         SmsgActionButtons::new(2, Some(buttons)),
@@ -169,6 +246,26 @@ fn action_button_update_preserves_raw_words_and_conditional_layout() {
 }
 
 #[test]
+fn initial_action_buttons_use_independent_behavior_zero_fixture() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_056/action-buttons-initial-144.hex"
+    ));
+    let mut buttons = [ActionButton::default(); 144];
+    buttons[0] = ActionButton::new(0x1122_3344);
+    buttons[143] = ActionButton::new(0x5566_7788);
+    let expected = SmsgActionButtons::new(0, Some(buttons)).unwrap();
+
+    let decoded = SmsgActionButtons::decode_body(&bytes).unwrap();
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.behavior(), 0);
+    assert_eq!(decoded.buttons().unwrap()[0].packed_data(), 0x1122_3344);
+    assert_eq!(decoded.buttons().unwrap()[143].packed_data(), 0x5566_7788);
+    assert_eq!(decoded.encoded_body_len().unwrap(), 577);
+    assert_eq!(decoded.encode_body().unwrap(), bytes);
+    assert_fixed_prefixes(&bytes, SmsgActionButtons::decode_body);
+}
+
+#[test]
 fn actionbar_toggle_and_tutorial_requests_match_independent_bodies() {
     for (name, text, raw) in [
         (
@@ -188,7 +285,7 @@ fn actionbar_toggle_and_tutorial_requests_match_independent_bodies() {
         assert_eq!(CmsgSetActionbarToggles::OPCODE, 0x02BF, "{name}");
         assert_eq!(decoded, expected, "{name}");
         assert_eq!(decoded.action_bar(), raw, "{name}");
-        assert_eq!(decoded.encoded_body_len(), 1, "{name}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), 1, "{name}");
         assert_eq!(decoded.encode_body().unwrap(), bytes, "{name}");
         assert_fixed_prefixes(&bytes, CmsgSetActionbarToggles::decode_body);
     }
@@ -216,7 +313,7 @@ fn actionbar_toggle_and_tutorial_requests_match_independent_bodies() {
         assert_eq!(CmsgTutorialFlag::OPCODE, 0x00FE, "{name}");
         assert_eq!(decoded, expected, "{name}");
         assert_eq!(decoded.tutorial_flag(), raw, "{name}");
-        assert_eq!(decoded.encoded_body_len(), 4, "{name}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), 4, "{name}");
         assert_eq!(decoded.encode_body().unwrap(), bytes, "{name}");
         assert_fixed_prefixes(&bytes, CmsgTutorialFlag::decode_body);
     }
@@ -225,7 +322,7 @@ fn actionbar_toggle_and_tutorial_requests_match_independent_bodies() {
     let clear = CmsgTutorialClear::new();
     assert_eq!(CmsgTutorialClear::OPCODE, 0x00FF);
     assert_eq!(CmsgTutorialClear::decode_body(&clear_bytes).unwrap(), clear);
-    assert_eq!(clear.encoded_body_len(), 0);
+    assert_eq!(clear.encoded_body_len().unwrap(), 0);
     assert_eq!(clear.encode_body().unwrap(), clear_bytes);
     assert_fixed_prefixes(&clear_bytes, CmsgTutorialClear::decode_body);
 
@@ -233,7 +330,7 @@ fn actionbar_toggle_and_tutorial_requests_match_independent_bodies() {
     let reset = CmsgTutorialReset::new();
     assert_eq!(CmsgTutorialReset::OPCODE, 0x0100);
     assert_eq!(CmsgTutorialReset::decode_body(&reset_bytes).unwrap(), reset);
-    assert_eq!(reset.encoded_body_len(), 0);
+    assert_eq!(reset.encoded_body_len().unwrap(), 0);
     assert_eq!(reset.encode_body().unwrap(), reset_bytes);
     assert_fixed_prefixes(&reset_bytes, CmsgTutorialReset::decode_body);
 }
@@ -420,6 +517,102 @@ fn account_times_count_only_low_eight_mask_bits_and_preserve_raw_mask() {
             ..
         })
     ));
+}
+
+#[test]
+fn account_times_each_timestamp_mask_bit_selects_one_word() {
+    let cases: [(&str, &str, u32, u32); 7] = [
+        (
+            "S056-0209-SC-MASK-BIT-1",
+            include_str!("fixtures/spec_056/times-mask-bit-1.hex"),
+            0x02,
+            0x1122_3344,
+        ),
+        (
+            "S056-0209-SC-MASK-BIT-2",
+            include_str!("fixtures/spec_056/times-mask-bit-2.hex"),
+            0x04,
+            0x2233_4455,
+        ),
+        (
+            "S056-0209-SC-MASK-BIT-3",
+            include_str!("fixtures/spec_056/times-mask-bit-3.hex"),
+            0x08,
+            0x3344_5566,
+        ),
+        (
+            "S056-0209-SC-MASK-BIT-4",
+            include_str!("fixtures/spec_056/times-mask-bit-4.hex"),
+            0x10,
+            0x4455_6677,
+        ),
+        (
+            "S056-0209-SC-MASK-BIT-5",
+            include_str!("fixtures/spec_056/times-mask-bit-5.hex"),
+            0x20,
+            0x5566_7788,
+        ),
+        (
+            "S056-0209-SC-MASK-BIT-6",
+            include_str!("fixtures/spec_056/times-mask-bit-6.hex"),
+            0x40,
+            0x6677_8899,
+        ),
+        (
+            "S056-0209-SC-MASK-BIT-7",
+            include_str!("fixtures/spec_056/times-mask-bit-7.hex"),
+            0x80,
+            0x7788_99AA,
+        ),
+    ];
+
+    for (fixture_id, text, mask, timestamp) in cases {
+        let bytes = fixture(text);
+        let expected = SmsgAccountDataTimes::new(
+            0x1020_3040,
+            0xA5,
+            AccountDataCacheMask::new(mask),
+            vec![timestamp],
+        )
+        .unwrap();
+        let decoded = SmsgAccountDataTimes::decode_body(&bytes).unwrap();
+        assert_eq!(decoded, expected, "{fixture_id}");
+        assert_eq!(decoded.timestamps(), &[timestamp], "{fixture_id}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), 13, "{fixture_id}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{fixture_id}");
+        assert_fixed_prefixes(&bytes, SmsgAccountDataTimes::decode_body);
+    }
+}
+
+#[test]
+fn clientcache_version_preserves_raw_u32_and_exact_body_boundary() {
+    for (name, text, version) in [
+        (
+            "zero",
+            include_str!("fixtures/spec_056/clientcache-version-zero.hex"),
+            0,
+        ),
+        (
+            "mixed",
+            include_str!("fixtures/spec_056/clientcache-version-mixed.hex"),
+            0x1234_5678,
+        ),
+        (
+            "maximum",
+            include_str!("fixtures/spec_056/clientcache-version-max.hex"),
+            u32::MAX,
+        ),
+    ] {
+        let bytes = fixture(text);
+        let expected = SmsgClientcacheVersion::new(version);
+        let decoded = SmsgClientcacheVersion::decode_body(&bytes).unwrap();
+        assert_eq!(SmsgClientcacheVersion::OPCODE, 0x04AB, "{name}");
+        assert_eq!(decoded, expected, "{name}");
+        assert_eq!(decoded.version(), version, "{name}");
+        assert_eq!(decoded.encoded_body_len().unwrap(), 4, "{name}");
+        assert_eq!(decoded.encode_body().unwrap(), bytes, "{name}");
+        assert_fixed_prefixes(&bytes, SmsgClientcacheVersion::decode_body);
+    }
 }
 
 #[test]
@@ -628,7 +821,12 @@ fn server_update_full_guid_compressed_data_and_zero_remainder_match_literals() {
 proptest! {
     #[test]
     fn arbitrary_client_settings_bodies_remain_bounded(input in collection::vec(any::<u8>(), 0..256)) {
-        drop(SmsgTutorialFlags::decode_body(&input));
+        let tutorial = SmsgTutorialFlags::decode_body(&input)
+            .expect("native tutorial reader accepts complete remainder as bitmap bytes");
+        prop_assert_eq!(tutorial.tutorial_data(), input.as_slice());
+        prop_assert_eq!(tutorial.encoded_body_len().unwrap(), input.len());
+        let encoded_tutorial = tutorial.encode_body().unwrap();
+        prop_assert_eq!(encoded_tutorial.as_slice(), input.as_slice());
         drop(CmsgSetActionbarToggles::decode_body(&input));
         drop(CmsgTutorialFlag::decode_body(&input));
         drop(CmsgTutorialClear::decode_body(&input));
@@ -641,6 +839,7 @@ proptest! {
         drop(CmsgRepopRequest::decode_body(&input));
         drop(CmsgSetSheathed::decode_body(&input));
         drop(SmsgAccountDataTimes::decode_body(&input));
+        drop(SmsgClientcacheVersion::decode_body(&input));
         drop(CmsgRequestAccountData::decode_body(&input));
         drop(CmsgUpdateAccountData::decode_body(&input, 128));
         drop(SmsgUpdateAccountData::decode_body(&input, 128));

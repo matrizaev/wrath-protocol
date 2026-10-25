@@ -13,7 +13,7 @@ pub struct CmsgSetSheathed {
 
 impl CmsgSetSheathed {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x01E0;
+    pub const OPCODE: u32 = 0x01E0;
 
     /// Creates a request preserving the raw numeric state.
     pub const fn new(state: u32) -> Self {

@@ -101,7 +101,6 @@ destination_template = "specs/implemented/SPEC-{spec_id}-archived.md"
 
 [completion]
 commit_allowed = false
-continue_allowed = true
 max_passes = 0
 commit_message = "Implement SPEC-{spec_id}"
 

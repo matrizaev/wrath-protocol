@@ -325,7 +325,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x04A8, "CMSG_PLAYER_VEHICLE_ENTER", C2S),
     OpcodeInfo::implemented(0x04A9, "CMSG_CONTROLLER_EJECT_PASSENGER", C2S),
     OpcodeInfo::implemented(0x04AA, "SMSG_PET_GUIDS", S2C),
-    OpcodeInfo::unimplemented(0x04AB, "SMSG_CLIENTCACHE_VERSION", S2C),
+    OpcodeInfo::implemented(0x04AB, "SMSG_CLIENTCACHE_VERSION", S2C),
     OpcodeInfo::unimplemented(0x04AC, "CMSG_CHANGE_GDF_ARENA_RATING", C2S),
     OpcodeInfo::unimplemented(0x04AD, "CMSG_SET_ARENA_TEAM_RATING_BY_INDEX", C2S),
     OpcodeInfo::unimplemented(0x04AE, "CMSG_SET_ARENA_TEAM_WEEKLY_GAMES", C2S),

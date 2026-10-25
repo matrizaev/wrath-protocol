@@ -8,6 +8,7 @@ pub use self::account_data::{
 pub use self::action_bar::{
     ActionButton, CmsgSetActionButton, CmsgSetActionbarToggles, SmsgActionButtons,
 };
+pub use self::cache_version::SmsgClientcacheVersion;
 pub use self::equipment_set::CmsgDeleteEquipmentSet;
 pub use self::error::ClientSettingsError;
 pub use self::repop_request::CmsgRepopRequest;
@@ -20,6 +21,7 @@ pub use self::zone_update::CmsgZoneUpdate;
 
 mod account_data;
 mod action_bar;
+mod cache_version;
 mod equipment_set;
 mod error;
 mod repop_request;

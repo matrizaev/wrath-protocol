@@ -17,7 +17,7 @@ pub struct CmsgRepopRequest {
 
 impl CmsgRepopRequest {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x015A;
+    pub const OPCODE: u32 = 0x015A;
 
     /// Creates a request preserving the raw wire byte.
     pub const fn new(unknown: u8) -> Self {

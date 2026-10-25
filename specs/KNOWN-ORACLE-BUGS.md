@@ -1224,9 +1224,9 @@ identifier's namespace and on-wire width independently.
 
 ## ORACLE-056-ACCOUNT-DATA-MASK: Native timestamp count uses low eight mask bits
 
-Owner: [SPEC-056](SPEC-056-account-cache-and-client-settings.md). Reference
-status: **wow_messages still counts all 32 bits**; selected local codec is
-provisional SPEC-070.
+Owner: [SPEC-056](implemented/SPEC-056-account-cache-and-client-settings.md). Reference
+status: **wow_messages still counts all 32 bits**; canonical SPEC-056 codec
+uses native low-eight-bit semantics.
 
 Pinned wow_messages `SMSG_ACCOUNT_DATA_TIMES` declares `u32 unix_time`, `u8
 unknown1`, then `CacheMask`; Wrath `CacheMask::read` consumes a timestamp for
@@ -1241,7 +1241,7 @@ Build-12340 body contract: u32 Unix time, raw u8, raw u32 mask, then one u32
 for each set bit among mask bits 0–7 in ascending order. Preserve upper 24 mask
 bits but they do not select timestamp words. Maximum body is 41 bytes; do not
 apply the lower-priority codec's all-32-bit 137-byte interpretation. Independent
-fixture `S056-0209-HIGH-MASK-ONE-TIMESTAMP` sets bit 31 and bit 0 but has one
+fixture `ACCOUNT-TIMES-HIGH-MASK-ONE-TIMESTAMP` sets bit 31 and bit 0 but has one
 selected timestamp. See the [native account/tutorial review](../docs/evidence/spec-070-native-review.md).
 
 Related update-path confirmation: native `ServerAccountDataTimes` stores its
@@ -1252,6 +1252,53 @@ Keep it raw and do not infer client time semantics. Native upload writes an
 empty compressed remainder when decompressed size is zero. Native server
 `UpdateAccountData` skips inflation for declared size zero; preserve such
 remainder bytes as raw data rather than imposing an arbitrary zlib representation.
+
+## ORACLE-056-TUTORIAL-FLAGS-NATIVE-REMAINDER: Preserve variable bitmap body
+
+Owner: [SPEC-056](implemented/SPEC-056-account-cache-and-client-settings.md).
+Pinned wow_messages declares eight little-endian u32 words and its generated
+reader rejects every body size other than 32; AzerothCore emits the same
+conventional form. This shape is not a native input validity bound. Original
+build-12340 `WowClientInit` registration at
+`0x0040418D..0x00404192` routes `0x00FD` to `0x00530920..0x005309B5`. The handler
+reads `m_size - m_read` bytes with `CDataStore::GetDataInSitu` at `0x00530934`,
+computes `bytes * 8` bits, derives `ceil(bits / 32)` backing words, and copies
+the exact remainder into both tutorial bitfields. The path accepts zero,
+unaligned, and non-32-byte body lengths without a fixed-width check. Matching
+wowdecomp `Ui/Tutorial.cpp::CGTutorial::OnTutorialFlags` and
+`Engine/Source/Storm/H/stpl.h::TSBitField::Load` corroborate the data semantics;
+the pinned `smsg_tutorial_flags.wowm:6–10` and AzerothCore
+`WorldSession::SendTutorialsData` establish only the conventional emitted form.
+
+The codec models `tutorial_data` as the complete byte remainder and preserves
+all lengths. Independent fixtures `TUT-32`, `S056-00FD-SC-TUTORIAL-EMPTY`,
+`S056-00FD-SC-TUTORIAL-ONE-BYTE`, and
+`S056-00FD-SC-TUTORIAL-33-BYTES` cover conventional, empty, unaligned and
+beyond-standard output lengths. The full `0x00FD` exhaustive immediate-hit
+disposition is recorded in the [SPEC-056 review dossier](../docs/evidence/spec-056-review.md).
+
+## ORACLE-056-ACTION-BUTTONS-RAW-LAYOUT: Preserve packed action words
+
+Owner: [SPEC-056](implemented/SPEC-056-account-cache-and-client-settings.md).
+Pinned wow_messages `world/character_screen/smsg_action_buttons.wowm` and its
+Wrath generated helper split each four-byte action record into fields whose
+byte order conflicts with the actual packed action word. The pinned AzerothCore
+`Player::SendActionButtons`, `src/server/game/Entities/Player/Player.cpp:5717–5744`,
+writes each `ActionButton::packedData` as a raw u32; native
+`OnActionButtons` (`0x006D8750..0x006D886F`) reads raw u32 words for selectors 0
+and 1, reads none for selector 2, and returns before record reads for unknown
+selectors.
+
+The body contract retains one raw selector u8, then 144 raw little-endian u32
+words for selectors 0/1; selector 2 and unknown raw selectors carry no records
+on the native client reader path. Complete-body suffix rejection is codec API
+policy, not a native EOF claim. AzerothCore's generic `state != 2` writer branch
+would append records for unknown values; no such sender behavior is promoted to
+native contract. Independent fixtures `S056-0129-ACTION-BUTTONS-CLEAR`,
+`S056-0129-ACTION-BUTTONS-INITIAL-144`,
+`S056-0129-ACTION-BUTTONS-SET-144`, and
+`S056-0129-ACTION-BUTTONS-UNKNOWN` protect both array behaviors and the
+raw-selector branches.
 
 ## ORACLE-026-POSITION: Create-object POSITION body is eight float words
 

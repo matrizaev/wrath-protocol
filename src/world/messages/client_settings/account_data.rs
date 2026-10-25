@@ -187,7 +187,7 @@ pub struct CmsgRequestAccountData {
 
 impl CmsgRequestAccountData {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x020A;
+    pub const OPCODE: u32 = 0x020A;
 
     /// Creates a request without validating application account-data membership.
     pub const fn new(data_type: u32) -> Self {
@@ -241,7 +241,7 @@ pub struct CmsgUpdateAccountData {
 
 impl CmsgUpdateAccountData {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x020B;
+    pub const OPCODE: u32 = 0x020B;
 
     /// Creates an upload from expanded account bytes.
     ///
@@ -553,7 +553,7 @@ pub struct CmsgReadyForAccountDataTimes;
 
 impl CmsgReadyForAccountDataTimes {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x04FF;
+    pub const OPCODE: u32 = 0x04FF;
 
     /// Decodes exactly an empty body.
     ///

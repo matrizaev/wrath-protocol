@@ -14,7 +14,7 @@ pub struct CmsgSetSelection {
 
 impl CmsgSetSelection {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x013D;
+    pub const OPCODE: u32 = 0x013D;
 
     /// Creates a target-selection request.
     pub const fn new(target: Guid) -> Self {

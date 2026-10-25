@@ -40,7 +40,7 @@ pub struct CmsgSetActionbarToggles {
 
 impl CmsgSetActionbarToggles {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x02BF;
+    pub const OPCODE: u32 = 0x02BF;
 
     /// Creates an update preserving every toggle bit.
     pub const fn new(action_bar: u8) -> Self {
@@ -65,9 +65,11 @@ impl CmsgSetActionbarToggles {
     }
 
     /// Returns the fixed one-byte body length.
-    #[must_use]
-    pub const fn encoded_body_len(&self) -> usize {
-        1
+    ///
+    /// # Errors
+    /// This fixed-width length calculation cannot fail.
+    pub const fn encoded_body_len(&self) -> Result<usize, ClientSettingsError> {
+        Ok(1)
     }
 
     /// Encodes the raw toggle octet.
@@ -93,7 +95,7 @@ pub struct CmsgSetActionButton {
 
 impl CmsgSetActionButton {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x0128;
+    pub const OPCODE: u32 = 0x0128;
 
     /// Creates a request without restricting raw slot or action-word values.
     pub const fn new(button: u8, action: ActionButton) -> Self {
@@ -126,9 +128,11 @@ impl CmsgSetActionButton {
     }
 
     /// Returns the fixed body length, five bytes.
-    #[must_use]
-    pub const fn encoded_body_len(&self) -> usize {
-        5
+    ///
+    /// # Errors
+    /// This fixed-width length calculation cannot fail.
+    pub const fn encoded_body_len(&self) -> Result<usize, ClientSettingsError> {
+        Ok(5)
     }
 
     /// Encodes the button octet and packed action word.
@@ -136,7 +140,7 @@ impl CmsgSetActionButton {
     /// # Errors
     /// Returns output-allocation errors. No partial buffer escapes on failure.
     pub fn encode_body(&self) -> Result<Vec<u8>, ClientSettingsError> {
-        let mut writer = Writer::with_capacity(self.encoded_body_len())?;
+        let mut writer = Writer::with_capacity(self.encoded_body_len()?)?;
         writer.write_u8(self.button)?;
         writer.write_u32_le(self.action.packed_data)?;
         Ok(writer.finish())
@@ -214,12 +218,14 @@ impl SmsgActionButtons {
     }
 
     /// Returns 577 bytes for behaviors `0` and `1`, otherwise one byte.
-    #[must_use]
-    pub const fn encoded_body_len(&self) -> usize {
+    ///
+    /// # Errors
+    /// This selector-validated length calculation cannot fail.
+    pub const fn encoded_body_len(&self) -> Result<usize, ClientSettingsError> {
         if self.behavior == 0 || self.behavior == 1 {
-            577
+            Ok(577)
         } else {
-            1
+            Ok(1)
         }
     }
 
@@ -228,7 +234,7 @@ impl SmsgActionButtons {
     /// # Errors
     /// Returns output-allocation errors. No partial buffer escapes on failure.
     pub fn encode_body(&self) -> Result<Vec<u8>, ClientSettingsError> {
-        let mut writer = Writer::with_capacity(self.encoded_body_len())?;
+        let mut writer = Writer::with_capacity(self.encoded_body_len()?)?;
         writer.write_u8(self.behavior)?;
         if let Some(buttons) = &self.buttons {
             for button in buttons {

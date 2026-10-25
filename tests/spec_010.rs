@@ -2,6 +2,7 @@
 
 use std::collections::HashSet;
 
+use wrath_protocol::world::messages::client_settings::SmsgClientcacheVersion;
 use wrath_protocol::world::messages::group::{
     CmsgRaidReadyCheckFinished, SmsgRaidReadyCheckFinished,
 };
@@ -67,14 +68,14 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        933
+        934
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        377
+        376
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -87,7 +88,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 933);
+    assert_eq!(available.len(), 934);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {
@@ -144,6 +145,26 @@ fn spec_053_036b_remains_catalogued_without_an_admitted_codec() {
             direction: PacketDirection::ClientToServer,
             ..
         }) if raw.value() == 0x036B
+    ));
+}
+
+#[test]
+fn spec_056_clientcache_version_resolves_as_implemented_server_codec() {
+    let info = opcode_info(u32::from(SmsgClientcacheVersion::OPCODE)).unwrap();
+    assert_eq!(SmsgClientcacheVersion::OPCODE, 0x04AB);
+    assert_eq!(info.canonical_name(), "SMSG_CLIENTCACHE_VERSION");
+    assert_eq!(info.codec_status(), CodecStatus::Implemented);
+    assert_eq!(
+        info.direction().server_to_client(),
+        DirectionClaim::Catalogued
+    );
+    assert_eq!(
+        resolve_server_opcode(ServerOpcode::new(0x04AB)).unwrap(),
+        info
+    );
+    assert!(matches!(
+        resolve_client_opcode(ClientOpcode::new(0x04AB)),
+        Err(OpcodeError::WrongDirection { .. })
     ));
 }
 

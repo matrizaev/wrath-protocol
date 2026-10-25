@@ -12,7 +12,7 @@ pub struct CmsgDeleteEquipmentSet {
 
 impl CmsgDeleteEquipmentSet {
     /// Client-to-server opcode.
-    pub const OPCODE: u16 = 0x013E;
+    pub const OPCODE: u32 = 0x013E;
 
     /// Creates a deletion request for one equipment-set GUID.
     pub const fn new(set: Guid) -> Self {

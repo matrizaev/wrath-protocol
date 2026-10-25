@@ -952,7 +952,7 @@ which writes GUID, type, Unix time, decompressed size, compressed data.
 
 | Opcode | Native registration and body reads | Comparison and decision |
 | --- | --- | --- |
-| `0x00FD` `SMSG_TUTORIAL_FLAGS` | Registration at `0x00404192` selects handler `0x00530920..0x005309B5`. It uses `CDataStore::GetDataInSitu` (`0x0047B6B0`) at `0x00530934` to take all remaining body bytes, computes bit count as byte-length × 8, allocates enough u32 words, and copies the bytes into tutorial flags. No fixed body-width check appears in this handler. | AzerothCore `WorldSession::SendTutorialsData`, `Server/WorldSession.cpp`, writes `MAX_ACCOUNT_TUTORIAL_VALUES` u32 words (32 bytes in pinned build); wow_messages `smsg_tutorial_flags.wowm:6–10` declares `u32[8]`. Use fixed eight-word source layout provisionally; native's remainder-based consumer behavior is not evidence for an alternate server wire shape. |
+| `0x00FD` `SMSG_TUTORIAL_FLAGS` | `WowClientInit` registration at `0x0040418D..0x00404192` selects handler `0x00530920..0x005309B5`. It uses `CDataStore::GetDataInSitu` (`0x0047B6B0`) at `0x00530934` to take all remaining body bytes, computes bit count as byte-length × 8, allocates `ceil(bits / 32)` u32 words, and copies bytes into both tutorial bitfields. No fixed body-width or word-alignment check appears. | AzerothCore `WorldSession::SendTutorialsData`, `Server/WorldSession.cpp`, writes `MAX_ACCOUNT_TUTORIAL_VALUES` u32 words (32 bytes in pinned build); wow_messages `smsg_tutorial_flags.wowm:6–10` declares `u32[8]`. The native reader establishes variable bitmap remainder semantics; the 32-byte form is conventional source output, not a native input bound. Canonical codec stores and re-encodes the complete byte remainder. |
 | `0x0209` `SMSG_ACCOUNT_DATA_TIMES` | Dynamic registration at `0x006B9927` pushes opcode `0x0209` and handler `0x006B94C0`, then calls registration routine `0x006B0B80` at `0x006B9931`. `ServerAccountDataTimes` `0x006B94C0..0x006B9663` reads u32 at `0x006B94D6`, u8 at `0x006B94EA`, and u32 mask at `0x006B94F5`; it counts only bits 0–7, requires remaining bytes to equal `popcount(mask & 0xFF) × 4`, then loops the eight known entries. | AzerothCore `WorldSession::SendAccountDataTimes`, `Server/WorldSession.cpp:1024–1033`, also emits times for its eight `NUM_ACCOUNT_DATA_TYPES`; wow_messages Wrath `CacheMask::read` incorrectly consumes all 32 set bits. Preserve all raw mask bits, but only low eight bits select timestamp words (`ORACLE-056-ACCOUNT-DATA-MASK`). Registration was not represented as a static opcode+handler row in automated map; instruction-level callsite resolves it. |
 | `0x0463` `SMSG_UPDATE_ACCOUNT_DATA_COMPLETE` | Registration at `0x006B994E` selects handler `0x006B8FC0..0x006B8FE9`; reads u32 at `0x006B8FD0` and u32 at `0x006B8FDB`. | Matches wow_messages `smsg_update_account_data_complete.wowm:1–7` and AzerothCore `Handlers/MiscHandler.cpp:824–857`, which write data type u32 and zero u32. |
 
@@ -1110,11 +1110,12 @@ Eight SPEC-070-selected rows are owned by SPEC-056: `SMSG_TUTORIAL_FLAGS`
 source locations are recorded above; each row was compared per direction and
 conditional form.
 
-- `SMSG_TUTORIAL_FLAGS`: native registered receiver consumes remaining body
-  bytes, while pinned AzerothCore `WorldSession::SendTutorialsData` writes eight
-  u32 words and wow_messages declares `u32[8]`. The provisional server message
-  uses fixed 32-byte declared/written shape; native reader's permissiveness does
-  not define server output width.
+- `SMSG_TUTORIAL_FLAGS`: native registered receiver consumes the complete body
+  remainder, calculates a dynamic bit count, sizes the u32 backing arrays, and
+  copies all bytes into both tutorial bitfields. This establishes an unprefixed
+  variable-length bitmap body, including non-u32-aligned lengths. AzerothCore
+  `WorldSession::SendTutorialsData` and wow_messages declare the conventional
+  eight-u32/32-byte server output, but do not narrow native input acceptance.
 - `CMSG_SET_SELECTION`: native `CGGameUI__SendTarget` (`0x00518DC0`),
   `CGGameUI__ClearTarget` (`0x005241B0`), and `CGGameUI__EnterWorld`
   (`0x00528010`) each send full u64 GUIDs. AzerothCore
@@ -1148,7 +1149,9 @@ Pinned references are wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`
 and AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32`. These are synthetic
 source-derived contracts, not captures. Independent fixtures, tests, strict
 prefix/trailing behavior, compression limits and counts are in the SPEC-056
-fixture dossier. No fuzz assurance or hosted run is claimed.
+fixture dossier. No fuzz assurance or hosted run is claimed. The later owner
+review completed the remaining ten rows and independently re-audited these eight;
+see [`SPEC-056 final four-source dossier`](spec-056-review.md).
 
 ## Source comparison and remaining evidence boundary
 

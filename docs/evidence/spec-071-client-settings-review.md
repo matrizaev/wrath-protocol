@@ -1,11 +1,12 @@
 # SPEC-071 client-settings body review checkpoint
 
+Historical checkpoint for rows first delivered provisionally under SPEC-056.
 Scope: `CMSG_REPOP_REQUEST` (`0x015A`), `CMSG_DELETEEQUIPMENT_SET`
 (`0x013E`), `CMSG_SET_SHEATHED` (`0x01E0`), `CMSG_SET_ACTION_BUTTON`
 (`0x0128`), `SMSG_ACTION_BUTTONS` (`0x0129`), `CMSG_SET_ACTIONBAR_TOGGLES`
 (`0x02BF`), tutorial requests (`0x00FE`, `0x00FF`, `0x0100`), and
-`CMSG_ZONEUPDATE` (`0x01F4`). These required rows are implemented provisionally
-under SPEC-056. This review does not complete SPEC-056 or SPEC-071.
+`CMSG_ZONEUPDATE` (`0x01F4`). Canonical SPEC-056 completion and final
+four-source dispositions are recorded in [its owner dossier](spec-056-review.md).
 
 ## Pinned inputs
 
@@ -146,8 +147,11 @@ under SPEC-056. This review does not complete SPEC-056 or SPEC-071.
   codec rejects trailing bytes. Independent fixtures
   `S056-0129-ACTION-BUTTONS-CLEAR`, `S056-0129-ACTION-BUTTONS-SET-144`, and
   `S056-0129-ACTION-BUTTONS-UNKNOWN`; public test
-  `action_button_update_preserves_raw_words_and_conditional_layout` checks all
-  array truncation points, raw first/last words, unknown selector, and trailers.
+  `action_button_update_preserves_raw_words_and_conditional_layout` checks
+  behavior 1, array truncation points, raw first/last words, unknown selector,
+  and trailers. Final SPEC-056 owner review adds independent behavior-0 fixture
+  `S056-0129-ACTION-BUTTONS-INITIAL-144` and test
+  `initial_action_buttons_use_independent_behavior_zero_fixture`.
 
 ## `CMSG_SET_ACTIONBAR_TOGGLES`
 
@@ -234,4 +238,6 @@ under SPEC-056. This review does not complete SPEC-056 or SPEC-071.
 
 Findings establish these body reads/writes from static code, not packet
 captures, handler-registration runtime, native EOF policy, or full client
-compatibility. SPEC-116 source-binding inventory remains incomplete.
+compatibility. SPEC-116 source-binding inventory remains incomplete. All ten
+SPEC-071 rows are now integrated into canonical SPEC-056, whose full 19-row
+four-source review is in [`spec-056-review.md`](spec-056-review.md).
