@@ -1,6 +1,5 @@
 # SPEC-001 implementation plan — Login challenge requests
 
-Status: **implemented and archived; `make check` passes**.
 Source: [SPEC-001](../specs/implemented/SPEC-001-login-challenge-requests.md).
 Apply [implementation contract](IMPLEMENTATION-CONTRACT.md). No later feature
 is implemented as part of this work. This plan fixes API and algorithm choices;
@@ -258,11 +257,11 @@ Synthetic long/empty names, unknown tags, strict constants, and UTF-8 preservati
 follow the explicit standalone wire contract, not claims of server authentication
 acceptance. No native packet code is changed by writing this plan.
 
-## 11. Completion
+## 11. Verification record
 
-Implementation is complete and archived. All 19 public SPEC-001 codec tests,
-the target test, and all 13 architecture tests pass. `make check` passes nightly
-formatting, all-target/all-feature Clippy, tests/doctests, and warning-denied
-rustdoc. Manifest guards parse complete TOML documents via `toml::from_str`;
-no guard or lint policy was weakened. Hosted CI and fuzz infrastructure remain
+Recorded local checks: all 19 public SPEC-001 codec tests, the target test, and
+all 13 architecture tests pass. `make check` passes nightly formatting,
+all-target/all-feature Clippy, tests/doctests, and warning-denied rustdoc.
+Manifest guards parse complete TOML documents via `toml::from_str`; no guard or
+lint policy was weakened. Hosted CI and fuzz infrastructure remain
 unverified/unavailable. No reply, SRP, framing, or world types were added.

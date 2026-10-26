@@ -73,10 +73,8 @@ independent byte regressions are tracked in
 [`specs/KNOWN-ORACLE-BUGS.md`](specs/KNOWN-ORACLE-BUGS.md); reviewed corrections
 override source-layout candidates.
 
-Spec lifecycle state and numeric work order derive from numbered spec files:
-files under `specs/implemented/` are archived, and the next in-order spec is
-first numbered file directly under `specs/`. No README maintains a separate
-next-spec number. See [`specs/README.md`](specs/README.md) for lifecycle rules.
+See [`specs/README.md`](specs/README.md) for spec lifecycle and numeric work
+order. This README keeps no lifecycle rollup or current/next spec number.
 
 The root `Makefile` is the sole completion-gate definition:
 

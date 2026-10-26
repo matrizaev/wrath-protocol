@@ -8,8 +8,9 @@ use wrath_protocol::world::messages::group::{
 };
 use wrath_protocol::world::messages::warden::{CmsgWardenData, SmsgWardenData};
 use wrath_protocol::world::opcode::{
-    ClientOpcode, CodecStatus, DirectionClaim, OpcodeError, OpcodeValue, PacketDirection,
-    ServerOpcode, opcode_catalog, opcode_info, resolve_client_opcode, resolve_server_opcode,
+    ClientOpcode, CodecStatus, DirectionClaim, NATIVE_OPCODE_COUNT, OpcodeError, OpcodeInfo,
+    OpcodeValue, PacketDirection, ServerOpcode, opcode_catalog, opcode_info, resolve_client_opcode,
+    resolve_server_opcode,
 };
 
 const CATALOG_FIXTURE: &str = include_str!("fixtures/spec_010/catalog.tsv");
@@ -21,25 +22,24 @@ fn complete_catalog_matches_independent_metadata_fixture() {
         CATALOG_FIXTURE.lines().next(),
         Some("# value|canonical name|C-to-S claim|S-to-C claim|evidence status|codec status")
     );
-    assert_eq!(catalog.len(), 1_310);
+    assert_eq!(catalog.len(), NATIVE_OPCODE_COUNT);
+    assert_eq!(CATALOG_FIXTURE.lines().skip(1).count(), 1_310);
 
+    let mut runtime_entries = catalog.iter();
+    let mut previous_opcode = None;
     let mut seen_values = HashSet::new();
     let mut seen_canonical_names = HashSet::new();
-    for (index, line) in CATALOG_FIXTURE.lines().skip(1).enumerate() {
+    for line in CATALOG_FIXTURE.lines().skip(1) {
         let fields: Vec<_> = line.split('|').collect();
         let value = u16::from_str_radix(fields[0], 16).unwrap();
-        let info = catalog.get(index).unwrap();
-
-        assert_eq!(usize::from(info.opcode()), index + 1);
-        assert_eq!(info.opcode(), value);
-        assert_eq!(info.canonical_name(), fields[1]);
-        assert_eq!(
-            format!("{:?}", info.direction().client_to_server()),
-            fields[2]
+        assert!(
+            seen_values.insert(value),
+            "duplicate fixture opcode {value:#06X}"
         );
-        assert_eq!(
-            format!("{:?}", info.direction().server_to_client()),
-            fields[3]
+        assert!(
+            seen_canonical_names.insert(fields[1]),
+            "duplicate fixture name {}",
+            fields[1]
         );
         assert!(matches!(
             fields[4],
@@ -51,16 +51,52 @@ fn complete_catalog_matches_independent_metadata_fixture() {
                 | "DirectionDisputed"
                 | "NotApplicable"
         ));
+
+        if matches!(value, 0x040C | 0x040E) {
+            assert_eq!(fields[2], "Catalogued");
+            assert_eq!(fields[3], "NotIndicated");
+            assert_eq!(fields[4], "ReviewedCatalogOnly");
+            assert_eq!(fields[5], "Unimplemented");
+            assert_eq!(opcode_info(u32::from(value)), None);
+            assert!(matches!(
+                resolve_client_opcode(ClientOpcode::new(u32::from(value))),
+                Err(OpcodeError::UnknownOpcode { .. })
+            ));
+            assert!(matches!(
+                resolve_server_opcode(ServerOpcode::new(value)),
+                Err(OpcodeError::UnknownOpcode { .. })
+            ));
+            continue;
+        }
+
+        let info = runtime_entries.next().unwrap();
+        assert_eq!(info.opcode(), value);
+        if let Some(previous) = previous_opcode {
+            assert!(info.opcode() > previous, "runtime catalog is not sorted");
+        }
+        previous_opcode = Some(info.opcode());
+        assert_eq!(info.canonical_name(), fields[1]);
+        assert_eq!(
+            format!("{:?}", info.direction().client_to_server()),
+            fields[2]
+        );
+        assert_eq!(
+            format!("{:?}", info.direction().server_to_client()),
+            fields[3]
+        );
         assert_eq!(format!("{:?}", info.codec_status()), fields[5]);
-        assert!(seen_values.insert(info.opcode()));
-        assert!(seen_canonical_names.insert(info.canonical_name()));
         assert_eq!(opcode_info(u32::from(value)), Some(*info));
     }
+    assert!(runtime_entries.next().is_none());
     assert_eq!(seen_values.len(), 1_310);
     assert_eq!(seen_canonical_names.len(), 1_310);
+    assert_catalog_metadata_counts(&catalog);
+}
+
+fn assert_catalog_metadata_counts(catalog: &[&OpcodeInfo]) {
     assert_eq!(fixture_evidence_count("LayoutCandidate"), 862);
-    assert_eq!(fixture_evidence_count("CatalogOnly"), 293);
-    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 72);
+    assert_eq!(fixture_evidence_count("CatalogOnly"), 291);
+    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 74);
     assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 4);
     assert_eq!(fixture_evidence_count("CorrectionRequired"), 79);
     assert_eq!(fixture_evidence_count("DirectionDisputed"), 0);
@@ -69,18 +105,28 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        971
+        976
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        339
+        332
     );
+    for opcode in [0x040C, 0x040E] {
+        assert_eq!(opcode_info(opcode), None);
+    }
+    for opcode in [0x040B_u16, 0x040D, 0x040F, 0x041F, 0x0421] {
+        assert_eq!(
+            opcode_info(u32::from(opcode)).map(OpcodeInfo::opcode),
+            Some(opcode)
+        );
+    }
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
-        fields[4] != "ReviewedCatalogOnly" || fields[5] == "Unimplemented"
+        fields.get(4).copied() != Some("ReviewedCatalogOnly")
+            || fields.get(5).copied() == Some("Unimplemented")
     }));
 }
 
@@ -89,7 +135,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 971);
+    assert_eq!(available.len(), 976);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {

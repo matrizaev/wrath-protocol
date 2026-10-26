@@ -102,7 +102,7 @@ separates contract review, dependency limits and still-required implementation t
 | [SPEC-058](spec_058/README.md) | Six synthetic opaque-body fixtures for both Warden directions, exact-byte read/write/length tests and arbitrary-input properties; no inner-command or crypto claim |
 | [SPEC-059](spec_059/README.md) | 41 independent body literals cover all 21 admitted directions; 30 public tests, five codec-free implementation-stage catalog-only rows, and no capture/fuzz/hosted-CI assurance |
 | [SPEC-055](spec_055/README.md) | 36 admitted directional codecs across 36 slots; one reviewed catalog-only `0x045F`; 45 independent body fixtures; 18 focused public tests plus one arbitrary-input proptest case cover exact bytes, every fixture prefix/trailing byte, conditional branches, bounded strings, count failures, and arbitrary inputs; native/source review complete; no capture/native-EOF/fuzz assurance |
-| [SPEC-060](spec_060/README.md) | Reviewed referral result width and narrowing regressions |
+| [SPEC-060](spec_060/README.md) | Five typed directional codecs; 31 accepted and five malformed independent body fixtures exercised by ten public exact-byte, boundary, and arbitrary-input tests; 48-content-byte result-9 name accepted without asserting native acceptance; referral result-width and narrowing regressions retained |
 
 No empty directories or placeholder fixtures for unresearched specs. Extend this
 inventory as each message, direction, branch and helper receives source review;

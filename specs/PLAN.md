@@ -5,9 +5,8 @@ Target: unmodified WoW 3.3.5a, client build 12340, login protocol 8, both roles,
 ## Ownership and order
 
 - Each numbered spec owns its stated feature scope. `COVERAGE.md` is authoritative for ownership and disposition of every observed opcode/message-direction row.
-- Work proceeds by ascending spec number. The next in-order item is derived from the first numbered spec outside `implemented/`; do not duplicate a rolling active/next number here or elsewhere.
-- Approved out-of-order slices are limited to SPEC-069–071 and documented in their owning specs. They do not transfer canonical message ownership or reorder the remaining numbered queue.
-- `specs/implemented/` records archived specs. Lifecycle state is defined in [README.md](README.md); this plan is not a second status ledger.
+- Numeric work order follows the numbered spec files; lifecycle and active-spec selection are defined only in [README.md](README.md).
+- Approved out-of-order slices are limited to SPEC-069–071 and documented in their owning specs. They do not transfer canonical message ownership or change the remaining numeric order.
 
 ## Target and evidence limits
 

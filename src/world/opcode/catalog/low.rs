@@ -32,7 +32,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::unimplemented(0x001B, "SMSG_FORCEACTIONSHOW", S2C),
     OpcodeInfo::unimplemented(0x001C, "CMSG_PETGODMODE", C2S),
     OpcodeInfo::implemented(0x001D, "SMSG_PETGODMODE", S2C),
-    OpcodeInfo::unimplemented(0x001E, "SMSG_REFER_A_FRIEND_EXPIRED", S2C),
+    OpcodeInfo::implemented(0x001E, "SMSG_REFER_A_FRIEND_EXPIRED", S2C),
     OpcodeInfo::unimplemented(0x001F, "CMSG_WEATHER_SPEED_CHEAT", C2S),
     OpcodeInfo::unimplemented(0x0020, "CMSG_UNDRESSPLAYER", C2S),
     OpcodeInfo::unimplemented(0x0021, "CMSG_BEASTMASTER", C2S),

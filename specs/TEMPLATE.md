@@ -86,13 +86,18 @@ remain the wire-layout record.
 
 ## Evidence and completion gate
 
+Finish this contract and its acceptance criteria before Spec Loop implementation
+starts. Spec Loop plan mode may revise the implementation plan; implementation,
+checks, review, and repair do not edit the selected spec or approved plan in
+place. Resolve any contract changes before restarting implementation.
+
 - Row dispositions and evidence gaps: follow [CONTRACT.md](CONTRACT.md):
 - Four-source comparison, exact revisions/functions, and adjudicated differences: follow [docs/oracles.md](../docs/oracles.md):
 - Known-oracle-defect IDs and named local byte regressions:
 - Remaining actionable evidence leads and review limits:
 - Required project checks from `AGENTS.md` and `make check`, including architecture tests:
 - Decoder arbitrary-input tests, fuzz target/smoke run, and explicitly reported unavailable infrastructure:
-- Coverage statuses, reviewed field tables and local fixture IDs to update:
+- Coverage row dispositions, frozen field tables, planned fixture IDs, and dossier links:
 
 No guessed layout, server policy, or opaque forwarding may replace an admitted
 codec contract. Evidence gaps and catalog-only rows follow `CONTRACT.md`; report

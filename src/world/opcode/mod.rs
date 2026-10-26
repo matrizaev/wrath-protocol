@@ -10,11 +10,14 @@ pub use self::error::OpcodeError;
 mod catalog;
 mod error;
 
-/// Number of native-candidate slots in the hand-maintained catalog.
-pub const NATIVE_OPCODE_COUNT: usize = 1_310;
-/// Native catalog's first opcode value.
+/// Number of static candidate records in the hand-maintained catalog.
+///
+/// This legacy name does not establish native runtime membership for every
+/// candidate record.
+pub const NATIVE_OPCODE_COUNT: usize = 1_308;
+/// Catalog's first candidate opcode value.
 pub const FIRST_NATIVE_OPCODE: u16 = 0x0001;
-/// Native catalog's final opcode value.
+/// Catalog's last candidate opcode value.
 pub const LAST_NATIVE_OPCODE: u16 = 0x051E;
 /// Client-originated header opcode, retained at native `u32` width.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -223,7 +226,9 @@ impl OpcodeInfo {
     }
 }
 
-/// Returns the 1,310 native-candidate entries in numeric order.
+/// Returns the 1,308 static candidate entries in numeric order.
+///
+/// Candidate records do not by themselves prove native runtime membership.
 pub fn opcode_catalog() -> impl Iterator<Item = &'static OpcodeInfo> {
     catalog::iter()
 }
@@ -234,9 +239,8 @@ pub fn opcode_catalog() -> impl Iterator<Item = &'static OpcodeInfo> {
 /// [`resolve_client_opcode`] when a directional implemented codec is required.
 #[must_use]
 pub fn opcode_info(opcode: u32) -> Option<&'static OpcodeInfo> {
-    let index = opcode.checked_sub(u32::from(FIRST_NATIVE_OPCODE))?;
-    let index = usize::try_from(index).ok()?;
-    catalog::get(index)
+    let opcode = u16::try_from(opcode).ok()?;
+    catalog::get(opcode)
 }
 
 /// Resolves a client opcode to metadata when catalog direction is established

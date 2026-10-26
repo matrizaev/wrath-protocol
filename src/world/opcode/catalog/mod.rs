@@ -23,14 +23,15 @@ pub(super) fn iter() -> impl Iterator<Item = &'static OpcodeInfo> {
         .chain(high::ENTRIES.iter())
 }
 
-pub(super) fn get(mut index: usize) -> Option<&'static OpcodeInfo> {
-    if let Some(info) = low::ENTRIES.get(index) {
-        return Some(info);
-    }
-    index = index.checked_sub(low::ENTRIES.len())?;
-    if let Some(info) = middle::ENTRIES.get(index) {
-        return Some(info);
-    }
-    index = index.checked_sub(middle::ENTRIES.len())?;
-    high::ENTRIES.get(index)
+pub(super) fn get(opcode: u16) -> Option<&'static OpcodeInfo> {
+    find(low::ENTRIES, opcode)
+        .or_else(|| find(middle::ENTRIES, opcode))
+        .or_else(|| find(high::ENTRIES, opcode))
+}
+
+fn find(entries: &'static [OpcodeInfo], opcode: u16) -> Option<&'static OpcodeInfo> {
+    entries
+        .binary_search_by_key(&opcode, OpcodeInfo::opcode)
+        .ok()
+        .and_then(|index| entries.get(index))
 }

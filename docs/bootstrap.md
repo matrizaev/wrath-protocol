@@ -1,11 +1,10 @@
 # Architecture bootstrap and implementer entry point
 
 [architecture.md](architecture.md) is binding. This page documents shared
-foundations, implementation conventions, and common tooling; it is not a
-numbered-spec status ledger. Lifecycle and work order derive from numbered spec
-locations as defined in [specs/README.md](../specs/README.md). Per-feature
-contracts, evidence, and verification results belong in their owning specs and
-dossiers. Do not copy a current/next spec number or per-spec status here.
+foundations, implementation conventions, and common tooling. See
+[specs/README.md](../specs/README.md) for lifecycle and numeric work order.
+Owning specs freeze feature contracts before implementation; fixture dossiers
+hold byte evidence and verification results. This page keeps no per-spec rollup.
 
 ## Available shared foundations
 

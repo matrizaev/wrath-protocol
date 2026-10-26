@@ -1933,10 +1933,15 @@ use four bytes. AC `ReferAFriendHandler.cpp:23–64`,
 `WorldSession::HandleGrantLevel`, writes uint32(error) and CString only for 9.
 
 Validate the full u32 selector; unsupported-layout error retains it unchanged.
-[Saved cases](../tests/fixtures/spec_060/README.md): REFERRAL-NO-TARGET 4,
-REFERRAL-NOT-IN-GROUP 8 and REFERRAL-HIGH-RESULT 8 bytes. The last must never
-become known result 9. This is a decoder narrowing defect, not a declaration
-width defect or proof of native use of the synthetic high selector.
+[Independent fixtures](../tests/fixtures/spec_060/README.md):
+`S060-0421-SC-RESULT-08` (4 bytes),
+`S060-0421-SC-RESULT-09-NAME-ADA` (8 bytes), and
+`S060-0421-SC-UNSUPPORTED-0109-UNKNOWN` (8 bytes). The last must never become
+known result 9. Public regression `referral_failure_0x109_full_width_unknown_code_regression`
+in [`tests/spec_060.rs`](../tests/spec_060.rs) verifies rejection with raw value
+`0x109`; the same test covers `0x0E` and `u32::MAX`. This is a decoder narrowing
+defect, not a declaration width defect or proof of native use of the synthetic
+high selector.
 
 ## ORACLE-027-AREA-TRIGGER-CSTRING-SUFFIX: Counted line view passed as C string
 

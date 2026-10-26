@@ -14,21 +14,23 @@ Every protocol behavior change starts with a numbered spec in this directory.
 - [docs/bootstrap.md](../docs/bootstrap.md): shared foundations, development checks, and infrastructure limits.
 - [tests/fixtures/README.md](../tests/fixtures/README.md): byte-evidence conventions; feature fixture dossiers record bytes, provenance, and expected observations.
 
-Numbered specs own feature wire contracts and delivery evidence. Rustdoc documents the consumer-facing API. Neither replaces the owning spec's wire contract.
+Numbered specs freeze feature wire contracts and acceptance criteria before implementation. Fixture dossiers hold measured byte evidence and verification results. Rustdoc documents the consumer-facing API; neither replaces the frozen contract.
 
 ## Lifecycle and ordering
 
 Spec location is lifecycle authority:
 
-- A numbered spec directly in `specs/` is not archived; its own status and evidence describe its work state.
-- A numbered spec in `specs/implemented/` is archived. Its `Status: implemented` or `Status: complete` line is corroborating evidence, not a second status source. Archival does not claim complete native protocol coverage; unresolved catalog audits, evidence limits, and compatibility gaps stay documented in the owning spec.
-- Keep the status line in unarchived specs in the template's exact form, `Status: unimplemented.` The `.spec-loop.toml` finish action replaces any `Status:` line with `Status: implemented.` before archival; keep the key format compatible with that GNU sed action.
-- The next in-order spec is the lowest-numbered numbered spec directly in `specs/`, excluding `implemented/`. No document should copy or maintain a separate “next spec” number.
-- Out-of-order work requires explicit approval and remains limited to the exception documented in the owning spec. SPEC-069–071 are historical approved exceptions; they do not change numeric order or canonical ownership.
+- A numbered spec in `specs/implemented/` is implemented and archived. Its `Status: implemented` or `Status: complete` line is supporting evidence; location remains authoritative. Archival does not claim complete native protocol coverage. Keep unresolved catalog audits, evidence limits, and compatibility gaps in the owning spec.
+- Among numbered specs directly in `specs/`, the lowest-numbered file is active; every higher-numbered file is unimplemented. Status lines are supporting evidence only and never select the active spec. Do not infer active work from a plan, evidence note, or another document.
+- The `.spec-loop.toml` finish action replaces the selected spec's `Status:` line with `Status: implemented.` before moving it to `specs/implemented/`; keep the key format compatible with its GNU sed action.
+- Do not copy lifecycle classifications or a “next spec” number into other documents. Numeric order follows the numbered files in these locations.
+- Out-of-order work requires explicit approval and remains limited to the exception documented in the owning spec. SPEC-069–071 are historical approved exceptions; they do not change the remaining numeric order or canonical ownership.
 
 Use the numbered files themselves to read the queue in order. Allocate new numbers after the full spec history; never reuse a number. If no unarchived spec remains, draft the next cohesive protocol slice before implementation.
 
-The Spec Loop owns archival. Do not move, rename, delete, or manually edit the selected active spec to simulate archival. After checks and review approve completion, its configured GNU sed action changes the status line to `Status: implemented.` and the archive transition moves the spec to `specs/implemented/`, preserving its filename. Before review, retain reviewed wire evidence and fixture IDs, update per-message dispositions in COVERAGE.md, and verify inbound links/relative URLs. Do not duplicate spec lifecycle status in the root README, PLAN.md, or docs/bootstrap.md.
+A spec's wire contract and acceptance criteria must be implementation-ready before Spec Loop starts. Spec Loop plan mode may create or revise the selected implementation plan; plan approval hands that fixed plan to implementation. During implementation, checks, review, and repair, treat the selected spec and approved plan as read-only. No implementation step may require editing either in place. If new evidence contradicts them, stop and return to planning; resolve required spec-contract changes outside the implementation run, then reapprove the plan before resuming.
+
+The Spec Loop owns archival. Do not move, rename, delete, or manually edit the selected spec to simulate archival. After checks and review approve completion, let configured Spec Loop actions archive the spec unchanged; configured completion actions may update its lifecycle line after review. Before archival, retain byte fixtures and evidence in their permitted dossiers, update per-message dispositions in COVERAGE.md, and verify inbound links/relative URLs. Do not duplicate lifecycle classifications or current/next spec numbers in other documents.
 
 ## Evidence and implementation rules
 
