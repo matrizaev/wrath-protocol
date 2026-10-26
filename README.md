@@ -65,12 +65,18 @@ infrastructure is not yet implemented; no fuzz assurance is claimed.
 No sibling repositories or local reference checkouts are required to build or
 run tests. Read [`AGENTS.md`](AGENTS.md), [`docs/architecture.md`](docs/architecture.md), and
 [`docs/oracles.md`](docs/oracles.md) before implementation. Every behavior
-change starts in a numbered spec under `specs/`. The full feature roadmap is
-[`specs/PLAN.md`](specs/PLAN.md); message ownership and evidence gaps are tracked
-in [`specs/COVERAGE.md`](specs/COVERAGE.md). Known reference defects and required
+change starts in a numbered spec under `specs/`. Protocol-wide acceptance scope is in
+[`specs/PLAN.md`](specs/PLAN.md); numbered specs define feature scope, while
+message ownership and evidence gaps are tracked in
+[`specs/COVERAGE.md`](specs/COVERAGE.md). Known reference defects and required
 independent byte regressions are tracked in
 [`specs/KNOWN-ORACLE-BUGS.md`](specs/KNOWN-ORACLE-BUGS.md); reviewed corrections
 override source-layout candidates.
+
+Spec lifecycle state and numeric work order derive from numbered spec files:
+files under `specs/implemented/` are archived, and the next in-order spec is
+first numbered file directly under `specs/`. No README maintains a separate
+next-spec number. See [`specs/README.md`](specs/README.md) for lifecycle rules.
 
 The root `Makefile` is the sole completion-gate definition:
 

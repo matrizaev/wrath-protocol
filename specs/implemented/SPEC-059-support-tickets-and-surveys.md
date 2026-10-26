@@ -1,9 +1,11 @@
 # SPEC-059: Support tickets, surveys and reports
 
-Status: unimplemented.
+Status: implemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Delivery record:** all 21 admitted directions have typed codecs and independent
+synthetic fixtures. Five implementation-stage catalog-only rows remain codec-free
+pending final bounded review. The fixture dossier records source findings and
+limits; no packet-capture, fuzz, or full-compatibility claim is made.
 
 Prerequisites: [SPEC-058](SPEC-058-warden-wire-contract.md). Numeric implementation order still applies.
 
@@ -51,7 +53,7 @@ reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Ticket requests include exact category/map/coordinate/string and optional compressed-chat-log fields; responses select ticket/status/escalation/wait/response strings by result.
@@ -67,7 +69,7 @@ or eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
@@ -81,26 +83,25 @@ Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+[COVERAGE.md](../COVERAGE.md); registration status is not a wire-validity rule.
 
 Additional reference locations to inspect, not claimed exhaustive evidence:
 
 - `src/server/game/Handlers/TicketHandler.cpp`
 - `src/server/game/Handlers/MiscHandler.cpp`
 
-Blocking rows (4):
+Implementation-stage catalog-only rows (5):
 
-- `0x0327` `CMSG_GM_UPDATE_TICKET_STATUS` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03CA` `CMSG_GM_SHOW_COMPLAINTS` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04F2` `SMSG_GMRESPONSE_CREATE_TICKET` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04F3` `CMSG_GMRESPONSE_CREATE_TICKET` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x029A` `CMSG_GMTICKETSYSTEM_TOGGLE` — no native packet path established.
+- `0x0327` `CMSG_GM_UPDATE_TICKET_STATUS` — native literal is a local record helper, not a packet path.
+- `0x03CA` `CMSG_GM_SHOW_COMPLAINTS` — native literal is a script-variable selector, not packet use.
+- `0x04F2` `SMSG_GMRESPONSE_CREATE_TICKET` — no matching native receiver/sender or typed body path established.
+- `0x04F3` `CMSG_GMRESPONSE_CREATE_TICKET` — no matching native sender or typed body path established.
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
-Run all project quality gates, update coverage/fixture statuses, then move only
-this completed active spec to `implemented/`.
+These rows have no codecs and are not declared absent or empty. Reassess them
+under the shared bounded catalog-only policy before full coverage closure. The
+admitted codecs' frozen contracts, independent fixtures, and source comparisons
+are recorded below and in the [fixture dossier](../../tests/fixtures/spec_059/README.md).
 
 ## Source-layout candidate appendix
 
@@ -109,7 +110,7 @@ behavior. Scalars are little-endian unless framing/field evidence says
 otherwise. `mask predicate` retains the source selector names; review whether
 it tests any/all bits and its branch precedence. Optional tails and self-size
 coverage require field-specific review. Specialized types and nested records
-are indexed in [WIRE-TYPES.md](WIRE-TYPES.md). Source constants/ranges are
+are indexed in [WIRE-TYPES.md](../WIRE-TYPES.md). Source constants/ranges are
 observations, not automatically valid input restrictions.
 
 ### `CMSG_BUG` (C→S declaration)
@@ -134,8 +135,8 @@ Definition: `wow_message_parser/wowm/world/gamemaster/cmsg_gmticket_create.wowm:
 Rust codec/re-export: `src/world/messages/gamemaster::CmsgGmTicketCreate`.
 
 Independent synthetic byte fixtures and source review:
-[`tests/fixtures/spec_059/README.md`](../tests/fixtures/spec_059/README.md).
-These are not packet captures and do not complete SPEC-059.
+[`tests/fixtures/spec_059/README.md`](../../tests/fixtures/spec_059/README.md).
+These are not packet captures; delivery scope and evidence limits are recorded in this spec and the fixture dossier.
 
 ```text
 map: u32

@@ -1,6 +1,6 @@
 # SPEC-025: Update-field catalog and masks
 
-Status: implementation and evidence review complete; archived after passing local gates.
+Status: complete; implementation and evidence review archived after passing local gates.
 
 **Evidence disposition:** pinned wow_messages and AzerothCore review covers the
 raw values-mask layout and all 324 named field ranges/types/component layouts.

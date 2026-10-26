@@ -100,11 +100,11 @@ destination = "specs/implemented/"
 max_passes = 0
 
 [[actions.on_finish]]
-name = "mark archived spec complete (GNU sed)"
+name = "mark archived spec implemented (GNU sed)"
 argv = [
   "sed",
   "-i",
-  's/^\*\*Status:\*\* Active$/**Status:** Complete/',
+  's/^Status: .*/Status: implemented./',
   "{spec_path}",
 ]
 

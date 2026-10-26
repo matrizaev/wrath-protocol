@@ -1,6 +1,6 @@
 # SPEC-058: Opaque Warden message bodies
 
-Status: done.
+Status: complete.
 
 **Planning/evidence status:** the accepted SPEC-058 contract covers both outer
 message bodies as opaque, lossless byte remainders. It does not parse or decrypt

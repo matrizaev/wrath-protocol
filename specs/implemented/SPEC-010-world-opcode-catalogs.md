@@ -1,7 +1,8 @@
 # SPEC-010: World opcode catalogs and direction metadata
 
-Status: legacy source-derived inventory; native-catalog audit required. The
-current implementation does not meet the native-membership/count rule. The
+Status: implemented as a legacy source-derived inventory; native-catalog
+audit remains required. The current implementation does not meet the
+native-membership/count rule. The
 1,310-row snapshot came from reference catalogs and is not a native disassembly
 count. Rows lacking native evidence may remain in research documentation only;
 they must not appear in runtime code.

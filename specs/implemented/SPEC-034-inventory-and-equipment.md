@@ -1,6 +1,6 @@
 # SPEC-034: Inventory, equipment and item services
 
-Status: implementation complete; all 37 admitted message bodies have codecs and reviewed native/source contracts. Ten bodies first delivered under SPEC-070 have since been promoted through this canonical-owner review. Four rows are reviewed catalog-only/nonblocking. No full compatibility claim.
+Status: implemented; all 37 admitted message bodies have codecs and reviewed native/source contracts. Ten bodies first delivered under SPEC-070 have since been promoted through this canonical-owner review. Four rows are reviewed catalog-only/nonblocking. No full compatibility claim.
 
 **Planning/evidence status:** reviewed evidence admits all 37 layouts and fixtures and closes four candidates as catalog-only/nonblocking.
 

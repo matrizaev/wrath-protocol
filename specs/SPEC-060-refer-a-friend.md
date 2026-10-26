@@ -5,7 +5,7 @@ Status: unimplemented.
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.
 
-Prerequisites: [SPEC-059](SPEC-059-support-tickets-and-surveys.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-059](implemented/SPEC-059-support-tickets-and-surveys.md). Numeric implementation order still applies.
 
 ## Goal
 

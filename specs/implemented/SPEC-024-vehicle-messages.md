@@ -1,6 +1,6 @@
 # SPEC-024: Vehicle messages
 
-Status: implementation/evidence complete; archived after passing local gates.
+Status: complete; implementation/evidence archived after passing local gates.
 
 Prerequisite: [SPEC-023](SPEC-023-taxi-and-mount-messages.md).
 Target: unmodified WoW 3.3.5a build 12340 only.

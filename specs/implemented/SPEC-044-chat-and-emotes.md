@@ -1,6 +1,6 @@
 # SPEC-044: Chat, emotes, notices, and user lists
 
-Status: **implementation, complete native/source audit, and mandatory local gates complete; ready for independent review**.
+Status: **implemented; native/source audit and mandatory local gates complete; ready for independent review**.
 
 Target unmodified WoW 3.3.5a build 12340. Owner covers 26 world opcode slots.
 24 admitted directions have typed codecs; `0x032D` and `0x03B2` are reviewed
