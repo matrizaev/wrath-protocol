@@ -83,3 +83,5 @@ pub mod transfer;
 pub mod vehicle;
 /// Vendor, bank, trainer, and auction message bodies owned by SPEC-035.
 pub mod vendor;
+/// Opaque Warden message bodies with no inner command or crypto interpretation.
+pub mod warden;

@@ -6,6 +6,7 @@ use wrath_protocol::world::messages::client_settings::SmsgClientcacheVersion;
 use wrath_protocol::world::messages::group::{
     CmsgRaidReadyCheckFinished, SmsgRaidReadyCheckFinished,
 };
+use wrath_protocol::world::messages::warden::{CmsgWardenData, SmsgWardenData};
 use wrath_protocol::world::opcode::{
     ClientOpcode, CodecStatus, DirectionClaim, OpcodeError, OpcodeValue, PacketDirection,
     ServerOpcode, opcode_catalog, opcode_info, resolve_client_opcode, resolve_server_opcode,
@@ -68,14 +69,14 @@ fn complete_catalog_matches_independent_metadata_fixture() {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        949
+        951
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        361
+        359
     );
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
@@ -88,7 +89,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 949);
+    assert_eq!(available.len(), 951);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {
@@ -199,6 +200,52 @@ fn spec_057_codec_directions_match_catalog_and_resolvers() {
             }
         }
     }
+}
+
+#[test]
+fn warden_message_codecs_resolve_only_for_their_catalogued_directions() {
+    let client_opcode: u32 = CmsgWardenData::OPCODE;
+    let server_opcode: u16 = SmsgWardenData::OPCODE;
+    assert_eq!(client_opcode, 0x02E7);
+    assert_eq!(server_opcode, 0x02E6);
+
+    let client_info = opcode_info(client_opcode).unwrap();
+    assert_eq!(client_info.canonical_name(), "CMSG_WARDEN_DATA");
+    assert_eq!(client_info.codec_status(), CodecStatus::Implemented);
+    assert_eq!(
+        client_info.direction().client_to_server(),
+        DirectionClaim::Catalogued
+    );
+    assert_eq!(
+        resolve_client_opcode(ClientOpcode::new(client_opcode)).unwrap(),
+        client_info
+    );
+    assert!(matches!(
+        resolve_server_opcode(ServerOpcode::new(0x02E7)),
+        Err(OpcodeError::WrongDirection {
+            direction: PacketDirection::ServerToClient,
+            ..
+        })
+    ));
+
+    let server_info = opcode_info(u32::from(server_opcode)).unwrap();
+    assert_eq!(server_info.canonical_name(), "SMSG_WARDEN_DATA");
+    assert_eq!(server_info.codec_status(), CodecStatus::Implemented);
+    assert_eq!(
+        server_info.direction().server_to_client(),
+        DirectionClaim::Catalogued
+    );
+    assert_eq!(
+        resolve_server_opcode(ServerOpcode::new(server_opcode)).unwrap(),
+        server_info
+    );
+    assert!(matches!(
+        resolve_client_opcode(ClientOpcode::new(u32::from(server_opcode))),
+        Err(OpcodeError::WrongDirection {
+            direction: PacketDirection::ClientToServer,
+            ..
+        })
+    ));
 }
 
 #[test]
