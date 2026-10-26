@@ -1,5 +1,6 @@
 //! Social, who, contact, stand-state, and player-metadata bodies for SPEC-043.
 
+pub use self::complaints::{CmsgComplain, ComplaintDetails, SmsgComplainResult};
 pub use self::contact_list::{
     CmsgContactList, ContactFriendDetails, ContactFriendState, ContactRelation, SmsgContactList,
 };
@@ -22,6 +23,7 @@ pub use self::whois::{
     CmsgWhois, MAX_WHOIS_RESPONSE_BYTES, RWhoisAccount, RWhoisResponse, SmsgRWhois, SmsgWhois,
 };
 
+mod complaints;
 mod contact_list;
 mod error;
 mod friend_status;

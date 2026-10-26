@@ -7,7 +7,7 @@ message bodies as opaque, lossless byte remainders. It does not parse or decrypt
 Warden payloads. Native and pinned-source evidence establish this outer-body
 contract; no inner-command or crypto evidence is required for this scope.
 
-Prerequisites: [SPEC-057](implemented/SPEC-057-world-state-and-client-presentation.md). Numeric implementation order still applies.
+Prerequisites: [SPEC-057](SPEC-057-world-state-and-client-presentation.md). Numeric implementation order still applies.
 
 ## Goal
 
@@ -31,7 +31,7 @@ reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Both message bodies are opaque `encrypted_data` byte remainders. Preserve every byte without interpreting plaintext commands or cryptographic state.
@@ -51,7 +51,7 @@ code may interpret them separately.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md) to the
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md) to the
 outer body codecs: independent literal read/write fixtures, exact lengths,
 byte preservation, arbitrary input, and direction checks. The body is a remainder,
 so every byte sequence is valid at this layer; there are no selector, count,
@@ -68,7 +68,7 @@ Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Pinned wowdecomp revision: `b1c71b8bd108823bca952f16c6f83a7ad33b9648`.
 Paths in source notes are relative to the corresponding reference checkout.
 Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+[COVERAGE.md](../COVERAGE.md); registration status is not a wire-validity rule.
 
 Additional source references (review status noted per entry; not exhaustive):
 

@@ -83,4 +83,10 @@ pub enum SocialError {
         /// Field or operation whose checked addition/multiplication overflowed.
         field: &'static str,
     },
+    /// Complaint selector does not have an evidenced build-12340 tail.
+    #[error("unsupported complaint selector {selector:#04x}")]
+    UnsupportedComplaintSelector {
+        /// Raw selector byte from the body.
+        selector: u8,
+    },
 }
