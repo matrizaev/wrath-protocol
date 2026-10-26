@@ -35,7 +35,7 @@ reference-code dependency or ongoing source generator.
 The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- Level-grant and proposed-grant messages preserve message-specific packed/full GUIDs, raw level fields and result-selected failure metadata.
+- Level-grant and proposed-grant messages preserve message-specific packed/full GUIDs. Do not require or add level fields unless message-specific wire evidence establishes them.
 - Link/failure/expiry catalog slots require their exact native packet shapes, not a guessed GUID-only relationship record.
 - Reviewed 0421 result is u32 LE, with target CString only for result 9. Validate all 32 bits before selecting a known variant; never narrow to the reference's u8 catalog first. Unsupported selector error retains full raw value. [Saved cases and exact findings](../tests/fixtures/spec_060/README.md) expose 00000109 incorrectly aliasing to 9. Other referral contracts remain unreviewed.
 - No referral lookup, level range, account relationship, cooldown or entitlement checks. Structural validity is not authority to grant a level.
