@@ -1,7 +1,8 @@
 # Complete protocol feature plan
 
 Target: unmodified WoW 3.3.5a, build 12340; login protocol 8; both roles and every
-admitted message direction. SPEC-001 through SPEC-057 are implemented and archived.
+admitted message direction. SPEC-001 through SPEC-057 are implemented and archived;
+SPEC-058 is implemented.
 SPEC-050 resolves all 14 owned slots: twelve admitted directional codecs and two
 bounded reviewed catalog-only/nonblocking dispositions; see its per-row four-source
 dossier and fixture index. Native EOF, capture, fuzz, and hosted-CI assurance are not claimed.
@@ -164,7 +165,7 @@ Exact codec and receiver paths are indexed in
 | [SPEC-055](implemented/SPEC-055-archived.md) | Calendar messages | 37 | 36 | 1 | implemented; 45 independent fixtures, 18 focused public tests plus one arbitrary-input proptest case, native/source review complete; archived local gates passed and raw-u32 event-type correction passed focused `cargo test --test spec_055` and `make check`; no capture/native-EOF/fuzz/hosted-CI assurance |
 | [SPEC-056](implemented/SPEC-056-account-cache-and-client-settings.md) | Account cache and client settings | 19 | 19 | 0 | implemented and archived; all directional bodies and four-source evidence complete; 54 independent fixtures, 15 public tests; no capture/fuzz/native EOF/hosted-CI assurance |
 | [SPEC-057](implemented/SPEC-057-world-state-and-client-presentation.md) | World state, instances and client presentation | 29 | 21 | 8 | implemented and archived; 22 directional bodies, 39 independent fixtures across 41 IDs, 13 focused tests, per-row native instruction/source review and local quality gates complete |
-| [SPEC-058](SPEC-058-warden-wire-contract.md) | Opaque Warden message bodies | 2 | 2 | 0 | implementation present in current workspace; six independent literals, four public tests, and required local gates pass; ready for review, not archived |
+| [SPEC-058](SPEC-058-warden-wire-contract.md) | Opaque Warden message bodies | 2 | 2 | 0 | implemented; six independent literals, four public tests, and required local gates pass |
 | [SPEC-059](SPEC-059-support-tickets-and-surveys.md) | Support tickets, surveys and reports | 26 | 0 | 4 | unimplemented |
 | [SPEC-060](SPEC-060-refer-a-friend.md) | Refer-a-friend and level grants | 7 | 0 | 3 | unimplemented |
 | [SPEC-061](SPEC-061-dance-and-minigame-catalog.md) | Dance, minigame and lottery catalog families | 23 | 0 | 23 | unimplemented |
