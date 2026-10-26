@@ -25,6 +25,8 @@ pub mod combat_control;
 /// Combat, spell, and threat-log bodies owned by SPEC-032.
 /// `0x0250` remains SPEC-070 provisional.
 pub mod combat_log;
+/// Native dance and minigame message bodies; lottery rows remain codec-free.
+pub mod dance_minigame;
 /// Death, corpse-reclaim, and resurrection message bodies.
 pub mod death;
 /// Game-master ticket request bodies.

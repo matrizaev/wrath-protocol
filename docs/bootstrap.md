@@ -20,6 +20,7 @@ hold byte evidence and verification results. This page keeps no per-spec rollup.
 | Shared codec kernel | `codec::{reader, writer}` | Checked bounded byte primitives reused by payload codecs; add primitives only with first approved use |
 | Shared wire types | `types::{guid, calendar, vector, packed, u48, string}` | Lossless protocol values, validated strings, and checked conversions; see SPEC-009 |
 | World opcode catalog | `world::opcode` | Directional raw opcode wrappers and codec availability; catalog availability is not native packet proof |
+| Dance and minigame payloads | `world::messages::dance_minigame` | Thirteen native-evidenced codecs; ten assigned rows remain implementation-stage catalog-only, with no typed body claims |
 | World framing | `world::framing` | Client/server header parsing, prepared plaintext frames, checked length limits, and directional dispatch boundaries |
 | Header cryptography | `crypto::header`, `world::framing::encrypted` | `wow_srp` Wrath header crypto with documented state/progress effects |
 | Compression/envelopes | `compression`, `world::envelope` | Bounded pure-Rust zlib and typed outer envelope boundaries; nested payloads remain with owning message specs |
