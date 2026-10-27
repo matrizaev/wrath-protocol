@@ -25,7 +25,7 @@
 0018|CMSG_FORCEACTION|Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0019|CMSG_FORCEACTIONONOTHER|Catalogued|NotIndicated|CatalogOnly|Unimplemented
 001A|CMSG_FORCEACTIONSHOW|Catalogued|NotIndicated|CatalogOnly|Unimplemented
-001B|SMSG_FORCEACTIONSHOW|NotIndicated|Catalogued|CatalogOnly|Unimplemented
+001B|SMSG_FORCEACTIONSHOW|NotIndicated|Catalogued|CatalogOnly|Implemented
 001C|CMSG_PETGODMODE|Catalogued|NotIndicated|ReviewedCatalogOnly|Unimplemented
 001D|SMSG_PETGODMODE|NotIndicated|Catalogued|LayoutCandidate|Implemented
 001E|SMSG_REFER_A_FRIEND_EXPIRED|NotIndicated|Catalogued|CatalogOnly|Implemented
@@ -33,7 +33,7 @@
 0020|CMSG_UNDRESSPLAYER|Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0021|CMSG_BEASTMASTER|Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0022|CMSG_GODMODE|Catalogued|NotIndicated|CatalogOnly|Unimplemented
-0023|SMSG_GODMODE|NotIndicated|Catalogued|CatalogOnly|Unimplemented
+0023|SMSG_GODMODE|NotIndicated|Catalogued|CatalogOnly|Implemented
 0024|CMSG_CHEAT_SETMONEY|Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0025|CMSG_LEVEL_CHEAT|Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0026|CMSG_PET_LEVEL_CHEAT|Catalogued|NotIndicated|CatalogOnly|Unimplemented
