@@ -105,14 +105,14 @@ fn assert_catalog_metadata_counts(catalog: &[&OpcodeInfo]) {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        993
+        999
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        315
+        309
     );
     for opcode in [0x040C, 0x040E] {
         assert_eq!(opcode_info(opcode), None);
@@ -135,7 +135,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 993);
+    assert_eq!(available.len(), 999);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {

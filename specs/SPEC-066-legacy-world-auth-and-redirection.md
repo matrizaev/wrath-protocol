@@ -2,14 +2,17 @@
 
 Status: unimplemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** six native-reviewed wire contracts and five
+implementation-stage catalog-only candidates are documented. SPEC-066 completion
+covers the six codec rows; final catalog-only dispositions remain deferred under
+[CONTRACT.md](CONTRACT.md) until all planned codec implementation across the
+crate is complete. This is not a claim of completed protocol compatibility.
 
 Prerequisites: [SPEC-065](SPEC-065-legacy-services-and-reserved-slots.md). Numeric implementation order still applies.
 
 ## Goal
 
-Resolve cataloged world-SRP6 and native redirect/suspend/resume/connection-control wire families.
+Implement six native-evidenced redirect, suspend/resume, and auth-continuation codecs. Retain five unresolved catalog-only candidates as nonblocking rows; final row dispositions follow the shared post-codec review.
 
 ## Scope
 
@@ -18,17 +21,17 @@ Encode and decode every independently admitted direction.
 
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x0033` | `CMSG_AUTH_SRP6_BEGIN` | C→S | catalog-only |
-| `0x0034` | `CMSG_AUTH_SRP6_PROOF` | C→S | catalog-only |
-| `0x0035` | `CMSG_AUTH_SRP6_RECODE` | C→S | catalog-only |
-| `0x0039` | `SMSG_AUTH_SRP6_RESPONSE` | S→C | catalog-only |
-| `0x050D` | `SMSG_REDIRECT_CLIENT` | S→C | gt-layout |
-| `0x050E` | `CMSG_REDIRECTION_FAILED` | C→S | catalog-only |
-| `0x050F` | `SMSG_SUSPEND_COMMS` | S→C | catalog-only |
-| `0x0510` | `CMSG_SUSPEND_COMMS_ACK` | C→S | catalog-only |
-| `0x0511` | `SMSG_FORCE_SEND_QUEUED_PACKETS` | S→C | catalog-only |
-| `0x0512` | `CMSG_REDIRECTION_AUTH_PROOF` | C→S | catalog-only |
-| `0x0513` | `CMSG_DROP_NEW_CONNECTION` | C→S | catalog-only |
+| `0x0033` | `CMSG_AUTH_SRP6_BEGIN` | C→S | catalog-only candidate; body unresolved |
+| `0x0034` | `CMSG_AUTH_SRP6_PROOF` | C→S | catalog-only candidate; body unresolved |
+| `0x0035` | `CMSG_AUTH_SRP6_RECODE` | C→S | catalog-only candidate; body unresolved |
+| `0x0039` | `SMSG_AUTH_SRP6_RESPONSE` | S→C | catalog-only candidate; body unresolved |
+| `0x050D` | `SMSG_REDIRECT_CLIENT` | S→C | native-reviewed; fixed 30-byte body |
+| `0x050E` | `CMSG_REDIRECTION_FAILED` | C→S | native-reviewed; u32 redirect key |
+| `0x050F` | `SMSG_SUSPEND_COMMS` | S→C | native-reviewed; u32 serial |
+| `0x0510` | `CMSG_SUSPEND_COMMS_ACK` | C→S | native-reviewed; u32 serial |
+| `0x0511` | `SMSG_FORCE_SEND_QUEUED_PACKETS` | S→C | native-reviewed; empty body |
+| `0x0512` | `CMSG_REDIRECTION_AUTH_PROOF` | C→S | native-reviewed; NUL account, u64 proof, 20-byte digest |
+| `0x0513` | `CMSG_DROP_NEW_CONNECTION` | C→S | catalog-only candidate; body unresolved |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -39,10 +42,10 @@ reference-code dependency or ongoing source generator.
 The [shared contract](CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
-- Legacy world CMSG_AUTH_SRP6_* and SMSG_AUTH_SRP6_RESPONSE are not the login protocol SRP packets or CMSG_AUTH_SESSION. Establish native applicability and exact layouts independently.
-- Native redirect-client records include address/port/unknown/proof bytes in the evidenced byte order; suspend/ACK/queued-packet/proof/drop-connection forms have separate contracts.
+- Legacy world CMSG_AUTH_SRP6_* and SMSG_AUTH_SRP6_RESPONSE are not the login protocol SRP packets or CMSG_AUTH_SESSION. Do not borrow login-protocol layouts for these unresolved world candidates.
+- Native-reviewed redirect, redirect-failure, suspend/ACK/resume, and auth-continuation bodies have separate contracts. The five catalog-only candidates, including CMSG_DROP_NEW_CONNECTION, have no admitted body contract here.
 - Do not substitute TC9 sidecar extensions at 0x051F/0x0520 for native redirection messages. No opening sockets, endpoint trust policy, handoff orchestration or account/session storage.
-- Any required proof/hash transform must use reviewed library support; wire digest bytes can be represented without hand-written cryptography. Unknown connection-control tails remain evidence-blocked.
+- Any required proof/hash transform must use reviewed library support; wire digest bytes can be represented without hand-written cryptography. Body applicability/layout for the five catalog-only candidates remains unresolved; do not infer a body or borrow a login-protocol layout.
 
 ## Protocol boundary
 
@@ -58,7 +61,7 @@ truncation, malformed input, unknown-value behavior and direction checks.
 
 - Use asymmetric address and port values plus distinct proof bytes to prove exact order; independently verify every control packet length/direction.
 - Freeze native-client redirect/suspend/resume sequences as framing/crypto fixtures without implementing a session host.
-- Catalog-only SRP6 forms need evidence or a reviewed non-native classification, never a borrowed login layout.
+- Preserve `0x0033`, `0x0034`, `0x0035`, `0x0039`, and `0x0513` as visible, codec-free implementation-stage catalog-only candidates. Do not borrow login layouts, claim universal absence, or force final catalog-only dispositions in this spec. Their bounded evidence and unresolved questions must remain documented in COVERAGE.md and the fixture dossier.
 
 ## Evidence and completion gate
 
@@ -74,25 +77,36 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Server/Protocol/Opcodes.h`
 - `src/server/game/Server/Protocol/Opcodes.cpp`
 
-Blocking rows (10):
+### Implementation-stage catalog-only candidates (5; nonblocking for SPEC-066)
 
-- `0x0033` `CMSG_AUTH_SRP6_BEGIN` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0034` `CMSG_AUTH_SRP6_PROOF` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0035` `CMSG_AUTH_SRP6_RECODE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0039` `SMSG_AUTH_SRP6_RESPONSE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x050E` `CMSG_REDIRECTION_FAILED` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x050F` `SMSG_SUSPEND_COMMS` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0510` `CMSG_SUSPEND_COMMS_ACK` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0511` `SMSG_FORCE_SEND_QUEUED_PACKETS` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0512` `CMSG_REDIRECTION_AUTH_PROOF` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0513` `CMSG_DROP_NEW_CONNECTION` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x0033` `CMSG_AUTH_SRP6_BEGIN`
+- `0x0034` `CMSG_AUTH_SRP6_PROOF`
+- `0x0035` `CMSG_AUTH_SRP6_RECODE`
+- `0x0039` `SMSG_AUTH_SRP6_RESPONSE`
+- `0x0513` `CMSG_DROP_NEW_CONNECTION`
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
-Run all project quality gates, update coverage/fixture statuses, then move only
-this completed active spec to `implemented/`.
+These rows have no admitted build-12340 body contract. Preserve their opcode
+metadata and bounded evidence in [COVERAGE.md](COVERAGE.md) and the
+[fixture dossier](../tests/fixtures/spec_066/README.md); do not add codecs, infer
+empty bodies, claim universal absence, or repeat speculative searches solely to
+close implementation-stage status. They remain provisional here. Under
+[CONTRACT.md](CONTRACT.md), independently reassess all catalog-only rows once
+after all planned codec implementation across the crate and before full-coverage
+closure. That global review is not a SPEC-066 completion prerequisite; the
+full-coverage gate is owned by SPEC-068.
+
+### Completion gate
+
+Before implementation handoff, freeze source comparisons, field tables, and
+independent expected bytes for the six native-reviewed codec rows. During
+implementation, verify those contracts, implement each evidenced direction,
+and meet the per-message fixture/error requirements above. Retain all 11 opcode
+records; update the six admitted codec dispositions and keep the five candidates
+visible and codec-free. Do not resolve their final catalog-only dispositions in
+this feature or claim full protocol coverage. Do not declare coverage from round
+trips or opaque forwarding. Run all project quality gates and update
+coverage/fixture statuses before this spec is approved for archival to
+`implemented/`.
 
 ## Source-layout candidate appendix
 

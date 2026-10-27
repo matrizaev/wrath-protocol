@@ -71,6 +71,8 @@ pub mod progression;
 pub mod query;
 /// Quest template and questgiver message bodies.
 pub mod quest;
+/// Native-evidenced legacy redirection and communication-control bodies.
+pub mod redirection;
 /// Refer-a-friend expiry, level-grant, and failure bodies owned by SPEC-060.
 pub mod referral;
 /// Social, stand-state, WHO, and player-metadata bodies.

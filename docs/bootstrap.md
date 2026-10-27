@@ -25,6 +25,7 @@ hold byte evidence and verification results. This page keeps no per-spec rollup.
 | Header cryptography | `crypto::header`, `world::framing::encrypted` | `wow_srp` Wrath header crypto with documented state/progress effects |
 | Compression/envelopes | `compression`, `world::envelope` | Bounded pure-Rust zlib and typed outer envelope boundaries; nested payloads remain with owning message specs |
 | Authentication/addons | `world::messages::authentication` | Typed auth challenge/session/response and compressed addon records |
+| Legacy redirection/control | `world::messages::redirection` | Six native-evidenced bodies for redirect, suspend/resume, failure, and continuation-auth; five unresolved catalog candidates remain codec-free; see SPEC-066 fixture dossier |
 
 For message-family ownership and body contracts, use the numbered spec and
 [COVERAGE.md](../specs/COVERAGE.md). For implementation order, use numbered
