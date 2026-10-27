@@ -10,6 +10,14 @@ remain in this fixture as documentation-only reviewed candidates; neither has a
 runtime opcode record or resolver success. Their candidate direction/name data
 is not proof of native runtime membership.
 
+SPEC-067 updates only `0x0080 UMSG_UPDATE_GROUP_MEMBERS`, `0x0094
+UMSG_UPDATE_GUILD`, `0x02C0 UMSG_DELETE_GUILD_CHARTER`, and `0x04FE
+UMSG_UPDATE_GROUP_INFO` from `CatalogOnly` to `ReviewedCatalogOnly`. Their
+candidate names and numeric slots remain visible, both direction claims remain
+unresolved, and codecs remain unimplemented. The review is bounded to the
+recorded build-12340 evidence; metadata does not assert native runtime membership
+or create a packet/body fixture.
+
 The 1,310 candidate canonical numeric/name pairs were compared against AzerothCore's
 `enum Opcodes : uint16` in `src/server/game/Server/Protocol/Opcodes.h` at
 `015976f5298ad374c4e6f8a8d22665946cb4ec32`. Overlapping gtker names were

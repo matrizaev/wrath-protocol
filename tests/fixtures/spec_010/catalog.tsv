@@ -126,7 +126,7 @@
 007D|SMSG_GROUP_LIST|NotIndicated|Catalogued|LayoutCandidate|Implemented
 007E|SMSG_PARTY_MEMBER_STATS|NotIndicated|Catalogued|LayoutCandidate|Implemented
 007F|SMSG_PARTY_COMMAND_RESULT|NotIndicated|Catalogued|LayoutCandidate|Implemented
-0080|UMSG_UPDATE_GROUP_MEMBERS|Unresolved|Unresolved|CatalogOnly|Unimplemented
+0080|UMSG_UPDATE_GROUP_MEMBERS|Unresolved|Unresolved|ReviewedCatalogOnly|Unimplemented
 0081|CMSG_GUILD_CREATE|Catalogued|NotIndicated|ReviewedCatalogOnly|Unimplemented
 0082|CMSG_GUILD_INVITE|Catalogued|NotIndicated|LayoutCandidate|Implemented
 0083|SMSG_GUILD_INVITE|NotIndicated|Catalogued|LayoutCandidate|Implemented
@@ -146,7 +146,7 @@
 0091|CMSG_GUILD_MOTD|Catalogued|NotIndicated|LayoutCandidate|Implemented
 0092|SMSG_GUILD_EVENT|NotIndicated|Catalogued|LayoutCandidate|Implemented
 0093|SMSG_GUILD_COMMAND_RESULT|NotIndicated|Catalogued|LayoutCandidate|Implemented
-0094|UMSG_UPDATE_GUILD|Unresolved|Unresolved|CatalogOnly|Unimplemented
+0094|UMSG_UPDATE_GUILD|Unresolved|Unresolved|ReviewedCatalogOnly|Unimplemented
 0095|CMSG_MESSAGECHAT|Catalogued|NotIndicated|LayoutCandidate|Implemented
 0096|SMSG_MESSAGECHAT|NotIndicated|Catalogued|LayoutCandidate|Implemented
 0097|CMSG_JOIN_CHANNEL|Catalogued|NotIndicated|LayoutCandidate|Implemented
@@ -702,7 +702,7 @@
 02BD|SMSG_DURABILITY_DAMAGE_DEATH|NotIndicated|Catalogued|LayoutCandidate|Implemented
 02BE|CMSG_SET_EXPLORATION|Catalogued|NotIndicated|CatalogOnly|Unimplemented
 02BF|CMSG_SET_ACTIONBAR_TOGGLES|Catalogued|NotIndicated|LayoutCandidate|Implemented
-02C0|UMSG_DELETE_GUILD_CHARTER|Unresolved|Unresolved|CatalogOnly|Unimplemented
+02C0|UMSG_DELETE_GUILD_CHARTER|Unresolved|Unresolved|ReviewedCatalogOnly|Unimplemented
 02C1|MSG_PETITION_RENAME|Catalogued|Catalogued|LayoutCandidate|Implemented
 02C2|SMSG_INIT_WORLD_STATES|NotIndicated|Catalogued|LayoutCandidate|Implemented
 02C3|SMSG_UPDATE_WORLD_STATE|NotIndicated|Catalogued|LayoutCandidate|Implemented
@@ -1276,7 +1276,7 @@
 04FB|CMSG_DEBUG_SERVER_GEO|Catalogued|NotIndicated|CatalogOnly|Unimplemented
 04FC|SMSG_DEBUG_SERVER_GEO|NotIndicated|Catalogued|CatalogOnly|Unimplemented
 04FD|SMSG_LOOT_SLOT_CHANGED|NotIndicated|Catalogued|CatalogOnly|Implemented
-04FE|UMSG_UPDATE_GROUP_INFO|Unresolved|Unresolved|CatalogOnly|Unimplemented
+04FE|UMSG_UPDATE_GROUP_INFO|Unresolved|Unresolved|ReviewedCatalogOnly|Unimplemented
 04FF|CMSG_READY_FOR_ACCOUNT_DATA_TIMES|Catalogued|NotIndicated|LayoutCandidate|Implemented
 0500|CMSG_QUERY_QUESTS_COMPLETED|Catalogued|NotIndicated|LayoutCandidate|Implemented
 0501|SMSG_QUERY_QUESTS_COMPLETED_RESPONSE|NotIndicated|Catalogued|LayoutCandidate|Implemented

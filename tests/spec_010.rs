@@ -95,8 +95,8 @@ fn complete_catalog_matches_independent_metadata_fixture() {
 
 fn assert_catalog_metadata_counts(catalog: &[&OpcodeInfo]) {
     assert_eq!(fixture_evidence_count("LayoutCandidate"), 862);
-    assert_eq!(fixture_evidence_count("CatalogOnly"), 258);
-    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 107);
+    assert_eq!(fixture_evidence_count("CatalogOnly"), 254);
+    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 111);
     assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 4);
     assert_eq!(fixture_evidence_count("CorrectionRequired"), 79);
     assert_eq!(fixture_evidence_count("DirectionDisputed"), 0);
@@ -714,6 +714,29 @@ fn source_only_values_are_unknown_to_runtime_catalog() {
                 direction: PacketDirection::ServerToClient,
             }) if raw.value() == opcode
         ));
+    }
+}
+
+#[test]
+fn spec_067_umsg_rows_have_reviewed_catalog_only_fixture_status() {
+    for (opcode, canonical_name) in [
+        (0x0080, "UMSG_UPDATE_GROUP_MEMBERS"),
+        (0x0094, "UMSG_UPDATE_GUILD"),
+        (0x02C0, "UMSG_DELETE_GUILD_CHARTER"),
+        (0x04FE, "UMSG_UPDATE_GROUP_INFO"),
+    ] {
+        let info = opcode_info(opcode).unwrap();
+        assert_eq!(info.canonical_name(), canonical_name);
+        assert_eq!(fixture_evidence_status(opcode), "ReviewedCatalogOnly");
+        assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
+        assert_eq!(
+            info.direction().client_to_server(),
+            DirectionClaim::Unresolved
+        );
+        assert_eq!(
+            info.direction().server_to_client(),
+            DirectionClaim::Unresolved
+        );
     }
 }
 
