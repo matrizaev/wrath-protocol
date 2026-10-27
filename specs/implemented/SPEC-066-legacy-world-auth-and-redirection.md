@@ -1,6 +1,6 @@
 # SPEC-066: Legacy world authentication and redirection
 
-Status: unimplemented.
+Status: implemented.
 
 **Planning/evidence status:** six native-reviewed wire contracts and five
 implementation-stage catalog-only candidates are documented. SPEC-066 completion

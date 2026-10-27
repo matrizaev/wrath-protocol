@@ -85,16 +85,19 @@ fn redirect_client_independent_fixtures_preserve_field_order_and_raw_proof() {
     assert_eq!(decoded.ip_address, 0x1234_5678);
     assert_eq!(decoded.port, 0x9ABC);
     assert_eq!(decoded.redirect_key, 0xD3E4_F5A6);
-    assert_eq!(decoded.proof.as_slice(), bytes.get(10..).unwrap());
+    let expected_proof = [
+        0x01, 0x23, 0x45, 0x67, 0x89, 0xAB, 0xCD, 0xEF, 0x10, 0x32, 0x54, 0x76, 0x98, 0xBA, 0xDC,
+        0xFE, 0x0F, 0x1E, 0x2D, 0x3C,
+    ];
+    assert_eq!(decoded.proof, expected_proof);
     assert_eq!(decoded.encoded_body_len().unwrap(), 30);
     assert_eq!(decoded.encode_body().unwrap(), bytes);
 
-    let proof = *<&[u8; 20]>::try_from(bytes.get(10..).unwrap()).unwrap();
     let independently_constructed = SmsgRedirectClient {
         ip_address: 0x1234_5678,
         port: 0x9ABC,
         redirect_key: 0xD3E4_F5A6,
-        proof,
+        proof: expected_proof,
     };
     assert_eq!(independently_constructed.encode_body().unwrap(), bytes);
     assert_eq!(
@@ -239,8 +242,8 @@ fn assert_catalogued_client_codec(opcode: u32, canonical_name: &str) {
     clippy::unwrap_used,
     reason = "test inputs name known catalog rows and their admitted direction"
 )]
-fn assert_catalogued_server_codec(opcode: u32, canonical_name: &str) {
-    let info = opcode_info(opcode).expect("SPEC-066 opcode remains in catalog");
+fn assert_catalogued_server_codec(opcode: u16, canonical_name: &str) {
+    let info = opcode_info(u32::from(opcode)).expect("SPEC-066 opcode remains in catalog");
     assert_eq!(info.canonical_name(), canonical_name);
     assert_eq!(info.codec_status(), CodecStatus::Implemented);
     assert_eq!(
@@ -251,19 +254,18 @@ fn assert_catalogued_server_codec(opcode: u32, canonical_name: &str) {
         info.direction().client_to_server(),
         DirectionClaim::NotIndicated
     );
-    let server_opcode = u16::try_from(opcode).unwrap();
     assert_eq!(
-        resolve_server_opcode(ServerOpcode::new(server_opcode)).unwrap(),
+        resolve_server_opcode(ServerOpcode::new(opcode)).unwrap(),
         info
     );
     assert!(matches!(
-        resolve_client_opcode(ClientOpcode::new(opcode)),
+        resolve_client_opcode(ClientOpcode::new(u32::from(opcode))),
         Err(OpcodeError::WrongDirection {
             opcode: OpcodeValue::Client(raw),
             canonical_name: found_name,
             direction: PacketDirection::ClientToServer,
             evidence,
-        }) if raw.value() == opcode
+        }) if raw.value() == u32::from(opcode)
             && found_name == canonical_name
             && evidence == info.direction()
     ));
@@ -537,9 +539,7 @@ fn sequential_server_frames_seal_only_headers_and_preserve_bodies() {
     let mut total_wire_len = 0_usize;
     for (opcode, body, expected_body_len) in cases {
         assert_eq!(body.len(), expected_body_len);
-        let frame =
-            PreparedServerFrame::new(ServerOpcode::new(u16::try_from(opcode).unwrap()), &body)
-                .unwrap();
+        let frame = PreparedServerFrame::new(ServerOpcode::new(opcode), &body).unwrap();
         let header_len = frame.header_len();
         let sealed = seal_server_frame(frame, &mut encrypter).unwrap();
         let end = offset.checked_add(header_len).unwrap();
@@ -547,7 +547,7 @@ fn sequential_server_frames_seal_only_headers_and_preserve_bodies() {
             sealed.as_bytes().get(..header_len),
             expected_headers.get(offset..end)
         );
-        assert_eq!(sealed.opcode().value(), u16::try_from(opcode).unwrap());
+        assert_eq!(sealed.opcode().value(), opcode);
         assert_eq!(sealed.body_len(), body.len());
         assert_eq!(sealed.header_len(), header_len);
         assert_eq!(
@@ -569,11 +569,9 @@ fn sequential_client_frames_seal_only_headers_and_preserve_bodies() {
     ));
     let failed_body = fixture(include_str!("fixtures/spec_066/redirection-failed.hex"));
     let ack_body = fixture(include_str!("fixtures/spec_066/suspend-comms-ack-max.hex"));
-    let auth_body = fixture(include_str!("fixtures/spec_066/auth-continued-session.hex"));
     let cases = [
         (CmsgRedirectionFailed::OPCODE, failed_body, 4_usize),
         (CmsgSuspendCommsAck::OPCODE, ack_body, 4),
-        (CmsgRedirectionAuthProof::OPCODE, auth_body, 34),
     ];
     let (mut encrypter, _) = frame_header_encrypters();
     let mut offset = 0_usize;
@@ -597,7 +595,39 @@ fn sequential_client_frames_seal_only_headers_and_preserve_bodies() {
         offset = end;
     }
     assert_eq!(offset, expected_headers.len());
-    assert_eq!(total_wire_len, 60);
+    assert_eq!(total_wire_len, 20);
+}
+
+#[test]
+fn redirection_auth_proof_is_prepared_as_plaintext_before_encryption() {
+    let message = CmsgRedirectionAuthProof {
+        account: WireCString::try_from_bytes(b"AqZ-7").unwrap(),
+        proof_of_work: 0x0123_4567_89AB_CDEF,
+        digest: [
+            0x11, 0x32, 0x53, 0x74, 0x95, 0xB6, 0xD7, 0xF8, 0x19, 0x3A, 0x5B, 0x7C, 0x9D, 0xBE,
+            0xDF, 0xF0, 0x10, 0x31, 0x52, 0x73,
+        ],
+    };
+    let body = message.encode_body().unwrap();
+    let expected_body = fixture(include_str!("fixtures/spec_066/auth-continued-session.hex"));
+    assert_eq!(body, expected_body);
+
+    let prepared =
+        PreparedClientFrame::new(ClientOpcode::new(CmsgRedirectionAuthProof::OPCODE), &body)
+            .unwrap();
+    let expected_frame = fixture(include_str!(
+        "fixtures/spec_066/auth-continued-plaintext-frame.hex"
+    ));
+    assert_eq!(prepared.as_bytes(), expected_frame);
+    assert_eq!(prepared.opcode().value(), CmsgRedirectionAuthProof::OPCODE);
+    assert_eq!(prepared.header_len(), 6);
+    assert_eq!(prepared.body_len(), 34);
+    assert_eq!(prepared.wire_len(), 40);
+    assert_eq!(
+        prepared.as_bytes().get(..6),
+        Some(&[0x00, 0x26, 0x12, 0x05, 0x00, 0x00][..])
+    );
+    assert_eq!(prepared.as_bytes().get(6..), Some(body.as_slice()));
 }
 
 proptest::proptest! {

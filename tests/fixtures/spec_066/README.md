@@ -79,15 +79,26 @@ directions. Only headers are encrypted; payloads remain literal body bytes.
 
 | Fixture ID | File | Direction / message sequence | Plain headers | Cipher headers | Total wire length |
 | --- | --- | --- | --- | --- | ---: |
-| `S066-FRAME-SC-REDIRECT-SUSPEND-RESUME` | `server-frame-header-cipher.hex` | S→C `050D, 050F, 0511` | `00 20 0d 05 | 00 06 0f 05 | 00 02 11 05` | `da 67 7d c1 | ef d6 b3 ee | 71 71 da 11` | 46 |
-| `S066-FRAME-CS-FAILED-ACK-AUTH` | `client-frame-header-cipher.hex` | C→S `050E, 0510, 0512` | `00 08 0e 05 00 00 | 00 08 10 05 00 00 | 00 26 12 05 00 00` | `e6 5f 86 e3 a6 ce | 47 8d 40 d3 6e 87 | b5 e5 0c db 4a 57` | 60 |
+| `S066-FRAME-SC-PRIMARY-REDIRECT-SUSPEND-OLD-RESUME` | `server-frame-header-cipher.hex` | Primary S→C `050D, 050F, 0511`; old-connection resume drops redirect connection | `00 20 0d 05 | 00 06 0f 05 | 00 02 11 05` | `da 67 7d c1 | ef d6 b3 ee | 71 71 da 11` | 46 |
+| `S066-FRAME-CS-PRIMARY-FAILED-ACK` | `client-frame-header-cipher.hex` | Primary C→S `050E, 0510`; auth proof excluded before cipher activation | `00 08 0e 05 00 00 | 00 08 10 05 00 00` | `e6 5f 86 e3 a6 ce | 47 8d 40 d3 6e 87` | 20 |
+| `S066-FRAME-CS-REDIRECT-AUTH-PRE-ENCRYPTION` | `auth-continued-plaintext-frame.hex` | Redirected C→S `0512` before encryption activation | `00 26 12 05 00 00` | plaintext; not sealed | 40 |
 
-Tests prepare and seal each frame through the public framing/crypto APIs and
-check each opcode, header/body/wire length, exact successive encrypted headers,
-and unchanged payload. These synthetic sequences freeze continuous cipher
-progress; they do not claim these packets occur consecutively in a native
-redirection attempt. OpenSSL derivation is independent of local `wow_srp` output;
-there is no production crypto implementation or extra dependency.
+The server sequence and primary client `050E, 0510` sequence use public frame
+preparation/sealing APIs and check opcode, header/body/wire lengths, exact
+successive encrypted headers, and unchanged payloads. The client sequence has
+only two frames: native sends `0512` at `0x006328E9` before setting the custom
+header key (`0x006328F4..0x00632904`) and enabling encryption (`0x0063291B`). Its
+separate 40-byte fixture is exactly
+`00 26 12 05 00 00 41 71 5a 2d 37 00 ef cd ab 89 67 45 23 01 11 32 53 74 95 b6 d7 f8 19 3a 5b 7c 9d be df f0 10 31 52 73`;
+it records the public prepared plaintext frame and is never passed to a sealer.
+Native supplies a 32-byte challenge seed and 40-byte session key to
+`WowConnection::SetEncryptionKey` (`0x00466BF0`). Cargo-locked `wow_srp` 0.7.0
+exposes only the standard u32 `ProofSeed`/session-key constructor, not a public
+custom-seed constructor, so no post-activation redirected-connection ciphertext
+is claimed or synthesized. These are synthetic phase-mapped vectors, not
+captures or universal packet-order claims. OpenSSL derivation is independent of
+local `wow_srp` output; no production crypto implementation or extra dependency
+is added.
 
 ## Bounded candidate source review progress
 
@@ -148,10 +159,11 @@ world slots; its documented limits (589 static pairs, eight callsites needing
 review) still apply. The focused sender/callsite indexes are navigation aids,
 not proof that all indirect or dynamically selected paths were searched. No
 world body layout or direction was admitted by this review. The numeric Grunt
-collision is now adjudicated as a separate login protocol, but the frozen
-SPEC-066 plan explicitly defers final catalog-only closure while the active
-completion gate requires it before acceptance. Keep this record provisional and
-return that plan/spec conflict to planning; do not call these final dispositions.
+collision is adjudicated as a separate login protocol. These five rows remain
+implementation-stage catalog-only/nonblocking candidates: SPEC-066 does not
+require final closure, and the shared contract defers one independent
+catalog-only reassessment until all planned codecs are implemented. Final
+coverage closure belongs to SPEC-068; do not call these rows absent or final.
 
 ## Retained catalog-only candidates
 

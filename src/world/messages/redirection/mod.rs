@@ -43,7 +43,7 @@ pub struct SmsgRedirectClient {
 
 impl SmsgRedirectClient {
     /// Server-to-client opcode.
-    pub const OPCODE: u32 = 0x050D;
+    pub const OPCODE: u16 = 0x050D;
 
     /// Decodes exactly the fixed 30-byte body.
     ///
@@ -151,7 +151,7 @@ pub struct SmsgSuspendComms {
 
 impl SmsgSuspendComms {
     /// Server-to-client opcode.
-    pub const OPCODE: u32 = 0x050F;
+    pub const OPCODE: u16 = 0x050F;
 
     /// Decodes exactly one little-endian `u32`.
     ///
@@ -246,7 +246,7 @@ pub struct SmsgForceSendQueuedPackets;
 
 impl SmsgForceSendQueuedPackets {
     /// Server-to-client opcode.
-    pub const OPCODE: u32 = 0x0511;
+    pub const OPCODE: u16 = 0x0511;
 
     /// Decodes the exact empty body.
     ///
