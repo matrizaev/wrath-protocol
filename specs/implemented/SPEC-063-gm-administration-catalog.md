@@ -1,6 +1,6 @@
 # SPEC-063: GM administration catalog families
 
-Status: unimplemented.
+Status: implemented.
 
 **Planning/evidence status:** source-backed candidate contracts and explicit
 blocking research obligations; not a claim of completed compatibility.

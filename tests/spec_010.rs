@@ -95,8 +95,8 @@ fn complete_catalog_matches_independent_metadata_fixture() {
 
 fn assert_catalog_metadata_counts(catalog: &[&OpcodeInfo]) {
     assert_eq!(fixture_evidence_count("LayoutCandidate"), 862);
-    assert_eq!(fixture_evidence_count("CatalogOnly"), 291);
-    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 74);
+    assert_eq!(fixture_evidence_count("CatalogOnly"), 258);
+    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 107);
     assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 4);
     assert_eq!(fixture_evidence_count("CorrectionRequired"), 79);
     assert_eq!(fixture_evidence_count("DirectionDisputed"), 0);
@@ -714,6 +714,52 @@ fn source_only_values_are_unknown_to_runtime_catalog() {
                 direction: PacketDirection::ServerToClient,
             }) if raw.value() == opcode
         ));
+    }
+}
+
+#[test]
+fn spec_063_gm_administration_rows_have_reviewed_catalog_only_fixture_status() {
+    let rows = [
+        (0x01E6, "CMSG_GM_INVIS"),
+        (0x01E8, "MSG_GM_BIND_OTHER"),
+        (0x01E9, "MSG_GM_SUMMON"),
+        (0x01EF, "MSG_GM_SHOWLABEL"),
+        (0x01F9, "CMSG_GM_SET_SECURITY_GROUP"),
+        (0x01FA, "CMSG_GM_NUKE"),
+        (0x020F, "CMSG_GM_TEACH"),
+        (0x0210, "CMSG_GM_CREATE_ITEM_TARGET"),
+        (0x0226, "CMSG_GM_VISION"),
+        (0x0228, "CMSG_GM_SILENCE"),
+        (0x0229, "CMSG_GM_REVEALTO"),
+        (0x022A, "CMSG_GM_RESURRECT"),
+        (0x022B, "CMSG_GM_SUMMONMOB"),
+        (0x022C, "CMSG_GM_MOVECORPSE"),
+        (0x022D, "CMSG_GM_FREEZE"),
+        (0x022E, "CMSG_GM_UBERINVIS"),
+        (0x022F, "CMSG_GM_REQUEST_PLAYER_INFO"),
+        (0x0230, "SMSG_GM_PLAYER_INFO"),
+        (0x026E, "MSG_GM_ACCOUNT_ONLINE"),
+        (0x02AD, "MSG_DEV_SHOWLABEL"),
+        (0x02E5, "CMSG_GM_UNTEACH"),
+        (0x030F, "CMSG_GM_NUKE_ACCOUNT"),
+        (0x0310, "MSG_GM_DESTROY_CORPSE"),
+        (0x0311, "CMSG_GM_DESTROY_ONLINE_CORPSE"),
+        (0x033C, "MSG_GM_RESETINSTANCELIMIT"),
+        (0x03B4, "MSG_GM_GEARRATING"),
+        (0x03CB, "CMSG_GM_UNSQUELCH"),
+        (0x03FA, "CMSG_GM_CHARACTER_RESTORE"),
+        (0x03FB, "CMSG_GM_CHARACTER_SAVE"),
+        (0x040F, "MSG_GM_CHANGE_ARENA_RATING"),
+        (0x04C4, "CMSG_GM_GRANT_ACHIEVEMENT"),
+        (0x04C6, "CMSG_GM_SET_CRITERIA_FOR_PLAYER"),
+        (0x0507, "CMSG_GM_NUKE_CHARACTER"),
+    ];
+
+    for (opcode, canonical_name) in rows {
+        let info = opcode_info(opcode).unwrap();
+        assert_eq!(info.canonical_name(), canonical_name, "{opcode:#06X}");
+        assert_eq!(fixture_evidence_status(opcode), "ReviewedCatalogOnly");
+        assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
     }
 }
 
