@@ -257,11 +257,10 @@ or added.
 
 ## Verification and inventory reconciliation
 
-The repository contains 1,787 tracked `.hex` files: 1,761 outside SPEC-048 and
-26 in SPEC-048, across 62 fixture-bearing specs. There are 67 direct `spec_*`
-fixture directories after adding this dossier. The prior inventory arithmetic
-under-counted one existing tracked literal; `tests/fixtures/README.md` now
-records measured counts. SPEC-067 adds no `.hex` file.
+The repository contains 1,788 `.hex` files: 1,762 outside SPEC-048 and 26 in
+SPEC-048, across 63 fixture-bearing specs. There are 67 direct `spec_*` fixture
+directories. `tests/fixtures/README.md` records the measured inventory, including
+the SPEC-064 research fixture. SPEC-067 adds no `.hex` file.
 
 Verified source checkout revisions and native cache checksums match the pins
 above. Focused tests passed: `cargo test --test spec_067` (1),

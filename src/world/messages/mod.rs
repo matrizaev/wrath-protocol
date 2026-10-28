@@ -31,6 +31,8 @@ pub mod console;
 pub mod dance_minigame;
 /// Death, corpse-reclaim, and resurrection message bodies.
 pub mod death;
+/// Build-12340 diagnostic and bot-check message bodies.
+pub mod diagnostic;
 /// Game-master ticket request bodies.
 pub mod gamemaster;
 /// Gameobject interaction requests and object/area-trigger notifications.

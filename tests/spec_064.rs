@@ -1,5 +1,8 @@
-//! SPEC-064 directional catalog regressions; no payload codec is admitted yet.
+//! SPEC-064 diagnostic catalog and `SMSG_CHECK_FOR_BOTS` codec regressions.
 
+use proptest::prelude::*;
+use wrath_protocol::codec::ReadError;
+use wrath_protocol::world::messages::diagnostic::{DiagnosticError, SmsgCheckForBots};
 use wrath_protocol::world::opcode::{
     ClientOpcode, CodecStatus, DirectionClaim, OpcodeError, OpcodeValue, PacketDirection,
     ServerOpcode, opcode_info, resolve_client_opcode, resolve_server_opcode,
@@ -355,13 +358,18 @@ const DIAGNOSTIC_ROWS: [(u16, &str, PacketDirection); 74] = [
 ];
 
 #[test]
-fn diagnostic_rows_keep_canonical_catalog_metadata_without_claiming_codecs() {
+fn diagnostic_rows_keep_catalog_metadata_and_directional_codec_status() {
     for (opcode, name, direction) in DIAGNOSTIC_ROWS {
         let info = opcode_info(u32::from(opcode))
             .expect("each SPEC-064 row remains present in the public opcode catalog");
         assert_eq!(info.opcode(), opcode, "slot {opcode:#06X}");
         assert_eq!(info.canonical_name(), name, "slot {opcode:#06X}");
-        assert_eq!(info.codec_status(), CodecStatus::Unimplemented, "{name}");
+        let expected_status = if opcode == SmsgCheckForBots::OPCODE {
+            CodecStatus::Implemented
+        } else {
+            CodecStatus::Unimplemented
+        };
+        assert_eq!(info.codec_status(), expected_status, "{name}");
 
         match direction {
             PacketDirection::ClientToServer => {
@@ -402,14 +410,22 @@ fn diagnostic_rows_keep_canonical_catalog_metadata_without_claiming_codecs() {
                     DirectionClaim::Catalogued,
                     "server direction for {name}"
                 );
-                assert!(matches!(
-                    resolve_server_opcode(ServerOpcode::new(opcode)),
-                    Err(OpcodeError::KnownUnimplemented {
-                        opcode: OpcodeValue::Server(raw),
-                        canonical_name,
-                        direction: PacketDirection::ServerToClient,
-                    }) if raw.value() == opcode && canonical_name == name
-                ));
+                if opcode == SmsgCheckForBots::OPCODE {
+                    assert_eq!(
+                        resolve_server_opcode(ServerOpcode::new(opcode))
+                            .expect("SPEC-064 admits this native server-to-client codec"),
+                        info
+                    );
+                } else {
+                    assert!(matches!(
+                        resolve_server_opcode(ServerOpcode::new(opcode)),
+                        Err(OpcodeError::KnownUnimplemented {
+                            opcode: OpcodeValue::Server(raw),
+                            canonical_name,
+                            direction: PacketDirection::ServerToClient,
+                        }) if raw.value() == opcode && canonical_name == name
+                    ));
+                }
                 assert!(matches!(
                     resolve_client_opcode(ClientOpcode::new(u32::from(opcode))),
                     Err(OpcodeError::WrongDirection {
@@ -418,6 +434,77 @@ fn diagnostic_rows_keep_canonical_catalog_metadata_without_claiming_codecs() {
                     })
                 ));
             }
+        }
+    }
+}
+
+#[expect(
+    clippy::unwrap_used,
+    reason = "checked-in SPEC-064 fixture contains valid hexadecimal octets"
+)]
+fn fixture(text: &str) -> Vec<u8> {
+    text.split_whitespace()
+        .map(|octet| u8::from_str_radix(octet, 16).unwrap())
+        .collect()
+}
+
+#[test]
+fn smsg_check_for_bots_matches_independent_body_fixture() {
+    let body = fixture(include_str!(
+        "fixtures/spec_064/smsg-check-for-bots-raw-16.hex"
+    ));
+    assert_eq!(body.len(), 16, "fixture is the native fixed-width field");
+    assert_eq!(SmsgCheckForBots::OPCODE, 0x0015);
+
+    let decoded =
+        SmsgCheckForBots::decode_body(&body).expect("the independent 16-byte body fixture decodes");
+    assert_eq!(decoded.key.as_slice(), body.as_slice());
+    assert_eq!(decoded.encoded_body_len().expect("fixed body length"), 16);
+
+    let key: [u8; 16] = body
+        .as_slice()
+        .try_into()
+        .expect("fixture width matches the public fixed array");
+    let constructed = SmsgCheckForBots { key };
+    assert_eq!(
+        constructed.encode_body().expect("fixed key encodes"),
+        body,
+        "independently constructed key writes the literal fixture"
+    );
+}
+
+#[test]
+fn smsg_check_for_bots_rejects_every_strict_prefix_and_trailing_data() {
+    let body = fixture(include_str!(
+        "fixtures/spec_064/smsg-check-for-bots-raw-16.hex"
+    ));
+
+    for prefix_length in 0..body.len() {
+        assert!(matches!(
+            SmsgCheckForBots::decode_body(&body[..prefix_length]),
+            Err(DiagnosticError::Read(ReadError::Truncated { .. }))
+        ));
+    }
+
+    let mut trailing = body;
+    trailing.push(0);
+    assert!(matches!(
+        SmsgCheckForBots::decode_body(&trailing),
+        Err(DiagnosticError::Read(ReadError::TrailingBytes {
+            offset: 16,
+            remaining: 1,
+        }))
+    ));
+}
+
+proptest! {
+    #[test]
+    fn arbitrary_smsg_check_for_bots_inputs_never_panic(input in prop::collection::vec(any::<u8>(), 0..=64)) {
+        if let Ok(message) = SmsgCheckForBots::decode_body(&input) {
+            prop_assert_eq!(input.len(), 16);
+            prop_assert_eq!(message.key.as_slice(), input.as_slice());
+            prop_assert_eq!(message.encoded_body_len().expect("fixed body length"), 16);
+            prop_assert_eq!(message.encode_body().expect("decoded key re-encodes"), input);
         }
     }
 }

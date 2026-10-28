@@ -2,8 +2,10 @@
 
 Status: implemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** `0x0015` native direction, fixed-field contract,
+and typed codec are implemented under this owner. Its synthetic fixture and
+public codec tests are recorded in the evidence dossier. The other 73 catalog
+audit obligations remain; this is not a claim of completed compatibility.
 
 Prerequisites: [SPEC-063](SPEC-063-gm-administration-catalog.md). Numeric implementation order still applies.
 
@@ -19,7 +21,7 @@ Encode and decode every independently admitted direction.
 | Opcode | Message / aliases | Direction evidence | Layout evidence |
 | --- | --- | --- | --- |
 | `0x000C` | `CMSG_DEBUG_CHANGECELLZONE` | C→S | catalog-only |
-| `0x0015` | `SMSG_CHECK_FOR_BOTS` | S→C | catalog-only |
+| `0x0015` | `SMSG_CHECK_FOR_BOTS` | S→C | native fixed 16-byte opaque field; codec implemented; native suffix/EOF policy unproven |
 | `0x0017` | `CMSG_BOT_DETECTED2` | C→S | catalog-only |
 | `0x001F` | `CMSG_WEATHER_SPEED_CHEAT` | C→S | catalog-only |
 | `0x0024` | `CMSG_CHEAT_SETMONEY` | C→S | catalog-only |
@@ -136,10 +138,9 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Server/Protocol/Opcodes.h`
 - `src/server/game/Server/Protocol/Opcodes.cpp`
 
-Blocking rows (74):
+Blocking catalog rows (73):
 
 - `0x000C` `CMSG_DEBUG_CHANGECELLZONE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0015` `SMSG_CHECK_FOR_BOTS` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0017` `CMSG_BOT_DETECTED2` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x001F` `CMSG_WEATHER_SPEED_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0024` `CMSG_CHEAT_SETMONEY` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
@@ -213,9 +214,17 @@ Blocking rows (74):
 - `0x04FB` `CMSG_DEBUG_SERVER_GEO` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x04FC` `SMSG_DEBUG_SERVER_GEO` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
-Run all project quality gates, update coverage/fixture statuses, then move only
-this completed active spec to `implemented/`.
+Resolved native row with implemented codec: `0x0015 SMSG_CHECK_FOR_BOTS` is
+S→C with one fixed 16-byte opaque field. Its canonical codec is
+`src/world/messages/diagnostic/`; it enforces exact length as complete-body API
+policy, not as a native EOF claim. Tests cover the independent synthetic
+fixture `S064-0015-SC-RAW-16`, strict prefixes, trailing data, arbitrary input,
+and resolver availability. See the [SPEC-064 evidence
+dossier](../../tests/fixtures/spec_064/README.md). Native short-input,
+suffix, and EOF behavior remain unproven.
+
+The `0x0015` owner follow-up does not resolve the other 73 catalog rows or
+complete SPEC-064 compatibility. Continue evidence review and implementation
+only under separately approved owner plans; update coverage and fixture records
+from observed results. Do not infer layouts or declare full coverage from round
+trips or opaque forwarding.

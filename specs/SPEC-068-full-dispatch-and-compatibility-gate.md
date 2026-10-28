@@ -4,7 +4,12 @@ Status: unimplemented.
 
 **Planning/evidence status:** final typed dispatch owns `SMSG_MULTIPLE_PACKETS`
 (`0x04CD`), whose recursive native envelope is established by build-12340 client
-disassembly. Other completion gates remain; no compatibility claim.
+disassembly. The canonical SPEC-064 `SMSG_CHECK_FOR_BOTS` (`0x0015`) codec is
+implemented with an independent synthetic fixture; SPEC-068 still must include
+it in typed server dispatch and the exhaustive manifest. Native short-input,
+suffix, and EOF behavior remain unproven. Packet captures are not required by
+this spec. Other implementation, source-evidence, fixture, and quality gates
+remain.
 
 Prerequisites: [SPEC-067](SPEC-067-umsg-and-catalog-boundaries.md). Numeric implementation order still applies.
 
@@ -25,6 +30,11 @@ children require full static typed server-message dispatch.
 | --- | --- | --- | --- |
 | `0x04CD` | `SMSG_MULTIPLE_PACKETS` (`SMSG_MULTIPLE_PACKETS_2` in client profile) | S→C | build-12340 native client handler; no gtker codec or AzerothCore writer |
 
+SPEC-068 owns dispatch integration, not message-body ownership, for all other
+admitted rows. This includes `0x0015`, whose `SmsgCheckForBots` body codec is
+owned by SPEC-064 and must be reached through typed S→C dispatch; do not move
+that codec into SPEC-068 or treat it as catalog-only.
+
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
 reference-code dependency or ongoing source generator.
@@ -40,7 +50,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - Reconcile every COVERAGE.md row and every nested/specialized structure, update field, flag/discriminant, compressed inner form and Warden subcommand with its owning implemented spec and fixture IDs, or a reviewed catalog-only/nonblocking disposition. Dispositioned rows stay visible but require no codec/fixture.
 - Resolve all catalog-only and direction-conflict states to evidenced typed support or a bounded, reviewed catalog-only/nonblocking disposition under CONTRACT.md. Confirm the 403-slot gtker gap was investigated row-by-row, not excluded as a batch.
 - Confirm login framing, plaintext/encrypted world framing, SRP/header crypto and reviewed compression operate in both roles with exact byte/length/direction compatibility. No sockets or application dependency is needed.
-- If captures reveal an additional native opcode/message missing from both references, extend the hand-maintained inventory and write its numbered spec before claiming completion. The present catalog is an audit baseline, not proof of universal completeness.
+- If reviewed native evidence or optional corroborating evidence reveals an additional build-12340 opcode/message missing from both references, extend the hand-maintained inventory and write its numbered spec before claiming completion. The present catalog is an audit baseline, not proof of universal completeness.
 
 ## Protocol boundary
 
@@ -54,8 +64,8 @@ Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
-- Check one-to-one feature ownership and complete per-direction fixture matrix for every admitted login/world message; no unresolved or opaque-only support row may remain. Reviewed catalog-only/nonblocking rows remain listed and are excluded from codec coverage counts.
-- Run independent native-client sequence/capture comparisons for login, reconnect, realm list, world auth, character operations, updates/movement and each available feature; exercise client and server codecs, not only server output.
+- Check one-to-one feature ownership and complete per-direction fixture matrix for every admitted login/world message; no unresolved or opaque-only support row may remain. The `0x0015` dispatch arm must use the SPEC-064 codec and `S064-0015-SC-RAW-16` independent fixture. Its exact-16-byte complete-body policy is local API policy; do not claim native short-input, suffix, or EOF behavior. Reviewed catalog-only/nonblocking rows remain listed and are excluded from codec coverage counts.
+- Packet captures are not an acceptance criterion. Establish codec and framing behavior through the reviewed native evidence, independent exact-byte fixtures, and public codec/framing tests required by CONTRACT.md. Do not claim capture-derived behavior that evidence does not establish.
 - Add independent exact-byte fixtures for empty, single-child, multi-child and nested `SMSG_MULTIPLE_PACKETS` bodies; verify terminal-child nesting, exact consumed boundaries, unknown-opcode and known-but-unimplemented errors, truncation, and stack-safe deep nesting within native frame bounds.
 - Malformed-input/property regression suite covers all selectors, masks, counts, decompression output limits, encrypted extended headers and concatenated frames. Normal tests need no ignored checkouts.
 - Run all project quality gates and retain reproducible audit counts, exclusions and fixture provenance before declaring complete build-12340 support.
@@ -65,6 +75,13 @@ truncation, malformed input, unknown-value behavior and direction checks.
 Pinned gtker fork revision: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 Pinned AzerothCore revision: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 Paths in source notes are relative to the corresponding reference checkout.
+
+Packet captures are not required for implementation or final closure. The evidence
+basis is the reviewed build-12340 native traces, pinned-source comparison, and
+independent literal fixtures/tests required by CONTRACT.md. Optional captures may
+corroborate that evidence, but their absence is not an evidence gap or blocker.
+Do not claim capture-derived interoperability, framing, or EOF behavior unless
+separately established.
 Opcode registration/body-use locators for every owned row appear in
 [COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
 

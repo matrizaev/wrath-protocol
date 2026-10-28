@@ -19,7 +19,7 @@
 0012|CMSG_DESTROYMONSTER|Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0013|CMSG_CREATEITEM|Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0014|CMSG_CREATEGAMEOBJECT|Catalogued|NotIndicated|ReviewedCatalogOnly|Unimplemented
-0015|SMSG_CHECK_FOR_BOTS|NotIndicated|Catalogued|CatalogOnly|Unimplemented
+0015|SMSG_CHECK_FOR_BOTS|NotIndicated|Catalogued|CatalogOnly|Implemented
 0016|CMSG_MAKEMONSTERATTACKGUID|Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0017|CMSG_BOT_DETECTED2|Catalogued|NotIndicated|CatalogOnly|Unimplemented
 0018|CMSG_FORCEACTION|Catalogued|NotIndicated|CatalogOnly|Unimplemented
