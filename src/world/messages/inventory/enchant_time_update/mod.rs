@@ -29,14 +29,18 @@ impl SmsgItemEnchantTimeUpdate {
     /// Returns typed truncation, primitive, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, InventoryError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            item_guid: Guid::read_full(&mut reader)?,
-            slot: reader.read_u32_le()?,
-            duration: reader.read_u32_le()?,
-            player_guid: Guid::read_full(&mut reader)?,
-        };
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, InventoryError> {
+        Ok(Self {
+            item_guid: Guid::read_full(reader)?,
+            slot: reader.read_u32_le()?,
+            duration: reader.read_u32_le()?,
+            player_guid: Guid::read_full(reader)?,
+        })
     }
 
     /// Returns exact body length.

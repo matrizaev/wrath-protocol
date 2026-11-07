@@ -68,11 +68,16 @@ impl SmsgSpellFailure {
     /// Returns typed read or packed-GUID errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellCastError> {
         let mut reader = Reader::new(input);
-        let caster = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellCastError> {
+        let caster = Guid::read_packed(reader)?;
         let extra_casts = reader.read_u8()?;
         let spell_id = SpellId::new(reader.read_u32_le()?);
         let result = reader.read_u8()?;
-        reader.finish()?;
         Self::try_new(caster, extra_casts, spell_id, result)
     }
 

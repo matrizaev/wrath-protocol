@@ -228,6 +228,12 @@ impl SmsgEquipmentSetList {
     /// overflow, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, InventoryError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, InventoryError> {
         let wire_count = reader.read_u32_le()?;
         let count = usize::try_from(wire_count).map_err(|_| InventoryError::LengthOverflow {
             field: "equipment set count",
@@ -244,9 +250,8 @@ impl SmsgEquipmentSetList {
             .try_reserve_exact(count)
             .map_err(|source| ReadError::Allocation { source })?;
         for _ in 0..count {
-            equipment_sets.push(EquipmentSetListItem::read(&mut reader)?);
+            equipment_sets.push(EquipmentSetListItem::read(reader)?);
         }
-        reader.finish()?;
         Self::try_new(equipment_sets)
     }
 

@@ -182,14 +182,19 @@ impl SmsgCalendarSendCalendar {
     /// or trailing-byte failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CalendarError> {
         let mut reader = Reader::new(input);
-        let pending_invites = decode_pending_invites(&mut reader)?;
-        let events = decode_events(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CalendarError> {
+        let pending_invites = decode_pending_invites(reader)?;
+        let events = decode_events(reader)?;
         let server_time = reader.read_u32_le()?;
         let server_calendar_time = PackedCalendarTime::from_bits(reader.read_u32_le()?);
-        let lockouts = decode_lockouts(&mut reader)?;
-        let (raid_reset_base_time, resets) = decode_resets(&mut reader)?;
-        let holidays = decode_holidays(&mut reader)?;
-        reader.finish()?;
+        let lockouts = decode_lockouts(reader)?;
+        let (raid_reset_base_time, resets) = decode_resets(reader)?;
+        let holidays = decode_holidays(reader)?;
         Ok(Self {
             pending_invites,
             events,

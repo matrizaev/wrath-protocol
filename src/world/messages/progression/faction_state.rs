@@ -46,6 +46,12 @@ impl SmsgInitializeFactions {
     /// Returns typed truncation, trailing-byte, count, or allocation errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ProgressionError> {
         let wire_count = reader.read_u32_le()?;
         let count = usize::try_from(wire_count).map_err(|_| ProgressionError::CountTooLarge {
             field: "factions",
@@ -78,7 +84,6 @@ impl SmsgInitializeFactions {
             let standing = StandingBits::from_bits(reader.read_u32_le()?);
             factions.push(FactionInitialization::new(flags, standing));
         }
-        reader.finish()?;
         Ok(Self::new(factions))
     }
 
@@ -159,8 +164,13 @@ impl SmsgSetFactionVisible {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
-        let index = ReputationListIndex::new(reader.read_u32_le()?);
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ProgressionError> {
+        let index = ReputationListIndex::new(reader.read_u32_le()?);
         Ok(Self::new(index))
     }
 
@@ -233,6 +243,12 @@ impl SmsgSetFactionStanding {
     /// Returns typed truncation, trailing-byte, count, or allocation errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ProgressionError> {
         let bonus = F32Bits::from_bits(reader.read_u32_le()?);
         let any_rank_increased = reader.read_u8()?;
         let wire_count = reader.read_u32_le()?;
@@ -267,7 +283,6 @@ impl SmsgSetFactionStanding {
             let standing = StandingBits::from_bits(reader.read_u32_le()?);
             standings.push(FactionStandingEntry::new(index, standing));
         }
-        reader.finish()?;
         Ok(Self::new(bonus, any_rank_increased, standings))
     }
 
@@ -352,6 +367,12 @@ impl SmsgSetForcedReactions {
     /// Returns typed truncation, trailing-byte, count, or allocation errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ProgressionError> {
         let wire_count = reader.read_u32_le()?;
         let count = usize::try_from(wire_count).map_err(|_| ProgressionError::CountTooLarge {
             field: "reactions",
@@ -384,7 +405,6 @@ impl SmsgSetForcedReactions {
             let rank = reader.read_u32_le()?;
             reactions.push(ForcedReaction::new(faction_id, rank));
         }
-        reader.finish()?;
         Ok(Self::new(reactions))
     }
 
@@ -476,9 +496,14 @@ impl SmsgSetFactionAtwar {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ProgressionError> {
         let index = ReputationListIndex::new(reader.read_u32_le()?);
         let state_bits = reader.read_u8()?;
-        reader.finish()?;
         Ok(Self::new(index, state_bits))
     }
 

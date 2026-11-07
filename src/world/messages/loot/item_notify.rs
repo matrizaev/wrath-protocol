@@ -37,12 +37,17 @@ impl SmsgLootItemNotify {
     /// Returns truncation, missing-terminator, trailing-byte, or allocation errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, LootError> {
         let mut reader = Reader::new(input);
-        let source = Guid::read_full(&mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LootError> {
+        let source = Guid::read_full(reader)?;
         let unknown_0 = reader.read_u8()?;
         let unknown_1 = reader.read_u8()?;
         let unknown_word = reader.read_u32_le()?;
-        let text = WireCString::try_from_bytes(WireCString::read_terminated_bytes(&mut reader)?)?;
-        reader.finish()?;
+        let text = WireCString::try_from_bytes(WireCString::read_terminated_bytes(reader)?)?;
         Ok(Self {
             source,
             unknown_0,

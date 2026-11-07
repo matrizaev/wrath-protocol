@@ -93,11 +93,16 @@ impl SmsgArenaTeamCommandResult {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
-        let command = reader.read_u32_le()?;
-        let team = read_bounded_string(&mut reader, 5, ARENA_TEAM_NAME_WIRE_CAPACITY)?;
-        let player = read_bounded_string(&mut reader, 4, ARENA_PLAYER_NAME_WIRE_CAPACITY)?;
-        let error = reader.read_u32_le()?;
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
+        let command = reader.read_u32_le()?;
+        let team = read_bounded_string(reader, 5, ARENA_TEAM_NAME_WIRE_CAPACITY)?;
+        let player = read_bounded_string(reader, 4, ARENA_PLAYER_NAME_WIRE_CAPACITY)?;
+        let error = reader.read_u32_le()?;
         Self::new(command, team, player, error)
     }
 
@@ -203,14 +208,19 @@ impl SmsgArenaTeamQueryResponse {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
         let team_id = reader.read_u32_le()?;
-        let name = read_bounded_string(&mut reader, 24, ARENA_TEAM_NAME_WIRE_CAPACITY)?;
+        let name = read_bounded_string(reader, 24, ARENA_TEAM_NAME_WIRE_CAPACITY)?;
         let team_type = reader.read_u32_le()?;
         let mut emblem_words = [0; 5];
         for word in &mut emblem_words {
             *word = reader.read_u32_le()?;
         }
-        reader.finish()?;
         Self::new(team_id, name, team_type, emblem_words)
     }
 
@@ -290,9 +300,14 @@ impl SmsgArenaTeamInvite {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
-        let inviter = read_bounded_string(&mut reader, 1, ARENA_PLAYER_NAME_WIRE_CAPACITY)?;
-        let team = read_bounded_string(&mut reader, 0, ARENA_TEAM_NAME_WIRE_CAPACITY)?;
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
+        let inviter = read_bounded_string(reader, 1, ARENA_PLAYER_NAME_WIRE_CAPACITY)?;
+        let team = read_bounded_string(reader, 0, ARENA_TEAM_NAME_WIRE_CAPACITY)?;
         Self::new(inviter, team)
     }
 
@@ -327,7 +342,7 @@ impl SmsgArenaTeamInvite {
 }
 
 /// Server arena-team roster (`0x034E`).
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 #[must_use]
 pub struct SmsgArenaTeamRoster {
     team_id: u32,
@@ -398,6 +413,12 @@ impl SmsgArenaTeamRoster {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
         let team_id = reader.read_u32_le()?;
         let has_ratings = reader.read_u8()?;
         let member_count_raw = reader.read_u32_le()?;
@@ -417,7 +438,7 @@ impl SmsgArenaTeamRoster {
         reserve_vec(&mut members, member_count)?;
         let mut remaining = member_count;
         while remaining > 0 {
-            let guid = read_guid(&mut reader)?;
+            let guid = read_guid(reader)?;
             let online = reader.read_u8()?;
             remaining = remaining.checked_sub(1).ok_or(ArenaError::LengthOverflow {
                 field: "arena roster remaining member count",
@@ -433,8 +454,7 @@ impl SmsgArenaTeamRoster {
                 later_minimum,
                 "arena roster member string suffix",
             )?;
-            let name =
-                read_bounded_string(&mut reader, string_suffix, ARENA_PLAYER_NAME_WIRE_CAPACITY)?;
+            let name = read_bounded_string(reader, string_suffix, ARENA_PLAYER_NAME_WIRE_CAPACITY)?;
             let rank = reader.read_u32_le()?;
             let level = reader.read_u8()?;
             let class = reader.read_u8()?;
@@ -463,7 +483,6 @@ impl SmsgArenaTeamRoster {
                 matchmaker_ratings,
             )?);
         }
-        reader.finish()?;
         Self::new(team_id, has_ratings, team_type, members)
     }
 
@@ -596,6 +615,12 @@ impl SmsgArenaTeamEvent {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
         let event = reader.read_u8()?;
         let count = usize::from(reader.read_u8()?);
         arena_event_string_count(count)?;
@@ -612,17 +637,16 @@ impl SmsgArenaTeamEvent {
             })?;
             let suffix = add_length(remaining, guid_bytes, "arena event string suffix")?;
             strings.push(read_bounded_string(
-                &mut reader,
+                reader,
                 suffix,
                 ARENA_EVENT_STRING_WIRE_CAPACITY,
             )?);
         }
         let guid = if expects_guid {
-            Some(read_guid(&mut reader)?)
+            Some(read_guid(reader)?)
         } else {
             None
         };
-        reader.finish()?;
         Self::new(event, strings, guid)
     }
 
@@ -702,11 +726,16 @@ impl SmsgArenaTeamStats {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
         let mut words = [0; 7];
         for word in &mut words {
             *word = reader.read_u32_le()?;
         }
-        reader.finish()?;
         Ok(Self::new(words))
     }
 
@@ -779,13 +808,18 @@ impl SmsgArenaError {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
         let error = reader.read_u32_le()?;
         let team_type = if error == 0 {
             Some(reader.read_u8()?)
         } else {
             None
         };
-        reader.finish()?;
         Self::new(error, team_type)
     }
 
@@ -847,9 +881,13 @@ impl SmsgArenaUnitDestroyed {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(read_guid(&mut reader)?);
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
+        Ok(Self::new(read_guid(reader)?))
     }
 
     /// Exact fixed body length.
@@ -902,9 +940,13 @@ impl SmsgArenaTeamChangeFailedQueued {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(reader.read_u32_le()?);
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
+        Ok(Self::new(reader.read_u32_le()?))
     }
 
     /// Exact fixed body length.

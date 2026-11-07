@@ -50,8 +50,13 @@ impl SmsgGuildBankMoneyWithdrawn {
     /// Returns [`GuildError::Read`] for truncation or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
-        let remaining = reader.read_u32_le()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
+        let remaining = reader.read_u32_le()?;
         Ok(Self::new(remaining))
     }
 }

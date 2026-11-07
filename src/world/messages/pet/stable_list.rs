@@ -208,6 +208,12 @@ impl SmsgListStabledPets {
     /// native-array-capacity, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PetError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PetError> {
         let npc = Guid::new(reader.read_u64_le()?);
         let count = usize::from(reader.read_u8()?);
         let stable_slots = reader.read_u8()?;
@@ -249,10 +255,8 @@ impl SmsgListStabledPets {
                     field: "stable pet slot and following records",
                 },
             ))?;
-            let name = StablePetName::read_from_reader_with_minimum_remaining(
-                &mut reader,
-                minimum_suffix,
-            )?;
+            let name =
+                StablePetName::read_from_reader_with_minimum_remaining(reader, minimum_suffix)?;
             let slot = reader.read_u8()?;
             if slot & STABLED_PET_STATE_BIT != 0 {
                 stabled_records =
@@ -271,7 +275,6 @@ impl SmsgListStabledPets {
                 slot,
             });
         }
-        reader.finish()?;
         Ok(Self {
             npc,
             stable_slots,

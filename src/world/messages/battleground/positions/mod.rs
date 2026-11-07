@@ -103,14 +103,19 @@ impl SmsgBattlegroundPlayerPositions {
     /// allocation failures, or checked size and write errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, BattlegroundError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
         let teammates = read_positions(
-            &mut reader,
+            reader,
             "teammate positions",
             MAX_TEAMMATE_POSITIONS,
             COUNT_FIELD_BYTES,
         )?;
-        let carriers = read_positions(&mut reader, "flag carriers", MAX_FLAG_CARRIERS, 0)?;
-        reader.finish()?;
+        let carriers = read_positions(reader, "flag carriers", MAX_FLAG_CARRIERS, 0)?;
         Self::new(teammates, carriers)
     }
 
@@ -269,6 +274,10 @@ impl SmsgAreaSpiritHealerTime {
         Ok(12)
     }
 
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(12)?)
+    }
+
     /// Native server opcode.
     pub const OPCODE: u16 = 0x02E4;
 }
@@ -313,6 +322,10 @@ impl SmsgBattlegroundPlayerJoined {
         Ok(8)
     }
 
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(8)?)
+    }
+
     /// Native server opcode.
     pub const OPCODE: u16 = 0x02EC;
 }
@@ -355,6 +368,10 @@ impl SmsgBattlegroundPlayerLeft {
     /// The fixed-size body length is always representable.
     pub fn encoded_body_len(&self) -> Result<usize, BattlegroundError> {
         Ok(8)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(8)?)
     }
 
     /// Native server opcode.

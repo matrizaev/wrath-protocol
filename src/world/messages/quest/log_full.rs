@@ -29,9 +29,14 @@ impl SmsgQuestLogFull {
     /// # Errors
     /// Returns a trailing-byte error for nonempty input.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
-        let reader = Reader::new(input);
+        let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader);
         reader.finish()?;
-        Ok(Self)
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(_reader: &mut Reader<'_>) -> Self {
+        Self
     }
 
     /// Returns exact body length.

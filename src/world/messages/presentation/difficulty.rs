@@ -116,13 +116,17 @@ impl SmsgSetDungeonDifficulty {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
-        let message = Self {
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
+        Ok(Self {
             difficulty: reader.read_u32_le()?,
             unknown: reader.read_u32_le()?,
             is_in_group: reader.read_u32_le()?,
-        };
-        reader.finish()?;
-        Ok(message)
+        })
     }
 
     /// Returns exact twelve-byte body length.
@@ -210,6 +214,12 @@ impl SmsgChangePlayerDifficultyResult {
     /// preserved and consume only their four-byte selector.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
         let code = reader.read_u32_le()?;
         let result = match code {
             0 => PlayerDifficultyChangeResult::Code0 {
@@ -232,7 +242,6 @@ impl SmsgChangePlayerDifficultyResult {
             9 => PlayerDifficultyChangeResult::Code9,
             value => PlayerDifficultyChangeResult::Unknown(value),
         };
-        reader.finish()?;
         Ok(Self { result })
     }
 

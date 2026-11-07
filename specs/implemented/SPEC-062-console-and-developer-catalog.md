@@ -2,8 +2,10 @@
 
 Status: implemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** two native-evidenced S→C codecs are implemented;
+16 other assigned rows have bounded `ReviewedCatalogOnly` dispositions from
+SPEC-068, while `0x0002` remains a `LayoutCandidate`. This is not a claim of
+completed compatibility.
 
 Prerequisites: [SPEC-061](SPEC-061-dance-and-minigame-catalog.md). Numeric implementation order still applies.
 
@@ -81,7 +83,7 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Server/Protocol/Opcodes.h`
 - `src/server/game/Server/Protocol/Opcodes.cpp`
 
-Blocking rows (18):
+Original pre-implementation blocker inventory (18 rows; current dispositions are recorded above):
 
 - `0x0003` `SMSG_DBLOOKUP` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x000A` `CMSG_ZONE_MAP` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.

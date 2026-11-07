@@ -246,9 +246,14 @@ impl SmsgGameObjectCustomAnimation {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GameObjectError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
-        let animation_id = GameObjectAnimationId::new(reader.read_u32_le()?);
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GameObjectError> {
+        let guid = Guid::read_full(reader)?;
+        let animation_id = GameObjectAnimationId::new(reader.read_u32_le()?);
         Self::try_new(guid, animation_id)
     }
 
@@ -362,9 +367,13 @@ impl SmsgGameObjectPageText {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GameObjectError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Self::try_new(guid)
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GameObjectError> {
+        Self::try_new(Guid::read_full(reader)?)
     }
 
     /// Returns exact body length: eight bytes.
@@ -419,9 +428,13 @@ impl SmsgGameObjectDespawnAnimation {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GameObjectError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Self::try_new(guid)
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GameObjectError> {
+        Self::try_new(Guid::read_full(reader)?)
     }
 
     /// Returns exact body length: eight bytes.
@@ -482,9 +495,14 @@ impl SmsgPlayObjectSound {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GameObjectError> {
         let mut reader = Reader::new(input);
-        let sound_id = ObjectSoundId::new(reader.read_u32_le()?);
-        let guid = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GameObjectError> {
+        let sound_id = ObjectSoundId::new(reader.read_u32_le()?);
+        let guid = Guid::read_full(reader)?;
         Self::try_new(sound_id, guid)
     }
 
@@ -543,9 +561,13 @@ impl SmsgGameObjectResetState {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GameObjectError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Self::try_new(guid)
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GameObjectError> {
+        Self::try_new(Guid::read_full(reader)?)
     }
 
     /// Returns exact body length: eight bytes.
@@ -646,12 +668,17 @@ impl SmsgDestructibleBuildingDamage {
     /// Returns truncation, packed-GUID, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GameObjectError> {
         let mut reader = Reader::new(input);
-        let building = Guid::read_packed(&mut reader)?;
-        let attacker = Guid::read_packed(&mut reader)?;
-        let player = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GameObjectError> {
+        let building = Guid::read_packed(reader)?;
+        let attacker = Guid::read_packed(reader)?;
+        let player = Guid::read_packed(reader)?;
         let change = reader.read_i32_le()?;
         let spell_id = SpellId::new(reader.read_u32_le()?);
-        reader.finish()?;
         Self::try_new(building, attacker, player, change, spell_id)
     }
 
@@ -726,7 +753,16 @@ impl SmsgAreaTriggerMessage {
     /// Returns truncation, zero-count, invalid-terminator, allocation, or
     /// trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GameObjectError> {
-        Self::try_new(WireSizedNul::decode_u32_nul(input)?)
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GameObjectError> {
+        Self::try_new(WireSizedNul::read_u32_nul_with_minimum_remaining(
+            reader, 0,
+        )?)
     }
 
     /// Returns exact body length including count and final NUL.

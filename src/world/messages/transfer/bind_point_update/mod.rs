@@ -43,13 +43,16 @@ impl SmsgBindpointupdate {
     /// Returns vector or boundary failures.
     pub fn decode_body(input: &[u8]) -> Result<Self, TeleportError> {
         let mut r = Reader::new(input);
-        let v = Self::new(
+        let message = Self::decode_from_reader(&mut r)?;
+        r.finish()?;
+        Ok(message)
+    }
+    pub(crate) fn decode_from_reader(r: &mut Reader<'_>) -> Result<Self, TeleportError> {
+        Ok(Self::new(
             Vector3::decode_le(r.take(12)?)?,
             r.read_u32_le()?,
             r.read_u32_le()?,
-        );
-        r.finish()?;
-        Ok(v)
+        ))
     }
     /// Exact body length excluding opcode/header.
     /// # Errors

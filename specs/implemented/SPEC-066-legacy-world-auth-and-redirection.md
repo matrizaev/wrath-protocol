@@ -3,10 +3,10 @@
 Status: implemented.
 
 **Planning/evidence status:** six native-reviewed wire contracts and five
-implementation-stage catalog-only candidates are documented. SPEC-066 completion
-covers the six codec rows; final catalog-only dispositions remain deferred under
-[CONTRACT.md](CONTRACT.md) until all planned codec implementation across the
-crate is complete. This is not a claim of completed protocol compatibility.
+catalog-only candidates are documented. SPEC-066 completion covers six codec
+rows; after all planned codecs were implemented, SPEC-068 assigned bounded
+`ReviewedCatalogOnly` dispositions to the other five. This does not claim
+universal absence or completed protocol compatibility.
 
 Prerequisites: [SPEC-065](SPEC-065-legacy-services-and-reserved-slots.md). Numeric implementation order still applies.
 
@@ -77,7 +77,7 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Server/Protocol/Opcodes.h`
 - `src/server/game/Server/Protocol/Opcodes.cpp`
 
-### Implementation-stage catalog-only candidates (5; nonblocking for SPEC-066)
+### Catalog-only candidates (5; nonblocking for SPEC-066)
 
 - `0x0033` `CMSG_AUTH_SRP6_BEGIN`
 - `0x0034` `CMSG_AUTH_SRP6_PROOF`
@@ -88,12 +88,10 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 These rows have no admitted build-12340 body contract. Preserve their opcode
 metadata and bounded evidence in [COVERAGE.md](COVERAGE.md) and the
 [fixture dossier](../tests/fixtures/spec_066/README.md); do not add codecs, infer
-empty bodies, claim universal absence, or repeat speculative searches solely to
-close implementation-stage status. They remain provisional here. Under
-[CONTRACT.md](CONTRACT.md), independently reassess all catalog-only rows once
-after all planned codec implementation across the crate and before full-coverage
-closure. That global review is not a SPEC-066 completion prerequisite; the
-full-coverage gate is owned by SPEC-068.
+empty bodies, or claim universal absence. SPEC-066 does not require final
+catalog-only disposition as a completion prerequisite. The later SPEC-068
+bounded review assigned `ReviewedCatalogOnly` status without changing these
+limits; its exhaustive full-coverage gate remains open.
 
 ### Completion gate
 

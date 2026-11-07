@@ -3,9 +3,9 @@
 use std::collections::TryReserveError;
 
 use super::{
-    CHARACTER_RECORD_MINIMUM_BYTES, CharacterError, CharacterRecord, add_len, decode_with,
-    encode_with,
+    CHARACTER_RECORD_MINIMUM_BYTES, CharacterError, CharacterRecord, add_len, encode_with,
 };
+use crate::codec::reader::Reader;
 
 /// Server character-list reply, opcode `0x003B` (S→C).
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -40,30 +40,35 @@ impl SmsgCharEnum {
     ///
     /// Returns [`CharacterError`] if input is truncated, malformed, or contains trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CharacterError> {
-        decode_with(input, |reader| {
-            let count = reader.read_u8()?;
-            let available = reader.remaining()?;
-            let minimum = usize::from(count)
-                .checked_mul(CHARACTER_RECORD_MINIMUM_BYTES)
-                .ok_or(CharacterError::LengthOverflow {
-                    field: "character count minimum size",
-                })?;
-            if available < minimum {
-                return Err(CharacterError::CharacterCountInfeasible {
-                    count,
-                    available,
-                    minimum_record_bytes: CHARACTER_RECORD_MINIMUM_BYTES,
-                });
-            }
-            let mut characters = Vec::new();
-            characters
-                .try_reserve_exact(usize::from(count))
-                .map_err(|source: TryReserveError| CharacterError::Allocation { source })?;
-            for _ in 0..count {
-                characters.push(CharacterRecord::read(reader)?);
-            }
-            Ok(Self { characters })
-        })
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CharacterError> {
+        let count = reader.read_u8()?;
+        let available = reader.remaining()?;
+        let minimum = usize::from(count)
+            .checked_mul(CHARACTER_RECORD_MINIMUM_BYTES)
+            .ok_or(CharacterError::LengthOverflow {
+                field: "character count minimum size",
+            })?;
+        if available < minimum {
+            return Err(CharacterError::CharacterCountInfeasible {
+                count,
+                available,
+                minimum_record_bytes: CHARACTER_RECORD_MINIMUM_BYTES,
+            });
+        }
+        let mut characters = Vec::new();
+        characters
+            .try_reserve_exact(usize::from(count))
+            .map_err(|source: TryReserveError| CharacterError::Allocation { source })?;
+        for _ in 0..count {
+            characters.push(CharacterRecord::read(reader)?);
+        }
+        Ok(Self { characters })
     }
     /// Returns the checked exact body size, including the derived count byte.
     ///

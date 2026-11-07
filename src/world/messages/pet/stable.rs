@@ -267,8 +267,13 @@ impl SmsgStableResult {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PetError> {
         let mut reader = Reader::new(input);
-        let result = reader.read_u8()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PetError> {
+        let result = reader.read_u8()?;
         Ok(Self { result })
     }
 

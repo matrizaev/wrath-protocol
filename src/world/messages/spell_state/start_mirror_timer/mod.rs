@@ -84,13 +84,18 @@ impl SmsgStartMirrorTimer {
     /// Returns an error if input is truncated, has trailing bytes, or violates the body layout.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellStateError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellStateError> {
         let timer = MirrorTimerType::new(reader.read_u32_le()?);
         let time_remaining = reader.read_u32_le()?;
         let duration = reader.read_u32_le()?;
         let scale = reader.read_i32_le()?;
         let is_frozen = reader.read_u8()?;
         let spell = SpellId::new(reader.read_u32_le()?);
-        reader.finish()?;
         Self::try_new(timer, time_remaining, duration, scale, is_frozen, spell)
     }
 

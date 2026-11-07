@@ -166,6 +166,12 @@ impl SmsgAuctionListPendingSales {
     /// count, arithmetic, or allocation errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, AuctionError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AuctionError> {
         let wire_count = reader.read_u32_le()?;
         let count = usize::try_from(wire_count).map_err(|_| AuctionError::LengthOverflow {
             field: "pending_sales count conversion",
@@ -179,9 +185,8 @@ impl SmsgAuctionListPendingSales {
             .try_reserve_exact(count)
             .map_err(|source| crate::codec::ReadError::Allocation { source })?;
         for _ in 0..count {
-            pending_sales.push(PendingAuctionSale::read(&mut reader)?);
+            pending_sales.push(PendingAuctionSale::read(reader)?);
         }
-        reader.finish()?;
         Ok(Self { pending_sales })
     }
 

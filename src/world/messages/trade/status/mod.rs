@@ -103,6 +103,12 @@ impl SmsgTradeStatus {
     /// Returns truncation, trailing bytes, or the full unsupported selector.
     pub fn decode_body(input: &[u8]) -> Result<Self, TradeError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, TradeError> {
         let selector = reader.read_u32_le()?;
         let status = match selector {
             0 => TradeStatus::Busy,
@@ -143,7 +149,6 @@ impl SmsgTradeStatus {
             },
             actual => return Err(TradeError::UnsupportedStatus { actual }),
         };
-        reader.finish()?;
         Ok(Self { status })
     }
 

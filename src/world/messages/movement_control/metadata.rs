@@ -40,9 +40,15 @@ impl SmsgClientControlUpdate {
     /// Returns typed GUID, truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, MovementControlError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(Guid::read_packed(&mut reader)?, reader.read_u8()?);
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MovementControlError> {
+        Ok(Self::new(Guid::read_packed(reader)?, reader.read_u8()?))
     }
     /// Exact canonical body length.
     /// # Errors
@@ -140,9 +146,15 @@ impl SmsgMoveTimeSkipped {
     /// Returns typed GUID, truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, MovementControlError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(Guid::read_packed(&mut reader)?, reader.read_u32_le()?);
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MovementControlError> {
+        Ok(Self::new(Guid::read_packed(reader)?, reader.read_u32_le()?))
     }
     /// Exact canonical body length.
     /// # Errors

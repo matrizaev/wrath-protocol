@@ -81,9 +81,15 @@ impl SmsgRaidReadyCheck {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
-        let initiator = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { initiator })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
+        Ok(Self {
+            initiator: Guid::read_full(reader)?,
+        })
     }
 
     /// Returns exact eight-byte body length.
@@ -124,13 +130,18 @@ impl SmsgRaidReadyCheckConfirm {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
-        let player = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
+        let player = Guid::read_full(reader)?;
         let state = if reader.remaining()? == 0 {
             None
         } else {
             Some(reader.read_u8()?)
         };
-        reader.finish()?;
         Ok(Self { player, state })
     }
 
@@ -211,9 +222,14 @@ impl SmsgRaidReadyCheckFinished {
     /// Returns a trailing-byte error for nonempty input. Native client suffix
     /// handling is not established by the available disassembly.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
-        let reader = Reader::new(input);
+        let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader);
         reader.finish()?;
-        Ok(Self)
+        Ok(value)
+    }
+
+    pub(crate) const fn decode_from_reader(_reader: &mut Reader<'_>) -> Self {
+        Self
     }
 
     /// Returns exact empty-body length.

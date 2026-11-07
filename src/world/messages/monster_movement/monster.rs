@@ -158,10 +158,15 @@ impl SmsgMonsterMove {
     /// Returns typed primitive, selector, spline count/allocation or boundary errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, MonsterMovementError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_packed(&mut reader)?;
-        let value = Self::read_tail(guid, &mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+    pub(crate) fn decode_from_reader(
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MonsterMovementError> {
+        let guid = Guid::read_packed(reader)?;
+        Self::read_tail(guid, reader)
     }
     /// Exact canonical body length, excluding opcode/header.
     /// # Errors
@@ -240,11 +245,17 @@ impl SmsgMonsterMoveTransport {
     /// Returns typed primitive, selector, spline or boundary failures.
     pub fn decode_body(input: &[u8]) -> Result<Self, MonsterMovementError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_packed(&mut reader)?;
-        let transport = Guid::read_packed(&mut reader)?;
-        let seat = i8::from_le_bytes(reader.read_array()?);
-        let movement = SmsgMonsterMove::read_tail(guid, &mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(value)
+    }
+    pub(crate) fn decode_from_reader(
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MonsterMovementError> {
+        let guid = Guid::read_packed(reader)?;
+        let transport = Guid::read_packed(reader)?;
+        let seat = i8::from_le_bytes(reader.read_array()?);
+        let movement = SmsgMonsterMove::read_tail(guid, reader)?;
         Ok(Self::new(movement, transport, seat))
     }
     /// Exact canonical body length, excluding opcode/header.

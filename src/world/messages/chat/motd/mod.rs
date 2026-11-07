@@ -70,6 +70,13 @@ impl SmsgMotd {
     /// Returns malformed count, truncation, string, allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChatError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    /// Decodes one message from a shared reader, leaving following bytes untouched.
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChatError> {
         let raw_count = reader.read_u32_le()?;
         let count = native_line_count(raw_count)?;
         let remaining = reader.remaining()?;
@@ -80,13 +87,6 @@ impl SmsgMotd {
                 remaining,
             });
         }
-        let strings = reader.peek(remaining)?;
-        let mut scan = Reader::new(strings);
-        for _ in 0..count {
-            scan.c_string_with_wire_limit(MOTD_LINE_MAX_WIRE_LEN)?;
-        }
-        scan.finish()?;
-
         let mut lines = Vec::new();
         lines
             .try_reserve_exact(count)
@@ -100,7 +100,6 @@ impl SmsgMotd {
                 reader.c_string_with_wire_limit(MOTD_LINE_MAX_WIRE_LEN)?,
             )?);
         }
-        reader.finish()?;
         Self::try_new(raw_count, lines)
     }
 

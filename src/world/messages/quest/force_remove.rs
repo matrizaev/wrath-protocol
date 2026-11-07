@@ -32,11 +32,15 @@ impl SmsgQuestForceRemove {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            quest_id: reader.read_u32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
+        Ok(Self {
+            quest_id: reader.read_u32_le()?,
+        })
     }
 
     /// Returns the fixed four-byte body length.

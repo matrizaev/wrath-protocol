@@ -3188,7 +3188,7 @@ wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`; AzerothCore
 The disassembly and source review are static evidence, not client execution or
 captures. SPEC-051 fixture index records derivation and limits.
 
-## ORACLE-051-PVP-QUEST-BODY: three-u32 source candidate lacks complete native proof
+## ORACLE-051-PVP-QUEST-BODY: two-word native consumer versus three-u32 body
 
 Owner: [SPEC-051](implemented/SPEC-051-battlegrounds-and-pvp.md). Native build
 12340 SHA-256 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`;
@@ -3199,15 +3199,19 @@ wow_messages `c649e09477528a36472f8c05baff60c0fc7db4d6`; AzerothCore
   The common path reads quest ID with a four-byte helper; the `0x046F` branch
   reads one more `u32` at `0x006D82F7–0x006D8303`, then uses local quest data.
   Reviewed instructions do not read a third word or check packet end.
-- Both pinned wowm `smsg_questupdate_add_pvp_kill.wowm:1–7` and AzerothCore
-  `QuestUpdateAddPvPKill::Write` (`QuestPackets.cpp:89–95`, declaration `QuestPackets.h:142`, caller `PlayerQuest.cpp:2559`)
-  emit 12 bytes as three `u32`s. This source agreement does not establish a
-  complete native body length or suffix policy.
-- Disposition: reviewed catalog-only/nonblocking. Do not implement an exact
-  8-byte or 12-byte body from incomplete evidence. The three-u32 bytes are kept
-  in `tests/fixtures/spec_051/unresolved/`, not accepted or malformed fixtures.
-  All four native numeric literal hits are adjudicated in the
-  [SPEC-051 dossier](../docs/evidence/spec-051-review.md#reviewed-catalog-only-rows-13).
+- Pinned wowm `smsg_questupdate_add_pvp_kill.wowm:1–7` and AzerothCore
+  `QuestUpdateAddPvPKill::Write` (`QuestPackets.cpp:89–95`, declaration
+  `QuestPackets.h:142`, caller `PlayerQuest.cpp:2559`) emit 12 bytes as three
+  `u32`s. The third field is `players_slain` in wowm and `RequiredCount` in
+  AzerothCore. Generated wow_messages models all three fields and enforces a
+  12-byte body (`smsg_questupdate_add_pvp_kill.rs`).
+- Implementation models the full emitted body:
+  `quest_id:u32, kill_count:u32, required_count:u32`. Native reads only the
+  first two fields and does not check packet end; this codec's strict 12-byte
+  length follows source schemas/writer, not native suffix policy. The accepted
+  12-byte literal is synthetic; a comparative source literal remains under
+  `tests/fixtures/spec_051/unresolved/`. All four native numeric literal hits
+  are adjudicated in the [SPEC-051 dossier](../docs/evidence/spec-051-review.md).
   No universal absence or no-traffic claim is made.
 
 ## ORACLE-052: Arena query type width and selector-dependent layouts

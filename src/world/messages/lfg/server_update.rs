@@ -2,7 +2,7 @@
 
 use super::LfgError;
 use super::wire::{
-    check_string_width, checked_add, checked_mul, count_u8, read_string_at_end, write_string,
+    check_string_width, checked_add, checked_mul, count_u8, read_string, write_string,
 };
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
@@ -53,6 +53,12 @@ impl SmsgLfgQueueStatus {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
         let status = LfgQueueStatus {
             dungeon: reader.read_u32_le()?,
             average_wait: reader.read_i32_le()?,
@@ -65,7 +71,6 @@ impl SmsgLfgQueueStatus {
             damage_needed: reader.read_u8()?,
             queued_time: reader.read_u32_le()?,
         };
-        reader.finish()?;
         Ok(Self { status })
     }
 
@@ -131,6 +136,12 @@ impl SmsgLfgUpdatePlayer {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
         let update_type = reader.read_u8()?;
         let joined = reader.read_u8()?;
         let queue_state = if joined != 0 {
@@ -139,7 +150,7 @@ impl SmsgLfgUpdatePlayer {
             let achievements = reader.read_u8()?;
             let count = usize::from(reader.read_u8()?);
             let dungeons = reader.read_u32_vec(count, 1)?;
-            let comment = read_string_at_end(&mut reader, MAX_COMMENT_WIRE_LEN)?;
+            let comment = read_string(reader, MAX_COMMENT_WIRE_LEN, 0)?;
             Some(LfgPlayerQueueState {
                 queued,
                 no_partial,
@@ -150,7 +161,6 @@ impl SmsgLfgUpdatePlayer {
         } else {
             None
         };
-        reader.finish()?;
         Ok(Self {
             update_type,
             joined,
@@ -242,6 +252,12 @@ impl SmsgLfgUpdateParty {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
         let update_type = reader.read_u8()?;
         let joined = reader.read_u8()?;
         let queue_state = if joined != 0 {
@@ -252,7 +268,7 @@ impl SmsgLfgUpdateParty {
             let roles = reader.read_array::<3>()?;
             let count = usize::from(reader.read_u8()?);
             let dungeons = reader.read_u32_vec(count, 1)?;
-            let comment = read_string_at_end(&mut reader, MAX_COMMENT_WIRE_LEN)?;
+            let comment = read_string(reader, MAX_COMMENT_WIRE_LEN, 0)?;
             Some(LfgPartyQueueState {
                 lfg_joined,
                 queued,
@@ -265,7 +281,6 @@ impl SmsgLfgUpdateParty {
         } else {
             None
         };
-        reader.finish()?;
         Ok(Self {
             update_type,
             joined,

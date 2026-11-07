@@ -104,13 +104,18 @@ impl SmsgInspectArenaTeamsServer {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
-        let target = read_guid(&mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
+        let target = read_guid(reader)?;
         let slot = reader.read_u8()?;
         let mut words = [0; 6];
         for word in &mut words {
             *word = reader.read_u32_le()?;
         }
-        reader.finish()?;
         Ok(Self::new(target, slot, words))
     }
 

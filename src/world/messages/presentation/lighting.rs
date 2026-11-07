@@ -29,13 +29,17 @@ impl SmsgOverrideLight {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
-        let message = Self {
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
+        Ok(Self {
             default_id: reader.read_u32_le()?,
             override_id: reader.read_u32_le()?,
             fade_in_time: reader.read_u32_le()?,
-        };
-        reader.finish()?;
-        Ok(message)
+        })
     }
 
     /// Returns exact twelve-byte body length.

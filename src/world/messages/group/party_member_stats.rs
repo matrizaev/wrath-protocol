@@ -345,9 +345,15 @@ impl SmsgPartyMemberStats {
     /// trailing bytes, allocation, or field-mask errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
-        let payload = PartyMemberStats::decode(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { payload })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
+        Ok(Self {
+            payload: PartyMemberStats::decode(reader)?,
+        })
     }
 
     /// Returns exact body length.
@@ -390,9 +396,14 @@ impl SmsgPartyMemberStatsFull {
     /// trailing bytes, allocation, or field-mask errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
-        let leading_byte = reader.read_u8()?;
-        let payload = PartyMemberStats::decode(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
+        let leading_byte = reader.read_u8()?;
+        let payload = PartyMemberStats::decode(reader)?;
         Ok(Self {
             leading_byte,
             payload,

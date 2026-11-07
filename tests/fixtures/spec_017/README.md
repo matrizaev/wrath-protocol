@@ -17,10 +17,10 @@ PREFIX/TRAIL/BOUNDARY assertions unless noted.
 | S017-005B-SC-MISSING-{READ,WRITE,LENGTH,PREFIX,TRAIL} | 005B S→C | [`page-text-missing.hex`](page-text-missing.hex) | 4 | high-bit marker, no tail |
 | S017-005B-SC-EMPTY-PRESENT-{READ,WRITE,LENGTH,PREFIX,TRAIL} | 005B S→C | [`page-text-present.hex`](page-text-present.hex) | 9 | key 0x1234, empty present text, next key 0x12345678 |
 | S017-0147-SC-RAW-{READ,WRITE,LENGTH,PREFIX,TRAIL,BOUNDARY} | 0147 S→C | [`instance-lock-warning.hex`](instance-lock-warning.hex) | 9 | raw milliseconds 0x12345678, mask 0x89ABCDEF, final octet 0xA5; zero/max accepted |
-| S017-01CE-CS-EMPTY-{READ,WRITE,LENGTH,TRAIL} | 01CE C→S | empty | 0 | no fields; nonempty body trailing |
+| S017-01CE-CS-EMPTY-{READ,WRITE,LENGTH,TRAIL} | 01CE C→S | [`empty.hex`](empty.hex) | 0 | no fields; nonempty body trailing |
 | S017-01CF-SC-TWO-WORDS-{READ,WRITE,LENGTH,PREFIX,TRAIL,BOUNDARY} | 01CF S→C | [`query-time-response.hex`](query-time-response.hex) | 8 | raw server time 0x12345678, reset interval 0x98BADCFE |
 | S017-02E2-CS-FULL-GUID-{READ,WRITE,LENGTH,PREFIX,TRAIL,BOUNDARY} | 02E2 C→S | [`area-spirit-healer-request.hex`](area-spirit-healer-request.hex) | 8 | full GUID 0x0102030405060708; zero and maximum valid |
-| S017-04F6-CS-EMPTY-{READ,WRITE,LENGTH,TRAIL} | 04F6 C→S | empty | 0 | no fields; nonempty body trailing |
+| S017-04F6-CS-EMPTY-{READ,WRITE,LENGTH,TRAIL} | 04F6 C→S | [`empty.hex`](empty.hex) | 0 | no fields; nonempty body trailing |
 | S017-04F7-SC-TIME-{READ,WRITE,LENGTH,PREFIX,TRAIL,BOUNDARY} | 04F7 S→C | [`ui-time-response.hex`](ui-time-response.hex) | 4 | time `0x12345678` |
 
 ## Item-template and inspect-update continuation literals
@@ -96,7 +96,7 @@ No fuzz assurance or native capture claimed.
 | S017-0051-SC-MISSING | 0051 S→C | [name-missing.hex](name-missing.hex) | 4 | packed GUID 0x0100000000000008; result 3; no tail |
 | S017-0051-SC-PRESENT | 0051 S→C | [name-present.hex](name-present.hex) | 11 | same GUID, result zero, raw FF name, empty realm, FA/FB/FC catalogs, declined zero |
 | S017-0051-SC-DECLINED | 0051 S→C | [name-declined.hex](name-declined.hex) | 21 | same prefix, declined A5, names A/empty/BC/raw FE/D |
-| S017-0216-CS-EMPTY | 0216 C→S | empty | 0 | no body writes |
+| S017-0216-CS-EMPTY | 0216 C→S | [`empty.hex`](empty.hex) | 0 | no body writes |
 | S017-0216-SC-MISSING | 0216 S→C | [corpse-missing.hex](corpse-missing.hex) | 1 | zero result only, no unknown word |
 | S017-0216-SC-FOUND | 0216 S→C | [corpse-found.hex](corpse-found.hex) | 25 | result 1; map 12345678; XYZ bits 3F800000/80000000/7FC00001; corpse map 89ABCDEF; unknown 10203040 |
 

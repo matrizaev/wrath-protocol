@@ -124,6 +124,12 @@ impl SmsgQuestQueryResponse {
     /// trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
         let [
             quest_id,
             quest_method,
@@ -151,33 +157,32 @@ impl SmsgQuestQueryResponse {
             bonus_talents,
             bonus_arena_points,
             unknown,
-        ] = read_u32_array_26(&mut reader)?;
+        ] = read_u32_array_26(reader)?;
 
         let mut rewards = [QuestItemReward::default(); 4];
         for reward in &mut rewards {
-            *reward = QuestItemReward::decode(&mut reader)?;
+            *reward = QuestItemReward::decode(reader)?;
         }
         let mut choice_rewards = [QuestItemReward::default(); 6];
         for reward in &mut choice_rewards {
-            *reward = QuestItemReward::decode(&mut reader)?;
+            *reward = QuestItemReward::decode(reader)?;
         }
-        let reputation_rewards = read_u32_array_5(&mut reader)?;
-        let reputation_reward_amounts = read_u32_array_5(&mut reader)?;
-        let reputation_reward_overrides = read_u32_array_5(&mut reader)?;
+        let reputation_rewards = read_u32_array_5(reader)?;
+        let reputation_reward_amounts = read_u32_array_5(reader)?;
+        let reputation_reward_overrides = read_u32_array_5(reader)?;
         let point_map_id = reader.read_u32_le()?;
         let position = Vector2::new([
             F32Bits::from_bits(reader.read_u32_le()?),
             F32Bits::from_bits(reader.read_u32_le()?),
         ]);
         let point_option = reader.read_u32_le()?;
-        let title = read_c_string(&mut reader)?;
-        let objective_text = read_c_string(&mut reader)?;
-        let details = read_c_string(&mut reader)?;
-        let end_text = read_c_string(&mut reader)?;
-        let completed_text = read_c_string(&mut reader)?;
+        let title = read_c_string(reader)?;
+        let objective_text = read_c_string(reader)?;
+        let details = read_c_string(reader)?;
+        let end_text = read_c_string(reader)?;
+        let completed_text = read_c_string(reader)?;
 
-        let objective_tail = read_objective_tail(&mut reader)?;
-        reader.finish()?;
+        let objective_tail = read_objective_tail(reader)?;
 
         Ok(Self {
             quest_id,

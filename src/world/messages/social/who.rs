@@ -288,10 +288,16 @@ impl SmsgWho {
     /// Returns typed errors for truncation, infeasible counts, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, SocialError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SocialError> {
         let raw_displayed_count = reader.read_u32_le()?;
         let total_matches = reader.read_u32_le()?;
         let displayed_count = checked_count(
-            &reader,
+            reader,
             raw_displayed_count,
             19,
             "SMSG_WHO displayed-player count",
@@ -300,8 +306,8 @@ impl SmsgWho {
         reserve(&mut players, displayed_count)?;
         for _ in 0..displayed_count {
             players.push(WhoPlayer {
-                name: read_cstring_with_wire_limit(&mut reader, WHO_PLAYER_NAME_MAX_WIRE_BYTES)?,
-                guild: read_cstring_with_wire_limit(&mut reader, WHO_GUILD_NAME_MAX_WIRE_BYTES)?,
+                name: read_cstring_with_wire_limit(reader, WHO_PLAYER_NAME_MAX_WIRE_BYTES)?,
+                guild: read_cstring_with_wire_limit(reader, WHO_GUILD_NAME_MAX_WIRE_BYTES)?,
                 level: reader.read_u32_le()?,
                 class: reader.read_u32_le()?,
                 race: reader.read_u32_le()?,
@@ -309,7 +315,6 @@ impl SmsgWho {
                 zone: reader.read_u32_le()?,
             });
         }
-        reader.finish()?;
         Ok(Self {
             total_matches,
             players,

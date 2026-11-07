@@ -10,13 +10,45 @@
 use std::collections::TryReserveError;
 
 pub use self::error::EnvelopeError;
+pub use self::multiple_packets::SmsgMultiplePackets;
+pub use self::server_payload::ServerWorldPayload;
 use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 pub use crate::compression::ZlibCompressionLevel;
 use crate::compression::{CompressionError, compress_zlib, decompress_zlib};
+use crate::world::messages::lfg::KickReasonContext;
 use crate::world::opcode::ServerOpcode;
 
 mod error;
+pub mod multiple_packets;
+pub mod server_payload;
+
+/// Caller-selected limits for world body decoding.
+#[derive(Clone, Debug, Eq, Hash, PartialEq)]
+#[must_use]
+pub struct WorldDecodeLimits {
+    /// Maximum number of bytes produced by one compressed world payload.
+    pub decompressed_output_limit: usize,
+}
+
+impl WorldDecodeLimits {
+    /// Creates limits with the caller's maximum decompressed byte count.
+    pub const fn new(decompressed_output_limit: usize) -> Self {
+        Self {
+            decompressed_output_limit,
+        }
+    }
+}
+
+/// Caller-supplied ordered context required by selected server payloads.
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+#[must_use]
+pub struct ServerDecodeContext<'a> {
+    /// Expected addon-record count for each `SMSG_ADDON_INFO`, in wire order.
+    pub expected_addon_counts: &'a [usize],
+    /// Native glue state for each `SMSG_KICK_REASON`, in wire order.
+    pub kick_reason_contexts: &'a [KickReasonContext],
+}
 
 /// One length-delimited child in a movement envelope.
 ///
@@ -154,8 +186,22 @@ impl MultipleMoves {
                 available,
             });
         }
-        let records = reader.take(declared)?;
+        let message = Self::decode_region(&mut reader, region_length)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, EnvelopeError> {
+        let region_length = reader.read_u32_le()?;
+        Self::decode_region(reader, region_length)
+    }
+
+    fn decode_region(reader: &mut Reader<'_>, region_length: u32) -> Result<Self, EnvelopeError> {
+        let declared =
+            usize::try_from(region_length).map_err(|_| EnvelopeError::LengthOverflow {
+                field: "multiple-moves declared region",
+            })?;
+        let records = reader.take(declared)?;
         let moves = decode_records(records)?;
         Self::new(moves)
     }
@@ -178,6 +224,10 @@ impl MultipleMoves {
     #[must_use]
     pub fn moves(&self) -> &[MiniMoveMessage] {
         &self.moves
+    }
+
+    pub(crate) fn into_moves(self) -> Vec<MiniMoveMessage> {
+        self.moves
     }
 }
 
@@ -254,6 +304,10 @@ impl CompressedMoves {
     #[must_use]
     pub fn moves(&self) -> &[MiniMoveMessage] {
         &self.moves
+    }
+
+    pub(crate) fn into_moves(self) -> Vec<MiniMoveMessage> {
+        self.moves
     }
 }
 

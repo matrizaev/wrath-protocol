@@ -8,6 +8,9 @@ use wrath_protocol::world::messages::mail::{
     MailResultTail, MailSender, MailSenderIdentity, ReceivedMail, SmsgMailListResult,
     SmsgQueryNextMailTime, SmsgReceivedMail, SmsgSendMailResult, SmsgShowMailbox,
 };
+use wrath_protocol::world::opcode::{
+    ClientOpcode, ServerOpcode, resolve_client_opcode, resolve_server_opcode,
+};
 
 #[expect(
     clippy::expect_used,
@@ -1308,6 +1311,27 @@ fn mail_opcode_constants_use_u32_for_client_messages() {
         SmsgShowMailbox::OPCODE,
     ];
     assert_eq!(server_opcodes, [0x0239, 0x023B, 0x0284, 0x0285, 0x0297]);
+}
+
+#[test]
+fn every_admitted_mail_direction_resolves_as_implemented() {
+    let client_opcodes = [
+        0x0238, 0x023A, 0x0245, 0x0246, 0x0247, 0x0248, 0x0249, 0x024A, 0x0284,
+    ];
+    for opcode in client_opcodes {
+        assert!(
+            resolve_client_opcode(ClientOpcode::new(opcode)).is_ok(),
+            "mail client opcode {opcode:#06X} must resolve to its owner codec"
+        );
+    }
+
+    let server_opcodes = [0x0239, 0x023B, 0x0284, 0x0285, 0x0297];
+    for opcode in server_opcodes {
+        assert!(
+            resolve_server_opcode(ServerOpcode::new(opcode)).is_ok(),
+            "mail server opcode {opcode:#06X} must resolve to its owner codec"
+        );
+    }
 }
 
 proptest::proptest! {

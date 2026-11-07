@@ -32,9 +32,15 @@ impl SmsgGodmode {
     #[must_use = "handle malformed console body errors"]
     pub fn decode_body(input: &[u8]) -> Result<Self, ConsoleError> {
         let mut reader = Reader::new(input);
-        let enabled = reader.read_u8()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { enabled })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ConsoleError> {
+        Ok(Self {
+            enabled: reader.read_u8()?,
+        })
     }
 
     /// Encodes the raw octet into a fresh one-byte body.

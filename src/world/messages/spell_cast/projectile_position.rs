@@ -149,10 +149,15 @@ impl SmsgSetProjectilePosition {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellCastError> {
         let mut reader = Reader::new(input);
-        let caster = Guid::read_full(&mut reader)?;
-        let cast_count = reader.read_u8()?;
-        let position = read_vector3(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellCastError> {
+        let caster = Guid::read_full(reader)?;
+        let cast_count = reader.read_u8()?;
+        let position = read_vector3(reader)?;
         Self::try_new(caster, cast_count, position)
     }
 

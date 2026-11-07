@@ -62,8 +62,14 @@ impl SmsgQuestgiverQuestList {
     /// trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
-        let npc_guid = Guid::read_full(&mut reader)?;
-        let title = read_c_string(&mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
+        let npc_guid = Guid::read_full(reader)?;
+        let title = read_c_string(reader)?;
         let emote_delay = reader.read_u32_le()?;
         let emote = reader.read_u32_le()?;
         let count = usize::from(reader.read_u8()?);
@@ -94,10 +100,9 @@ impl SmsgQuestgiverQuestList {
                 level: reader.read_u32_le()?,
                 flags: reader.read_u32_le()?,
                 repeatable: reader.read_u8()?,
-                title: read_c_string(&mut reader)?,
+                title: read_c_string(reader)?,
             });
         }
-        reader.finish()?;
         Ok(Self {
             npc_guid,
             title,

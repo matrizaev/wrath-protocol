@@ -188,37 +188,35 @@ impl SmsgAuthResponse {
     #[must_use = "handle authentication body decoding errors"]
     pub fn decode_body(body: &[u8]) -> Result<Self, AuthenticationError> {
         let mut reader = Reader::new(body);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AuthenticationError> {
         let result = reader.read_u8()?;
         let response_body = match result {
             AUTH_OK => {
                 if reader.remaining()? == 0 {
                     AuthResponseBody::ResultOnly
                 } else {
-                    let success = read_success(&mut reader)?;
-                    reader.finish()?;
-                    AuthResponseBody::Success(success)
+                    AuthResponseBody::Success(read_success(reader)?)
                 }
             }
             AUTH_WAIT_QUEUE => {
                 let remaining = reader.remaining()?;
                 if remaining < 10 {
-                    let queue_position = reader.read_u32_le()?;
-                    let migration = reader.read_u8()?;
-                    reader.finish()?;
                     AuthResponseBody::Queue {
                         success: None,
-                        queue_position,
-                        migration,
+                        queue_position: reader.read_u32_le()?,
+                        migration: reader.read_u8()?,
                     }
                 } else {
-                    let success = read_success(&mut reader)?;
-                    let queue_position = reader.read_u32_le()?;
-                    let migration = reader.read_u8()?;
-                    reader.finish()?;
+                    let success = read_success(reader)?;
                     AuthResponseBody::Queue {
                         success: Some(success),
-                        queue_position,
-                        migration,
+                        queue_position: reader.read_u32_le()?,
+                        migration: reader.read_u8()?,
                     }
                 }
             }
@@ -226,10 +224,9 @@ impl SmsgAuthResponse {
                 if reader.remaining()? == 0 {
                     AuthResponseBody::ResultOnly
                 } else {
-                    let success = read_success(&mut reader)?;
+                    let success = read_success(reader)?;
                     let queue_position = reader.read_u32_le()?;
                     let migration = reader.read_u8()?;
-                    reader.finish()?;
                     AuthResponseBody::SystemErrorExtension(AuthSystemErrorExtension::new(
                         success,
                         queue_position,
@@ -237,12 +234,17 @@ impl SmsgAuthResponse {
                     ))
                 }
             }
-            _ => {
-                reader.finish()?;
-                AuthResponseBody::ResultOnly
-            }
+            _ => AuthResponseBody::ResultOnly,
         };
         Self::try_new(result, response_body)
+    }
+
+    pub(crate) const fn result_uses_remaining_boundary(result: u8) -> bool {
+        matches!(result, AUTH_OK | AUTH_SYSTEM_ERROR | AUTH_WAIT_QUEUE)
+    }
+
+    pub(crate) const fn uses_remaining_boundary(&self) -> bool {
+        Self::result_uses_remaining_boundary(self.result)
     }
 
     /// Encodes the complete result-specific response body.

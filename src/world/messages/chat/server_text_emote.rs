@@ -113,6 +113,13 @@ impl SmsgTextEmote {
     /// count-conversion errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChatError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    /// Decodes one message from a shared reader, leaving following bytes untouched.
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChatError> {
         let guid = Guid::new(reader.read_u64_le()?);
         let text_emote = reader.read_u32_le()?;
         let emote = reader.read_u32_le()?;
@@ -144,7 +151,6 @@ impl SmsgTextEmote {
             (counted_name, TextEmoteNameLength::ContentBytes)
         };
         let name = WireCString::try_from_bytes(name_bytes)?;
-        reader.finish()?;
         Ok(Self {
             guid,
             text_emote,

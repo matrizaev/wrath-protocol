@@ -119,8 +119,14 @@ impl CombatLog14f {
     /// Returns an error for truncation, count infeasibility, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let first_guid = Guid::read_packed(&mut reader)?;
-        let second_guid = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let first_guid = Guid::read_packed(reader)?;
+        let second_guid = Guid::read_packed(reader)?;
         let raw_word = reader.read_u32_le()?;
         let raw_octet = reader.read_u8()?;
         let count = reader.read_u32_le()?;
@@ -141,7 +147,6 @@ impl CombatLog14f {
                 reader.read_u8()?,
             ));
         }
-        reader.finish()?;
         Self::try_new(first_guid, second_guid, raw_word, raw_octet, entries)
     }
 
@@ -251,6 +256,37 @@ impl CombatLogMultiplePayload {
             Self::SpellDispel(_) => u32::from(SmsgSpellDispelLog::OPCODE),
             Self::SpellSteal(_) => u32::from(SmsgSpellStealLog::OPCODE),
             Self::UnknownNoPayload { opcode } => *opcode,
+        }
+    }
+
+    fn decode_from_reader(opcode: u32, reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        match opcode {
+            0x014F => Ok(Self::Native14f(CombatLog14f::decode_from_reader(reader)?)),
+            0x0150 => Ok(Self::SpellHeal(SmsgSpellHealLog::decode_from_reader(
+                reader,
+            )?)),
+            0x0151 => Ok(Self::SpellEnergize(
+                SmsgSpellEnergizeLog::decode_from_reader(reader)?,
+            )),
+            0x024B => Ok(Self::SpellLogMiss(SmsgSpellLogMiss::decode_from_reader(
+                reader,
+            )?)),
+            0x024C => Ok(Self::SpellLogExecute(
+                SmsgSpellLogExecute::decode_from_reader(reader)?,
+            )),
+            0x024E => Ok(Self::PeriodicAura(SmsgPeriodicAuraLog::decode_from_reader(
+                reader,
+            )?)),
+            0x0250 => Ok(Self::SpellNonMeleeDamage(
+                SmsgSpellNonMeleeDamageLog::decode_from_reader(reader)?,
+            )),
+            0x027B => Ok(Self::SpellDispel(SmsgSpellDispelLog::decode_from_reader(
+                reader,
+            )?)),
+            0x0333 => Ok(Self::SpellSteal(SmsgSpellStealLog::decode_from_reader(
+                reader,
+            )?)),
+            _ => Ok(Self::UnknownNoPayload { opcode }),
         }
     }
 
@@ -412,6 +448,11 @@ impl SmsgCombatLogMultiple {
     /// payloads, or allocation failure.
     pub fn decode_body_prefix(input: &[u8]) -> Result<(Self, usize), CombatLogError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        Ok((message, reader.position()))
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
         let record_count = reader.read_i32_le()?;
         let raw_header_word = reader.read_u32_le()?;
         let count = if record_count > 0 {
@@ -432,13 +473,10 @@ impl SmsgCombatLogMultiple {
         for _ in 0..count {
             let raw_record_word = reader.read_u32_le()?;
             let opcode = reader.read_u32_le()?;
-            let candidate = reader.peek(reader.remaining()?)?;
-            let (payload, consumed) = Self::decode_payload(opcode, candidate)?;
-            reader.take(consumed)?;
+            let payload = CombatLogMultiplePayload::decode_from_reader(opcode, reader)?;
             records.push(CombatLogMultipleRecord::new(raw_record_word, payload));
         }
-        let message = Self::new(record_count, raw_header_word, records)?;
-        Ok((message, reader.position()))
+        Self::new(record_count, raw_header_word, records)
     }
 
     /// Decodes one complete body and rejects bytes after its declared records.
@@ -490,60 +528,5 @@ impl SmsgCombatLogMultiple {
             writer.write_bytes(&record.payload.encode_body()?)?;
         }
         Ok(writer.finish())
-    }
-
-    fn decode_payload(
-        opcode: u32,
-        input: &[u8],
-    ) -> Result<(CombatLogMultiplePayload, usize), CombatLogError> {
-        match opcode {
-            0x014F => decode_nested(input, CombatLog14f::decode_body)
-                .map(|(value, consumed)| (CombatLogMultiplePayload::Native14f(value), consumed)),
-            0x0150 => decode_nested(input, SmsgSpellHealLog::decode_body)
-                .map(|(value, consumed)| (CombatLogMultiplePayload::SpellHeal(value), consumed)),
-            0x0151 => {
-                decode_nested(input, SmsgSpellEnergizeLog::decode_body).map(|(value, consumed)| {
-                    (CombatLogMultiplePayload::SpellEnergize(value), consumed)
-                })
-            }
-            0x024B => decode_nested(input, SmsgSpellLogMiss::decode_body)
-                .map(|(value, consumed)| (CombatLogMultiplePayload::SpellLogMiss(value), consumed)),
-            0x024C => {
-                decode_nested(input, SmsgSpellLogExecute::decode_body).map(|(value, consumed)| {
-                    (CombatLogMultiplePayload::SpellLogExecute(value), consumed)
-                })
-            }
-            0x024E => decode_nested(input, SmsgPeriodicAuraLog::decode_body)
-                .map(|(value, consumed)| (CombatLogMultiplePayload::PeriodicAura(value), consumed)),
-            0x0250 => decode_nested(input, SmsgSpellNonMeleeDamageLog::decode_body).map(
-                |(value, consumed)| {
-                    (
-                        CombatLogMultiplePayload::SpellNonMeleeDamage(value),
-                        consumed,
-                    )
-                },
-            ),
-            0x027B => decode_nested(input, SmsgSpellDispelLog::decode_body)
-                .map(|(value, consumed)| (CombatLogMultiplePayload::SpellDispel(value), consumed)),
-            0x0333 => decode_nested(input, SmsgSpellStealLog::decode_body)
-                .map(|(value, consumed)| (CombatLogMultiplePayload::SpellSteal(value), consumed)),
-            _ => Ok((CombatLogMultiplePayload::UnknownNoPayload { opcode }, 0)),
-        }
-    }
-}
-
-fn decode_nested<T>(
-    input: &[u8],
-    decode: fn(&[u8]) -> Result<T, CombatLogError>,
-) -> Result<(T, usize), CombatLogError> {
-    match decode(input) {
-        Ok(value) => Ok((value, input.len())),
-        Err(CombatLogError::Read(ReadError::TrailingBytes { offset, .. })) => {
-            let prefix = input.get(..offset).ok_or(CombatLogError::LengthOverflow {
-                field: "combat-log nested payload prefix",
-            })?;
-            decode(prefix).map(|value| (value, offset))
-        }
-        Err(error) => Err(error),
     }
 }

@@ -49,7 +49,8 @@ and [`spec-071-audio-review.md`](../../../docs/evidence/spec-071-audio-review.md
 | `S057-0329-CS-SET-DUNGEON-DIFFICULTY` | `set-dungeon-difficulty-client.hex` | 4 | `MSG_SET_DUNGEON_DIFFICULTY`, C→S, `0x0329` | Raw u32 request value. |
 | `S057-0329-SC-SET-DUNGEON-DIFFICULTY` | `set-dungeon-difficulty-server.hex` | 12 | same, S→C | Three raw u32 words; third word 2 proves noncanonical Bool32 preservation. |
 | `S057-0403-SC-FORCE-DISPLAY-UPDATE-PACKED-GUID` | `force-display-update-packed-guid.hex` | 9 | `SMSG_FORCE_DISPLAY_UPDATE`, S→C, `0x0403` | Packed GUID with selected nonzero octets. |
-| `S057-0403-SC-FORCE-DISPLAY-UPDATE-SELECTED-ZERO` | `force-display-update-selected-zero.hex` | 1 | same | Mask selects a zero octet; decoded GUID canonicalizes on write. |
+| `S057-0403-SC-FORCE-DISPLAY-UPDATE-SELECTED-ZERO` | `force-display-update-selected-zero.hex` | 2 | same | Mask selects a zero octet; decoded GUID canonicalizes on write. |
+| `S057-0403-SC-FORCE-DISPLAY-UPDATE-ZERO-CANONICAL` | `force-display-update-zero-canonical.hex` | 1 | same | Canonical re-encoding of selected-zero fixture; empty packed GUID mask. |
 | `S057-0412-SC-OVERRIDE-LIGHT` | `override-light.hex` | 12 | `SMSG_OVERRIDE_LIGHT`, S→C, `0x0412` | Three asymmetric raw words. |
 | `S057-0424-SC-SUMMON-CANCEL-EMPTY` | `summon-cancel-empty.hex` | 0 | `SMSG_SUMMON_CANCEL`, S→C, `0x0424` | Empty body for active native cancel event. |
 | `S057-050A-SC-CAMERA-SHAKE` | `camera-shake.hex` | 8 | `SMSG_CAMERA_SHAKE`, S→C, `0x050A` | Two asymmetric raw u32 words. |

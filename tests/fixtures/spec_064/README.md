@@ -1,21 +1,41 @@
 # SPEC-064 implementation-stage catalog evidence
 
-This dossier records one implementation-stage catalog-only classification and the resolved native contract for `0x0015`. The latter has an independent synthetic body fixture but no codec implementation or capture. Neither entry is a final catalog disposition or a full-coverage claim.
+This dossier records one implementation-stage catalog-only classification, eight native endpoint/body candidates, and the resolved native contract for `0x0015`. The latter has an implemented typed codec and independent synthetic body fixture, but no capture. None of these findings closes SPEC-064 or claims full coverage.
 
 ## Evidence pins and limits
 
 - wowdecomp: `b1c71b8bd108823bca952f16c6f83a7ad33b9648`.
 - AzerothCore: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 - wow_messages: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
-- Build-12340 native trace for the `0x000C` implementation-stage classification was not performed. The shared contract does not require native disassembly solely to mark a row catalog-only when pinned wowdecomp has no matching handler/body path and no body layout is established.
+- A focused build-12340 static-index review was performed for `0x000C`; it is not a complete native sender/receiver audit. The `0x0017` dynamic-opcode sender below demonstrates why missing filtered-index hits cannot prove endpoint absence.
 
 ## `0x000C CMSG_DEBUG_CHANGECELLZONE`
 
-- Direction remains catalog metadata C→S; this evidence does not establish native sender applicability or body shape.
-- wowdecomp `WoW/Source/Net/Types.h:20` names the enum value only. Search of `WoW/Source` found no matching sender, handler, reader, or writer path.
-- AzerothCore `src/server/game/Server/Protocol/Opcodes.h:42` and `Opcodes.cpp:143` contain the catalog registration; the registration uses `STATUS_NEVER` and `WorldSession::Handle_NULL`, with no message reader or writer found.
-- No matching `wow_messages` declaration/body codec was found.
-- Disposition: implementation-stage catalog-only, no codec. Native applicability and body contract remain unresolved. Do not infer absence, empty body, or no traffic; reopen if concrete build-12340 wire evidence appears.
+- Direction remains catalog metadata C→S; native sender applicability and body shape remain unresolved.
+- wowdecomp `WoW/Source/Net/Types.h:20` names the enum only; exact-name search found no matching sender, handler, reader, or writer. AzerothCore `Opcodes.h:42` / `Opcodes.cpp:143` register `STATUS_NEVER` / `WorldSession::Handle_NULL`; no reader/writer was found. No matching wow_messages body declaration was found.
+- The focused native protocol-context immediate index (`.upstream/native-12340/opcode-immediate-reference-index.tsv`) contains 91 references for value `0x000C`. Review classified them as stack cleanup/allocation, unrelated connection/graphics/socket uses, or non-packet byte comparisons; none establishes a message-specific sender or receiver. The handler map has no direct `0x000C` registration. This is bounded index evidence, not proof of universal absence.
+- Status remains implementation-stage catalog-only with no codec. Do not infer absent native applicability, empty body, or no traffic; reopen if concrete endpoint/body evidence appears.
+
+A secondary pass over the filtered native opcode-immediate index (`.upstream/native-12340/opcode-immediate-reference-index.tsv`) found 55 hits across nine other catalog values (`0x0017`, `0x001F`, `0x0024`, `0x0025`, `0x0028`, `0x002E`, `0x002F`, `0x0030`, `0x0400`). Contexts included character-enum/create state and text handling, connection lifecycle/auth code, stack/local constants, Rain render helpers, and 1 KiB buffer limits. In particular, `0x002E` at `0x006B1647/0x006B165C` is a character-create state/logging value, while `0x002F` at `0x006B15E6` compares a callback result byte; neither is a packet endpoint. No new message-specific send/receive endpoint was established. This filtered index is bounded evidence, not exhaustive call-graph proof; zero hits do not establish endpoint absence. These rows remain unresolved unless separate evidence closes them.
+
+## Focused native route/body candidates; no codecs admitted
+
+The following eight rows now have concrete native endpoint or body-path evidence. They remain unimplemented and unadmitted; this pass supplies leads, not complete per-message contracts, independent fixtures, or final catalog dispositions. Native receive paths do not prove server production. AzerothCore marks both client requests `STATUS_NEVER` / `Handle_NULL` and all listed server messages `STATUS_NEVER`; that does not negate client-side native evidence.
+
+| Opcode | Build-12340 evidence | Pinned wowdecomp comparison | Remaining contract gap |
+| --- | --- | --- | --- |
+| `0x0017 CMSG_BOT_DETECTED2` | At `0x006B5220`, native code writes a computed first dword, then `0x2BD76673`, then sends the datastore. The PE static word at VA `0x00A31160` is `0x4C`; native code subtracts `0x35`, yielding opcode `0x17`. | `FriendList.cpp:2096–2101` builds `CMSG_BOT_DETECTED2` plus `0x2BD76673`; `Client.cpp:2215–2220` shows shared two-u32 sender. | Candidate two-u32 body; no local codec/fixture. Do not infer server acceptance or traffic frequency. |
+| `0x01E1 SMSG_COOLDOWN_CHEAT` | Registration `0x008101A1` routes to `0x00804110`; handler reads exactly one 8-byte datastore value via helper `0x0047B400`, then compares it with player/pet GUIDs. | `Spell_C.cpp:4454–4473` reads `WOWGUID` and clears cooldown state; registration at line 715. | Native field candidate is full u64 GUID. Native suffix/EOF policy and server writer remain unproven. |
+| `0x0295 SMSG_TEST_DROP_RATE_RESULT` | Registration `0x006E8C68` routes to `OnLootEvent` (`0x006D84F0`); opcode branch calls bounded string reader `0x0047B480` with capacity `0x400`. | `Player_C.cpp:4000–4005` reads a string into `char[1024]` and writes it to console; handler registration at line 4548. | Bounded NUL-terminated string candidate; no local codec/fixture or native suffix/EOF claim. |
+| `0x039B SMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY_RESPONSE` | Registration `0x00635C36` routes to `ReceiveSingleItem` (`0x006354D0`). | `DBCacheInstances.cpp:231–233` passes datastore to `g_itemDBCache.AddItems(msg, true)`; registration at line 452. | Native route established; item-record body contract not reviewed. |
+| `0x03A9 SMSG_IGNORE_REQUIREMENTS_CHEAT` | Registration `0x006E8A39` routes to shared `OnPlayerEvent` (`0x006E2E90`). | `Player_C.cpp:4516` registers `Packet_Group_9`; no message-specific body case found in bounded source search. | Handler route only; body contract unresolved. |
+| `0x03C0 CMSG_BOT_DETECTED` | Native sender at `0x00403FC0` writes opcode `0x03C0`, three byte fields, and a 20-byte array before `ClientServices::Send2`. Sender is guarded by a bot-check path. | `Client.cpp:2104–2159` computes SHA1 and writes three check bytes plus 20-byte digest. | Candidate body is three u8s plus 20 raw bytes; gate conditions and traffic are not claimed. No local codec/fixture. |
+| `0x0406 SMSG_IGNORE_DIMINISHING_RETURNS_CHEAT` | Registration `0x006E8A4A` routes to shared `OnPlayerEvent` (`0x006E2E90`). | `Player_C.cpp:4517` registers `Packet_Group_9`; no message-specific body case found in bounded source search. | Handler route only; body contract unresolved. |
+| `0x04FC SMSG_DEBUG_SERVER_GEO` | Registration `0x006E8E86` routes to `0x008C8DE0`, a return-true handler with no datastore read. | `Player_C.cpp:4412` returns `1`; registration at line 4579. | No body read does not prove an empty body. Server writer and body contract unresolved. |
+
+The native static handler-map index (`.upstream/native-12340/native-message-handler-map.tsv`) yields six registrations among these 73 rows: `0x01E1`, `0x0295`, `0x039B`, `0x03A9`, `0x0406`, and `0x04FC`; all are the receiver leads listed above. It indexes static opcode/handler pairs only and does not establish universal absence of other endpoints.
+
+wowdecomp is pinned to `b1c71b8bd108823bca952f16c6f83a7ad33b9648`; these reconstructed paths corroborate or locate native behavior but do not replace it. AzerothCore is pinned to `015976f5298ad374c4e6f8a8d22665946cb4ec32`; its registrations are catalog/implementation evidence, not proof of build-12340 server production. wow_messages is pinned to `c649e09477528a36472f8c05baff60c0fc7db4d6`; no matching body declarations were found for these names. Keep all eight owner audit obligations open until typed contracts, independent fixtures, and codec tests are delivered or bounded final dispositions are reviewed.
 
 ## Resolved native contract: `0x0015 SMSG_CHECK_FOR_BOTS`
 

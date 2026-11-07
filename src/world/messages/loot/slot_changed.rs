@@ -27,13 +27,18 @@ impl SmsgLootSlotChanged {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, LootError> {
         let mut reader = Reader::new(input);
-        let source = Guid::read_full(&mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LootError> {
+        let source = Guid::read_full(reader)?;
         let slot = reader.read_u8()?;
         let mut values = [0; 5];
         for value in &mut values {
             *value = reader.read_u32_le()?;
         }
-        reader.finish()?;
         Ok(Self {
             source,
             slot,

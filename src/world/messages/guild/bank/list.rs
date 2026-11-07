@@ -230,18 +230,24 @@ impl SmsgGuildBankList {
     /// conditional/count/length error.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
         let balance = reader.read_u64_le()?;
         let tab_id = reader.read_u8()?;
         let withdrawals_remaining = reader.read_u32_le()?;
         let full_update_selector = reader.read_u8()?;
         let tabs = if full_update_selector != 0 && tab_id == 0 {
             let count = usize::from(reader.read_u8()?);
-            minimum_count_bytes(&reader, count, 2, 1, "guild-bank tab count")?;
+            minimum_count_bytes(reader, count, 2, 1, "guild-bank tab count")?;
             let mut tabs = Vec::new();
             reserve_vec(&mut tabs, count)?;
             for _ in 0..count {
-                let name = read_native_bounded_string(&mut reader, Self::TAB_NAME_BUFFER_CAPACITY)?;
-                let icon = read_native_bounded_string(&mut reader, Self::TAB_ICON_BUFFER_CAPACITY)?;
+                let name = read_native_bounded_string(reader, Self::TAB_NAME_BUFFER_CAPACITY)?;
+                let icon = read_native_bounded_string(reader, Self::TAB_ICON_BUFFER_CAPACITY)?;
                 tabs.push(GuildBankTab { name, icon });
             }
             Some(tabs)
@@ -249,7 +255,7 @@ impl SmsgGuildBankList {
             None
         };
         let slot_count = usize::from(reader.read_u8()?);
-        minimum_count_bytes(&reader, slot_count, 5, 0, "guild-bank slot update count")?;
+        minimum_count_bytes(reader, slot_count, 5, 0, "guild-bank slot update count")?;
         let mut slot_updates = Vec::new();
         reserve_vec(&mut slot_updates, slot_count)?;
         for _ in 0..slot_count {
@@ -269,7 +275,7 @@ impl SmsgGuildBankList {
                 let enchant_id = reader.read_u32_le()?;
                 let charges = reader.read_u8()?;
                 let socket_count = usize::from(reader.read_u8()?);
-                minimum_count_bytes(&reader, socket_count, 5, 0, "guild-bank socket count")?;
+                minimum_count_bytes(reader, socket_count, 5, 0, "guild-bank socket count")?;
                 let mut sockets = Vec::new();
                 reserve_vec(&mut sockets, socket_count)?;
                 for _ in 0..socket_count {
@@ -290,7 +296,6 @@ impl SmsgGuildBankList {
             };
             slot_updates.push(GuildBankSlotUpdate::try_new(slot, item_id, item)?);
         }
-        reader.finish()?;
         Self::try_new(
             balance,
             tab_id,

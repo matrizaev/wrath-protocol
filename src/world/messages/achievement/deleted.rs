@@ -22,9 +22,15 @@ impl SmsgAchievementDeleted {
     /// Returns typed truncation or trailing-byte failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, AchievementError> {
         let mut reader = Reader::new(input);
-        let achievement_id = reader.read_u32_le()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { achievement_id })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AchievementError> {
+        Ok(Self {
+            achievement_id: reader.read_u32_le()?,
+        })
     }
 
     /// Returns exact fixed body length.

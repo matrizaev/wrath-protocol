@@ -47,9 +47,14 @@ impl SmsgWardenData {
     #[must_use = "handle the Warden body decoding result"]
     pub fn decode_body(input: &[u8]) -> Result<Self, WardenError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, WardenError> {
         let remaining = reader.remaining()?;
         let encrypted_data = reader.take_owned(remaining)?;
-        reader.finish()?;
         Ok(Self { encrypted_data })
     }
 

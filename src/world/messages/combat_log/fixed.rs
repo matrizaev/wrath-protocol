@@ -111,15 +111,20 @@ impl SmsgSpellHealLog {
     /// Returns an error for truncation or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let victim = Guid::read_packed(&mut reader)?;
-        let caster = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let victim = Guid::read_packed(reader)?;
+        let caster = Guid::read_packed(reader)?;
         let spell_id = reader.read_u32_le()?;
         let damage = reader.read_u32_le()?;
         let overheal = reader.read_u32_le()?;
         let absorb = reader.read_u32_le()?;
         let critical = reader.read_u8()?;
         let unknown = reader.read_u8()?;
-        reader.finish()?;
         Ok(Self::new(SpellHealLogFields {
             victim,
             caster,
@@ -224,12 +229,17 @@ impl SmsgSpellEnergizeLog {
     /// Returns an error for truncation or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let victim = Guid::read_packed(&mut reader)?;
-        let caster = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let victim = Guid::read_packed(reader)?;
+        let caster = Guid::read_packed(reader)?;
         let spell_id = reader.read_u32_le()?;
         let power_type = reader.read_u32_le()?;
         let amount = reader.read_u32_le()?;
-        reader.finish()?;
         Ok(Self::new(victim, caster, spell_id, power_type, amount))
     }
 
@@ -308,11 +318,16 @@ impl SmsgEnchantmentLog {
     /// Returns an error for truncation or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let target = Guid::read_packed(&mut reader)?;
-        let caster = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let target = Guid::read_packed(reader)?;
+        let caster = Guid::read_packed(reader)?;
         let item_id = reader.read_u32_le()?;
         let spell_id = reader.read_u32_le()?;
-        reader.finish()?;
         Ok(Self::new(target, caster, item_id, spell_id))
     }
 
@@ -385,9 +400,15 @@ impl SmsgPartyKillLog {
     /// Returns an error for malformed input, checked-size failure, or allocation failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let message = Self::new(Guid::read_full(&mut reader)?, Guid::read_full(&mut reader)?);
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let player_with_killing_blow = Guid::read_full(reader)?;
+        let victim = Guid::read_full(reader)?;
+        Ok(Self::new(player_with_killing_blow, victim))
     }
 
     /// Returns exact body length.
@@ -483,13 +504,18 @@ impl SmsgSpellDamageShield {
     /// Returns an error for malformed input, checked-size failure, or allocation failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let victim = Guid::read_full(&mut reader)?;
-        let caster = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let victim = Guid::read_full(reader)?;
+        let caster = Guid::read_full(reader)?;
         let spell_id = reader.read_u32_le()?;
         let damage = reader.read_u32_le()?;
         let overkill = reader.read_u32_le()?;
         let school = reader.read_u32_le()?;
-        reader.finish()?;
         Ok(Self::new(
             victim, caster, spell_id, damage, overkill, school,
         ))
@@ -561,10 +587,15 @@ impl SmsgSpellInstakillLog {
     /// Returns an error for malformed input, checked-size failure, or allocation failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let caster = Guid::read_full(&mut reader)?;
-        let target = Guid::read_full(&mut reader)?;
-        let spell_id = reader.read_u32_le()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let caster = Guid::read_full(reader)?;
+        let target = Guid::read_full(reader)?;
+        let spell_id = reader.read_u32_le()?;
         Ok(Self::new(caster, target, spell_id))
     }
 
@@ -639,11 +670,16 @@ impl SmsgSpellOrDamageImmune {
     /// Returns an error for malformed input, checked-size failure, or allocation failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let caster = Guid::read_full(&mut reader)?;
-        let target = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let caster = Guid::read_full(reader)?;
+        let target = Guid::read_full(reader)?;
         let spell_id = reader.read_u32_le()?;
         let debug_log_format = reader.read_u8()?;
-        reader.finish()?;
         Ok(Self::new(caster, target, spell_id, debug_log_format))
     }
 

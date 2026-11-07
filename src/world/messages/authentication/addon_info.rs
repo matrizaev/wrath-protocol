@@ -245,6 +245,15 @@ impl SmsgAddonInfo {
         expected_addon_count: usize,
     ) -> Result<Self, AuthenticationError> {
         let mut reader = Reader::new(body);
+        let message = Self::decode_from_reader(&mut reader, expected_addon_count)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(
+        reader: &mut Reader<'_>,
+        expected_addon_count: usize,
+    ) -> Result<Self, AuthenticationError> {
         let remaining = reader.remaining()?;
         if remaining < 4 {
             return Err(ReadError::Truncated {
@@ -281,7 +290,7 @@ impl SmsgAddonInfo {
                 source,
             })?;
         for _ in 0..expected_addon_count {
-            addons.push(read_addon_record(&mut reader)?);
+            addons.push(read_addon_record(reader)?);
         }
         let banned_count = reader.read_u32_le()?;
         let remaining_banned_bytes = reader.remaining()?;
@@ -309,9 +318,8 @@ impl SmsgAddonInfo {
                 source,
             })?;
         for _ in 0..banned_count_usize {
-            banned_addons.push(read_banned_addon(&mut reader)?);
+            banned_addons.push(read_banned_addon(reader)?);
         }
-        reader.finish()?;
         Ok(Self {
             addons,
             banned_addons,

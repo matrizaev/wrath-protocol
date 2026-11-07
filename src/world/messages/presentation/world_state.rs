@@ -110,6 +110,12 @@ impl SmsgInitWorldStates {
     /// Returns typed read, count, or allocation errors for malformed input.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
         let map_id = WorldMapId::new(reader.read_u32_le()?);
         let zone_id = WorldAreaId::new(reader.read_u32_le()?);
         let sub_area_id = WorldAreaId::new(reader.read_u32_le()?);
@@ -127,7 +133,6 @@ impl SmsgInitWorldStates {
                 value: reader.read_u32_le()?,
             });
         }
-        reader.finish()?;
         Ok(Self {
             map_id,
             zone_id,
@@ -199,14 +204,18 @@ impl SmsgUpdateWorldState {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
-        let message = Self {
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
+        Ok(Self {
             world_state: WorldState {
                 state: reader.read_u32_le()?,
                 value: reader.read_u32_le()?,
             },
-        };
-        reader.finish()?;
-        Ok(message)
+        })
     }
 
     /// Returns exact eight-byte body length.

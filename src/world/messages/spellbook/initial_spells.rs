@@ -92,6 +92,12 @@ impl SmsgInitialSpells {
     /// Returns typed truncation, allocation, count, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellbookError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellbookError> {
         let unknown = reader.read_u8()?;
 
         let spell_count = reader.read_u16_le()?;
@@ -136,7 +142,6 @@ impl SmsgInitialSpells {
             });
         }
         cooldown_reader.finish()?;
-        reader.finish()?;
         Self::try_new(InitialSpellsFields {
             unknown,
             initial_spells,

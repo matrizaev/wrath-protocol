@@ -654,7 +654,12 @@ fn lighting_camera_and_packed_guid_layouts_are_exact() {
         canonical_bytes.len(),
         decoded_zero.encoded_body_len().unwrap()
     );
-    assert_eq!(canonical_bytes, [0]);
+    assert_eq!(
+        canonical_bytes,
+        fixture(include_str!(
+            "fixtures/spec_057/force-display-update-zero-canonical.hex"
+        ))
+    );
 }
 
 #[test]

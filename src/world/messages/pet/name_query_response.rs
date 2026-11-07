@@ -70,6 +70,12 @@ impl SmsgPetNameQueryResponse {
     /// Returns typed truncation, trailing-byte, or owned-string allocation errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PetError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PetError> {
         let pet_number = reader.read_u32_le()?;
         let name_bytes = reader.c_string()?;
         let timestamp = reader.read_u32_le()?;
@@ -87,7 +93,6 @@ impl SmsgPetNameQueryResponse {
                 ],
             )),
         };
-        reader.finish()?;
 
         let name = WireCString::try_from_bytes(name_bytes)?;
         let declined_names = match declined_bytes {

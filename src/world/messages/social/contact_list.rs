@@ -217,21 +217,23 @@ impl SmsgContactList {
     /// Returns typed errors for truncation, invalid conditional fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, SocialError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SocialError> {
         let list_flags = reader.read_u32_le()?;
         let raw_entry_count = reader.read_u32_le()?;
-        let entry_count = checked_count(
-            &reader,
-            raw_entry_count,
-            13,
-            "SMSG_CONTACT_LIST entry count",
-        )?;
+        let entry_count =
+            checked_count(reader, raw_entry_count, 13, "SMSG_CONTACT_LIST entry count")?;
         let mut entries = Vec::new();
         reserve(&mut entries, entry_count)?;
 
         for _ in 0..entry_count {
             let guid = Guid::new(reader.read_u64_le()?);
             let relation_flags = reader.read_u32_le()?;
-            let note = read_cstring(&mut reader)?;
+            let note = read_cstring(reader)?;
             let friend_state = if relation_flags & 0x1 != 0 {
                 let status = reader.read_u8()?;
                 let details = if status == 0 {
@@ -260,7 +262,6 @@ impl SmsgContactList {
         } else {
             Some(reader.read_array::<16>()?)
         };
-        reader.finish()?;
         Self::new(list_flags, entries, module_key)
     }
 

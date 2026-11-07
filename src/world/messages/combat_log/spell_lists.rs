@@ -102,12 +102,17 @@ impl SmsgSpellDispelLog {
     /// Returns typed truncation, allocation, count-width, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let victim = Guid::read_packed(&mut reader)?;
-        let caster = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let victim = Guid::read_packed(reader)?;
+        let caster = Guid::read_packed(reader)?;
         let dispel_spell_id = reader.read_u32_le()?;
         let unknown = reader.read_u8()?;
-        let spells = read_despelled_spells(&mut reader)?;
-        reader.finish()?;
+        let spells = read_despelled_spells(reader)?;
         Self::try_new(victim, caster, dispel_spell_id, unknown, spells)
     }
 
@@ -246,12 +251,17 @@ impl SmsgSpellStealLog {
     /// Returns typed truncation, allocation, count-width, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let victim = Guid::read_packed(&mut reader)?;
-        let caster = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let victim = Guid::read_packed(reader)?;
+        let caster = Guid::read_packed(reader)?;
         let spell_id = reader.read_u32_le()?;
         let unknown = reader.read_u8()?;
-        let steals = read_spell_steals(&mut reader)?;
-        reader.finish()?;
+        let steals = read_spell_steals(reader)?;
         Self::try_new(victim, caster, spell_id, unknown, steals)
     }
 

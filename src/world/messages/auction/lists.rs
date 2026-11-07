@@ -14,6 +14,14 @@ fn list_body_len(auctions: &[AuctionEntry]) -> Result<usize, AuctionError> {
 
 fn read_list(input: &[u8]) -> Result<(Vec<AuctionEntry>, u32, u32), AuctionError> {
     let mut reader = Reader::new(input);
+    let value = read_list_from_reader(&mut reader)?;
+    reader.finish()?;
+    Ok(value)
+}
+
+fn read_list_from_reader(
+    reader: &mut Reader<'_>,
+) -> Result<(Vec<AuctionEntry>, u32, u32), AuctionError> {
     let wire_count = reader.read_u32_le()?;
     let count = usize::try_from(wire_count).map_err(|_| AuctionError::LengthOverflow {
         field: "auction list count conversion",
@@ -30,11 +38,10 @@ fn read_list(input: &[u8]) -> Result<(Vec<AuctionEntry>, u32, u32), AuctionError
         .try_reserve_exact(count)
         .map_err(|source| crate::codec::ReadError::Allocation { source })?;
     for _ in 0..count {
-        auctions.push(AuctionEntry::read(&mut reader)?);
+        auctions.push(AuctionEntry::read(reader)?);
     }
     let total_amount_of_auctions = reader.read_u32_le()?;
     let auction_search_delay_ms = reader.read_u32_le()?;
-    reader.finish()?;
     Ok((auctions, total_amount_of_auctions, auction_search_delay_ms))
 }
 
@@ -69,6 +76,16 @@ pub struct SmsgAuctionListResult {
 impl SmsgAuctionListResult {
     /// Native world opcode.
     pub const OPCODE: u16 = 0x025C;
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AuctionError> {
+        let (auctions, total_amount_of_auctions, auction_search_delay_ms) =
+            read_list_from_reader(reader)?;
+        Ok(Self {
+            auctions,
+            total_amount_of_auctions,
+            auction_search_delay_ms,
+        })
+    }
 
     /// Decodes one complete result body.
     ///
@@ -122,6 +139,16 @@ impl SmsgAuctionOwnerListResult {
     /// Native world opcode.
     pub const OPCODE: u16 = 0x025D;
 
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AuctionError> {
+        let (auctions, total_amount_of_auctions, auction_search_delay_ms) =
+            read_list_from_reader(reader)?;
+        Ok(Self {
+            auctions,
+            total_amount_of_auctions,
+            auction_search_delay_ms,
+        })
+    }
+
     /// Decodes one complete result body, checking count feasibility before allocation.
     ///
     /// # Errors
@@ -171,6 +198,16 @@ pub struct SmsgAuctionBidderListResult {
 impl SmsgAuctionBidderListResult {
     /// Native world opcode.
     pub const OPCODE: u16 = 0x0265;
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AuctionError> {
+        let (auctions, total_amount_of_auctions, auction_search_delay_ms) =
+            read_list_from_reader(reader)?;
+        Ok(Self {
+            auctions,
+            total_amount_of_auctions,
+            auction_search_delay_ms,
+        })
+    }
 
     /// Decodes one complete result body, checking count feasibility before allocation.
     ///

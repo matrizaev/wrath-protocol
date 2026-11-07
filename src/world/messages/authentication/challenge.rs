@@ -37,10 +37,15 @@ impl SmsgAuthChallenge {
     #[must_use = "handle authentication body decoding errors"]
     pub fn decode_body(body: &[u8]) -> Result<Self, AuthenticationError> {
         let mut reader = Reader::new(body);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AuthenticationError> {
         let unknown1 = reader.read_u32_le()?;
         let server_seed = reader.read_u32_le()?;
         let seed = reader.read_array::<32>()?;
-        reader.finish()?;
         Ok(Self::new(unknown1, server_seed, seed))
     }
 

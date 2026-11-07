@@ -28,9 +28,15 @@ impl CmsgGrantLevel {
     /// Returns typed truncation, packed-GUID, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ReferralError> {
         let mut reader = Reader::new(input);
-        let player = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { player })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ReferralError> {
+        Ok(Self {
+            player: Guid::read_packed(reader)?,
+        })
     }
 
     /// Returns the canonical packed-GUID body length.
@@ -75,9 +81,15 @@ impl SmsgProposeLevelGrant {
     /// Returns typed truncation, packed-GUID, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ReferralError> {
         let mut reader = Reader::new(input);
-        let player = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { player })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ReferralError> {
+        Ok(Self {
+            player: Guid::read_packed(reader)?,
+        })
     }
 
     /// Returns the canonical packed-GUID body length.
@@ -122,9 +134,15 @@ impl CmsgAcceptLevelGrant {
     /// Returns typed truncation, packed-GUID, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ReferralError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { guid })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ReferralError> {
+        Ok(Self {
+            guid: Guid::read_packed(reader)?,
+        })
     }
 
     /// Returns the canonical packed-GUID body length.

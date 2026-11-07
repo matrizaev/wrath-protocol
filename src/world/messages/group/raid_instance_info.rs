@@ -63,6 +63,12 @@ impl SmsgRaidInstanceInfo {
     /// Returns truncation, trailing-byte, count-overflow, or allocation errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
         let count =
             usize::try_from(reader.read_u32_le()?).map_err(|_| ReadError::LengthOverflow {
                 field: "raid-instance record count",
@@ -87,7 +93,6 @@ impl SmsgRaidInstanceInfo {
                 time_until_reset: reader.read_u32_le()?,
             });
         }
-        reader.finish()?;
         Self::try_new(entries)
     }
 

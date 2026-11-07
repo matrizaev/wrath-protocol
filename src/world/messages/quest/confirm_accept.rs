@@ -76,6 +76,12 @@ impl SmsgQuestConfirmAccept {
     /// Returns truncation, missing-terminator, over-limit-title, primitive, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
         let quest_id = reader.read_u32_le()?;
         let title_prefix_len = reader.remaining()?.min(QUEST_TITLE_MAX_WIRE_BYTES);
         let title_prefix = reader.peek(title_prefix_len)?;
@@ -87,8 +93,7 @@ impl SmsgQuestConfirmAccept {
             });
         }
         let title_bytes = reader.c_string_with_wire_limit(QUEST_TITLE_MAX_WIRE_BYTES)?;
-        let player_guid = Guid::read_full(&mut reader)?;
-        reader.finish()?;
+        let player_guid = Guid::read_full(reader)?;
         let quest_title = WireCString::try_from_bytes(title_bytes)?;
         Ok(Self {
             quest_id,

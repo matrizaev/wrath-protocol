@@ -91,6 +91,12 @@ impl SmsgLogXpGain {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ProgressionError> {
         let target = Guid::new(reader.read_u64_le()?);
         let total_experience = reader.read_u32_le()?;
         let award_type = reader.read_u8()?;
@@ -105,7 +111,6 @@ impl SmsgLogXpGain {
             None
         };
         let includes_recruit_a_friend_bonus = RawToggle::new(reader.read_u8()?);
-        reader.finish()?;
         Self::new(
             target,
             total_experience,
@@ -169,8 +174,13 @@ impl SmsgToggleXpGain {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
-        let enabled = RawToggle::new(reader.read_u8()?);
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ProgressionError> {
+        let enabled = RawToggle::new(reader.read_u8()?);
         Ok(Self::new(enabled))
     }
 
@@ -256,6 +266,12 @@ impl SmsgLevelUpInfo {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ProgressionError> {
         let level = reader.read_u32_le()?;
         let health_delta = reader.read_u32_le()?;
         let mut power_deltas = [0; 7];
@@ -266,7 +282,6 @@ impl SmsgLevelUpInfo {
         for delta in &mut stat_deltas {
             *delta = reader.read_u32_le()?;
         }
-        reader.finish()?;
         Ok(Self::new(level, health_delta, power_deltas, stat_deltas))
     }
 

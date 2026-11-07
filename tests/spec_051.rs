@@ -21,6 +21,7 @@ use wrath_protocol::world::messages::battleground::{
     SmsgInspectHonorStats, SmsgPvpCredit, SmsgPvpLogData, SmsgRemovedFromPvpQueue,
     SmsgReportPvpAfkResult,
 };
+use wrath_protocol::world::messages::quest::SmsgQuestUpdateAddPvpKill;
 
 #[test]
 fn public_opcode_constants_match_values_and_directional_widths() {
@@ -61,6 +62,7 @@ fn public_opcode_constants_match_values_and_directional_widths() {
     assert_eq!(SmsgBattlefieldMgrEjected::OPCODE, 0x04E6_u16);
     assert_eq!(CmsgBattlefieldMgrExitRequest::OPCODE, 0x04E7_u32);
     assert_eq!(SmsgBattlefieldMgrStateChange::OPCODE, 0x04E8_u16);
+    assert_eq!(SmsgQuestUpdateAddPvpKill::OPCODE, 0x046F_u16);
 }
 
 #[expect(
@@ -77,7 +79,7 @@ fn fixture(text: &str) -> Vec<u8> {
     clippy::unwrap_used,
     reason = "each strict prefix is bounded by the literal fixture length"
 )]
-fn assert_boundaries<T>(bytes: &[u8], decode: fn(&[u8]) -> Result<T, BattlegroundError>) {
+fn assert_boundaries<T, E>(bytes: &[u8], decode: fn(&[u8]) -> Result<T, E>) {
     for end in 0..bytes.len() {
         let prefix = bytes.get(..end).unwrap();
         assert!(
@@ -955,6 +957,24 @@ fn battlemaster_greeting_and_join_requests_match_exact_widths() {
 }
 
 #[test]
+fn quest_pvp_kill_decodes_exact_three_word_body() {
+    let bytes = fixture(include_str!(
+        "fixtures/spec_051/smsg-quest-pvp-kill-three-u32.hex"
+    ));
+    let expected = SmsgQuestUpdateAddPvpKill {
+        quest_id: 0x0102_0304,
+        kill_count: 0xA1B2_C3D4,
+        required_count: 0x5566_7788,
+    };
+    let decoded = SmsgQuestUpdateAddPvpKill::decode_body(&bytes).unwrap();
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.encoded_body_len().unwrap(), 12);
+    assert_eq!(decoded.encoded_body_len().unwrap(), bytes.len());
+    assert_eq!(expected.encode_body().unwrap(), bytes);
+    assert_boundaries(&bytes, SmsgQuestUpdateAddPvpKill::decode_body);
+}
+
+#[test]
 fn pvp_afk_queue_removed_and_empty_handlers_have_exact_layouts() {
     let report = fixture(include_str!("fixtures/spec_051/cmsg-report-pvp-afk.hex"));
     let expected = CmsgReportPvpAfk {
@@ -1151,6 +1171,7 @@ fn arbitrary_inputs_never_panic_and_successful_decodes_reencode_exactly() {
             verify_arbitrary_decode(&bytes, SmsgPvpCredit::decode_body(&bytes), SmsgPvpCredit::encode_body),
             verify_arbitrary_decode(&bytes, SmsgPvpLogData::decode_body(&bytes), SmsgPvpLogData::encode_body),
             verify_arbitrary_decode(&bytes, SmsgReportPvpAfkResult::decode_body(&bytes), SmsgReportPvpAfkResult::encode_body),
+            verify_arbitrary_decode(&bytes, SmsgQuestUpdateAddPvpKill::decode_body(&bytes), SmsgQuestUpdateAddPvpKill::encode_body),
             verify_arbitrary_decode(&bytes, SmsgBattlegroundInfoThrottled::decode_body(&bytes), SmsgBattlegroundInfoThrottled::encode_body),
             verify_arbitrary_decode(&bytes, SmsgBattlefieldMgrEntryInvite::decode_body(&bytes), SmsgBattlefieldMgrEntryInvite::encode_body),
             verify_arbitrary_decode(&bytes, CmsgBattlefieldMgrEntryInviteResponse::decode_body(&bytes), CmsgBattlefieldMgrEntryInviteResponse::encode_body),
@@ -1170,10 +1191,10 @@ fn arbitrary_inputs_never_panic_and_successful_decodes_reencode_exactly() {
     });
 }
 
-fn verify_arbitrary_decode<T>(
+fn verify_arbitrary_decode<T, E>(
     input: &[u8],
-    decoded: Result<T, BattlegroundError>,
-    encode: fn(&T) -> Result<Vec<u8>, BattlegroundError>,
+    decoded: Result<T, E>,
+    encode: fn(&T) -> Result<Vec<u8>, E>,
 ) -> bool {
     match decoded {
         Ok(value) => encode(&value).is_ok_and(|encoded| encoded.as_slice() == input),

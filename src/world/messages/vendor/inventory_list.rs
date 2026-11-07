@@ -211,7 +211,13 @@ impl SmsgListInventory {
     /// value exists.
     pub fn decode_body(input: &[u8]) -> Result<Self, VendorError> {
         let mut reader = Reader::new(input);
-        let vendor_guid = Guid::read_full(&mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, VendorError> {
+        let vendor_guid = Guid::read_full(reader)?;
         let count = reader.read_u8()?;
         if count > MAX_VENDOR_ITEM_COUNT {
             return Err(VendorError::CountTooLarge {
@@ -222,7 +228,6 @@ impl SmsgListInventory {
 
         if count == 0 {
             let empty_result = reader.read_u8()?;
-            reader.finish()?;
             return Self::try_new(
                 vendor_guid,
                 VendorInventoryContents::Empty {
@@ -238,7 +243,6 @@ impl SmsgListInventory {
             },
         )?;
         let record_bytes = reader.take(records_len)?;
-        reader.finish()?;
 
         let mut records = Reader::new(record_bytes);
         let mut items = Vec::new();

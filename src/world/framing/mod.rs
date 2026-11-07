@@ -4,6 +4,11 @@
 //! headers. This module owns framing and header-crypto composition only: opcodes
 //! remain raw protocol values, payload interpretation and sockets stay outside.
 
+pub use self::dispatch::{
+    ClientWorldMessage, DispatchError, MiniMoveDispatch, PreparedServerBody, ServerDecodeContext,
+    ServerWorldMessage, WorldDecodeLimits, decode_client_body, decode_mini_move_envelope,
+    decode_mini_moves, decode_server_body, encode_mini_moves,
+};
 pub use self::encrypted::{
     ClientHeaderProgress, EncryptedFrameError, PendingEncryptedHeader, SealedClientFrame,
     SealedServerFrame, ServerHeaderProgress, seal_client_frame, seal_server_frame,
@@ -14,6 +19,7 @@ use crate::codec::reader::Reader;
 use crate::codec::writer::Writer;
 use crate::world::opcode::{ClientOpcode, ServerOpcode};
 
+mod dispatch;
 mod encrypted;
 mod error;
 mod header;

@@ -224,9 +224,15 @@ impl SmsgAllAchievementData {
     /// ID and every nonnegative record consumes its complete fixed/packed body.
     pub fn decode_body(input: &[u8]) -> Result<Self, AchievementError> {
         let mut reader = Reader::new(input);
-        let data = AchievementData::read_from(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { data })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AchievementError> {
+        Ok(Self {
+            data: AchievementData::read_from(reader)?,
+        })
     }
 
     /// Returns the exact checked body length.
@@ -276,9 +282,14 @@ impl SmsgRespondInspectAchievements {
     /// errors. No caller-owned state is mutated.
     pub fn decode_body(input: &[u8]) -> Result<Self, AchievementError> {
         let mut reader = Reader::new(input);
-        let player = Guid::read_packed(&mut reader)?;
-        let data = AchievementData::read_from(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AchievementError> {
+        let player = Guid::read_packed(reader)?;
+        let data = AchievementData::read_from(reader)?;
         Ok(Self { player, data })
     }
 

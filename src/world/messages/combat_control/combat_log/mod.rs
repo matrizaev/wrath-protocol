@@ -74,12 +74,16 @@ impl SmsgEnvironmentalDamageLog {
     /// Returns [`CombatControlError`] for malformed input or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatControlError> {
         let mut reader = Reader::new(input);
-        let victim = Guid::read_packed(&mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatControlError> {
+        let victim = Guid::read_packed(reader)?;
         let damage_type = reader.read_u8()?;
         let amount = reader.read_u32_le()?;
         let resisted = reader.read_u32_le()?;
         let absorbed = reader.read_u32_le()?;
-        reader.finish()?;
         Ok(Self::new(victim, damage_type, amount, resisted, absorbed))
     }
 

@@ -62,8 +62,16 @@ impl SmsgGroupDecline {
     /// Returns a string primitive error for missing terminators, trailing bytes,
     /// or allocation failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
+        let name_bytes = WireCString::read_terminated_bytes(reader)?;
         Ok(Self {
-            name: WireCString::decode_nul(input)?,
+            name: WireCString::try_from_bytes(name_bytes)?,
         })
     }
 

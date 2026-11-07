@@ -27,13 +27,17 @@ impl SmsgInstanceLockWarningQuery {
     /// Rejects truncated bodies and forbidden trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
         let mut reader = Reader::new(input);
-        let response = Self {
+        let response = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(response)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QueryError> {
+        Ok(Self {
             milliseconds: reader.read_u32_le()?,
             encounter_mask: reader.read_u32_le()?,
             unknown: reader.read_u8()?,
-        };
-        reader.finish()?;
-        Ok(response)
+        })
     }
 
     /// Returns exact body length, nine bytes.

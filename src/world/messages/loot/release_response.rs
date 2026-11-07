@@ -25,12 +25,16 @@ impl SmsgLootReleaseResponse {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, LootError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            guid: Guid::read_full(&mut reader)?,
-            result: reader.read_u8()?,
-        };
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LootError> {
+        Ok(Self {
+            guid: Guid::read_full(reader)?,
+            result: reader.read_u8()?,
+        })
     }
 
     /// Returns exact body length.

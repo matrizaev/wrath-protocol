@@ -22,11 +22,15 @@ impl SmsgGmResponseStatusUpdate {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GameMasterError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            show_survey: reader.read_u8()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GameMasterError> {
+        Ok(Self {
+            show_survey: reader.read_u8()?,
+        })
     }
 
     /// Returns fixed body length.

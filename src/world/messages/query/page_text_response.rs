@@ -87,8 +87,14 @@ impl SmsgPageTextQueryResponse {
     /// error if copying text into owned storage fails.
     pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QueryError> {
         let key = reader.read_u32_le()?;
-        let message = if key & 0x8000_0000 != 0 {
+        let body = if key & 0x8000_0000 != 0 {
             PageBody::Missing {
                 page_id: key & 0x7fff_ffff,
             }
@@ -101,8 +107,7 @@ impl SmsgPageTextQueryResponse {
                 next_page_id,
             }
         };
-        reader.finish()?;
-        Ok(Self { body: message })
+        Ok(Self { body })
     }
 
     /// Returns checked exact body size: four bytes or nine plus text length.

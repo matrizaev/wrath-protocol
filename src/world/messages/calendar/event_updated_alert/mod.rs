@@ -47,6 +47,12 @@ impl SmsgCalendarEventUpdatedAlert {
     /// Returns reader, string-bound, or trailing-byte failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CalendarError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CalendarError> {
         let show_alert_marker = reader.read_u8()?;
         let event_id = CalendarEventId::new(reader.read_u64_le()?);
         let old_event_time = PackedCalendarTime::from_bits(reader.read_u32_le()?);
@@ -54,17 +60,11 @@ impl SmsgCalendarEventUpdatedAlert {
         let new_event_time = PackedCalendarTime::from_bits(reader.read_u32_le()?);
         let event_type = reader.read_u8()?;
         let dungeon_id = reader.read_i32_le()?;
-        let title = WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(
-            &mut reader,
-            128,
-            10,
-        )?;
-        let description = WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(
-            &mut reader,
-            1024,
-            9,
-        )?;
-        let message = Self {
+        let title =
+            WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(reader, 128, 10)?;
+        let description =
+            WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(reader, 1024, 9)?;
+        Ok(Self {
             show_alert_marker,
             event_id,
             old_event_time,
@@ -77,9 +77,7 @@ impl SmsgCalendarEventUpdatedAlert {
             repeat_option: reader.read_u8()?,
             maximum_invites: reader.read_u32_le()?,
             time_zone_time: PackedCalendarTime::from_bits(reader.read_u32_le()?),
-        };
-        reader.finish()?;
-        Ok(message)
+        })
     }
 
     /// Returns checked complete-body length.

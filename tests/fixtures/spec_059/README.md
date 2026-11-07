@@ -104,8 +104,7 @@ bodies (plus the malformed count/chat fixture), malformed string/zlib cases,
 output-limit exhaustion, constructor invariants, nonzero boolean decoding, and
 canonical boolean encoding. Static disassembly establishes sender output shape, not server acceptance of arbitrary
 tails or packet captures. All 21 admitted SPEC-059 directions now have typed
-codecs, with independent bodies and focused public tests indexed above. The five
-implementation-stage catalog-only rows remain codec-free pending required final
-bounded review. All fixture bytes are synthetic; no packet capture or fuzz
+codecs, with independent bodies and focused public tests indexed above. The five catalog-only rows remain codec-free and have bounded
+`ReviewedCatalogOnly` dispositions in SPEC-068. All fixture bytes are synthetic; no packet capture or fuzz
 assurance is claimed. Per-row source decisions and trace limits are recorded in
 [the approved implementation plan, §3](../../../.codex/spec-059-implementation-plan.md#3-frozen-wire-contracts-and-source-adjudication).

@@ -67,9 +67,10 @@ established. Full source priority/discrepancy treatment is in the plan §2–4.
 AzerothCore does not establish layouts for these messages except the
 `SMSG_LEARNED_DANCE_MOVES` zero bytes. Pinned wow_messages has no matching
 Wrath body declarations. Catalog registrations and STATUS_NEVER alone were not
-used to claim native absence. The other ten assigned rows remain implementation-
-stage catalog-only and require the later independent review before a final
-coverage-closure claim.
+used to claim native absence. The other ten assigned rows received bounded
+`ReviewedCatalogOnly` dispositions in SPEC-068; they remain codec-free and make
+no universal-absence, traffic, or body-layout claim. See the
+[SPEC-068 catalog review](../../../docs/evidence/spec-068-catalog-review.md#additional-spec-061-catalog-only-dispositions).
 
 ## Fixture-by-fixture IDs and expectations
 

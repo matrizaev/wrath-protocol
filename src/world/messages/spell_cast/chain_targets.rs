@@ -66,7 +66,13 @@ impl SmsgSpellUpdateChainTargets {
     /// Returns typed truncation, count, allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellCastError> {
         let mut reader = Reader::new(input);
-        let caster = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellCastError> {
+        let caster = Guid::read_full(reader)?;
         let spell_id = SpellId::new(reader.read_u32_le()?);
         let count = reader.read_u32_le()?;
         let count = usize::try_from(count).map_err(|_| SpellCastError::LengthOverflow {
@@ -88,7 +94,6 @@ impl SmsgSpellUpdateChainTargets {
             targets.push(Guid::read_full(&mut target_reader)?);
         }
         target_reader.finish()?;
-        reader.finish()?;
         Ok(Self {
             caster,
             spell_id,

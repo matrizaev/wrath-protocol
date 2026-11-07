@@ -33,9 +33,12 @@ impl SmsgPlayerbound {
     /// Returns GUID/boundary failures.
     pub fn decode_body(input: &[u8]) -> Result<Self, TeleportError> {
         let mut r = Reader::new(input);
-        let v = Self::new(Guid::read_full(&mut r)?, r.read_u32_le()?);
+        let message = Self::decode_from_reader(&mut r)?;
         r.finish()?;
-        Ok(v)
+        Ok(message)
+    }
+    pub(crate) fn decode_from_reader(r: &mut Reader<'_>) -> Result<Self, TeleportError> {
+        Ok(Self::new(Guid::read_full(r)?, r.read_u32_le()?))
     }
     /// Exact body size excluding opcode/header.
     /// # Errors

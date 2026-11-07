@@ -33,11 +33,16 @@ impl SmsgPartyCommandResult {
     /// checked-length errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
         let operation = reader.read_u32_le()?;
         let member = WireCString::try_from_bytes(reader.c_string()?)?;
         let result = reader.read_u32_le()?;
         let value = reader.read_u32_le()?;
-        reader.finish()?;
         Ok(Self {
             operation,
             member,

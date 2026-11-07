@@ -40,6 +40,12 @@ impl SmsgGossipPoi {
     /// Returns truncation, missing/overlong `CString`, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GossipError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GossipError> {
         let flags = reader.read_u32_le()?;
         let position = Vector2::new([
             F32Bits::from_bits(reader.read_u32_le()?),
@@ -49,7 +55,6 @@ impl SmsgGossipPoi {
         let data = reader.read_u32_le()?;
         let bytes = reader.c_string_with_wire_limit(POI_NAME_MAX_WIRE_BYTES)?;
         let location_name = WireCString::try_from_bytes(bytes)?;
-        reader.finish()?;
         Ok(Self {
             flags,
             position,

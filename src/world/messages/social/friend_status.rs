@@ -119,6 +119,12 @@ impl SmsgFriendStatus {
     /// Returns typed errors for truncation, invalid payloads, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, SocialError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SocialError> {
         let status = reader.read_u8()?;
         let guid = Guid::new(reader.read_u64_le()?);
         let payload = match status {
@@ -129,14 +135,14 @@ impl SmsgFriendStatus {
                 class: reader.read_u32_le()?,
             },
             6 => FriendStatusPayload::AddedOnline {
-                note: read_cstring(&mut reader)?,
+                note: read_cstring(reader)?,
                 flags: reader.read_u8()?,
                 area: reader.read_u32_le()?,
                 level: reader.read_u32_le()?,
                 class: reader.read_u32_le()?,
             },
             7 => FriendStatusPayload::AddedOffline {
-                note: read_cstring(&mut reader)?,
+                note: read_cstring(reader)?,
             },
             26 => FriendStatusPayload::UpdatedFlags {
                 flags: reader.read_u8()?,
@@ -146,7 +152,6 @@ impl SmsgFriendStatus {
             },
             _ => FriendStatusPayload::None,
         };
-        reader.finish()?;
         Self::new(status, guid, payload)
     }
 

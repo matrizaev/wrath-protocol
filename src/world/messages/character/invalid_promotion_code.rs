@@ -1,6 +1,7 @@
 //! Wire message: `SMSG_INVALID_PROMOTION_CODE` (S→C, opcode 0x01E7).
 
-use super::{CharacterError, decode_with, encode_with};
+use super::{CharacterError, encode_with};
+use crate::codec::reader::Reader;
 
 /// Reviewed empty server notification, opcode `0x01E7` (S→C).
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, PartialEq)]
@@ -19,7 +20,14 @@ impl SmsgInvalidPromotionCode {
     ///
     /// Returns [`CharacterError`] if input is truncated, malformed, or contains trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CharacterError> {
-        decode_with(input, |_| Ok(Self))
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader);
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(_reader: &mut Reader<'_>) -> Self {
+        Self
     }
     /// Returns the exact empty-body size.
     #[must_use]

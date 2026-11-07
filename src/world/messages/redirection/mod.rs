@@ -53,16 +53,17 @@ impl SmsgRedirectClient {
     /// no partially decoded value escapes on failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, RedirectionError> {
         let mut reader = Reader::new(input);
-        let ip_address = reader.read_u32_le()?;
-        let port = reader.read_u16_le()?;
-        let redirect_key = reader.read_u32_le()?;
-        let proof = reader.read_array::<20>()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, RedirectionError> {
         Ok(Self {
-            ip_address,
-            port,
-            redirect_key,
-            proof,
+            ip_address: reader.read_u32_le()?,
+            port: reader.read_u16_le()?,
+            redirect_key: reader.read_u32_le()?,
+            proof: reader.read_array::<20>()?,
         })
     }
 
@@ -160,9 +161,15 @@ impl SmsgSuspendComms {
     /// Returns truncation or trailing-byte errors; caller input is unchanged.
     pub fn decode_body(input: &[u8]) -> Result<Self, RedirectionError> {
         let mut reader = Reader::new(input);
-        let serial = reader.read_u32_le()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { serial })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, RedirectionError> {
+        Ok(Self {
+            serial: reader.read_u32_le()?,
+        })
     }
 
     /// Returns the exact four-byte body length.
@@ -255,9 +262,14 @@ impl SmsgForceSendQueuedPackets {
     /// Returns a trailing-byte error if input is nonempty. No native EOF policy
     /// is implied by this complete-body API rule.
     pub fn decode_body(input: &[u8]) -> Result<Self, RedirectionError> {
-        let reader = Reader::new(input);
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader);
         reader.finish()?;
-        Ok(Self)
+        Ok(message)
+    }
+
+    pub(crate) const fn decode_from_reader(_reader: &mut Reader<'_>) -> Self {
+        Self
     }
 
     /// Returns the exact zero-byte body length.

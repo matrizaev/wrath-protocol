@@ -119,7 +119,13 @@ impl SmsgMinigameSetup {
     /// Returns typed read/selector errors for malformed or unsupported input.
     pub fn decode_body(input: &[u8]) -> Result<Self, DanceMinigameError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, DanceMinigameError> {
+        let guid = Guid::read_full(reader)?;
         let game_type = MinigameType::try_from(reader.read_u8()?)?;
         let state = reader.read_u8()?;
         let unknown_0010 = reader.read_u64_le()?;
@@ -130,8 +136,7 @@ impl SmsgMinigameSetup {
         } else {
             None
         };
-        reader.finish()?;
-        Ok(Self {
+        Self::try_new(
             guid,
             game_type,
             state,
@@ -139,7 +144,7 @@ impl SmsgMinigameSetup {
             unknown_0018,
             board,
             state_2_value,
-        })
+        )
     }
 
     /// Returns exact body length (90 bytes, or 91 when state is 2).

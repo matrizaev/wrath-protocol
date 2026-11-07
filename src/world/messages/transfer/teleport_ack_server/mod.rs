@@ -46,13 +46,16 @@ impl SmsgMoveTeleportAck {
     /// Returns GUID, boundary or nested movement failures.
     pub fn decode_body(input: &[u8]) -> Result<Self, TeleportError> {
         let mut r = Reader::new(input);
-        let v = Self::new(
-            Guid::read_packed(&mut r)?,
-            r.read_u32_le()?,
-            MovementInfo::read(&mut r)?,
-        );
+        let message = Self::decode_from_reader(&mut r)?;
         r.finish()?;
-        Ok(v)
+        Ok(message)
+    }
+    pub(crate) fn decode_from_reader(r: &mut Reader<'_>) -> Result<Self, TeleportError> {
+        Ok(Self::new(
+            Guid::read_packed(r)?,
+            r.read_u32_le()?,
+            MovementInfo::read(r)?,
+        ))
     }
     /// Exact canonical body length excluding opcode/header.
     /// # Errors

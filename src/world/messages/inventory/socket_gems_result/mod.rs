@@ -40,6 +40,12 @@ impl SmsgSocketGemsResult {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, InventoryError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, InventoryError> {
         let item_guid = Guid::new(reader.read_u64_le()?);
         let enchantments = [
             reader.read_u32_le()?,
@@ -47,7 +53,6 @@ impl SmsgSocketGemsResult {
             reader.read_u32_le()?,
             reader.read_u32_le()?,
         ];
-        reader.finish()?;
         Ok(Self::new(item_guid, enchantments))
     }
 

@@ -124,11 +124,15 @@ impl SmsgNotifyPartySquelch {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            value: reader.read_u32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
+        Ok(Self {
+            value: reader.read_u32_le()?,
+        })
     }
 
     /// Returns exact four-byte body length.
@@ -170,12 +174,16 @@ impl SmsgEchoPartySquelch {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            target: Guid::read_full(&mut reader)?,
-            state: reader.read_u32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
+        Ok(Self {
+            target: Guid::read_full(reader)?,
+            state: reader.read_u32_le()?,
+        })
     }
 
     /// Returns exact twelve-byte body length.

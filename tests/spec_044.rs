@@ -1243,7 +1243,7 @@ fn native_motd_and_userlist_c_string_capacities_apply() {
     motd_over.extend(cstring_body(100));
     assert!(matches!(
         SmsgMotd::decode_body(&motd_over),
-        Err(ChatError::Read(ReadError::MissingTerminator { offset: 0 }))
+        Err(ChatError::Read(ReadError::MissingTerminator { offset: 4 }))
     ));
     assert!(matches!(
         SmsgMotd::try_new(1, vec![repeated_cstring(100)]),

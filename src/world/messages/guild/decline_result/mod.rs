@@ -36,8 +36,13 @@ impl SmsgGuildDecline {
     /// Returns typed truncation, bounded-terminator, allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
-        let player_name = read_string(&mut reader, Some(47))?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
+        let player_name = read_string(reader, Some(47))?;
         Self::try_new(player_name)
     }
 

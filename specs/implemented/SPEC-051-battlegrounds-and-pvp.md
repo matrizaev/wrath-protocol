@@ -2,10 +2,11 @@
 
 Status: implemented; ready for independent review.
 
-**Delivery:** 34 codec-bearing slots / 37 admitted directional codecs and 13
+**Delivery:** 35 codec-bearing slots / 38 admitted directional codecs and 12
 reviewed catalog-only/nonblocking slots. All 47 owned catalog rows have final
-per-row dispositions. `0x046F` is catalog-only because native trace does not
-establish complete body layout; no cross-build or application-policy behavior added.
+per-row dispositions. `0x046F` uses the 12-byte three-word body emitted by
+wowm/AzerothCore and required by wow_messages. Native client consumes the first
+two words only; native suffix handling remains unproven.
 
 Prerequisites: [SPEC-050](SPEC-050-progression-and-reputation.md). Numeric implementation order was followed.
 
@@ -45,7 +46,7 @@ Encode and decode every independently admitted direction.
 | `0x038A` | `SMSG_JOINED_BATTLEGROUND_QUEUE` | no native receiver or sender | reviewed catalog-only/nonblocking |
 | `0x03E4` | `CMSG_REPORT_PVP_AFK` | C→S | native-reviewed; see dossier |
 | `0x03E5` | `SMSG_REPORT_PVP_AFK_RESULT` | S→C | native-reviewed active handler |
-| `0x046F` | `SMSG_QUESTUPDATE_ADD_PVP_KILL` | S→C | native handler reads an 8-byte prefix; exact body layout unresolved; reviewed catalog-only/nonblocking |
+| `0x046F` | `SMSG_QUESTUPDATE_ADD_PVP_KILL` | S→C | native consumes quest ID and kill count; wowm/AzerothCore emit third required-count word; codec models full 12-byte body |
 | `0x04A6` | `SMSG_BATTLEGROUND_INFO_THROTTLED` | S→C | native-reviewed active empty handler |
 | `0x04DB` | `CMSG_PVP_QUEUE_STATS_REQUEST` | no native sender | reviewed catalog-only/nonblocking |
 | `0x04DC` | `SMSG_PVP_QUEUE_STATS` | no native handler or sender | reviewed catalog-only/nonblocking |
@@ -80,6 +81,7 @@ bounds, directions, errors, evidence and completion. Additional requirements:
 - Battlefield status is selector-dependent: not queued, queued, invited and active forms have distinct map/instance/team/time tails. Do not flatten absent state data into zero-filled structs.
 - PvP logs and battleground objectives preserve score/player GUID/count and arena-like conditional fields where the packet itself requires them. Battlefield-manager forms have their own invite/queue/entry/exit structures. The PvP-log score count is `u32`; native initialization allocates 80 score-record pointer slots, while the receiver loops over the declared count without an 80-record check. This codec enforces 80 as a fixed-receiver-storage safety bound, not as an observed native count validation. Arena team names use native `GetString` destinations of 96 bytes including NUL (maximum 95 content bytes); exact caller/helper trace and source comparison are in the [native review](../../docs/evidence/spec-051-review.md#native-arena-team-name-capacity).
 - Derived counts must fit wire widths in both `encode_body()` and `encoded_body_len()`; a length query cannot succeed where encoding fails. This includes the `u32` battlefield-instance count and each `u32` PvP objective count. Before allocation or iteration, the teammate-position count must leave the carrier-count word, and each PvP objective count must leave minimum fixed records for every later score.
+- `0x046F` is modeled as `quest_id:u32, kill_count:u32, required_count:u32` (`players_slain` in wowm), exactly 12 bytes. wowm, generated wow_messages, and AzerothCore agree on the emitted body. Native consumes the first two words and derives required kills from local quest data; it neither reads the third word nor checks packet end. The codec follows the source-emitted body; native suffix handling remains unproven.
 - Admitted AFK reports, healer queue/time, and PvP option/reward codecs preserve raw wire data without running PvP policy. Queue-statistics rows remain reviewed catalog-only and have no codec.
 - No matchmaking, eligibility, queue timeout, faction assignment, result scoring or battlefield state machine. Preserve documented unknown fields and bits.
 
@@ -104,19 +106,20 @@ truncation, malformed input, unknown-value behavior and direction checks.
 The final [native review and four-source adjudication](../../docs/evidence/spec-051-review.md)
 records the pinned client/disassembly hashes, exact native endpoints and helper
 widths, all 47 row dispositions, source conflicts, native EOF limits and fixture
-IDs. The [fixture index](../../tests/fixtures/spec_051/README.md) identifies all 47
+IDs. The [fixture index](../../tests/fixtures/spec_051/README.md) identifies all 48
 accepted independent synthetic literals, five malformed count fixtures, one
 malformed arena-name decoder fixture, and three named count regressions, plus
-displaced unresolved inspect-honor and three-u32 PvP-quest source candidates. Pinned revisions: wow_messages
+a displaced inspect-honor candidate and comparative three-u32 PvP-quest source
+literal. Pinned revisions: wow_messages
 `c649e09477528a36472f8c05baff60c0fc7db4d6`, AzerothCore
 `015976f5298ad374c4e6f8a8d22665946cb4ec32`, and wowdecomp
 `b1c71b8bd108823bca952f16c6f83a7ad33b9648`. Exact AzerothCore registration and
 body-use locators are in [coverage](../COVERAGE.md); registration alone is not a
 wire-validity rule.
 
-The codec suite has 22 public integration tests covering exact bytes, matching
+The codec suite has 23 public integration tests covering exact bytes, matching
 `encoded_body_len()` to literal length for every admitted direction and
-conditional fixture, all 37 public opcode constants and directional widths,
+conditional fixture, all 38 public opcode constants and directional widths,
 all representative strict prefixes and trailing bytes, conditional layouts,
 raw selectors, native capacities, count feasibility and arbitrary input.
 Malformed count fixtures prove teammate/score suffix feasibility and reject
@@ -484,19 +487,20 @@ provenance. These are not independent local expected-byte fixtures.
 player: Guid<u64>
 ```
 
-### `SMSG_QUESTUPDATE_ADD_PVP_KILL` (S→C lower-source candidate; not admitted)
+### `SMSG_QUESTUPDATE_ADD_PVP_KILL` (S→C; 12-byte emitted body)
 
-Pinned wowm `wow_message_parser/wowm/world/quest/smsg_questupdate_add_pvp_kill.wowm:1–7`
-and AzerothCore `QuestUpdateAddPvpKill::Write` both emit three `u32`s. Native
-`OnQuestUpdate` reads only quest ID and one further word and does not establish
-complete body length. This candidate is not an accepted contract; its 12 bytes
-are retained under `tests/fixtures/spec_051/unresolved/`. See the [native
-dossier](../../docs/evidence/spec-051-review.md#reviewed-catalog-only-rows-13).
+Native `OnQuestUpdate` consumes quest ID and current kill count, then uses local
+quest data for required kills. It does not read the third word or check packet
+end. The source-emitted wire body is three `u32`s: wowm names third field
+`players_slain`, and AzerothCore writes its `RequiredCount`; generated
+wow_messages requires exactly 12 body bytes. The codec models that full emitted
+body, while native suffix rejection remains unproven. See the
+[native dossier](../../docs/evidence/spec-051-review.md).
 
 ```text
 quest_id: u32
-count: u32
-players_slain: u32
+kill_count: u32
+required_count: u32
 ```
 
 ### `SMSG_BATTLEGROUND_INFO_THROTTLED` (S→C declaration)

@@ -54,11 +54,16 @@ impl SmsgGuildInfo {
     /// Returns typed truncation, bounded-terminator, allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
-        let guild_name = read_string(&mut reader, Some(95))?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
+        let guild_name = read_string(reader, Some(95))?;
         let created = PackedCalendarTime::from_bits(reader.read_u32_le()?);
         let members = reader.read_u32_le()?;
         let accounts = reader.read_u32_le()?;
-        reader.finish()?;
         Self::try_new(guild_name, created, members, accounts)
     }
 

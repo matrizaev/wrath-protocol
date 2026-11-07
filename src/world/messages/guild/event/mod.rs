@@ -40,6 +40,12 @@ impl SmsgGuildEvent {
     /// native-bound errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
         let event_code = reader.read_u8()?;
         let count = usize::from(reader.read_u8()?);
         if count > GUILD_EVENT_STRING_COUNT_MAX {
@@ -55,7 +61,7 @@ impl SmsgGuildEvent {
             0
         };
         minimum_count_bytes(
-            &reader,
+            reader,
             count,
             1,
             guid_suffix,
@@ -64,14 +70,13 @@ impl SmsgGuildEvent {
         let mut descriptions = Vec::new();
         reserve_vec(&mut descriptions, count)?;
         for _ in 0..count {
-            descriptions.push(read_string(&mut reader, Some(1_023))?);
+            descriptions.push(read_string(reader, Some(1_023))?);
         }
         let guid = if guid_suffix != 0 {
             Some(Guid::new(reader.read_u64_le()?))
         } else {
             None
         };
-        reader.finish()?;
         Ok(Self::new(GuildEvent::try_new(
             event_code,
             descriptions,

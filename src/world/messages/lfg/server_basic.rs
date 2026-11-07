@@ -73,6 +73,12 @@ impl SmsgLfgPlayerReward {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
         let random_slot = reader.read_u32_le()?;
         let actual_slot = reader.read_u32_le()?;
         let done = reader.read_u8()?;
@@ -82,13 +88,12 @@ impl SmsgLfgPlayerReward {
         let variable_money = reader.read_u32_le()?;
         let variable_experience = reader.read_u32_le()?;
         let count = usize::from(reader.read_u8()?);
-        check_count(&reader, count, 12, "reward item count")?;
+        check_count(reader, count, 12, "reward item count")?;
         let mut rewards = Vec::new();
         reserve_records(&mut rewards, count)?;
         for _ in 0..count {
-            rewards.push(LfgRewardItem::read(&mut reader)?);
+            rewards.push(LfgRewardItem::read(reader)?);
         }
-        reader.finish()?;
         Ok(Self {
             random_slot,
             actual_slot,
@@ -151,11 +156,15 @@ impl SmsgLfgOfferContinue {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            dungeon_entry: reader.read_u32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
+        Ok(Self {
+            dungeon_entry: reader.read_u32_le()?,
+        })
     }
 
     /// Exact body width.
@@ -195,13 +204,17 @@ impl SmsgLfgRoleChosen {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
-        let message = Self {
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
+        Ok(Self {
             guid: Guid::new(reader.read_u64_le()?),
             ready: reader.read_u8()?,
             roles: reader.read_u32_le()?,
-        };
-        reader.finish()?;
-        Ok(message)
+        })
     }
 
     /// Exact body width.
@@ -239,11 +252,15 @@ impl SmsgLfgUpdateSearch {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            joined: reader.read_u8()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
+        Ok(Self {
+            joined: reader.read_u8()?,
+        })
     }
 
     /// Exact body width.
@@ -277,6 +294,10 @@ impl SmsgLfgDisabled {
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         empty_body(input)?;
         Ok(Self)
+    }
+
+    pub(crate) const fn decode_from_reader(_reader: &mut Reader<'_>) -> Self {
+        Self
     }
 
     /// Exact body width.

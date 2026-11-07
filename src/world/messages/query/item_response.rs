@@ -607,13 +607,18 @@ impl SmsgItemQuerySingleResponse {
     /// Returns typed read, raw-string, arithmetic or allocation failures.
     pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
         let mut reader = Reader::new(input);
+        let response = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(response)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QueryError> {
         let key = reader.read_u32_le()?;
         let template = if key & 0x8000_0000 == 0 {
-            Some(ItemTemplate::read(&mut reader)?)
+            Some(ItemTemplate::read(reader)?)
         } else {
             None
         };
-        reader.finish()?;
         Ok(Self {
             entry: key & 0x7fff_ffff,
             template,
@@ -712,9 +717,15 @@ impl SmsgItemQueryMultipleResponse {
     /// Returns typed truncation, trailing-byte, arithmetic, allocation, string,
     /// or nested item-template errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
+        let mut reader = Reader::new(input);
+        let response = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(response)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QueryError> {
         const ITEM_TEMPLATE_MIN_BODY_LEN: usize = 417;
 
-        let mut reader = Reader::new(input);
         let count = reader.read_u8()?;
         let key_bytes_len = usize::from(count)
             .checked_mul(4)
@@ -739,7 +750,7 @@ impl SmsgItemQueryMultipleResponse {
         for _ in 0..count {
             let key = reader.read_u32_le()?;
             let template = if key & 0x8000_0000 == 0 {
-                Some(ItemTemplate::read(&mut reader)?)
+                Some(ItemTemplate::read(reader)?)
             } else {
                 None
             };
@@ -748,7 +759,6 @@ impl SmsgItemQueryMultipleResponse {
                 template,
             });
         }
-        reader.finish()?;
         Ok(Self { entries })
     }
 

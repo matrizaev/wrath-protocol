@@ -87,18 +87,24 @@ impl SmsgQuestgiverQuestDetails {
     /// string-terminator, primitive, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
-        let guid2 = Guid::read_full(&mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
+        let guid = Guid::read_full(reader)?;
+        let guid2 = Guid::read_full(reader)?;
         let quest_id = reader.read_u32_le()?;
-        let title = read_c_string(&mut reader)?;
-        let details = read_c_string(&mut reader)?;
-        let objectives = read_c_string(&mut reader)?;
-        let auto_finish = read_bool_u8(&mut reader, "auto_finish")?;
+        let title = read_c_string(reader)?;
+        let details = read_c_string(reader)?;
+        let objectives = read_c_string(reader)?;
+        let auto_finish = read_bool_u8(reader, "auto_finish")?;
         let quest_flags = reader.read_u32_le()?;
         let suggested_players = reader.read_u32_le()?;
         let is_finished = reader.read_u8()?;
-        let choice_item_rewards = read_giver_rewards(&mut reader, "choice_item_rewards")?;
-        let item_rewards = read_giver_rewards(&mut reader, "item_rewards")?;
+        let choice_item_rewards = read_giver_rewards(reader, "choice_item_rewards")?;
+        let item_rewards = read_giver_rewards(reader, "item_rewards")?;
         let money_reward = reader.read_u32_le()?;
         let experience_reward = reader.read_u32_le()?;
         let honor_reward = reader.read_u32_le()?;
@@ -109,11 +115,10 @@ impl SmsgQuestgiverQuestDetails {
         let talent_reward = reader.read_u32_le()?;
         let arena_point_reward = reader.read_u32_le()?;
         let unknown2 = reader.read_u32_le()?;
-        let reward_factions = read_u32_array_5(&mut reader)?;
-        let reward_reputations = read_u32_array_5(&mut reader)?;
-        let reward_reputations_override = read_u32_array_5(&mut reader)?;
-        let emotes = read_details_emotes(&mut reader)?;
-        reader.finish()?;
+        let reward_factions = read_u32_array_5(reader)?;
+        let reward_reputations = read_u32_array_5(reader)?;
+        let reward_reputations_override = read_u32_array_5(reader)?;
+        let emotes = read_details_emotes(reader)?;
 
         Ok(Self {
             guid,
@@ -299,16 +304,22 @@ impl SmsgQuestgiverOfferReward {
     /// string-terminator, primitive, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
-        let npc = Guid::read_full(&mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
+        let npc = Guid::read_full(reader)?;
         let quest_id = reader.read_u32_le()?;
-        let title = read_c_string(&mut reader)?;
-        let offer_reward_text = read_c_string(&mut reader)?;
-        let auto_finish = read_bool_u8(&mut reader, "auto_finish")?;
+        let title = read_c_string(reader)?;
+        let offer_reward_text = read_c_string(reader)?;
+        let auto_finish = read_bool_u8(reader, "auto_finish")?;
         let flags1 = reader.read_u32_le()?;
         let suggested_players = reader.read_u32_le()?;
-        let emotes = read_offer_emotes(&mut reader)?;
-        let choice_item_rewards = read_item_requirements(&mut reader, "choice_item_rewards")?;
-        let item_rewards = read_item_requirements(&mut reader, "item_rewards")?;
+        let emotes = read_offer_emotes(reader)?;
+        let choice_item_rewards = read_item_requirements(reader, "choice_item_rewards")?;
+        let item_rewards = read_item_requirements(reader, "item_rewards")?;
         let money_reward = reader.read_u32_le()?;
         let experience_reward = reader.read_u32_le()?;
         let honor_reward = reader.read_u32_le()?;
@@ -320,10 +331,9 @@ impl SmsgQuestgiverOfferReward {
         let reward_talents = reader.read_u32_le()?;
         let reward_arena_points = reader.read_u32_le()?;
         let reward_reputation_mask = reader.read_u32_le()?;
-        let reward_factions = read_u32_array_5(&mut reader)?;
-        let reward_reputations = read_u32_array_5(&mut reader)?;
-        let reward_reputations_override = read_u32_array_5(&mut reader)?;
-        reader.finish()?;
+        let reward_factions = read_u32_array_5(reader)?;
+        let reward_reputations = read_u32_array_5(reader)?;
+        let reward_reputations_override = read_u32_array_5(reader)?;
 
         Ok(Self {
             npc,

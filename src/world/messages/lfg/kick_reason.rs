@@ -55,6 +55,15 @@ impl SmsgKickReason {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8], context: KickReasonContext) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader, context)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(
+        reader: &mut Reader<'_>,
+        context: KickReasonContext,
+    ) -> Result<Self, LfgError> {
         let reason = if reader.remaining()? == 0 {
             None
         } else {
@@ -64,7 +73,6 @@ impl SmsgKickReason {
             (_, 0) | (KickReasonContext::InactiveOrSuspended, _) => None,
             (KickReasonContext::Active, _) => Some(reader.read_array::<16>()?),
         };
-        reader.finish()?;
         Ok(Self { reason, token_seed })
     }
 

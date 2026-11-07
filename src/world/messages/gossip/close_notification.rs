@@ -24,8 +24,14 @@ impl SmsgGossipComplete {
     /// # Errors
     /// Returns a trailing-byte error for any nonempty body.
     pub fn decode_body(input: &[u8]) -> Result<Self, GossipError> {
-        Reader::new(input).finish()?;
-        Ok(Self)
+        let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader);
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) const fn decode_from_reader(_reader: &mut Reader<'_>) -> Self {
+        Self
     }
 
     /// Returns the exact body length, zero bytes.

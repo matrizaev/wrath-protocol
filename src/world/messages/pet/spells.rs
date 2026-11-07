@@ -225,9 +225,14 @@ impl SmsgPetSpells {
     /// Returns typed truncation, trailing-byte, count, or allocation errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PetError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PetError> {
         let pet = Guid::new(reader.read_u64_le()?);
         if pet.value() == 0 {
-            reader.finish()?;
             return Ok(Self::removed());
         }
 
@@ -276,9 +281,8 @@ impl SmsgPetSpells {
             .try_reserve_exact(cooldown_count)
             .map_err(|source| PetError::Read(ReadError::Allocation { source }))?;
         for _ in 0..cooldown_count {
-            cooldowns.push(PetSpellCooldown::decode(&mut reader)?);
+            cooldowns.push(PetSpellCooldown::decode(reader)?);
         }
-        reader.finish()?;
 
         let action_bars = PetSpellActionBars {
             family,

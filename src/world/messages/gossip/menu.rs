@@ -95,7 +95,13 @@ impl SmsgGossipMessage {
     /// trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GossipError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GossipError> {
+        let guid = Guid::read_full(reader)?;
         let menu_id = reader.read_u32_le()?;
         let title_text_id = reader.read_u32_le()?;
         let gossip_count_raw = reader.read_u32_le()?;
@@ -104,7 +110,7 @@ impl SmsgGossipMessage {
                 field: "gossip option count conversion",
             })?;
         ensure_count_fits(
-            &reader,
+            reader,
             "gossip options",
             gossip_count,
             Self::MIN_GOSSIP_ENTRY_LEN,
@@ -120,8 +126,8 @@ impl SmsgGossipMessage {
             let item_icon = reader.read_u8()?;
             let coded = reader.read_u8()?;
             let money_required = reader.read_u32_le()?;
-            let message = read_c_string(&mut reader, Self::OPTION_STRING_MAX_WIRE_BYTES)?;
-            let accept_text = read_c_string(&mut reader, Self::OPTION_STRING_MAX_WIRE_BYTES)?;
+            let message = read_c_string(reader, Self::OPTION_STRING_MAX_WIRE_BYTES)?;
+            let accept_text = read_c_string(reader, Self::OPTION_STRING_MAX_WIRE_BYTES)?;
             gossips.push(GossipMenuEntry {
                 id,
                 item_icon,
@@ -149,7 +155,7 @@ impl SmsgGossipMessage {
                 field: "gossip quest count conversion",
             })?;
         ensure_count_fits(
-            &reader,
+            reader,
             "gossip quests",
             quest_count,
             Self::MIN_QUEST_ENTRY_LEN,
@@ -166,7 +172,7 @@ impl SmsgGossipMessage {
             let level = reader.read_u32_le()?;
             let flags = reader.read_u32_le()?;
             let repeatable = reader.read_u8()?;
-            let title = read_c_string(&mut reader, Self::QUEST_TITLE_MAX_WIRE_BYTES)?;
+            let title = read_c_string(reader, Self::QUEST_TITLE_MAX_WIRE_BYTES)?;
             quests.push(GossipQuestEntry {
                 quest_id,
                 quest_icon,
@@ -176,7 +182,6 @@ impl SmsgGossipMessage {
                 title,
             });
         }
-        reader.finish()?;
         Ok(Self {
             guid,
             menu_id,

@@ -26,8 +26,14 @@ impl SmsgForcedDeathUpdate {
     /// # Errors
     /// Returns a trailing-byte error for nonempty input.
     pub fn decode_body(input: &[u8]) -> Result<Self, DeathError> {
-        Reader::new(input).finish()?;
-        Ok(Self::new())
+        let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader);
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(_reader: &mut Reader<'_>) -> Self {
+        Self::new()
     }
 
     /// Returns exact body length.

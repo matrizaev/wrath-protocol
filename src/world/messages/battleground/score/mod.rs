@@ -48,6 +48,10 @@ impl SmsgBattlefieldPortDenied {
         Ok(0)
     }
 
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(0)?)
+    }
+
     /// Native server opcode.
     pub const OPCODE: u16 = 0x014B;
 }
@@ -71,6 +75,10 @@ impl SmsgRemovedFromPvpQueue {
         let reason = reader.read_u32_le()?;
         reader.finish()?;
         Ok(Self { reason })
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(4)?)
     }
 
     /// Encodes the body.
@@ -123,6 +131,10 @@ impl SmsgPvpCredit {
         };
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(16)?)
     }
 
     /// Encodes the body.
@@ -415,8 +427,14 @@ impl SmsgPvpLogData {
     /// allocation failures, or checked size and write errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, BattlegroundError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
         let arena_selector = reader.read_u8()?;
-        let arena_teams = read_arena_teams(&mut reader, arena_selector)?;
+        let arena_teams = read_arena_teams(reader, arena_selector)?;
         let completed_selector = reader.read_u8()?;
         let winner = if completed_selector == 0 {
             None
@@ -424,8 +442,7 @@ impl SmsgPvpLogData {
             Some(reader.read_u8()?)
         };
         let count = reader.read_u32_le()?;
-        let scores = read_scores(&mut reader, arena_selector, count)?;
-        reader.finish()?;
+        let scores = read_scores(reader, arena_selector, count)?;
         Self::new(
             arena_selector,
             arena_teams,
@@ -663,6 +680,10 @@ impl SmsgReportPvpAfkResult {
         Ok(value)
     }
 
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(11)?)
+    }
+
     /// Encodes the body.
     ///
     /// # Errors
@@ -719,6 +740,10 @@ impl SmsgBattlegroundInfoThrottled {
     /// The empty body length is always representable.
     pub fn encoded_body_len(&self) -> Result<usize, BattlegroundError> {
         Ok(0)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(0)?)
     }
 
     /// Native server opcode.

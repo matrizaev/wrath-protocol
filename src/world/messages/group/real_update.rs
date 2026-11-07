@@ -28,13 +28,17 @@ impl SmsgRealGroupUpdate {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            flags: reader.read_u8()?,
-            count: reader.read_u32_le()?,
-            leader: Guid::read_full(&mut reader)?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
+        Ok(Self {
+            flags: reader.read_u8()?,
+            count: reader.read_u32_le()?,
+            leader: Guid::read_full(reader)?,
+        })
     }
 
     /// Returns exact thirteen-byte body length.

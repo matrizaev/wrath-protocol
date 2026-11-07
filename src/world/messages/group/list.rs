@@ -181,6 +181,12 @@ impl SmsgGroupList {
     /// count-overflow, or conditional-layout errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
         let group_type = reader.read_u8()?;
         let subgroup = reader.read_u8()?;
         let assignments = reader.read_u8()?;
@@ -190,7 +196,7 @@ impl SmsgGroupList {
         } else {
             None
         };
-        let group_guid = Guid::read_full(&mut reader)?;
+        let group_guid = Guid::read_full(reader)?;
         let sequence = reader.read_u32_le()?;
         let count =
             usize::try_from(reader.read_u32_le()?).map_err(|_| ReadError::LengthOverflow {
@@ -218,22 +224,21 @@ impl SmsgGroupList {
             .try_reserve_exact(count)
             .map_err(|source: TryReserveError| ReadError::Allocation { source })?;
         for _ in 0..count {
-            let name =
-                WireCString::try_from_bytes(WireCString::read_terminated_bytes(&mut reader)?)?;
+            let name = WireCString::try_from_bytes(WireCString::read_terminated_bytes(reader)?)?;
             members.push(GroupListMember {
                 name,
-                guid: Guid::read_full(&mut reader)?,
+                guid: Guid::read_full(reader)?,
                 online_status: reader.read_u8()?,
                 subgroup: reader.read_u8()?,
                 assignments: reader.read_u8()?,
                 roles: reader.read_u8()?,
             });
         }
-        let leader = Guid::read_full(&mut reader)?;
+        let leader = Guid::read_full(reader)?;
         let loot = if count != 0 {
             Some(GroupLootSettings {
                 method: reader.read_u8()?,
-                master_looter: Guid::read_full(&mut reader)?,
+                master_looter: Guid::read_full(reader)?,
                 threshold: reader.read_u8()?,
                 dungeon_difficulty: reader.read_u8()?,
                 raid_difficulty: reader.read_u8()?,
@@ -242,7 +247,6 @@ impl SmsgGroupList {
         } else {
             None
         };
-        reader.finish()?;
         Self::try_new(
             group_type,
             subgroup,

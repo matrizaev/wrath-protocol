@@ -35,17 +35,21 @@ impl SmsgCalendarEventStatus {
     /// Returns reader, packed-GUID, or trailing-byte failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CalendarError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            invitee: Guid::read_packed(&mut reader)?,
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CalendarError> {
+        Ok(Self {
+            invitee: Guid::read_packed(reader)?,
             event_id: CalendarEventId::new(reader.read_u64_le()?),
             event_time: PackedCalendarTime::from_bits(reader.read_u32_le()?),
             flags: reader.read_u32_le()?,
             status: reader.read_u8()?,
             rank_marker: reader.read_u8()?,
             response_time: reader.read_u32_le()?,
-        };
-        reader.finish()?;
-        Ok(message)
+        })
     }
 
     /// Returns checked complete-body length.

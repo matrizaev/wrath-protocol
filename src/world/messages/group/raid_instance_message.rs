@@ -91,6 +91,12 @@ impl SmsgRaidInstanceMessage {
     /// Returns truncation, trailing-byte, or conditional-layout errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
         let message_type = reader.read_u32_le()?;
         let map_id = reader.read_u32_le()?;
         let difficulty = reader.read_u32_le()?;
@@ -100,7 +106,6 @@ impl SmsgRaidInstanceMessage {
         } else {
             (None, None)
         };
-        reader.finish()?;
         Self::try_new(
             message_type,
             map_id,

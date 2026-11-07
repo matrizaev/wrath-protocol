@@ -21,11 +21,15 @@ impl SmsgInvalidateDance {
     /// Returns a typed error for truncation or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, DanceMinigameError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            dance_id: reader.read_u32_le()?,
-        };
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, DanceMinigameError> {
+        Ok(Self {
+            dance_id: reader.read_u32_le()?,
+        })
     }
     /// Returns exact body length.
     #[must_use]

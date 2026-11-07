@@ -43,9 +43,14 @@ impl SmsgPetActionSound {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PetError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PetError> {
         let pet = Guid::new(reader.read_u64_le()?);
         let reason = reader.read_u32_le()?;
-        reader.finish()?;
         Ok(Self { pet, reason })
     }
 

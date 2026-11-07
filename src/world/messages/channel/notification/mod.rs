@@ -447,14 +447,30 @@ impl SmsgChannelNotify {
     /// Returns truncation, missing-terminator, allocation, native-string, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChannelError> {
         let mut reader = Reader::new(input);
-        let selector = reader.read_u8()?;
-        let channel_name = read_native_cstring(&mut reader, CHANNEL_NAME_MAX_WIRE_LEN)?;
-        let notification = read_notification(&mut reader, selector)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChannelError> {
+        let selector = reader.read_u8()?;
+        let channel_name = read_native_cstring(reader, CHANNEL_NAME_MAX_WIRE_LEN)?;
+        let notification = read_notification(reader, selector)?;
         Ok(Self {
             channel_name,
             notification,
         })
+    }
+
+    pub(crate) const fn selector_uses_remaining_boundary(selector: u8) -> bool {
+        selector == 2 || selector > 36
+    }
+
+    pub(crate) const fn uses_remaining_boundary(&self) -> bool {
+        matches!(
+            self.notification,
+            ChannelNotification::YouJoined { .. } | ChannelNotification::Unknown { .. }
+        )
     }
 
     /// Returns checked complete body length.

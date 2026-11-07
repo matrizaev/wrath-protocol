@@ -99,6 +99,12 @@ impl SmsgSendMailResult {
     /// Returns typed truncation, trailing-byte, or selector/tail errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, MailError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, MailError> {
         let mail_id = reader.read_u32_le()?;
         let action = reader.read_u32_le()?;
         let result = reader.read_u32_le()?;
@@ -114,7 +120,6 @@ impl SmsgSendMailResult {
         } else {
             MailResultTail::None
         };
-        reader.finish()?;
         Self::try_new(mail_id, action, result, tail)
     }
 

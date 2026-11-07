@@ -2,8 +2,10 @@
 
 Status: implemented.
 
-**Planning/evidence status:** source-backed candidate contracts and explicit
-blocking research obligations; not a claim of completed compatibility.
+**Planning/evidence status:** thirteen native-evidenced directions have codecs;
+the ten other assigned rows remain codec-free with bounded
+`ReviewedCatalogOnly` dispositions from SPEC-068. This is not a claim of
+completed compatibility.
 
 Prerequisites: [SPEC-060](SPEC-060-refer-a-friend.md). Numeric implementation order still applies.
 
@@ -85,7 +87,7 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Server/Protocol/Opcodes.h`
 - `src/server/game/Server/Protocol/Opcodes.cpp`
 
-Blocking rows (23):
+Original pre-implementation blocker inventory (23 rows; current dispositions are recorded above):
 
 - `0x02F6` `SMSG_MINIGAME_SETUP` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x02F7` `SMSG_MINIGAME_STATE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.

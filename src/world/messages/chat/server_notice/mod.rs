@@ -56,11 +56,17 @@ impl SmsgServerMessage {
     /// Returns truncation, missing-terminator, allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChatError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    /// Decodes one message from a shared reader, leaving following bytes untouched.
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChatError> {
         let message_type = reader.read_u32_le()?;
         let message = WireCString::try_from_bytes(
             reader.c_string_with_wire_limit(SERVER_MESSAGE_MAX_WIRE_LEN)?,
         )?;
-        reader.finish()?;
         Ok(Self {
             message_type,
             message,

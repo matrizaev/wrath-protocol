@@ -29,14 +29,18 @@ impl MsgRandomRollServer {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, LootError> {
         let mut reader = Reader::new(input);
-        let value = Self {
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LootError> {
+        Ok(Self {
             minimum: reader.read_u32_le()?,
             maximum: reader.read_u32_le()?,
             actual_roll: reader.read_u32_le()?,
-            roller: Guid::read_full(&mut reader)?,
-        };
-        reader.finish()?;
-        Ok(value)
+            roller: Guid::read_full(reader)?,
+        })
     }
 
     /// Returns exact body length.

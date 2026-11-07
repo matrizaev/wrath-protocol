@@ -26,8 +26,8 @@ pub use self::requests::{
     CmsgQuestgiverRequestReward, CmsgQuestgiverStatusQuery,
 };
 pub use self::results::{
-    SmsgQuestUpdateAddKill, SmsgQuestUpdateComplete, SmsgQuestgiverQuestComplete,
-    SmsgQuestgiverStatus,
+    SmsgQuestUpdateAddKill, SmsgQuestUpdateAddPvpKill, SmsgQuestUpdateComplete,
+    SmsgQuestgiverQuestComplete, SmsgQuestgiverStatus,
 };
 pub use self::status_multiple::{QuestGiverStatusReport, SmsgQuestgiverStatusMultiple};
 pub use self::status_multiple_query::CmsgQuestgiverStatusMultipleQuery;

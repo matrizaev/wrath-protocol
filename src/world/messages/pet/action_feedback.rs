@@ -55,13 +55,18 @@ impl SmsgPetActionFeedback {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PetError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PetError> {
         let feedback = reader.read_u8()?;
         let spell_id = if Self::requires_spell_id(feedback) {
             Some(reader.read_u32_le()?)
         } else {
             None
         };
-        reader.finish()?;
         Ok(Self { feedback, spell_id })
     }
 

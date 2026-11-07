@@ -4,8 +4,10 @@ Status: implemented.
 
 **Planning/evidence status:** `0x0015` native direction, fixed-field contract,
 and typed codec are implemented under this owner. Its synthetic fixture and
-public codec tests are recorded in the evidence dossier. The other 73 catalog
-audit obligations remain; this is not a claim of completed compatibility.
+public codec tests are recorded in the evidence dossier. Focused review found
+eight additional native endpoint/body candidates; all remain unimplemented
+without independent fixtures or final dispositions. All 73 catalog audit
+obligations remain open; this is not a claim of completed compatibility.
 
 Prerequisites: [SPEC-063](SPEC-063-gm-administration-catalog.md). Numeric implementation order still applies.
 
@@ -22,7 +24,7 @@ Encode and decode every independently admitted direction.
 | --- | --- | --- | --- |
 | `0x000C` | `CMSG_DEBUG_CHANGECELLZONE` | C→S | catalog-only |
 | `0x0015` | `SMSG_CHECK_FOR_BOTS` | S→C | native fixed 16-byte opaque field; codec implemented; native suffix/EOF policy unproven |
-| `0x0017` | `CMSG_BOT_DETECTED2` | C→S | catalog-only |
+| `0x0017` | `CMSG_BOT_DETECTED2` | C→S native sender | two-u32 body candidate; codec/fixture pending |
 | `0x001F` | `CMSG_WEATHER_SPEED_CHEAT` | C→S | catalog-only |
 | `0x0024` | `CMSG_CHEAT_SETMONEY` | C→S | catalog-only |
 | `0x0025` | `CMSG_LEVEL_CHEAT` | C→S | catalog-only |
@@ -36,7 +38,7 @@ Encode and decode every independently admitted direction.
 | `0x0126` | `CMSG_SET_FACTION_CHEAT` | C→S | catalog-only |
 | `0x0140` | `CMSG_DEBUG_PASSIVE_AURA` | C→S | catalog-only |
 | `0x01D8` | `CMSG_SET_SKILL_CHEAT` | C→S | catalog-only |
-| `0x01E1` | `SMSG_COOLDOWN_CHEAT` | S→C | catalog-only |
+| `0x01E1` | `SMSG_COOLDOWN_CHEAT` | S→C native receiver | u64 GUID read candidate; suffix/EOF unproven |
 | `0x021D` | `CMSG_SET_STAT_CHEAT` | C→S | catalog-only |
 | `0x0221` | `CMSG_XP_CHEAT` | C→S | catalog-only |
 | `0x0223` | `CMSG_CHARACTER_POINT_CHEAT` | C→S | catalog-only |
@@ -49,7 +51,7 @@ Encode and decode every independently admitted direction.
 | `0x0289` | `CMSG_ADD_PVP_MEDAL_CHEAT` | C→S | catalog-only |
 | `0x028A` | `CMSG_DEL_PVP_MEDAL_CHEAT` | C→S | catalog-only |
 | `0x0294` | `CMSG_TEST_DROP_RATE` | C→S | catalog-only |
-| `0x0295` | `SMSG_TEST_DROP_RATE_RESULT` | S→C | catalog-only |
+| `0x0295` | `SMSG_TEST_DROP_RATE_RESULT` | S→C native receiver | bounded NUL-string candidate (`0x400` capacity); suffix/EOF unproven |
 | `0x02B2` | `CMSG_SERVER_BROADCAST` | C→S | catalog-only |
 | `0x02B5` | `CMSG_RUN_SCRIPT` | C→S | catalog-only |
 | `0x02B6` | `SMSG_SCRIPT_MESSAGE` | S→C | catalog-only |
@@ -63,11 +65,11 @@ Encode and decode every independently admitted direction.
 | `0x0395` | `CMSG_MAELSTROM_GM_SENT_MAIL` | C→S | catalog-only |
 | `0x0399` | `CMSG_ACTIVE_PVP_CHEAT` | C→S | catalog-only |
 | `0x039A` | `CMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY` | C→S | catalog-only |
-| `0x039B` | `SMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY_RESPONSE` | S→C | catalog-only |
+| `0x039B` | `SMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY_RESPONSE` | S→C native receiver | route to item parser; body unresolved |
 | `0x039C` | `SMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY_RESPONSE_WRITE_FILE` | S→C | catalog-only |
 | `0x03A8` | `CMSG_IGNORE_REQUIREMENTS_CHEAT` | C→S | catalog-only |
-| `0x03A9` | `SMSG_IGNORE_REQUIREMENTS_CHEAT` | S→C | catalog-only |
-| `0x03C0` | `CMSG_BOT_DETECTED` | C→S | catalog-only |
+| `0x03A9` | `SMSG_IGNORE_REQUIREMENTS_CHEAT` | S→C native receiver | shared handler route; body unresolved |
+| `0x03C0` | `CMSG_BOT_DETECTED` | C→S native sender | three u8s + 20-byte digest candidate; codec/fixture pending |
 | `0x03C2` | `CMSG_CHEAT_PLAYER_LOGIN` | C→S | catalog-only |
 | `0x03C3` | `CMSG_CHEAT_PLAYER_LOOKUP` | C→S | catalog-only |
 | `0x03C4` | `SMSG_CHEAT_PLAYER_LOOKUP` | S→C | catalog-only |
@@ -75,7 +77,7 @@ Encode and decode every independently admitted direction.
 | `0x03D9` | `SMSG_DEBUG_LIST_TARGETS` | S→C | catalog-only |
 | `0x0400` | `CMSG_MAELSTROM_RENAME_GUILD` | C→S | catalog-only |
 | `0x0405` | `CMSG_IGNORE_DIMINISHING_RETURNS_CHEAT` | C→S | catalog-only |
-| `0x0406` | `SMSG_IGNORE_DIMINISHING_RETURNS_CHEAT` | S→C | catalog-only |
+| `0x0406` | `SMSG_IGNORE_DIMINISHING_RETURNS_CHEAT` | S→C native receiver | shared handler route; body unresolved |
 | `0x041B` | `CMSG_QUERY_SERVER_BUCK_DATA` | C→S | catalog-only |
 | `0x041C` | `CMSG_CLEAR_SERVER_BUCK_DATA` | C→S | catalog-only |
 | `0x041D` | `SMSG_SERVER_BUCK_DATA` | S→C | catalog-only |
@@ -93,7 +95,7 @@ Encode and decode every independently admitted direction.
 | `0x04CC` | `CMSG_END_BATTLEFIELD_CHEAT` | C→S | catalog-only |
 | `0x04DD` | `CMSG_SET_PAID_SERVICE_CHEAT` | C→S | catalog-only |
 | `0x04FB` | `CMSG_DEBUG_SERVER_GEO` | C→S | catalog-only |
-| `0x04FC` | `SMSG_DEBUG_SERVER_GEO` | S→C | catalog-only |
+| `0x04FC` | `SMSG_DEBUG_SERVER_GEO` | S→C native receiver | return-true handler; body unresolved, not assumed empty |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
@@ -138,10 +140,10 @@ Additional reference locations to inspect, not claimed exhaustive evidence:
 - `src/server/game/Server/Protocol/Opcodes.h`
 - `src/server/game/Server/Protocol/Opcodes.cpp`
 
-Blocking catalog rows (73):
+Blocking catalog rows (73); eight have focused native endpoint/body candidates but remain unresolved:
 
-- `0x000C` `CMSG_DEBUG_CHANGECELLZONE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0017` `CMSG_BOT_DETECTED2` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x000C` `CMSG_DEBUG_CHANGECELLZONE` — bounded native immediate-index review found no endpoint; direction/body remain unresolved. Do not infer absence or empty body.
+- `0x0017` `CMSG_BOT_DETECTED2` — native sender/body candidate found; confirm contract and add independent fixture/codec under an approved owner plan.
 - `0x001F` `CMSG_WEATHER_SPEED_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0024` `CMSG_CHEAT_SETMONEY` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0025` `CMSG_LEVEL_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
@@ -155,7 +157,7 @@ Blocking catalog rows (73):
 - `0x0126` `CMSG_SET_FACTION_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0140` `CMSG_DEBUG_PASSIVE_AURA` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x01D8` `CMSG_SET_SKILL_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x01E1` `SMSG_COOLDOWN_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x01E1` `SMSG_COOLDOWN_CHEAT` — native receiver reads a u64 GUID candidate; confirm body/EOF policy and add independent fixture/codec under an approved owner plan.
 - `0x021D` `CMSG_SET_STAT_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0221` `CMSG_XP_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0223` `CMSG_CHARACTER_POINT_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
@@ -168,7 +170,7 @@ Blocking catalog rows (73):
 - `0x0289` `CMSG_ADD_PVP_MEDAL_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x028A` `CMSG_DEL_PVP_MEDAL_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0294` `CMSG_TEST_DROP_RATE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0295` `SMSG_TEST_DROP_RATE_RESULT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x0295` `SMSG_TEST_DROP_RATE_RESULT` — native bounded string-read candidate found; review contract and add independent fixture/codec under an approved owner plan.
 - `0x02B2` `CMSG_SERVER_BROADCAST` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x02B5` `CMSG_RUN_SCRIPT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x02B6` `SMSG_SCRIPT_MESSAGE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
@@ -182,11 +184,11 @@ Blocking catalog rows (73):
 - `0x0395` `CMSG_MAELSTROM_GM_SENT_MAIL` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0399` `CMSG_ACTIVE_PVP_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x039A` `CMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x039B` `SMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY_RESPONSE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x039B` `SMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY_RESPONSE` — native route to item parser found; body contract remains unresolved.
 - `0x039C` `SMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY_RESPONSE_WRITE_FILE` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x03A8` `CMSG_IGNORE_REQUIREMENTS_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03A9` `SMSG_IGNORE_REQUIREMENTS_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x03C0` `CMSG_BOT_DETECTED` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x03A9` `SMSG_IGNORE_REQUIREMENTS_CHEAT` — native shared-handler route found; body contract remains unresolved.
+- `0x03C0` `CMSG_BOT_DETECTED` — guarded native sender with three-u8/20-byte candidate body; add independent fixture/codec under an approved owner plan.
 - `0x03C2` `CMSG_CHEAT_PLAYER_LOGIN` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x03C3` `CMSG_CHEAT_PLAYER_LOOKUP` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x03C4` `SMSG_CHEAT_PLAYER_LOOKUP` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
@@ -194,7 +196,7 @@ Blocking catalog rows (73):
 - `0x03D9` `SMSG_DEBUG_LIST_TARGETS` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0400` `CMSG_MAELSTROM_RENAME_GUILD` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x0405` `CMSG_IGNORE_DIMINISHING_RETURNS_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x0406` `SMSG_IGNORE_DIMINISHING_RETURNS_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x0406` `SMSG_IGNORE_DIMINISHING_RETURNS_CHEAT` — native shared-handler route found; body contract remains unresolved.
 - `0x041B` `CMSG_QUERY_SERVER_BUCK_DATA` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x041C` `CMSG_CLEAR_SERVER_BUCK_DATA` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x041D` `SMSG_SERVER_BUCK_DATA` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
@@ -212,7 +214,7 @@ Blocking catalog rows (73):
 - `0x04CC` `CMSG_END_BATTLEFIELD_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x04DD` `CMSG_SET_PAID_SERVICE_CHEAT` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
 - `0x04FB` `CMSG_DEBUG_SERVER_GEO` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
-- `0x04FC` `SMSG_DEBUG_SERVER_GEO` — catalog-only; resolve actual native layout/direction or document reviewed non-wire evidence.
+- `0x04FC` `SMSG_DEBUG_SERVER_GEO` — native return-true handler found; body remains unresolved; do not infer empty body.
 
 Resolved native row with implemented codec: `0x0015 SMSG_CHECK_FOR_BOTS` is
 S→C with one fixed 16-byte opaque field. Its canonical codec is
@@ -223,8 +225,8 @@ and resolver availability. See the [SPEC-064 evidence
 dossier](../../tests/fixtures/spec_064/README.md). Native short-input,
 suffix, and EOF behavior remain unproven.
 
-The `0x0015` owner follow-up does not resolve the other 73 catalog rows or
-complete SPEC-064 compatibility. Continue evidence review and implementation
-only under separately approved owner plans; update coverage and fixture records
-from observed results. Do not infer layouts or declare full coverage from round
-trips or opaque forwarding.
+The `0x0015` owner follow-up and focused candidate pass do not resolve the other
+73 catalog rows or complete SPEC-064 compatibility. Continue evidence review
+and implementation only under separately approved owner plans; update coverage
+and fixture records from observed results. Do not infer layouts or declare full
+coverage from round trips, source enum presence, or opaque forwarding.

@@ -143,12 +143,18 @@ impl SmsgDanceQueryResponse {
     /// Returns a typed read, primitive, or allocation error for malformed input.
     pub fn decode_body(input: &[u8]) -> Result<Self, DanceMinigameError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, DanceMinigameError> {
         let raw_id = reader.read_u32_le()?;
         let response = if raw_id & 0x8000_0000 != 0 {
             DanceQueryResponse::denied(raw_id & 0x7FFF_FFFF)?
         } else {
-            let guid = Guid::read_packed(&mut reader)?;
-            let name = WireCString::read_from_reader_with_minimum_remaining(&mut reader, 8)?;
+            let guid = Guid::read_packed(reader)?;
+            let name = WireCString::read_from_reader_with_minimum_remaining(reader, 8)?;
             let count_raw = reader.read_u32_le()?;
             let count = usize::try_from(count_raw).map_err(|_| {
                 crate::codec::ReadError::LengthOverflow {
@@ -173,7 +179,6 @@ impl SmsgDanceQueryResponse {
             let version = reader.read_u32_le()?;
             DanceQueryResponse::record(raw_id, guid, name, moves, version)?
         };
-        reader.finish()?;
         Ok(Self { response })
     }
 

@@ -168,11 +168,17 @@ impl SmsgGmTicketGetTicket {
     /// Returns truncation, invalid string, allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GameMasterError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GameMasterError> {
         let status = reader.read_u32_le()?;
         let details = if status == STATUS_WITH_TEXT {
             let ticket_id = reader.read_u32_le()?;
             let text = WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(
-                &mut reader,
+                reader,
                 TEXT_MAX_WIRE_BYTES,
                 TEXT_TAIL_AFTER_CSTRING,
             )?;
@@ -195,7 +201,6 @@ impl SmsgGmTicketGetTicket {
         } else {
             None
         };
-        reader.finish()?;
         Ok(Self { status, details })
     }
 

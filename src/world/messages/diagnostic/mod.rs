@@ -35,9 +35,15 @@ impl SmsgCheckForBots {
     #[must_use = "handle malformed or incomplete message bodies"]
     pub fn decode_body(input: &[u8]) -> Result<Self, DiagnosticError> {
         let mut reader = Reader::new(input);
-        let key = reader.read_array::<16>()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { key })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, DiagnosticError> {
+        Ok(Self {
+            key: reader.read_array::<16>()?,
+        })
     }
 
     /// Encodes the fixed 16-byte body into owned output.

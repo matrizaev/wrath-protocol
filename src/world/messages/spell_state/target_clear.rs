@@ -38,9 +38,13 @@ impl SmsgClearTarget {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellStateError> {
         let mut reader = Reader::new(input);
-        let target = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Self::try_new(target)
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellStateError> {
+        Self::try_new(Guid::read_full(reader)?)
     }
 
     /// Returns the fixed body length.

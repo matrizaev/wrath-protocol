@@ -103,9 +103,16 @@ impl SmsgTrainerBuySucceeded {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, VendorError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(Guid::new(reader.read_u64_le()?), reader.read_u32_le()?);
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, VendorError> {
+        Ok(Self::new(
+            Guid::new(reader.read_u64_le()?),
+            reader.read_u32_le()?,
+        ))
     }
 
     /// Returns exact body length.
@@ -174,13 +181,17 @@ impl SmsgTrainerBuyFailed {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, VendorError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, VendorError> {
+        Ok(Self::new(
             Guid::new(reader.read_u64_le()?),
             reader.read_u32_le()?,
             reader.read_u32_le()?,
-        );
-        reader.finish()?;
-        Ok(value)
+        ))
     }
 
     /// Returns exact body length.

@@ -94,6 +94,12 @@ impl SmsgCreatureQueryResponse {
     /// Returns typed truncation, missing NUL, trailing-byte or allocation error.
     pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
         let mut reader = Reader::new(input);
+        let response = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(response)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QueryError> {
         let key = reader.read_u32_le()?;
         let template = if key & 0x8000_0000 == 0 {
             let names = [
@@ -140,7 +146,6 @@ impl SmsgCreatureQueryResponse {
         } else {
             None
         };
-        reader.finish()?;
         Ok(Self {
             entry: key & 0x7fff_ffff,
             template,

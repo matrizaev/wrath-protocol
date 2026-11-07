@@ -1,8 +1,9 @@
 # Protocol reference oracles
 
-Reference projects are for research and comparison only. They are not
-production dependencies unless a spec explicitly approves a narrow library
-boundary. `wow_srp` 0.7 is the approved crypto dependency described below.
+Reference projects are for research and comparison, not production dependencies.
+The [shared contract](../specs/CONTRACT.md) owns wire validity and test acceptance;
+this document owns evidence sources and review procedure. `wow_srp` 0.7 is the
+approved cryptography dependency described below.
 
 Use an ignored local `.upstream/` directory for optional read-only reference
 checkouts or symlinks, not submodules or vendored copies. Local targets are setup
@@ -16,9 +17,8 @@ details; the reference repositories are:
 | `.upstream/wrath-rs` | [Victov/wrath-rs](https://github.com/Victov/wrath-rs) |
 | `.upstream/wowdecomp` | [SatyPardus/wowdecomp](https://github.com/SatyPardus/wowdecomp) |
 
-No reference checkout is required to build or run normal tests. Never commit
-these local references or edit them as part of work in this repository.
-Record the actual checked-out Git revisions in each spec's evidence.
+Never commit these local references or edit them as part of work in this
+repository. Record the exact checked-out revisions in the owning evidence record.
 
 ## Mandatory source hierarchy and comparison
 
@@ -78,34 +78,26 @@ rejection.
 
 #### Catalog-only rows
 
-See [CONTRACT.md](../specs/CONTRACT.md) for catalog-only classification and
-review policy. It does not relax native evidence requirements for codecs.
-
-- Separate wire behavior from server gameplay policy, account restrictions,
-  implementation resource caps and custom extensions. Never copy those as native
-  validity rules.
+See [CONTRACT.md](../specs/CONTRACT.md) for row dispositions. A catalog-only
+classification does not relax evidence requirements for admitted codecs.
 
 This is a mandatory **manual evidence-review gate**. No automated oracle-review
-checker is currently implemented. Normal builds/tests remain independent of
-ignored reference checkouts; preserve evidence and literal fixtures locally.
+checker is currently implemented.
 
-### Approved out-of-order and evidence exceptions
+### Bounded evidence exceptions
 
-SPEC-070 is a scheduling exception only. SPEC-071 has one user-approved bounded
-source-consensus exception for body layouts of `0x018B`, `0x018D`, `0x018F`, and
-`0x0192`: pinned wowdecomp and matching AzerothCore 3.3.5 agree despite native
-opcode-routing discrepancies. This accepts those layouts only; it does not
-establish native opcode/body association, absence, or full compatibility, and
-does not generalize. Empty-body messages follow the general active-handler rule
-above, not a per-message evidence exception.
+Any bounded exception and its limits belong to the owning feature record and do
+not generalize. See [SPEC-071](../specs/implemented/SPEC-071-rustshire-queued-feature-protocol-slice.md)
+for its source-consensus body-layout exception. Empty-body messages follow the
+general active-handler rule above, not a per-message evidence exception.
 
 For other codecs, review cached build-12340 disassembly first, then pinned
 wowdecomp, AzerothCore, and wow_messages in priority order. Record source
 disagreements, exact functions, trace limits, and fixture derivations in the
 relevant spec and canonical-owner dossier. Missing native evidence remains a
 blocker unless an explicit bounded exception is approved; no runtime maturity
-state. All validation, bounds, exact-byte tests, lint policy, and build isolation
-remain required.
+state. Apply shared wire validation and test requirements from
+[CONTRACT.md](../specs/CONTRACT.md).
 
 ## gtker / wow_messages
 
@@ -137,19 +129,12 @@ pinned in `Cargo.lock` rather than assuming a local checkout matches it.
 Trust that implementation unless a concrete correctness/compatibility bug is
 established; report such bugs rather than silently claiming affected behavior is
 correct. Do not patch/fork it, reimplement crypto, catch its panics, or reach into
-private/test-only APIs. Our tests cover protocol adaptation, public preconditions,
-byte representations, safe errors and normal-return state effects, not upstream
+private/test-only APIs. Tests cover our protocol adaptation and public API boundary, not upstream
 crypto/RNG internals. Missing deterministic/fallible RNG APIs are not blockers.
-Known dependency panics are documented and accepted; no no-panic or recovery
-assurance is required for delegated calls. Our codec/lint rules remain strict.
-
-## AzerothCore
-
-Use `.upstream/azerothcore-wotlk`. Its matching 3.3.5 packet handlers and
-`ByteBuffer` provide third-priority operational evidence for server-side wire
-read/write order and semantics where native build-12340 and wowdecomp evidence
-do not establish the detail. AzerothCore is not a complete machine-readable
-protocol catalog and is not proof of client behavior for every path.
+Dependency panics may propagate, including through `Result`-returning methods;
+document known cases on affected public methods and promise no rollback or
+recovery after a panic. See [CONTRACT.md](../specs/CONTRACT.md) for returned-error
+and normal-return state-effect requirements.
 
 ## Supplemental parser evidence
 
@@ -180,50 +165,12 @@ for mandatory four-source hierarchy review:
 | [WoW335a reverse-engineering journey](https://github.com/Sylian1337/WoW335a-Reverse-Engineering-Journey) | `0bcd3981e1e08241971f4f3f43f66a3fa9019df7` | Progress notes name reversed compound/movement handlers, but inspected notes do not supply those function bodies. Do not count a “reversed” progress label as inspected code. |
 | [wowdecomp](https://github.com/SatyPardus/wowdecomp) | `b1c71b8bd108823bca952f16c6f83a7ad33b9648` | Second-priority, high-trust address-tagged C++ reconstruction of build-12340 client, including networking and message paths. Reconstructed code may differ from original binary. Use it to guide tracing where disassembly is silent; verify relied-on behavior against native instructions. Source code, offsets, names and opcode enums alone do not establish wire layouts, packet boundaries, or EOF policy. |
 
-Useful binana original-client VA locators (Windows x86 profile):
+## Reviewed evidence entry points
 
-- `Grunt__ClientLink__CmdAuthLogonChallenge`: `008CC3E0..008CC794`.
-- `Grunt__ClientLink__CmdAuthLogonProof`: `008CC7A0..008CC978`.
-- `Grunt__ClientLink__CmdAuthReconnectProof`: `008CCA50..008CCB3B`.
-- `CCommand_WorldTeleport`: `00407210..00407511`.
-- `OnResurrectRequest`: `006DBD00..006DBDED`.
-- `CGUnit_C__OnMonsterMove`: `0073C8E0..0073D2A0`.
-
-[SPEC-016 native endpoint review](../tests/fixtures/spec_016/native-bootme.md)
-resolves BOOTME as reviewed catalog-only/nonblocking, without a body codec:
-original console registration/dispatch, its indirect-name/fallback paths,
-material literal-1 word writers, and native receiver registrations were traced.
-It records exact image/disassembly hashes, addresses, source comparisons,
-limitations and the obligation to reopen on new concrete native evidence.
-KEEP_ALIVE's opcode-only writer is independently recorded in the same feature's
-[fixture dossier](../tests/fixtures/spec_016/README.md).
-
-Original build-12340 Windows x86 executable was extracted from Internet Archive
-item WoW_3.3.5-12340 via ZIP member/range reads, **not executed**. Local SHA-256
-`aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`
-exactly matches sample catalog; size7,704,216 bytes. Full searchable `.text`
-disassembly and opcode/callsite extraction indexes are kept locally in the
-gitignored `.upstream/native-12340/` cache ([local README](../.upstream/native-12340/README.md)).
-The cache now also retains the identity-verified original image as
-`client-12340.pe` (non-executable file mode),30 SPEC-022 re-disassembly windows,
-initialized jump-table/string evidence and PE section mappings. Its reproducible
-`cache-spec-022-evidence.py` verifies image identity and never executes it;
-`SHA256SUMS` covers the image and supplemental artifacts. Research no longer
-requires the temporary acquisition path. These ignored files are not build/test
-dependencies;
-the tracked [reproducible native login evidence](evidence/login-native-12340.md)
-documents its contents, identity, and limits. That dossier records inspected instructions
-resolving proof lengths/nonzero reconnect keys/security/realm/transfer/survey
-boundaries. [Primitive evidence](evidence/wire-primitives-12340.md)
-adds calendar/NamedGuid/string findings. Other listed symbols remain locators
-until their instructions are inspected; executable acquisition is not exhaustive
-native review or capture proof. Earlier IPFS failures are no longer a blocker.
-
-[SPEC-008 published API review](evidence/srp-0.7-api.md) compares checkout source
-to Cargo-locked0.7.0. Source inspection records known API/panic behavior, not a
-requirement to harden/test upstream. Dependency panics are accepted and missing
-deterministic RNG hooks do not block handoff. No runtime panic probe is required.
-Checkout-only integrity/PIN/matrix modules do not become published APIs.
+- The [native cache README](../.upstream/native-12340/README.md) owns executable identity, cached artifacts, manifests, and reproducible extraction instructions.
+- [Native login evidence](evidence/login-native-12340.md) and [wire primitive evidence](evidence/wire-primitives-12340.md) record reviewed instruction-level findings.
+- The [published `wow_srp` API review](evidence/srp-0.7-api.md) records dependency API and panic findings.
+- Feature-specific native conclusions and fixture provenance belong in the owning evidence dossier; the [SPEC-016 dossier](../tests/fixtures/spec_016/native-bootme.md) is one example.
 
 ## Native artifact retention
 
@@ -257,18 +204,11 @@ disassembly and research scripts gitignored; do not vendor them, modify referenc
 checkouts, introduce a production generator, or add cache dependencies to normal
 builds/tests. Artifact retention avoids repeated extraction; it does not certify
 wire compatibility, close unreviewed indirect paths, or replace mandatory source
-comparison and independent fixtures. SPEC-036's loot/roll review demonstrates this
-workflow: identity-checked cached disassembly, reproducible `.upstream` extracts,
-tracked instruction-level conclusions, per-direction AzerothCore/wow_messages
-comparisons, and independent payload fixtures. See the [SPEC-036 native dossier](../tests/fixtures/spec_036/native-review.md) and archived [owner contract](../specs/implemented/SPEC-036-loot-and-rolls.md). These artifacts are research evidence only; they do not establish captures or interoperability.
+comparison and independent fixtures. Cached artifacts avoid repeated extraction;
+they are research material, not proof of wire compatibility or interoperability.
 
 ## Byte evidence
 
-Save research bytes under `tests/fixtures/spec_NNN/` as each contract is
-reviewed, following the [fixture convention](../tests/fixtures/README.md).
-Keep conflicting cases under `unresolved/`, not in accepted test inputs.
-Every capture or golden fixture should record build, direction, opcode/message,
-source, and any known conditions. Prefer client captures or independently
-constructed byte fixtures for wire compatibility. Never count agreement between
-oracle codecs and local round trips as independent proof; both can share the
-same mistaken assumption.
+Use the [fixture convention](../tests/fixtures/README.md) for byte storage,
+provenance, accepted versus unresolved cases, and independent expected values.
+Evidence review does not make synthetic fixtures native captures.

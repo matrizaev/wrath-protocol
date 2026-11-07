@@ -197,14 +197,20 @@ impl SmsgGuildBankLogQuery {
     /// count/length errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
         let tab = reader.read_u8()?;
         let entry_count = usize::from(reader.read_u8()?);
-        minimum_count_bytes(&reader, entry_count, 17, 0, "guild-bank log entry count")?;
+        minimum_count_bytes(reader, entry_count, 17, 0, "guild-bank log entry count")?;
         let mut entries = Vec::new();
         reserve_vec(&mut entries, entry_count)?;
         for _ in 0..entry_count {
             let event_type = reader.read_u8()?;
-            let player = read_guid(&mut reader)?;
+            let player = read_guid(reader)?;
             let data = if is_money_event(event_type) {
                 GuildBankLogEntryData::Money {
                     amount: reader.read_u32_le()?,
@@ -226,7 +232,6 @@ impl SmsgGuildBankLogQuery {
             let age = reader.read_u32_le()?;
             entries.push(GuildBankLogEntry::try_new(event_type, player, data, age)?);
         }
-        reader.finish()?;
         Self::try_new(tab, entries)
     }
 }

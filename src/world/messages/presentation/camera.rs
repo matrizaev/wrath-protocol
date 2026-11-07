@@ -28,11 +28,15 @@ impl SmsgForceDisplayUpdate {
     /// octets, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            target: Guid::read_packed(&mut reader)?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
+        Ok(Self {
+            target: Guid::read_packed(reader)?,
+        })
     }
 
     /// Returns the canonical packed-GUID body length.
@@ -77,12 +81,16 @@ impl SmsgCameraShake {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            camera_shake_id: reader.read_u32_le()?,
-            unknown: reader.read_u32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
+        Ok(Self {
+            camera_shake_id: reader.read_u32_le()?,
+            unknown: reader.read_u32_le()?,
+        })
     }
 
     /// Returns exact eight-byte body length.

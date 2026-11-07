@@ -180,9 +180,14 @@ impl SmsgTutorialFlags {
     /// Returns typed allocation or reader errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ClientSettingsError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ClientSettingsError> {
         let remaining = reader.remaining()?;
         let tutorial_data = reader.take_owned(remaining)?;
-        reader.finish()?;
         Ok(Self { tutorial_data })
     }
 

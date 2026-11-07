@@ -1,6 +1,7 @@
 //! Swim, ascent/descent, fall and heartbeat bodies; transition update is S→C only.
 
 use super::{Body, PlayerMovementError};
+use crate::codec::reader::Reader;
 use crate::types::Guid;
 use crate::world::movement::info::MovementInfo;
 
@@ -340,6 +341,10 @@ impl SmsgMoveUpdateCanTransitionBetweenSwimAndFly {
     /// Returns typed GUID, movement or boundary failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, PlayerMovementError> {
         Body::decode(input, u32::from(Self::OPCODE)).map(Self)
+    }
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, u32::from(Self::OPCODE))?;
+        Self::try_new(body.guid, body.info)
     }
     /// Exact canonical body size, without opcode/header.
     /// # Errors

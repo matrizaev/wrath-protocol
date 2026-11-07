@@ -27,9 +27,13 @@ impl SmsgEquipmentSetUseResult {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, InventoryError> {
         let mut reader = Reader::new(input);
-        let result = reader.read_u8()?;
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self::new(result))
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, InventoryError> {
+        Ok(Self::new(reader.read_u8()?))
     }
 
     /// Returns fixed body length, one byte.

@@ -35,9 +35,14 @@ impl SmsgChatNotInParty {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChatError> {
         let mut reader = Reader::new(input);
-        let message = Self::new(reader.read_u32_le()?);
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    /// Decodes one message from a shared reader, leaving following bytes untouched.
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChatError> {
+        Ok(Self::new(reader.read_u32_le()?))
     }
 
     /// Returns fixed four-byte body length.

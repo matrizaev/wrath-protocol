@@ -22,11 +22,15 @@ impl SmsgGmTicketSystemStatus {
     /// Returns truncation or trailing-byte failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, GameMasterError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            will_accept_tickets: reader.read_u32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GameMasterError> {
+        Ok(Self {
+            will_accept_tickets: reader.read_u32_le()?,
+        })
     }
 
     /// Returns exact body length.

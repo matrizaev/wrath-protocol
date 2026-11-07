@@ -307,6 +307,12 @@ impl SmsgUpdateObject {
     /// allocation failures. No partial message escapes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ObjectUpdateError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ObjectUpdateError> {
         let raw_count = reader.read_u32_le()?;
         let count = usize::try_from(raw_count).map_err(|_| {
             ObjectUpdateError::Read(crate::codec::ReadError::LengthOverflow {
@@ -332,9 +338,8 @@ impl SmsgUpdateObject {
             if selector == 4 && index != 0 {
                 return Err(ObjectUpdateError::OutOfRangeNotFirst { index });
             }
-            records.push(UpdateRecord::read_body(&mut reader, selector)?);
+            records.push(UpdateRecord::read_body(reader, selector)?);
         }
-        reader.finish()?;
         Self::try_new(records)
     }
 
@@ -415,9 +420,14 @@ impl SmsgDestroyObject {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ObjectUpdateError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
-        let target_died = reader.read_u8()? != 0;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ObjectUpdateError> {
+        let guid = Guid::read_full(reader)?;
+        let target_died = reader.read_u8()? != 0;
         Ok(Self { guid, target_died })
     }
 

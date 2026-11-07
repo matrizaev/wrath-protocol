@@ -47,9 +47,20 @@ impl SmsgCounterCommand {
         input: &[u8],
     ) -> Result<Self, MovementControlError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(kind, Guid::read_packed(&mut reader)?, reader.read_u32_le()?);
+        let value = Self::decode_from_reader(kind, &mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(
+        kind: ServerCounterKind,
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MovementControlError> {
+        Ok(Self::new(
+            kind,
+            Guid::read_packed(reader)?,
+            reader.read_u32_le()?,
+        ))
     }
     /// Exact canonical body length, excluding opcode/header.
     /// # Errors
@@ -112,14 +123,21 @@ impl SmsgRateCommand {
     /// Returns typed GUID, truncation or trailing-byte errors.
     pub fn decode_body(kind: ServerRateKind, input: &[u8]) -> Result<Self, MovementControlError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(
-            kind,
-            Guid::read_packed(&mut reader)?,
-            reader.read_u32_le()?,
-            F32Bits::from_bits(reader.read_u32_le()?),
-        );
+        let value = Self::decode_from_reader(kind, &mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(
+        kind: ServerRateKind,
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MovementControlError> {
+        Ok(Self::new(
+            kind,
+            Guid::read_packed(reader)?,
+            reader.read_u32_le()?,
+            F32Bits::from_bits(reader.read_u32_le()?),
+        ))
     }
     /// Exact canonical body length.
     /// # Errors
@@ -186,14 +204,20 @@ impl SmsgForceRunSpeedChange {
     /// Returns typed GUID or complete-boundary errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, MovementControlError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(
-            Guid::read_packed(&mut reader)?,
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MovementControlError> {
+        Ok(Self::new(
+            Guid::read_packed(reader)?,
             reader.read_u32_le()?,
             reader.read_u8()?,
             F32Bits::from_bits(reader.read_u32_le()?),
-        );
-        reader.finish()?;
-        Ok(value)
+        ))
     }
     /// Exact canonical body length.
     /// # Errors

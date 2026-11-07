@@ -79,12 +79,17 @@ impl SmsgResumeCastBar {
     /// Returns typed truncation, packed-GUID, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellCastError> {
         let mut reader = Reader::new(input);
-        let first_guid = Guid::read_packed(&mut reader)?;
-        let second_guid = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellCastError> {
+        let first_guid = Guid::read_packed(reader)?;
+        let second_guid = Guid::read_packed(reader)?;
         let first_word = reader.read_u32_le()?;
         let second_word = reader.read_u32_le()?;
         let third_word = reader.read_u32_le()?;
-        reader.finish()?;
         Self::try_new(first_guid, second_guid, first_word, second_word, third_word)
     }
 

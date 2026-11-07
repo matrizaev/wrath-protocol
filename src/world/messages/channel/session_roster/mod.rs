@@ -204,10 +204,17 @@ impl SmsgVoiceSessionRosterUpdate {
     /// or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChannelError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    /// Decodes one message from a shared reader, leaving following bytes untouched.
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChannelError> {
         let session = Guid::new(reader.read_u64_le()?);
         let network_id = reader.read_u16_le()?;
         let session_type = reader.read_u8()?;
-        let channel_name = read_native_cstring(&mut reader, CHANNEL_NAME_MAX_WIRE_LEN)?;
+        let channel_name = read_native_cstring(reader, CHANNEL_NAME_MAX_WIRE_LEN)?;
         let key = reader.read_array::<16>()?;
         let ip_address = reader.read_u32_le()?;
         let port = reader.read_u16_le()?;
@@ -252,7 +259,6 @@ impl SmsgVoiceSessionRosterUpdate {
                 flags: reader.read_u8()?,
             });
         }
-        reader.finish()?;
         Ok(Self {
             session,
             network_id,

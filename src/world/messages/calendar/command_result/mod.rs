@@ -30,19 +30,18 @@ impl SmsgCalendarCommandResult {
     /// Returns reader, primitive, string-bound, or trailing-byte failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CalendarError> {
         let mut reader = Reader::new(input);
-        let result_context = reader.read_u32_le()?;
-        let parameter = WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(
-            &mut reader,
-            128,
-            5,
-        )?;
-        let secondary_text = WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(
-            &mut reader,
-            48,
-            4,
-        )?;
-        let result = reader.read_u32_le()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CalendarError> {
+        let result_context = reader.read_u32_le()?;
+        let parameter =
+            WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(reader, 128, 5)?;
+        let secondary_text =
+            WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(reader, 48, 4)?;
+        let result = reader.read_u32_le()?;
         Ok(Self {
             result_context,
             parameter,

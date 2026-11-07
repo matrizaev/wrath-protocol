@@ -41,13 +41,19 @@ impl SmsgGuildRoster {
     /// checked-length errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
         let member_count_raw = reader.read_u32_le()?;
         let member_count =
             usize::try_from(member_count_raw).map_err(|_| GuildError::LengthOverflow {
                 field: "guild roster member count",
             })?;
-        let motd = read_string(&mut reader, Some(515))?;
-        let info = read_string(&mut reader, Some(2_003))?;
+        let motd = read_string(reader, Some(515))?;
+        let info = read_string(reader, Some(2_003))?;
         let rank_count_raw = reader.read_u32_le()?;
         let rank_count =
             usize::try_from(rank_count_raw).map_err(|_| GuildError::LengthOverflow {
@@ -67,7 +73,7 @@ impl SmsgGuildRoster {
                     field: "guild roster minimum member region",
                 })?;
         minimum_count_bytes(
-            &reader,
+            reader,
             rank_count,
             56,
             minimum_member_bytes,
@@ -96,7 +102,7 @@ impl SmsgGuildRoster {
         }
 
         minimum_count_bytes(
-            &reader,
+            reader,
             member_count,
             23,
             0,
@@ -107,7 +113,7 @@ impl SmsgGuildRoster {
         for _ in 0..member_count {
             let guid = Guid::new(reader.read_u64_le()?);
             let raw_status = reader.read_u8()?;
-            let name = read_string(&mut reader, Some(47))?;
+            let name = read_string(reader, Some(47))?;
             let rank = reader.read_u32_le()?;
             let level = reader.read_u8()?;
             let class = reader.read_u8()?;
@@ -118,8 +124,8 @@ impl SmsgGuildRoster {
             } else {
                 None
             };
-            let public_note = read_string(&mut reader, Some(127))?;
-            let officer_note = read_string(&mut reader, Some(127))?;
+            let public_note = read_string(reader, Some(127))?;
+            let officer_note = read_string(reader, Some(127))?;
             let activity = GuildMemberActivity::try_new(raw_status, time_offline)?;
             members.push(GuildRosterMember::try_new(
                 guid,
@@ -134,7 +140,6 @@ impl SmsgGuildRoster {
                 officer_note,
             )?);
         }
-        reader.finish()?;
         Ok(Self::new(GuildRoster::try_new(motd, info, ranks, members)?))
     }
 

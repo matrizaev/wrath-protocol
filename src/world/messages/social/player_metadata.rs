@@ -71,13 +71,17 @@ impl SmsgPlayedTime {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SocialError> {
         let mut reader = Reader::new(input);
-        let message = Self {
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SocialError> {
+        Ok(Self {
             total_time: reader.read_u32_le()?,
             level_time: reader.read_u32_le()?,
             trigger_script_event: reader.read_u8()?,
-        };
-        reader.finish()?;
-        Ok(message)
+        })
     }
 
     /// Exact fixed body length.
@@ -161,12 +165,16 @@ impl SmsgTitleEarned {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SocialError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            title: reader.read_u32_le()?,
-            status: reader.read_u32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SocialError> {
+        Ok(Self {
+            title: reader.read_u32_le()?,
+            status: reader.read_u32_le()?,
+        })
     }
 
     /// Exact fixed body length.
@@ -209,13 +217,17 @@ impl SmsgCrossedInebriationThreshold {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SocialError> {
         let mut reader = Reader::new(input);
-        let message = Self {
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SocialError> {
+        Ok(Self {
             guid: Guid::new(reader.read_u64_le()?),
             threshold: reader.read_u32_le()?,
             item_id: reader.read_u32_le()?,
-        };
-        reader.finish()?;
-        Ok(message)
+        })
     }
 
     /// Exact fixed body length.
@@ -257,12 +269,16 @@ impl SmsgFeatureSystemStatus {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SocialError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            complaint_status: reader.read_u8()?,
-            voice_chat_status: reader.read_u8()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SocialError> {
+        Ok(Self {
+            complaint_status: reader.read_u8()?,
+            voice_chat_status: reader.read_u8()?,
+        })
     }
 
     /// Exact fixed body length.
@@ -301,11 +317,15 @@ impl SmsgInvalidatePlayer {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SocialError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            guid: Guid::new(reader.read_u64_le()?),
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SocialError> {
+        Ok(Self {
+            guid: Guid::new(reader.read_u64_le()?),
+        })
     }
 
     /// Exact fixed body length.
@@ -449,14 +469,27 @@ impl SmsgSetPlayerDeclinedNamesResult {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SocialError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SocialError> {
         let result = reader.read_u32_le()?;
         let guid = if result == 0 || reader.remaining()? != 0 {
             Some(Guid::new(reader.read_u64_le()?))
         } else {
             None
         };
-        reader.finish()?;
         Self::new(result, guid)
+    }
+
+    pub(crate) const fn result_uses_remaining_boundary(result: u32) -> bool {
+        result != 0
+    }
+
+    pub(crate) const fn uses_remaining_boundary(&self) -> bool {
+        Self::result_uses_remaining_boundary(self.result)
     }
 
     /// Exact body length: 12 bytes with GUID, otherwise 4 bytes.

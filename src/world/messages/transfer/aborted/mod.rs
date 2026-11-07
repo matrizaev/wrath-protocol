@@ -66,6 +66,11 @@ impl SmsgTransferAborted {
     /// Returns typed truncation/trailing failures.
     pub fn decode_body(input: &[u8]) -> Result<Self, TeleportError> {
         let mut r = Reader::new(input);
+        let message = Self::decode_from_reader(&mut r)?;
+        r.finish()?;
+        Ok(message)
+    }
+    pub(crate) fn decode_from_reader(r: &mut Reader<'_>) -> Result<Self, TeleportError> {
         let map = r.read_u32_le()?;
         let code = r.read_u8()?;
         let argument = if matches!(code, 7..=9) {
@@ -73,7 +78,6 @@ impl SmsgTransferAborted {
         } else {
             None
         };
-        r.finish()?;
         Ok(Self::new(map, TransferAbortReason { code, argument }))
     }
     /// Exact body size without opcode/header.

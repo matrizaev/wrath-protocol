@@ -214,8 +214,14 @@ impl SmsgSpellNonMeleeDamageLog {
     /// Returns typed truncation, packed-GUID, selector, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let target = Guid::read_packed(&mut reader)?;
-        let attacker = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let target = Guid::read_packed(reader)?;
+        let attacker = Guid::read_packed(reader)?;
         let spell_id = reader.read_u32_le()?;
         let damage = reader.read_u32_le()?;
         let overkill = reader.read_u32_le()?;
@@ -230,9 +236,8 @@ impl SmsgSpellNonMeleeDamageLog {
         let debug = if extend_flag == 0 {
             None
         } else {
-            Some(DamageLogDebug::read(&mut reader, hit_info)?)
+            Some(DamageLogDebug::read(reader, hit_info)?)
         };
-        reader.finish()?;
         Self::try_new(SpellNonMeleeDamageLogFields {
             target,
             attacker,

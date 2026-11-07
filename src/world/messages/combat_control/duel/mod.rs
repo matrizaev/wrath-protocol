@@ -255,10 +255,15 @@ impl SmsgDuelWinner {
     /// Returns [`CombatControlError`] for malformed input or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatControlError> {
         let mut reader = Reader::new(input);
-        let reason = DuelWinnerReason::new(reader.read_u8()?);
-        let opponent = WireCString::read_terminated_bytes(&mut reader)?;
-        let initiator = WireCString::read_terminated_bytes(&mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatControlError> {
+        let reason = DuelWinnerReason::new(reader.read_u8()?);
+        let opponent = WireCString::read_terminated_bytes(reader)?;
+        let initiator = WireCString::read_terminated_bytes(reader)?;
         let opponent_name = WireCString::try_from_bytes(opponent)?;
         let initiator_name = WireCString::try_from_bytes(initiator)?;
         Ok(Self::new(reason, opponent_name, initiator_name))

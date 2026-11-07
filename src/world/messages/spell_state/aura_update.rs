@@ -336,7 +336,13 @@ impl SmsgAuraUpdateAll {
     /// Returns typed truncation, packed-GUID, allocation, or size errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellStateError> {
         let mut reader = Reader::new(input);
-        let unit = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellStateError> {
+        let unit = Guid::read_packed(reader)?;
         let mut updates = Vec::new();
         while reader.remaining()? != 0 {
             let remaining = reader.remaining()?;
@@ -348,13 +354,12 @@ impl SmsgAuraUpdateAll {
                 }
                 .into());
             }
-            let update = AuraUpdate::read(&mut reader)?;
+            let update = AuraUpdate::read(reader)?;
             updates
                 .try_reserve(1)
                 .map_err(|source| allocation_error("aura updates", source))?;
             updates.push(update);
         }
-        reader.finish()?;
         Self::try_new(unit, updates)
     }
 

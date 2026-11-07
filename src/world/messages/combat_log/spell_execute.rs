@@ -306,7 +306,12 @@ impl SmsgSpellLogExecute {
     /// Returns typed truncation, allocation, selector, or count errors.
     pub fn decode_body_prefix(input: &[u8]) -> Result<(Self, usize), CombatLogError> {
         let mut reader = Reader::new(input);
-        let caster = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        Ok((message, reader.position()))
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let caster = Guid::read_packed(reader)?;
         let spell_id = reader.read_u32_le()?;
         let log_count = reader.read_i32_le()?;
         let count = if log_count > 0 {
@@ -324,18 +329,14 @@ impl SmsgSpellLogExecute {
         logs.try_reserve_exact(count)
             .map_err(|source| crate::codec::ReadError::Allocation { source })?;
         for _ in 0..count {
-            logs.push(SpellExecuteLog::read(&mut reader)?);
+            logs.push(SpellExecuteLog::read(reader)?);
         }
-        let consumed = reader.position();
-        Ok((
-            Self {
-                caster,
-                spell_id,
-                log_count,
-                logs,
-            },
-            consumed,
-        ))
+        Ok(Self {
+            caster,
+            spell_id,
+            log_count,
+            logs,
+        })
     }
 
     /// Decodes one complete body and rejects trailing bytes.

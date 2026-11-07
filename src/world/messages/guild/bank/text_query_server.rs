@@ -102,9 +102,14 @@ impl SmsgGuildBankTextQuery {
     /// or trailing bytes; allocation failures remain typed.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
-        let tab = reader.read_u8()?;
-        let text = read_native_bounded_string(&mut reader, Self::TEXT_BUFFER_CAPACITY)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
+        let tab = reader.read_u8()?;
+        let text = read_native_bounded_string(reader, Self::TEXT_BUFFER_CAPACITY)?;
         Self::try_new(tab, text)
     }
 }

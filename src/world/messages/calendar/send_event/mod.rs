@@ -31,19 +31,19 @@ impl SmsgCalendarSendEvent {
     /// byte failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CalendarError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CalendarError> {
         let send_type = reader.read_u8()?;
-        let creator = Guid::read_packed(&mut reader)?;
+        let creator = Guid::read_packed(reader)?;
         let event_id = CalendarEventId::new(reader.read_u64_le()?);
-        let title = WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(
-            &mut reader,
-            128,
-            31,
-        )?;
-        let description = WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(
-            &mut reader,
-            1024,
-            30,
-        )?;
+        let title =
+            WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(reader, 128, 31)?;
+        let description =
+            WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(reader, 1024, 30)?;
         let event_type = reader.read_u8()?;
         let repeat_option = reader.read_u8()?;
         let maximum_invites = reader.read_u32_le()?;
@@ -52,7 +52,7 @@ impl SmsgCalendarSendEvent {
         let event_time = PackedCalendarTime::from_bits(reader.read_u32_le()?);
         let time_zone_time = PackedCalendarTime::from_bits(reader.read_u32_le()?);
         let guild_id = reader.read_u32_le()?;
-        let invite_count = read_count(&mut reader, "calendar event invites", 18, 0)?;
+        let invite_count = read_count(reader, "calendar event invites", 18, 0)?;
         let mut invites = records_vec(invite_count, "calendar event invites")?;
         for index in 0..invite_count {
             let remaining = invite_count
@@ -66,7 +66,7 @@ impl SmsgCalendarSendEvent {
                 .ok_or(CalendarError::LengthOverflow {
                     field: "calendar invite suffix",
                 })?;
-            let invited_guid = Guid::read_packed(&mut reader)?;
+            let invited_guid = Guid::read_packed(reader)?;
             let level = reader.read_u8()?;
             let status = reader.read_u8()?;
             let rank = reader.read_u8()?;
@@ -74,9 +74,7 @@ impl SmsgCalendarSendEvent {
             let invite_id = CalendarInviteId::new(reader.read_u64_le()?);
             let response_time = reader.read_u32_le()?;
             let notes = WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(
-                &mut reader,
-                128,
-                suffix,
+                reader, 128, suffix,
             )?;
             invites.push(CalendarInvite {
                 invitee: invited_guid,
@@ -89,7 +87,6 @@ impl SmsgCalendarSendEvent {
                 notes,
             });
         }
-        reader.finish()?;
         Ok(Self {
             send_type,
             event: CalendarEvent {

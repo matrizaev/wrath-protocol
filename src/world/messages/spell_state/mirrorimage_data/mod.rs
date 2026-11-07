@@ -179,7 +179,13 @@ impl SmsgMirrorimageData {
     /// Returns an error if input is truncated, has trailing bytes, or violates the body layout.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellStateError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellStateError> {
+        let guid = Guid::read_full(reader)?;
         let display_id = reader.read_u32_le()?;
         let race = reader.read_u8()?;
         let gender = reader.read_u8()?;
@@ -196,7 +202,6 @@ impl SmsgMirrorimageData {
         for display_id in &mut display_ids {
             *display_id = reader.read_u32_le()?;
         }
-        reader.finish()?;
         let fields = MirrorimageDataFields::new(
             display_id,
             race,

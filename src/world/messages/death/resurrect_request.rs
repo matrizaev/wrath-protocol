@@ -40,11 +40,16 @@ impl SmsgResurrectRequest {
     /// allocation errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, DeathError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
-        let name = WireSizedNul::read_u32_nul_with_minimum_remaining(&mut reader, 2)?;
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, DeathError> {
+        let guid = Guid::read_full(reader)?;
+        let name = WireSizedNul::read_u32_nul_with_minimum_remaining(reader, 2)?;
         let sickness = reader.read_u8()?;
         let timer = reader.read_u8()?;
-        reader.finish()?;
         Ok(Self {
             guid,
             name,

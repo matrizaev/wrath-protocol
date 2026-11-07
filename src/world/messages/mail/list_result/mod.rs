@@ -52,6 +52,12 @@ impl SmsgMailListResult {
     /// Returns typed truncation, allocation, count, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, MailError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, MailError> {
         let real_mail_amount = reader.read_u32_le()?;
         let mail_count = reader.read_u8()?;
         reader.require_remaining(checked_list_minimum(mail_count)?)?;
@@ -60,9 +66,8 @@ impl SmsgMailListResult {
             .try_reserve_exact(usize::from(mail_count))
             .map_err(|source| crate::codec::ReadError::Allocation { source })?;
         for _ in 0..mail_count {
-            mails.push(MailRecord::read(&mut reader)?);
+            mails.push(MailRecord::read(&mut *reader)?);
         }
-        reader.finish()?;
         Self::try_new(real_mail_amount, mails)
     }
 

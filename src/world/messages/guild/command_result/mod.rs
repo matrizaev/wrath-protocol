@@ -37,10 +37,15 @@ impl SmsgGuildCommandResult {
     /// Returns typed truncation, bounded-terminator, allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
-        let command = reader.read_u32_le()?;
-        let name = read_string(&mut reader, Some(95))?;
-        let result = reader.read_u32_le()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
+        let command = reader.read_u32_le()?;
+        let name = read_string(reader, Some(95))?;
+        let result = reader.read_u32_le()?;
         Self::try_new(command, name, result)
     }
 

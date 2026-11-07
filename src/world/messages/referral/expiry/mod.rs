@@ -26,9 +26,15 @@ impl SmsgReferAFriendExpired {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ReferralError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { guid })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ReferralError> {
+        Ok(Self {
+            guid: Guid::read_full(reader)?,
+        })
     }
 
     /// Returns the fixed complete body length.

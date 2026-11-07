@@ -1,10 +1,11 @@
 # SPEC-051 native review and four-source adjudication
 
 **Review scope:** 47 catalog slots, all admitted directions and conditional
-bodies. Build-12340 support: 34 codec rows, 13 reviewed catalog-only rows.
-No unresolved gate blocks bounded slice delivery. `0x046F` retains an explicit
-body-shape evidence gap and is not claimed as codec coverage. Catalog-only means
-no codec claim; catalog metadata stays present.
+bodies. Build-12340 support: 35 codec rows, 12 reviewed catalog-only rows.
+`0x046F` uses the 12-byte three-word body emitted by wowm/AzerothCore and
+required by wow_messages; native consumes only its first two words and does not
+establish suffix handling.
+Catalog-only means no codec claim; catalog metadata stays present.
 
 ## Pinned evidence and limits
 
@@ -76,6 +77,7 @@ IDs link to exact synthetic bytes and named public-codec tests in the
 | `0x0358` C→S | Same `JoinBattlefield` function, arena path; writes GUID and three raw selector octets. | 11 bytes. D: `Ui/BattlefieldInfo.cpp`; W/A candidate widths agree. | `S051-CS-0358-ARENA-JOIN` |
 | `0x03E4` C→S | `CGPlayer_C::ReportPVPAFK` at `0x006D74B0`; instructions `0x006D74BE–0x006D74FC` write opcode and full GUID via 8-byte helper, then send through `0x006B0B50`. | 8-byte full GUID. D: `Object/ObjectClient/Player_C.cpp`; W and A handler agree. Numeric all-literal report found sender missed by name-focused report. | `S051-CS-03E4-REPORT-AFK` |
 | `0x03E5` S→C | Registered `OnPlayerEvent` at `0x006E2E90`; specific result branch reads three `u8`s then full GUID. | 11 bytes. D: `Object/ObjectClient/Player_C.cpp`; no W body schema or A writer. Native branch establishes fields. | `S051-SC-03E5-AFK-RESULT` |
+| `0x046F` S→C | Registered `OnQuestUpdate` reads quest ID and one further `u32`; it uses local quest data and reads no third word or packet end. | Three `u32`s / 12 bytes: quest ID, current count, required count (`players_slain` in wowm). D: `Object/ObjectClient/Player_C.cpp`; wowm and AzerothCore writers agree, and generated wow_messages requires 12 bytes. Codec models emitted body; native suffix handling is unproven. | `S051-SC-046F-PVP-KILL-THREE-U32` |
 | `0x04A6` S→C | Registered handler `0x006CBEA0` performs notification without reading body. | Active empty body. D: `Ui/GameUI.cpp`; W empty declaration corroborates; A has no body writer. No EOF claim. | `S051-SC-04A6-THROTTLED-EMPTY` |
 | `0x04DE` S→C | Registered `CGBattlefieldInfo__OnBattlefieldManagerEntryInvite` at `0x0054B610`; three `u32` words. | Queue ID, area, expiry; 12 bytes. D: `Ui/BattlefieldInfo.cpp`; W/A agree. | `S051-SC-04DE-ENTRY-INVITE` |
 | `0x04DF` C→S | `CGBattlefieldInfo::BattlefieldMgrEntryInviteResponse` at `0x0054D4F0`; queue ID and raw acceptance byte. | 5 bytes; do not coerce acceptance to bool. D: `Ui/BattlefieldInfo.cpp`; W/A byte widths agree. | `S051-CS-04DF-ENTRY-RESPONSE` |
@@ -180,10 +182,10 @@ AzerothCore policy or the Vanilla candidate.
 5. **PvP quest progress (`0x046F`).** Native `OnQuestUpdate` at
    `0x006D8030` reads quest ID and one further `u32` in the `0x046F` branch,
    then uses local quest data; it neither reads a third word nor checks packet
-   end. Pinned wowm and AzerothCore writers both emit three `u32`s, but do not
-   establish that native contract. Since complete body length and third-word
-   semantics remain unproven, this row is reviewed catalog-only/nonblocking;
-   no exact-length codec or accepted fixture is claimed.
+   end. Pinned wowm, generated wow_messages, and AzerothCore agree on a 12-byte
+   three-`u32` emitted body (`quest_id`, current count, required count / `players_slain`).
+   Codec models that full source-emitted body; native suffix handling is not
+   established.
 6. **Battlefield join name collision (`0x023E`).** The wowm candidate
    `CMSG_BATTLEFIELD_JOIN` is explicitly 1.12-only; its source says it does not
    exist for 2.4.3/3.3.5. Build-12340 `JoinBattlefield` sends `0x02EE` or
@@ -204,21 +206,18 @@ AzerothCore policy or the Vanilla candidate.
    like selector follows the native branch predicate; raw input byte/word is
    retained. No enum coercion or application eligibility rule is imposed.
 
-## Reviewed catalog-only rows (13)
+## Reviewed catalog-only rows (12)
 
 These retain catalog entries but have no codec claim. Native absence statements
 are bounded to the complete reviewed handler table, all focused/native literal
 references and the target endpoint routines; they are not a universal proof
-that no other build can use a value. `0x046F` is a special reviewed disposition:
-a native handler reads an 8-byte prefix, but exact body layout is unestablished.
-Each candidate was compared against pinned sources, including version tags and
-AzerothCore `STATUS_NEVER`/`Handle_NULL` registrations. No unsupported or
-arbitrary opaque codec is implemented.
+that no other build can use a value. Each candidate was compared against pinned
+sources, including version tags and AzerothCore `STATUS_NEVER`/`Handle_NULL`
+registrations. No unsupported or arbitrary opaque codec is implemented.
 
 | Opcode / direction candidate | Native review and lower-source disposition |
 | --- | --- |
 | `0x023E CMSG_BATTLEFIELD_JOIN` | 16 literal hits are reviewed. `CGCalendarEvent::SetInviteStatus` (`0x005F2750`) passes `0x023E` as a calendar status value to its state-update helper, then constructs/sends `CMSG_CALENDAR_EVENT_STATUS`; it is not the battleground opcode. Name-focused candidate points at `JoinBattlefield` (`0x0054CC70`), whose reviewed send branches emit `0x02EE` or `0x0358`, not `0x023E`. wowm schema is explicitly 1.12-only. AzerothCore `Handle_NULL`; do not admit cross-build `Map:u32`. |
-| `0x046F SMSG_QUESTUPDATE_ADD_PVP_KILL` | Native handler registration is at `0x006E8935–0x006E893A` (opcode `0x046F` → `OnQuestUpdate`, `0x006D8030`); shutdown unregisters it at `0x006CE7A8`. `OnQuestUpdate` reads the common quest ID through the 4-byte helper at `0x006D803C–0x006D8045`; its opcode branch compares `0x046F` at `0x006D80EE` and reads one further `u32` at `0x006D82F7–0x006D8303`, then uses local quest data. No third-word read or packet-end check. The fourth numeric literal hit, `0x007E8EC7`, is an unrelated immediate passed by local helper code at `0x007E8E40` to `0x0076E5A0`, not a handler/sender path. Pinned wowm `smsg_questupdate_add_pvp_kill.wowm:1–7` and AzerothCore `QuestUpdateAddPvPKill::Write` (`QuestPackets.cpp:89–95`, packet declaration `QuestPackets.h:142`, caller `PlayerQuest.cpp:2559`) emit three `u32`s / 12 bytes; neither establishes complete native body or trailing policy. Final bounded disposition: no codec; do not treat the native 8-byte prefix, 12-byte source candidate, or missing EOF check as exact body length. Retain catalog metadata and explicit gap. All four numeric hits are in `.upstream/native-12340/spec-051/046F-SMSG_QUESTUPDATE_ADD_PVP_KILL-numeric-all-literals.txt`. |
 | `0x028B CMSG_SET_PVP_TITLE` | Three literal hits (`CGWorldStateInfo::TimerUpdate` at `0x005488F0`, unresolved `0x006B0026` context, `OnGroupCommandResult` at `0x006CBEC0`); no `ClientServices::Send` or handler registration. AzerothCore `STATUS_NEVER`/null; no pinned wowm body schema. |
 | `0x038A SMSG_JOINED_BATTLEGROUND_QUEUE` | No registered build-12340 receiver or native sender. The active joined/status notification is opcode `0x02E8`, outside this spec's 47 rows. No lower-priority build-12340 body evidence. |
 | `0x04DB CMSG_PVP_QUEUE_STATS_REQUEST` | Sole literal hit is push-immediate `0x004A801A` inside `CSimpleAnimGroup_CreateAnimation` (`0x004A7E00`); no send/handler. AzerothCore null/never; no pinned body declaration. |
@@ -233,9 +232,7 @@ arbitrary opaque codec is implemented.
 
 The earlier apparent blockers `0x014B`, `0x0170`, `0x03E5`, and `0x04A6`
 are **not** catalog-only: native active message-specific handlers establish
-their empty/field-bearing bodies as recorded in the admitted-row table. `0x046F`
-is catalog-only for the narrower reason that native evidence does not establish
-a complete codec body.
+their empty/field-bearing bodies as recorded in the admitted-row table.
 
 ## Fixture and verification index
 

@@ -53,13 +53,17 @@ impl SmsgCombatEventFailed {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(
-            Guid::read_packed(&mut reader)?,
-            Guid::read_packed(&mut reader)?,
-            reader.read_u32_le()?,
-        );
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        Ok(Self::new(
+            Guid::read_packed(reader)?,
+            Guid::read_packed(reader)?,
+            reader.read_u32_le()?,
+        ))
     }
 
     /// Returns exact body length with checked arithmetic.

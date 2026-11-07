@@ -36,13 +36,19 @@ impl SplineRate {
     /// Returns GUID, truncation or trailing-byte errors.
     pub fn decode_body(kind: SplineRateKind, input: &[u8]) -> Result<Self, MonsterMovementError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(
-            kind,
-            Guid::read_packed(&mut reader)?,
-            F32Bits::from_bits(reader.read_u32_le()?),
-        );
+        let value = Self::decode_from_reader(kind, &mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+    pub(crate) fn decode_from_reader(
+        kind: SplineRateKind,
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MonsterMovementError> {
+        Ok(Self::new(
+            kind,
+            Guid::read_packed(reader)?,
+            F32Bits::from_bits(reader.read_u32_le()?),
+        ))
     }
     /// Exact canonical body length, excluding opcode/header.
     /// # Errors
@@ -87,9 +93,15 @@ impl SplineState {
     /// Returns GUID, truncation or trailing-byte failures.
     pub fn decode_body(kind: SplineStateKind, input: &[u8]) -> Result<Self, MonsterMovementError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(kind, Guid::read_packed(&mut reader)?);
+        let value = Self::decode_from_reader(kind, &mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+    pub(crate) fn decode_from_reader(
+        kind: SplineStateKind,
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MonsterMovementError> {
+        Ok(Self::new(kind, Guid::read_packed(reader)?))
     }
     /// Exact canonical body length, excluding opcode/header.
     /// # Errors
@@ -135,12 +147,17 @@ impl SmsgFlightSplineSync {
     /// Returns GUID, truncation or trailing-byte failures.
     pub fn decode_body(input: &[u8]) -> Result<Self, MonsterMovementError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(
-            F32Bits::from_bits(reader.read_u32_le()?),
-            Guid::read_packed(&mut reader)?,
-        );
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+    pub(crate) fn decode_from_reader(
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MonsterMovementError> {
+        Ok(Self::new(
+            F32Bits::from_bits(reader.read_u32_le()?),
+            Guid::read_packed(reader)?,
+        ))
     }
     /// Exact canonical body length.
     /// # Errors

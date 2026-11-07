@@ -65,10 +65,16 @@ impl SmsgChannelMemberCount {
     /// Returns truncation, missing-terminator, allocation, native-string, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChannelError> {
         let mut reader = Reader::new(input);
-        let channel_name = read_native_cstring(&mut reader, CHANNEL_NAME_MAX_WIRE_LEN)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    /// Decodes one message from a shared reader, leaving following bytes untouched.
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChannelError> {
+        let channel_name = read_native_cstring(reader, CHANNEL_NAME_MAX_WIRE_LEN)?;
         let flags = reader.read_u8()?;
         let member_count = reader.read_u32_le()?;
-        reader.finish()?;
         Ok(Self {
             channel_name,
             flags,

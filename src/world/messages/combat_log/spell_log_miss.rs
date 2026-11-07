@@ -105,8 +105,14 @@ impl SmsgSpellLogMiss {
     /// Returns typed truncation, allocation, count-width, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
         let spell_id = reader.read_u32_le()?;
-        let caster = Guid::read_full(&mut reader)?;
+        let caster = Guid::read_full(reader)?;
         let unknown1 = reader.read_u8()?;
         let count_word = reader.read_u32_le()?;
         let count = usize::try_from(count_word).map_err(|_| CombatLogError::LengthOverflow {
@@ -126,7 +132,7 @@ impl SmsgSpellLogMiss {
             .try_reserve_exact(count)
             .map_err(|source| crate::codec::ReadError::Allocation { source })?;
         for _ in 0..count {
-            let target = Guid::read_full(&mut reader)?;
+            let target = Guid::read_full(reader)?;
             let miss_info = reader.read_u8()?;
             let debug_values = if unknown1 == 0 {
                 None
@@ -138,7 +144,6 @@ impl SmsgSpellLogMiss {
             };
             targets.push(SpellLogMissTarget::new(target, miss_info, debug_values));
         }
-        reader.finish()?;
         Self::try_new(SpellLogMissFields {
             spell_id,
             caster,

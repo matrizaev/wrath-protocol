@@ -3,9 +3,10 @@
 Build-12340 world **body** fixtures for dance and minigame messages. All 23
 hex files contain synthetic independent literals, not captures or oracle encoder
 output. Thirteen native-evidenced directions have typed codecs. Ten other
-assigned rows remain implementation-stage catalog-only in the runtime sense:
-metadata is retained, but no type, empty codec, or body fixture is introduced.
-They are not final reviewed non-wire dispositions.
+assigned rows remain unimplemented and codec-free, with bounded
+`ReviewedCatalogOnly` dispositions from SPEC-068. No type, empty codec, or body
+fixture is introduced; these dispositions do not claim universal absence or a
+body layout.
 
 ## Evidence pins and scope
 

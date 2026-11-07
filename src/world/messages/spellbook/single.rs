@@ -48,9 +48,13 @@ impl SmsgSetProficiency {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellbookError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(reader.read_u8()?, reader.read_u32_le()?);
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellbookError> {
+        Ok(Self::new(reader.read_u8()?, reader.read_u32_le()?))
     }
 
     /// Returns exact body length.
@@ -107,9 +111,16 @@ impl SmsgLearnedSpell {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellbookError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(SpellId::new(reader.read_u32_le()?), reader.read_u16_le()?);
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellbookError> {
+        Ok(Self::new(
+            SpellId::new(reader.read_u32_le()?),
+            reader.read_u16_le()?,
+        ))
     }
 
     /// Returns exact body length.
@@ -168,12 +179,16 @@ impl SmsgSupercededSpell {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellbookError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(
-            SpellId::new(reader.read_u32_le()?),
-            SpellId::new(reader.read_u32_le()?),
-        );
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellbookError> {
+        Ok(Self::new(
+            SpellId::new(reader.read_u32_le()?),
+            SpellId::new(reader.read_u32_le()?),
+        ))
     }
 
     /// Returns exact body length.
@@ -272,9 +287,13 @@ impl SmsgRemovedSpell {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellbookError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(SpellId::new(reader.read_u32_le()?));
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellbookError> {
+        Ok(Self::new(SpellId::new(reader.read_u32_le()?)))
     }
 
     /// Returns exact body length.
@@ -384,9 +403,16 @@ impl SmsgTalentWipeConfirmServer {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellbookError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(Guid::new(reader.read_u64_le()?), reader.read_u32_le()?);
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellbookError> {
+        Ok(Self::new(
+            Guid::new(reader.read_u64_le()?),
+            reader.read_u32_le()?,
+        ))
     }
 
     /// Returns exact body length.
@@ -444,6 +470,12 @@ impl SmsgSendUnlearnSpells {
     /// Returns truncation, trailing-byte, allocation, or checked-size errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellbookError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellbookError> {
         let count = reader.read_u32_le()?;
         let count_usize = usize::try_from(count).map_err(|_| SpellbookError::LengthOverflow {
             field: "unlearned spell count conversion",
@@ -464,7 +496,6 @@ impl SmsgSendUnlearnSpells {
         for _ in 0..count {
             spells.push(SpellId::new(reader.read_u32_le()?));
         }
-        reader.finish()?;
         Self::try_new(spells)
     }
 

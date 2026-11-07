@@ -33,7 +33,13 @@ impl SmsgAuctionBidderNotification {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, AuctionError> {
         let mut reader = Reader::new(input);
-        let value = Self {
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AuctionError> {
+        Ok(Self {
             auction_house: reader.read_u32_le()?,
             auction_id: reader.read_u32_le()?,
             bidder: Guid::new(reader.read_u64_le()?),
@@ -41,9 +47,7 @@ impl SmsgAuctionBidderNotification {
             minimum_increment: reader.read_u32_le()?,
             item_template: reader.read_u32_le()?,
             item_random_property_id: reader.read_u32_le()?,
-        };
-        reader.finish()?;
-        Ok(value)
+        })
     }
 
     /// Returns exact body width.
@@ -101,7 +105,13 @@ impl SmsgAuctionOwnerNotification {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, AuctionError> {
         let mut reader = Reader::new(input);
-        let value = Self {
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AuctionError> {
+        Ok(Self {
             auction_id: reader.read_u32_le()?,
             bid: reader.read_u32_le()?,
             auction_out_bid: reader.read_u32_le()?,
@@ -109,9 +119,7 @@ impl SmsgAuctionOwnerNotification {
             item_id: reader.read_u32_le()?,
             item_random_property_id: reader.read_u32_le()?,
             time_left_bits: F32Bits::from_bits(reader.read_u32_le()?),
-        };
-        reader.finish()?;
-        Ok(value)
+        })
     }
 
     /// Returns exact body width.
@@ -161,13 +169,17 @@ impl SmsgAuctionRemovedNotification {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, AuctionError> {
         let mut reader = Reader::new(input);
-        let value = Self {
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AuctionError> {
+        Ok(Self {
             auction_id: reader.read_u32_le()?,
             item_template: reader.read_u32_le()?,
             random_property_id: reader.read_u32_le()?,
-        };
-        reader.finish()?;
-        Ok(value)
+        })
     }
 
     /// Returns exact body width.

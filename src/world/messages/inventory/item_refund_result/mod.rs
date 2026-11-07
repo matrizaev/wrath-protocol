@@ -55,13 +55,18 @@ impl SmsgItemRefundResult {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, InventoryError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, InventoryError> {
         let item_guid = Guid::new(reader.read_u64_le()?);
         let raw_result = reader.read_u32_le()?;
         let result = match NonZeroU32::new(raw_result) {
             Some(code) => ItemRefundResult::Failure(code),
-            None => ItemRefundResult::Success(Self::read_success(&mut reader)?),
+            None => ItemRefundResult::Success(Self::read_success(reader)?),
         };
-        reader.finish()?;
         Ok(Self { item_guid, result })
     }
 

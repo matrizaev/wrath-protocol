@@ -20,9 +20,16 @@ impl SmsgVoiceChatStatus {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChannelError> {
         let mut reader = Reader::new(input);
-        let status = reader.read_u8()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { status })
+        Ok(message)
+    }
+
+    /// Decodes one message from a shared reader, leaving following bytes untouched.
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChannelError> {
+        Ok(Self {
+            status: reader.read_u8()?,
+        })
     }
 
     /// Returns fixed body length.

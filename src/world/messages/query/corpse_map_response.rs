@@ -27,13 +27,18 @@ impl SmsgCorpseMapPositionQueryResponse {
     /// Returns a read error for truncation or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
         let mut reader = Reader::new(input);
+        let response = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(response)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QueryError> {
         let values = [
             F32Bits::from_bits(reader.read_u32_le()?),
             F32Bits::from_bits(reader.read_u32_le()?),
             F32Bits::from_bits(reader.read_u32_le()?),
             F32Bits::from_bits(reader.read_u32_le()?),
         ];
-        reader.finish()?;
         Ok(Self { values })
     }
 

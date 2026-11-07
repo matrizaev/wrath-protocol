@@ -65,6 +65,15 @@ impl<'a> Reader<'a> {
         self.checked_region(length).map(|(_, bytes)| bytes)
     }
 
+    /// Peeks one little-endian u32 without advancing the cursor.
+    pub(crate) fn peek_u32_le(&self) -> Result<u32, ReadError> {
+        let bytes = self.peek(4)?;
+        let array = <&[u8; 4]>::try_from(bytes).map_err(|_| ReadError::LengthOverflow {
+            field: "u32 peek width",
+        })?;
+        Ok(u32::from_le_bytes(*array))
+    }
+
     /// Requires at least `length` bytes remain without advancing the cursor.
     pub(crate) fn require_remaining(&self, length: usize) -> Result<(), ReadError> {
         let remaining = self.remaining()?;

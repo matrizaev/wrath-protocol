@@ -62,10 +62,18 @@ impl Body {
 
     fn decode(input: &[u8], opcode: u32) -> Result<Self, PlayerMovementError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_packed(&mut reader)?;
-        let info = MovementInfo::read(&mut reader)
-            .map_err(|source| PlayerMovementError::Movement { opcode, source })?;
+        let body = Self::decode_from_reader(&mut reader, opcode)?;
         reader.finish()?;
+        Ok(body)
+    }
+
+    fn decode_from_reader(
+        reader: &mut Reader<'_>,
+        opcode: u32,
+    ) -> Result<Self, PlayerMovementError> {
+        let guid = Guid::read_packed(reader)?;
+        let info = MovementInfo::read(reader)
+            .map_err(|source| PlayerMovementError::Movement { opcode, source })?;
         Ok(Self { guid, info })
     }
 
@@ -86,5 +94,166 @@ impl Body {
             .write(&mut writer)
             .map_err(|source| PlayerMovementError::Movement { opcode, source })?;
         Ok(writer.finish())
+    }
+}
+
+impl MsgMoveStartForward {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStop {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStartStrafeLeft {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStartStrafeRight {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStopStrafe {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveJump {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveSetRunMode {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveSetWalkMode {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStartTurnLeft {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStartTurnRight {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStopTurn {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStartPitchUp {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStartPitchDown {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStopPitch {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveSetFacing {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveSetPitch {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveFallLand {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStartSwim {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStopSwim {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveHeartbeat {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStartAscend {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStopAscend {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
+    }
+}
+
+impl MsgMoveStartDescend {
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PlayerMovementError> {
+        let body = Body::decode_from_reader(reader, Self::OPCODE)?;
+        Self::try_new(body.guid, body.info)
     }
 }

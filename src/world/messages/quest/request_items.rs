@@ -180,6 +180,12 @@ impl SmsgQuestgiverRequestItems {
     /// trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
         let npc = Guid::new(reader.read_u64_le()?);
         let quest_id = reader.read_u32_le()?;
         let title = WireCString::try_from_bytes(reader.c_string()?)?;
@@ -218,14 +224,12 @@ impl SmsgQuestgiverRequestItems {
             .try_reserve_exact(item_count)
             .map_err(|source| QuestError::Allocation { source })?;
         for _ in 0..item_count {
-            required_items.push(QuestItemRequirement::decode(&mut reader)?);
+            required_items.push(QuestItemRequirement::decode(reader)?);
         }
         let completable = reader.read_u32_le()?;
         let flags2 = reader.read_u32_le()?;
         let flags3 = reader.read_u32_le()?;
         let flags4 = reader.read_u32_le()?;
-        reader.finish()?;
-
         Ok(Self {
             npc,
             quest_id,

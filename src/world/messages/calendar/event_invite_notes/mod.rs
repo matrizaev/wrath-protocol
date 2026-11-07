@@ -33,15 +33,17 @@ impl SmsgCalendarEventInviteNotes {
     /// Returns truncation, string-bound, packed-GUID, or trailing-byte failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CalendarError> {
         let mut reader = Reader::new(input);
-        let invitee = Guid::read_packed(&mut reader)?;
-        let event_id = CalendarEventId::new(reader.read_u64_le()?);
-        let notes = WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(
-            &mut reader,
-            128,
-            1,
-        )?;
-        let clear_pending_marker = reader.read_u8()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CalendarError> {
+        let invitee = Guid::read_packed(reader)?;
+        let event_id = CalendarEventId::new(reader.read_u64_le()?);
+        let notes =
+            WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(reader, 128, 1)?;
+        let clear_pending_marker = reader.read_u8()?;
         Ok(Self {
             invitee,
             event_id,

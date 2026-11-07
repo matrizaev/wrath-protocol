@@ -224,6 +224,12 @@ impl SmsgTalentsInfo {
     /// Returns truncation, trailing-byte, allocation, or checked-size errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellbookError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellbookError> {
         let talent_type = TalentInfoType::new(reader.read_u8()?);
         let points_left = reader.read_u32_le()?;
         let data = if talent_type.is_pet() {
@@ -244,7 +250,7 @@ impl SmsgTalentsInfo {
                     source,
                 })?;
             for _ in 0..count {
-                talents.push(InspectTalent::read(&mut reader)?);
+                talents.push(InspectTalent::read(reader)?);
             }
             TalentInfoData::Pet { talents }
         } else {
@@ -266,11 +272,10 @@ impl SmsgTalentsInfo {
                     source,
                 })?;
             for _ in 0..spec_count {
-                specs.push(TalentInfoSpec::read(&mut reader)?);
+                specs.push(TalentInfoSpec::read(reader)?);
             }
             TalentInfoData::Player { active_spec, specs }
         };
-        reader.finish()?;
         Self::try_new(talent_type, points_left, data)
     }
 

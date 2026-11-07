@@ -33,10 +33,16 @@ impl SmsgForceActionShow {
     #[must_use = "handle malformed console body errors"]
     pub fn decode_body(input: &[u8]) -> Result<Self, ConsoleError> {
         let mut reader = Reader::new(input);
-        let first = reader.read_u32_le()?;
-        let second = reader.read_u32_le()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { first, second })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ConsoleError> {
+        Ok(Self {
+            first: reader.read_u32_le()?,
+            second: reader.read_u32_le()?,
+        })
     }
 
     /// Encodes both raw words into a fresh eight-byte body.

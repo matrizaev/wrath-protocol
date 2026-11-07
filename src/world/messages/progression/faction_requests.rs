@@ -46,9 +46,14 @@ impl CmsgSetFactionAtwar {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ProgressionError> {
         let index = ReputationListIndex::new(reader.read_u32_le()?);
         let at_war = RawToggle::new(reader.read_u8()?);
-        reader.finish()?;
         Ok(Self::new(index, at_war))
     }
 
@@ -109,9 +114,14 @@ impl CmsgSetFactionInactive {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ProgressionError> {
         let index = ReputationListIndex::new(reader.read_u32_le()?);
         let inactive = RawToggle::new(reader.read_u8()?);
-        reader.finish()?;
         Ok(Self::new(index, inactive))
     }
 
@@ -163,8 +173,13 @@ impl CmsgSetWatchedFaction {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
-        let watched_faction = WatchedFaction::new(reader.read_u32_le()?);
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ProgressionError> {
+        let watched_faction = WatchedFaction::new(reader.read_u32_le()?);
         Ok(Self::new(watched_faction))
     }
 

@@ -20,8 +20,14 @@ impl SmsgSummonCancel {
     /// Returns a trailing-byte error for nonempty input. This is local
     /// complete-body API policy, not a claim about native frame-boundary rules.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
-        Reader::new(input).finish()?;
-        Ok(Self)
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader);
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(_reader: &mut Reader<'_>) -> Self {
+        Self
     }
 
     /// Returns exact zero-byte body length.

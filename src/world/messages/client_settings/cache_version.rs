@@ -35,9 +35,15 @@ impl SmsgClientcacheVersion {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ClientSettingsError> {
         let mut reader = Reader::new(input);
-        let version = reader.read_u32_le()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { version })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ClientSettingsError> {
+        Ok(Self {
+            version: reader.read_u32_le()?,
+        })
     }
 
     /// Returns the fixed four-byte body length.

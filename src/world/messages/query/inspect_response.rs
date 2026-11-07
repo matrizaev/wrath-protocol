@@ -150,7 +150,13 @@ impl SmsgInspectResultsUpdate {
     /// Returns typed read, GUID or length failures.
     pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_packed(&mut reader)?;
+        let response = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(response)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QueryError> {
+        let guid = Guid::read_packed(reader)?;
         let mask = reader.read_u32_le()?;
         let count = usize::try_from((mask & 0x0007_ffff).count_ones())
             .map_err(|_| QueryError::LengthOverflow)?;
@@ -167,10 +173,9 @@ impl SmsgInspectResultsUpdate {
         let mut slots = std::array::from_fn(|_| None);
         for (bit, item) in slots.iter_mut().enumerate() {
             if mask & (1_u32 << bit) != 0 {
-                *item = Some(InspectItem::read(&mut reader)?);
+                *item = Some(InspectItem::read(reader)?);
             }
         }
-        reader.finish()?;
         Ok(Self {
             guid,
             high_mask_bits: mask & 0xfff8_0000,

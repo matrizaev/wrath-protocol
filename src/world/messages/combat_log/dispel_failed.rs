@@ -67,8 +67,14 @@ impl SmsgDispelFailed {
     /// Returns typed truncation, allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let caster = Guid::read_full(&mut reader)?;
-        let target = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let caster = Guid::read_full(reader)?;
+        let target = Guid::read_full(reader)?;
         reader.require_remaining(4)?;
         let remaining = reader.remaining()?;
         let count = remaining / 4;
@@ -96,7 +102,6 @@ impl SmsgDispelFailed {
         for _ in 0..count {
             spell_ids.push(reader.read_u32_le()?);
         }
-        reader.finish()?;
         Self::try_new(caster, target, spell_ids)
     }
 

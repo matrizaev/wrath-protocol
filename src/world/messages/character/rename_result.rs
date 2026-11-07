@@ -1,9 +1,10 @@
 //! Wire message: `SMSG_CHAR_RENAME` (S→C, opcode 0x02C8).
 
 use super::{
-    CharacterError, CharacterServiceResult, add_len, c_string_len, decode_with, encode_with,
-    read_c_string, validate_service_tail, write_c_string,
+    CharacterError, CharacterServiceResult, add_len, c_string_len, encode_with, read_c_string,
+    validate_service_tail, write_c_string,
 };
+use crate::codec::reader::Reader;
 use crate::types::{Guid, WireCString};
 
 /// Successful rename reply fields.
@@ -69,18 +70,23 @@ impl SmsgCharRename {
     ///
     /// Returns [`CharacterError`] if input is truncated, malformed, or contains trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CharacterError> {
-        decode_with(input, |r| {
-            let result = CharacterServiceResult::new(r.read_u8()?);
-            let success = if result.is_success() {
-                Some(CharacterRenameData::new(
-                    Guid::new(r.read_u64_le()?),
-                    read_c_string(r)?,
-                ))
-            } else {
-                None
-            };
-            Self::try_new(result, success)
-        })
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CharacterError> {
+        let result = CharacterServiceResult::new(reader.read_u8()?);
+        let success = if result.is_success() {
+            Some(CharacterRenameData::new(
+                Guid::new(reader.read_u64_le()?),
+                read_c_string(reader)?,
+            ))
+        } else {
+            None
+        };
+        Self::try_new(result, success)
     }
     /// Returns the checked exact body size.
     ///

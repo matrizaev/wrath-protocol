@@ -28,16 +28,20 @@ impl SmsgDeathReleaseLoc {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, DeathError> {
         let mut reader = Reader::new(input);
-        let value = Self {
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, DeathError> {
+        Ok(Self {
             map: reader.read_u32_le()?,
             position: Vector3::new([
                 F32Bits::from_bits(reader.read_u32_le()?),
                 F32Bits::from_bits(reader.read_u32_le()?),
                 F32Bits::from_bits(reader.read_u32_le()?),
             ]),
-        };
-        reader.finish()?;
-        Ok(value)
+        })
     }
 
     /// Returns exact body length.

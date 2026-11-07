@@ -49,23 +49,27 @@ impl SmsgItemRefundInfoResponse {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, InventoryError> {
         let mut reader = Reader::new(input);
-        let value = Self {
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, InventoryError> {
+        Ok(Self {
             item_guid: Guid::new(reader.read_u64_le()?),
             money_cost: reader.read_u32_le()?,
             honor_point_cost: reader.read_u32_le()?,
             arena_point_cost: reader.read_u32_le()?,
             extra_items: [
-                Self::read_extra(&mut reader)?,
-                Self::read_extra(&mut reader)?,
-                Self::read_extra(&mut reader)?,
-                Self::read_extra(&mut reader)?,
-                Self::read_extra(&mut reader)?,
+                Self::read_extra(reader)?,
+                Self::read_extra(reader)?,
+                Self::read_extra(reader)?,
+                Self::read_extra(reader)?,
+                Self::read_extra(reader)?,
             ],
             unknown1: reader.read_u32_le()?,
             time_since_loss: reader.read_u32_le()?,
-        };
-        reader.finish()?;
-        Ok(value)
+        })
     }
 
     /// Returns exact body length.

@@ -401,10 +401,14 @@ impl SmsgAttackStop {
     /// Returns [`CombatControlError`] for malformed input or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatControlError> {
         let mut reader = Reader::new(input);
-        let attacker = Guid::read_packed(&mut reader)?;
-        let victim = Guid::read_packed(&mut reader)?;
-        let unknown = reader.read_u32_le()?;
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(value)
+    }
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatControlError> {
+        let attacker = Guid::read_packed(reader)?;
+        let victim = Guid::read_packed(reader)?;
+        let unknown = reader.read_u32_le()?;
         Ok(Self::new(attacker, victim, unknown))
     }
 
@@ -752,14 +756,19 @@ impl SmsgAttackerStateUpdate {
     /// Returns [`CombatControlError`] for malformed input or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatControlError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatControlError> {
         let hit_info = HitInfoFlags::from_bits(reader.read_u32_le()?);
-        let attacker = Guid::read_packed(&mut reader)?;
-        let target = Guid::read_packed(&mut reader)?;
+        let attacker = Guid::read_packed(reader)?;
+        let target = Guid::read_packed(reader)?;
         let total_damage = reader.read_u32_le()?;
         let overkill = reader.read_u32_le()?;
         let count = usize::from(reader.read_u8()?);
-        let remainder = read_attacker_state_remainder(&mut reader, hit_info, count)?;
-        reader.finish()?;
+        let remainder = read_attacker_state_remainder(reader, hit_info, count)?;
         Self::try_new(AttackerStateFields {
             hit_info,
             attacker,

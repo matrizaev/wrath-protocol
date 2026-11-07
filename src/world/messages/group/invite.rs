@@ -129,14 +129,19 @@ impl SmsgGroupInvite {
     /// errors. Status and dungeon values are preserved without policy checks.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
         let status = reader.read_u8()?;
-        let name_bytes = WireCString::read_terminated_bytes(&mut reader)?;
+        let name_bytes = WireCString::read_terminated_bytes(reader)?;
         let name = WireCString::try_from_bytes(name_bytes)?;
         let dungeon_type = reader.read_u32_le()?;
         let count = usize::from(reader.read_u8()?);
         let dungeons = reader.read_u32_vec(count, 4)?;
         let trailing_unknown = reader.read_u32_le()?;
-        reader.finish()?;
         Ok(Self {
             status,
             name,

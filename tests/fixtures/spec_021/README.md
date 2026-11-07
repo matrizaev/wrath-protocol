@@ -22,6 +22,14 @@ no catalog-only exclusions. Source gaps are recorded, not called agreement.
 | MM-PITCH-RATE | [pitch-rate.hex](pitch-rate.hex) | 045E | 7 | packed GUID mask 05 → GUID 00330011; f32 rate 1.5; native and AC body readers/writers agree |
 | MM-CATMULL-ZERO-AC-HELPER-CANDIDATE | [unresolved/catmull-zero-count-no-nodes.hex](unresolved/catmull-zero-count-no-nodes.hex) | 00DD | 31 | Low-level AC smooth writer formula would emit count 0/no nodes, but validated `MoveSplineInit::Launch` cannot produce this count; not a normal AC packet or accepted fixture |
 
+Manifest dispatch witnesses in [dispatch-bodies.tsv](dispatch-bodies.tsv) provide
+synthetic canonical bodies for every admitted direction: the `0x0388` sync
+uses float-first order, generic rate/state bodies witness shared payload routes,
+and `0x02C9` carries a complete nested movement body plus counter. The existing
+`stop.hex` and `transport-stop.hex` remain byte sources for `0x00DD` and `0x02AE`.
+These compact witnesses supplement—not replace—the opcode-specific literal and
+branch matrix above.
+
 Common spline ID is `0x11223344`. MM-LINEAR-SIGNED packed offset word is
 `0x800037FF`: signed 11/11/10-bit components (-1, 6, -512), scaled by 0.25.
 The midpoint is (12,13,14), so absolute observation is (12.25,11.5,142); wire

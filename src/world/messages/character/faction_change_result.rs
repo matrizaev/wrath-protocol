@@ -1,9 +1,10 @@
 //! Wire message: `SMSG_CHAR_FACTION_CHANGE` (S→C, opcode 0x04DA).
 
 use super::{
-    CharacterError, CharacterServiceResult, add_len, c_string_len, decode_with, encode_with,
-    read_c_string, validate_service_tail, write_c_string,
+    CharacterError, CharacterServiceResult, add_len, c_string_len, encode_with, read_c_string,
+    validate_service_tail, write_c_string,
 };
+use crate::codec::reader::Reader;
 use crate::types::{Guid, WireCString};
 
 /// Raw success-tail values for a faction-change reply, in reply wire order.
@@ -85,27 +86,32 @@ impl SmsgCharFactionChange {
     ///
     /// Returns [`CharacterError`] if input is truncated, malformed, or contains trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CharacterError> {
-        decode_with(input, |r| {
-            let result = CharacterServiceResult::new(r.read_u8()?);
-            let success = if result.is_success() {
-                Some(CharacterFactionChangeData::new(
-                    CharacterFactionChangeDataFields {
-                        character: Guid::new(r.read_u64_le()?),
-                        name: read_c_string(r)?,
-                        gender: r.read_u8()?,
-                        skin_color: r.read_u8()?,
-                        face: r.read_u8()?,
-                        hair_style: r.read_u8()?,
-                        hair_color: r.read_u8()?,
-                        facial_hair: r.read_u8()?,
-                        race: r.read_u8()?,
-                    },
-                ))
-            } else {
-                None
-            };
-            Self::try_new(result, success)
-        })
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CharacterError> {
+        let result = CharacterServiceResult::new(reader.read_u8()?);
+        let success = if result.is_success() {
+            Some(CharacterFactionChangeData::new(
+                CharacterFactionChangeDataFields {
+                    character: Guid::new(reader.read_u64_le()?),
+                    name: read_c_string(reader)?,
+                    gender: reader.read_u8()?,
+                    skin_color: reader.read_u8()?,
+                    face: reader.read_u8()?,
+                    hair_style: reader.read_u8()?,
+                    hair_color: reader.read_u8()?,
+                    facial_hair: reader.read_u8()?,
+                    race: reader.read_u8()?,
+                },
+            ))
+        } else {
+            None
+        };
+        Self::try_new(result, success)
     }
     /// Returns the checked exact body size.
     ///

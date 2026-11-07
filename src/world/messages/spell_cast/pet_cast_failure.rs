@@ -68,6 +68,12 @@ impl SmsgPetCastFailed {
     /// Returns typed truncation, primitive-read, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellCastError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellCastError> {
         let cast_count = reader.read_u8()?;
         let spell_id = SpellId::new(reader.read_u32_le()?);
         let result = reader.read_u8()?;
@@ -88,7 +94,6 @@ impl SmsgPetCastFailed {
                 Some(second) => CastFailureTail::Two { first, second },
             },
         };
-        reader.finish()?;
         Self::try_new(cast_count, spell_id, result, tail)
     }
 

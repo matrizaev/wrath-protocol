@@ -67,11 +67,16 @@ impl SmsgTotemCreated {
     /// Returns an error if input is truncated, has trailing bytes, or violates the body layout.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellStateError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellStateError> {
         let slot = reader.read_u8()?;
-        let totem = Guid::read_full(&mut reader)?;
+        let totem = Guid::read_full(reader)?;
         let duration = reader.read_u32_le()?;
         let spell = SpellId::new(reader.read_u32_le()?);
-        reader.finish()?;
         Self::try_new(slot, totem, duration, spell)
     }
 

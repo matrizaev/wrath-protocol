@@ -73,6 +73,10 @@ impl SmsgInspectHonorStats {
         Ok(25)
     }
 
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(25)?)
+    }
+
     /// Native server opcode.
     pub const OPCODE: u16 = 0x02D6;
 }

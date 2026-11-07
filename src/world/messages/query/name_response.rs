@@ -96,7 +96,13 @@ impl SmsgNameQueryResponse {
     /// Returns truncation, missing-NUL, trailing-byte or owned-string error.
     pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QueryError> {
+        let guid = Guid::read_packed(reader)?;
         let message = if let Some(result) = NonZeroU8::new(reader.read_u8()?) {
             Self::missing(guid, result)
         } else {
@@ -132,7 +138,6 @@ impl SmsgNameQueryResponse {
                 },
             )
         };
-        reader.finish()?;
         Ok(message)
     }
 

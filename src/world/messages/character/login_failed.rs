@@ -1,6 +1,7 @@
 //! Wire message: `SMSG_CHARACTER_LOGIN_FAILED` (S→C, opcode 0x0041).
 
-use super::{CharacterError, decode_with, encode_with};
+use super::{CharacterError, encode_with};
+use crate::codec::reader::Reader;
 
 /// Server character-login failure reply, opcode `0x0041` (S→C).
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
@@ -18,10 +19,15 @@ impl SmsgCharacterLoginFailed {
     ///
     /// Returns [`CharacterError`] if input is truncated, malformed, or contains trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CharacterError> {
-        decode_with(input, |r| {
-            Ok(Self {
-                result: r.read_u8()?,
-            })
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CharacterError> {
+        Ok(Self {
+            result: reader.read_u8()?,
         })
     }
     /// Returns the exact body size.

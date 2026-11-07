@@ -36,9 +36,13 @@ impl SmsgAddRunePower {
     /// Returns an error if input is truncated, has trailing bytes, or violates the body layout.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellStateError> {
         let mut reader = Reader::new(input);
-        let mask = reader.read_u32_le()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Self::try_new(mask)
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellStateError> {
+        Self::try_new(reader.read_u32_le()?)
     }
 
     /// Returns fixed body length.

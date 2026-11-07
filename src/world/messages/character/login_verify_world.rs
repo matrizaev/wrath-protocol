@@ -1,6 +1,7 @@
 //! Wire message: `SMSG_LOGIN_VERIFY_WORLD` (S→C, opcode 0x0236).
 
-use super::{CharacterError, decode_with, encode_with};
+use super::{CharacterError, encode_with};
+use crate::codec::reader::Reader;
 use crate::types::{F32Bits, Vector4};
 
 /// Server login-world verification body, opcode `0x0236` (S→C).
@@ -21,16 +22,21 @@ impl SmsgLoginVerifyWorld {
     ///
     /// Returns [`CharacterError`] if input is truncated, malformed, or contains trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CharacterError> {
-        decode_with(input, |r| {
-            Ok(Self {
-                map: r.read_u32_le()?,
-                position: Vector4::new([
-                    F32Bits::from_bits(r.read_u32_le()?),
-                    F32Bits::from_bits(r.read_u32_le()?),
-                    F32Bits::from_bits(r.read_u32_le()?),
-                    F32Bits::from_bits(r.read_u32_le()?),
-                ]),
-            })
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CharacterError> {
+        Ok(Self {
+            map: reader.read_u32_le()?,
+            position: Vector4::new([
+                F32Bits::from_bits(reader.read_u32_le()?),
+                F32Bits::from_bits(reader.read_u32_le()?),
+                F32Bits::from_bits(reader.read_u32_le()?),
+                F32Bits::from_bits(reader.read_u32_le()?),
+            ]),
         })
     }
     /// Returns the exact body size.

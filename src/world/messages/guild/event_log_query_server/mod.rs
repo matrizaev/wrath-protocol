@@ -49,9 +49,15 @@ impl SmsgGuildEventLogQuery {
     /// checked-length errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
         let count = usize::from(reader.read_u8()?);
         minimum_count_bytes(
-            &reader,
+            reader,
             count,
             13,
             0,
@@ -81,7 +87,6 @@ impl SmsgGuildEventLogQuery {
                 timestamp,
             )?);
         }
-        reader.finish()?;
         Self::try_new(events)
     }
 

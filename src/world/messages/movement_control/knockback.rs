@@ -49,7 +49,15 @@ impl SmsgMoveKnockBack {
     /// Returns typed GUID, truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, MovementControlError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MovementControlError> {
+        let guid = Guid::read_packed(reader)?;
         let counter = reader.read_u32_le()?;
         let parameters = [
             F32Bits::from_bits(reader.read_u32_le()?),
@@ -57,7 +65,6 @@ impl SmsgMoveKnockBack {
             F32Bits::from_bits(reader.read_u32_le()?),
             F32Bits::from_bits(reader.read_u32_le()?),
         ];
-        reader.finish()?;
         Ok(Self::new(guid, counter, parameters))
     }
     /// Exact canonical body length.
@@ -123,15 +130,22 @@ impl SmsgMoveKnockBackBroadcast {
     /// Returns typed GUID, nested movement or complete-boundary errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, MovementControlError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_packed(&mut reader)?;
-        let info = read_info(&mut reader, u32::from(Self::OPCODE))?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MovementControlError> {
+        let guid = Guid::read_packed(reader)?;
+        let info = read_info(reader, u32::from(Self::OPCODE))?;
         let parameters = [
             F32Bits::from_bits(reader.read_u32_le()?),
             F32Bits::from_bits(reader.read_u32_le()?),
             F32Bits::from_bits(reader.read_u32_le()?),
             F32Bits::from_bits(reader.read_u32_le()?),
         ];
-        reader.finish()?;
         Ok(Self::new(guid, info, parameters))
     }
     /// Exact canonical body length.

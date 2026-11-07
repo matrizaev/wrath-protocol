@@ -36,11 +36,15 @@ impl SmsgOpenLfgDungeonFinder {
     /// Returns a typed read error on truncation or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            slot: reader.read_u32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
+        Ok(Self {
+            slot: reader.read_u32_le()?,
+        })
     }
 
     /// Exact body width.

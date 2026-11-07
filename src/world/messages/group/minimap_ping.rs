@@ -73,13 +73,17 @@ impl SmsgMinimapPing {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            sender: Guid::read_full(&mut reader)?,
-            position_x: F32Bits::from_bits(reader.read_u32_le()?),
-            position_y: F32Bits::from_bits(reader.read_u32_le()?),
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
+        Ok(Self {
+            sender: Guid::read_full(reader)?,
+            position_x: F32Bits::from_bits(reader.read_u32_le()?),
+            position_y: F32Bits::from_bits(reader.read_u32_le()?),
+        })
     }
 
     /// Returns exact sixteen-byte body length.

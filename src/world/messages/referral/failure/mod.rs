@@ -56,6 +56,12 @@ impl SmsgReferAFriendFailure {
     /// Returns typed read/primitive errors or the full unsupported result value.
     pub fn decode_body(input: &[u8]) -> Result<Self, ReferralError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ReferralError> {
         let raw_result = reader.read_u32_le()?;
         let result = ReferAFriendFailureCode::try_from(raw_result)?;
         let target_name = if result == ReferAFriendFailureCode::NotInGroup {
@@ -64,11 +70,7 @@ impl SmsgReferAFriendFailure {
         } else {
             None
         };
-        reader.finish()?;
-        Ok(Self {
-            result,
-            target_name,
-        })
+        Self::try_new(result, target_name)
     }
 
     /// Returns the checked complete-body length.

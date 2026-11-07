@@ -63,6 +63,12 @@ impl SmsgItemNameQueryResponse {
     /// Returns typed truncation, missing-NUL, trailing-byte or string-allocation error.
     pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QueryError> {
         let key = reader.read_u32_le()?;
         let present = if key & 0x8000_0000 == 0 {
             Some((
@@ -72,7 +78,6 @@ impl SmsgItemNameQueryResponse {
         } else {
             None
         };
-        reader.finish()?;
         Ok(Self {
             item_id: key & 0x7fff_ffff,
             present,

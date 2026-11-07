@@ -102,9 +102,13 @@ impl SmsgCommentatorStateChanged {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(read_guid(&mut reader)?, reader.read_u8()?);
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
+        Ok(Self::new(read_guid(reader)?, reader.read_u8()?))
     }
 
     /// Exact fixed body length.
@@ -224,8 +228,14 @@ impl SmsgCommentatorMapInfo {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
         let map_count_raw = reader.read_u32_le()?;
-        let current_instance = read_guid(&mut reader)?;
+        let current_instance = read_guid(reader)?;
         let map_count = usize::try_from(map_count_raw).map_err(|_| ArenaError::LengthOverflow {
             field: "commentator map count",
         })?;
@@ -265,11 +275,10 @@ impl SmsgCommentatorMapInfo {
             let mut instances = Vec::new();
             reserve_vec(&mut instances, instance_count)?;
             for _ in 0..instance_count {
-                instances.push(read_instance(&mut reader)?);
+                instances.push(read_instance(reader)?);
             }
             maps.push(CommentatorMap { unknown, instances });
         }
-        reader.finish()?;
         Ok(Self::new(current_instance, maps))
     }
 
@@ -463,9 +472,15 @@ impl SmsgCommentatorPlayerInfo {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
         let map_id = reader.read_u32_le()?;
-        let key = read_instance_key(&mut reader)?;
-        let instance_guid = read_guid(&mut reader)?;
+        let key = read_instance_key(reader)?;
+        let instance_guid = read_guid(reader)?;
         let count = reader.read_i32_le()?;
         let player_count = if count > 0 {
             usize::try_from(count).map_err(|_| ArenaError::LengthOverflow {
@@ -481,15 +496,14 @@ impl SmsgCommentatorPlayerInfo {
         reserve_vec(&mut players, player_count)?;
         let mut remaining = player_count;
         while remaining > 0 {
-            let guid = read_guid(&mut reader)?;
+            let guid = read_guid(reader)?;
             remaining = remaining.checked_sub(1).ok_or(ArenaError::LengthOverflow {
                 field: "commentator remaining player count",
             })?;
             let later_minimum =
                 checked_counted_minimum(remaining, 60, "commentator trailing player records")?;
             let name_suffix = add_length(51, later_minimum, "commentator player name suffix")?;
-            let name =
-                read_bounded_string(&mut reader, name_suffix, ARENA_PLAYER_NAME_WIRE_CAPACITY)?;
+            let name = read_bounded_string(reader, name_suffix, ARENA_PLAYER_NAME_WIRE_CAPACITY)?;
             let mut prefix_bytes = [0; 3];
             for byte in &mut prefix_bytes {
                 *byte = reader.read_u8()?;
@@ -498,7 +512,7 @@ impl SmsgCommentatorPlayerInfo {
             for word in &mut initial_words {
                 *word = reader.read_u32_le()?;
             }
-            let player_key = read_instance_key(&mut reader)?;
+            let player_key = read_instance_key(reader)?;
             let mut trailing_words = [0; 5];
             for word in &mut trailing_words {
                 *word = reader.read_u32_le()?;
@@ -514,7 +528,6 @@ impl SmsgCommentatorPlayerInfo {
                 trailing_byte,
             )?);
         }
-        reader.finish()?;
         Self::new(map_id, key, instance_guid, count, players)
     }
 
@@ -921,6 +934,12 @@ impl SmsgCommentatorSkirmishQueueResult1 {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
         let mode = reader.read_u32_le()?;
         let count_raw = reader.read_u32_le()?;
         let count = usize::try_from(count_raw).map_err(|_| ArenaError::LengthOverflow {
@@ -932,12 +951,11 @@ impl SmsgCommentatorSkirmishQueueResult1 {
         reserve_vec(&mut entries, count)?;
         for _ in 0..count {
             entries.push(SkirmishQueueEntry {
-                first: read_guid(&mut reader)?,
-                second: read_guid(&mut reader)?,
+                first: read_guid(reader)?,
+                second: read_guid(reader)?,
                 flag: reader.read_u8()?,
             });
         }
-        reader.finish()?;
         Ok(Self::new(mode, entries))
     }
 
@@ -1002,9 +1020,13 @@ impl SmsgCommentatorSkirmishQueueResult2 {
     /// Returns [`ArenaError`] when input is truncated, malformed, or has trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, ArenaError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(reader.read_u32_le()?);
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ArenaError> {
+        Ok(Self::new(reader.read_u32_le()?))
     }
 
     /// Exact fixed body length.

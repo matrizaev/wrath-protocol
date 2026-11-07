@@ -221,8 +221,13 @@ impl SmsgPeriodicAuraLog {
     /// Returns typed truncation, allocation, selector, or count errors.
     pub fn decode_body_prefix(input: &[u8]) -> Result<(Self, usize), CombatLogError> {
         let mut reader = Reader::new(input);
-        let target = Guid::read_packed(&mut reader)?;
-        let caster = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        Ok((message, reader.position()))
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let target = Guid::read_packed(reader)?;
+        let caster = Guid::read_packed(reader)?;
         let spell_id = reader.read_u32_le()?;
         let aura_count = reader.read_i32_le()?;
         let count = if aura_count > 0 {
@@ -241,19 +246,15 @@ impl SmsgPeriodicAuraLog {
             .try_reserve_exact(count)
             .map_err(|source| crate::codec::ReadError::Allocation { source })?;
         for _ in 0..count {
-            auras.push(AuraLogEntry::read(&mut reader)?);
+            auras.push(AuraLogEntry::read(reader)?);
         }
-        let consumed = reader.position();
-        Ok((
-            Self {
-                target,
-                caster,
-                spell_id,
-                aura_count,
-                auras,
-            },
-            consumed,
-        ))
+        Ok(Self {
+            target,
+            caster,
+            spell_id,
+            aura_count,
+            auras,
+        })
     }
 
     /// Decodes one complete body and rejects bytes after native count-driven entries.

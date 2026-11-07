@@ -50,13 +50,18 @@ impl SmsgGroupJoinedBattleground {
     /// Returns truncation, trailing-byte, or conditional-layout errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
         let result = reader.read_i32_le()?;
         let player = if matches!(result, -12 | -11) {
-            Some(Guid::read_full(&mut reader)?)
+            Some(Guid::read_full(reader)?)
         } else {
             None
         };
-        reader.finish()?;
         Self::try_new(result, player)
     }
 

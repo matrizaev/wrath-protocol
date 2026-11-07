@@ -23,7 +23,7 @@ const PLAYER_STATUS: u32 = 0x40;
 const PLAYER_BOUND: u32 = 0x80;
 
 /// Character-stat fields selected by `LFG_UPDATE_FLAG_CHARACTERINFO`.
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[must_use]
 pub struct LfgListCharacterInfo {
     /// Raw level byte.
@@ -250,7 +250,7 @@ impl LfgListGroup {
 }
 
 /// Conditional player record in an LFG search-list update.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 #[must_use]
 pub struct LfgListPlayer {
     /// Full raw player GUID.
@@ -519,7 +519,7 @@ fn selected_string_width(
 }
 
 /// `SMSG_UPDATE_LFG_LIST` (`0x0360`, S→C).
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 #[must_use]
 pub struct SmsgUpdateLfgList {
     /// Raw LFG type value.
@@ -549,6 +549,12 @@ impl SmsgUpdateLfgList {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
         let lfg_type = reader.read_u32_le()?;
         let dungeon_id = reader.read_u32_le()?;
         let update_type = reader.read_u8()?;
@@ -559,7 +565,7 @@ impl SmsgUpdateLfgList {
                     field: "deleted GUID count conversion",
                 }
             })?;
-            check_count_with_suffix(&reader, count, 8, 16, "deleted GUID count")?;
+            check_count_with_suffix(reader, count, 8, 16, "deleted GUID count")?;
             let mut guids = Vec::new();
             reserve_records(&mut guids, count)?;
             for _ in 0..count {
@@ -576,7 +582,7 @@ impl SmsgUpdateLfgList {
             }
         })?;
         let group_unknown = reader.read_u32_le()?;
-        check_count_with_suffix(&reader, group_count, 12, 8, "LFG group count")?;
+        check_count_with_suffix(reader, group_count, 12, 8, "LFG group count")?;
         let mut groups = Vec::new();
         reserve_records(&mut groups, group_count)?;
         let mut remaining_groups = group_count;
@@ -597,7 +603,7 @@ impl SmsgUpdateLfgList {
                     field: "LFG group suffix bytes",
                 },
             )?;
-            groups.push(LfgListGroup::read(&mut reader, minimum_following_bytes)?);
+            groups.push(LfgListGroup::read(reader, minimum_following_bytes)?);
         }
         let player_count_raw = reader.read_u32_le()?;
         let player_count = usize::try_from(player_count_raw).map_err(|_| {
@@ -606,7 +612,7 @@ impl SmsgUpdateLfgList {
             }
         })?;
         let player_unknown = reader.read_u32_le()?;
-        check_count(&reader, player_count, 12, "LFG player count")?;
+        check_count(reader, player_count, 12, "LFG player count")?;
         let mut players = Vec::new();
         reserve_records(&mut players, player_count)?;
         let mut remaining_players = player_count;
@@ -621,9 +627,8 @@ impl SmsgUpdateLfgList {
                     field: "remaining LFG player bytes",
                 },
             )?;
-            players.push(LfgListPlayer::read(&mut reader, minimum_following_bytes)?);
+            players.push(LfgListPlayer::read(reader, minimum_following_bytes)?);
         }
-        reader.finish()?;
         Ok(Self {
             lfg_type,
             dungeon_id,

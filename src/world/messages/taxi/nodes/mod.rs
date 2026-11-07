@@ -108,12 +108,17 @@ impl SmsgShowtaxinodes {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, TaxiError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, TaxiError> {
         let display = reader.read_u32_le()?;
         let menu = if display == 0 {
             None
         } else {
             Some(TaxiMenu::new(
-                Guid::read_full(&mut reader)?,
+                Guid::read_full(reader)?,
                 reader.read_u32_le()?,
             ))
         };
@@ -121,12 +126,7 @@ impl SmsgShowtaxinodes {
         for word in &mut words {
             *word = reader.read_u32_le()?;
         }
-        reader.finish()?;
-        Ok(Self {
-            display,
-            menu,
-            mask: TaxiNodeMask::new(words),
-        })
+        Self::try_new(display, menu, TaxiNodeMask::new(words))
     }
     /// Encodes fresh output; errors expose no partial bytes.
     ///

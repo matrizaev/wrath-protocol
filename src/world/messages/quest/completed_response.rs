@@ -46,6 +46,12 @@ impl SmsgQueryQuestsCompletedResponse {
     /// errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
         let wire_count = reader.read_u32_le()?;
         let count = usize::try_from(wire_count).map_err(|_| QuestError::LengthOverflow {
             field: "completed quest count conversion",
@@ -69,7 +75,6 @@ impl SmsgQueryQuestsCompletedResponse {
         for _ in 0..count {
             quest_ids.push(reader.read_u32_le()?);
         }
-        reader.finish()?;
         Ok(Self { quest_ids })
     }
 

@@ -80,6 +80,13 @@ impl SmsgUserlistUpdate {
     /// Returns truncation, missing-terminator, allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChatError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    /// Decodes one message from a shared reader, leaving following bytes untouched.
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChatError> {
         let player = Guid::new(reader.read_u64_le()?);
         let player_flags = reader.read_u8()?;
         let flags = reader.read_u8()?;
@@ -87,7 +94,6 @@ impl SmsgUserlistUpdate {
         let name = WireCString::try_from_bytes(
             reader.c_string_with_wire_limit(CHANNEL_NAME_MAX_WIRE_LEN)?,
         )?;
-        reader.finish()?;
         Ok(Self {
             player,
             player_flags,

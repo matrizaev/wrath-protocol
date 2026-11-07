@@ -34,14 +34,18 @@ impl SmsgAchievementEarned {
     /// caller-owned state is mutated.
     pub fn decode_body(input: &[u8]) -> Result<Self, AchievementError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            player: Guid::read_packed(&mut reader)?,
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AchievementError> {
+        Ok(Self {
+            player: Guid::read_packed(reader)?,
             achievement_id: reader.read_u32_le()?,
             completed_at: PackedCalendarTime::from_bits(reader.read_u32_le()?),
             flags: reader.read_u32_le()?,
-        };
-        reader.finish()?;
-        Ok(message)
+        })
     }
 
     /// Returns checked complete-body length.

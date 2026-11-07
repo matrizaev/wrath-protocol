@@ -1,16 +1,15 @@
 # Consumer migration: Rustshire
 
-This is an adoption plan, not library ownership or permission to implement
-out of numbered feature order. The binding library architecture is
-[architecture.md](architecture.md). No Rustshire changes are made by documenting
-this plan.
+This document covers Rustshire-specific adoption. Library architecture is in
+[architecture.md](architecture.md); shared wire validity and codec acceptance are
+in [CONTRACT.md](../specs/CONTRACT.md). No Rustshire changes are made by
+documenting this plan.
 
 ## Decision
 
-Use the same standalone typed core for general consumers and Rustshire.
-Keep migration adapters/facades in Rustshire, not in `wrath-protocol`.
-Compatibility targets native bytes, intended session behavior, and application
-projections—not exact generated gtker types, methods, or defective layouts.
+Keep migration adapters and application facades in Rustshire, not in
+`wrath-protocol`. Compatibility targets native bytes and application projections,
+not exact generated gtker APIs or defective layouts.
 
 Do not add a production wrapper/dependency on `wow_messages`, a full API clone,
 application conversions in this library, or a networking/session framework.
@@ -44,20 +43,18 @@ account/authentication concerns also need not be removed merely to replace codec
 
 ## Incremental adoption
 
-1. Define consumer readiness separately from library completeness. Reuse
-   implemented/reviewed slices; SPEC-070 is the narrowly approved exception for
-   provisional Rustshire-used codecs. Its use does not reorder any other feature
-   work or reduce full-protocol coverage.
-2. Migrate the complete used login boundary first, preserving version/proof/error
-   responses, realm results, and session sequencing. Keep caller SRP orchestration.
-3. Integrate world framing/crypto once ready. Use one framing/cipher owner per
-   stream; preserve explicit plaintext → encrypted activation and cipher halves.
+1. Select only codecs whose availability and evidence are recorded in
+   [COVERAGE.md](../specs/COVERAGE.md); consumer readiness is distinct from full
+   library coverage.
+2. Migrate the used login boundary, preserving version/proof/error responses,
+   realm results, and session sequencing. Keep caller SRP orchestration.
+3. Integrate world framing and crypto using the ownership boundaries in
+   [architecture.md](architecture.md).
 4. Replace incoming message adapters family by family and outgoing projections
-   against new packet/update APIs. Test semantic outcomes and wire bytes at their
-   respective owners; fix wire defects in this library, not consumer packet hacks.
+   against packet/update APIs. Keep application behavior in Rustshire and fix
+   wire defects in this library rather than in consumer packet hacks.
 5. Remove legacy packet dependencies only after all used packets, conditional
-   branches, projections, and negative paths have migrated. Unused native-message
-   library coverage still follows the full roadmap and final compatibility gate.
+   branches, projections, and negative paths have migrated.
 
 Prefer coarse login/world cutovers where practical. If a temporary mixed body-codec
 bridge is necessary, own it in Rustshire and select the implementation explicitly
@@ -65,18 +62,13 @@ by opcode before body decoding. Do not decrypt/consume headers twice or fall bac
 to an old decoder after a new decoder reports malformed input. Legacy paths retain
 their existing limitations and do not count as new library coverage. No full dual-provider framework belongs in the library.
 
-## Transport contract
+## Rustshire transport responsibilities
 
-Preserve Rustshire's existing plaintext queue and single actual-send-order writer.
-Use prepared-frame opcode/header/wire/storage metadata instead of reparsing bytes
-or relying on ambiguous `server_size()` arithmetic.
-
-Rustshire admission credit must cover preparation/storage before allocation.
-Ordinary packets can preflight exact sizes. Compression needs a reviewed upper
-bound for admission, single preparation, then exact size; do not compress twice.
-Decoding enforces an explicit decompression output limit during expansion, not
-after receiving a decoded value. Retained queue/storage accounting stays in
-Rustshire.
+Keep queues, admission credits, storage accounting, and scheduling in Rustshire.
+Consume prepared-frame metadata and follow the frame/cipher ownership in
+[architecture.md](architecture.md). For compression, reserve against a suitable
+bound, prepare once, and then use measured size; enforce caller-selected output
+limits during expansion as required by [CONTRACT.md](../specs/CONTRACT.md).
 
 Required migration regressions include:
 
@@ -94,13 +86,9 @@ agreement as the acceptance criterion.
 
 ## Consumer governance changes
 
-Before code migration, update Rustshire's own protocol instructions and architecture
-guards. They currently mandate gtker codecs and direct wire fixes to its owned
-reference fork. New policy must delegate wire ownership/testing to `wrath-protocol`
-and keep application projections/session tests in Rustshire.
-
-Add `wrath_protocol` to forbidden wire dependencies for domain, application, and
-infrastructure modules in `crates/rustshire/tests/architecture.rs`. Preserve
-inward adapter dependencies. Update dependency/source provenance documents and
-run Rustshire's spec-driven completion gate. Those are consumer changes requiring
-consumer specs; this bootstrap neither implements nor claims them.
+Before migration, update Rustshire's own protocol guidance to delegate wire
+ownership and codec tests to `wrath-protocol`, while keeping application
+projections and session tests in Rustshire. Its dependency rules should prevent
+`wrath_protocol` from leaking into domain, application, or infrastructure layers,
+while allowing inward adapter dependencies. Update Rustshire's provenance records
+and verify these consumer-owned boundaries in that repository.

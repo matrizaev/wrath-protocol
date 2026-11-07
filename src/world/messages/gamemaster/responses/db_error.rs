@@ -17,8 +17,14 @@ impl SmsgGmResponseDbError {
     /// # Errors
     /// Returns a trailing-byte error for nonempty input.
     pub fn decode_body(input: &[u8]) -> Result<Self, GameMasterError> {
-        Reader::new(input).finish()?;
-        Ok(Self)
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader);
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) const fn decode_from_reader(_reader: &mut Reader<'_>) -> Self {
+        Self
     }
 
     /// Returns exact empty-body length.

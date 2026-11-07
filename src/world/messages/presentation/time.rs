@@ -31,12 +31,16 @@ impl SmsgGameTimeUpdate {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            encoded_time: reader.read_u32_le()?,
-            timezone_hours: reader.read_u32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
+        Ok(Self {
+            encoded_time: reader.read_u32_le()?,
+            timezone_hours: reader.read_u32_le()?,
+        })
     }
 
     /// Returns exact eight-byte body length.
@@ -82,12 +86,16 @@ impl SmsgGameTimeSet {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            encoded_time: reader.read_u32_le()?,
-            timezone_hours: reader.read_u32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
+        Ok(Self {
+            encoded_time: reader.read_u32_le()?,
+            timezone_hours: reader.read_u32_le()?,
+        })
     }
 
     /// Returns exact eight-byte body length.
@@ -131,11 +139,15 @@ impl SmsgGameSpeedSet {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            minutes_per_second: F32Bits::from_bits(reader.read_u32_le()?),
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
+        Ok(Self {
+            minutes_per_second: F32Bits::from_bits(reader.read_u32_le()?),
+        })
     }
 
     /// Returns exact four-byte body length.
@@ -180,12 +192,16 @@ impl SmsgServerTime {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            encoded_time: reader.read_u32_le()?,
-            last_tick: reader.read_u32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
+        Ok(Self {
+            encoded_time: reader.read_u32_le()?,
+            last_tick: reader.read_u32_le()?,
+        })
     }
 
     /// Returns exact eight-byte body length.
@@ -230,12 +246,16 @@ impl SmsgPlayTimeWarning {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            flags: reader.read_u32_le()?,
-            seconds: reader.read_i32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
+        Ok(Self {
+            flags: reader.read_u32_le()?,
+            seconds: reader.read_i32_le()?,
+        })
     }
 
     /// Returns exact eight-byte body length.

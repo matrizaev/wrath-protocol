@@ -33,6 +33,10 @@ impl SmsgBattlefieldMgrEntryInvite {
         Ok(value)
     }
 
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(12)?)
+    }
+
     /// Encodes the body in native field order.
     ///
     /// # Errors
@@ -140,6 +144,10 @@ impl SmsgBattlefieldMgrEntered {
         Ok(value)
     }
 
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(7)?)
+    }
+
     /// Encodes the body.
     ///
     /// # Errors
@@ -190,6 +198,10 @@ impl SmsgBattlefieldMgrQueueInvite {
         };
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(5)?)
     }
 
     /// Encodes the body.
@@ -301,6 +313,10 @@ impl SmsgBattlefieldMgrQueueRequestResponse {
         Ok(value)
     }
 
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(11)?)
+    }
+
     /// Encodes the body.
     ///
     /// # Errors
@@ -352,6 +368,10 @@ impl SmsgBattlefieldMgrEjectPending {
         };
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(5)?)
     }
 
     /// Encodes the body.
@@ -408,6 +428,10 @@ impl SmsgBattlefieldMgrEjected {
         };
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(7)?)
     }
 
     /// Encodes the body.
@@ -504,6 +528,10 @@ impl SmsgBattlefieldMgrStateChange {
         };
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
+        Self::decode_body(reader.take(8)?)
     }
 
     /// Encodes the body.

@@ -100,7 +100,7 @@ captures or universal packet-order claims. OpenSSL derivation is independent of
 local `wow_srp` output; no production crypto implementation or extra dependency
 is added.
 
-## Bounded candidate source review progress
+## Bounded candidate source review
 
 Pins: native build-12340 image SHA-256
 `aa63a5750d60ef16746c686b3d5e26876d98953eab08b1c026cd0faf78e88cb8`, wowdecomp
@@ -159,16 +159,17 @@ world slots; its documented limits (589 static pairs, eight callsites needing
 review) still apply. The focused sender/callsite indexes are navigation aids,
 not proof that all indirect or dynamically selected paths were searched. No
 world body layout or direction was admitted by this review. The numeric Grunt
-collision is adjudicated as a separate login protocol. These five rows remain
-implementation-stage catalog-only/nonblocking candidates: SPEC-066 does not
-require final closure, and the shared contract defers one independent
-catalog-only reassessment until all planned codecs are implemented. Final
-coverage closure belongs to SPEC-068; do not call these rows absent or final.
+collision is adjudicated as a separate login protocol. These five rows remained
+implementation-stage catalog-only candidates during SPEC-066 implementation,
+as the owner plan requires. After all planned codecs were implemented,
+SPEC-068 separately reassessed each row and assigned a bounded
+`ReviewedCatalogOnly` disposition. This does not claim universal absence, packet
+use, or a body layout; see the [SPEC-068 review](../../../docs/evidence/spec-068-catalog-review.md#additional-spec-066-catalog-only-dispositions).
 
-## Retained catalog-only candidates
+## SPEC-068 reviewed catalog-only dispositions
 
-These rows remain codec-free implementation-stage catalog-only candidates, not
-final absence or reviewed final catalog-only dispositions. No candidate body is
+These rows remain codec-free and unimplemented; SPEC-068 assigns bounded
+`ReviewedCatalogOnly` dispositions. No candidate body is
 inferred from source silence.
 
 | Opcode | Pinned evidence / bounded disposition |

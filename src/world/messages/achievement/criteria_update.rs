@@ -39,17 +39,21 @@ impl SmsgCriteriaUpdate {
     /// Returns a typed reader, packed-GUID, or trailing-byte failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, AchievementError> {
         let mut reader = Reader::new(input);
-        let message = Self {
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AchievementError> {
+        Ok(Self {
             criteria_id: reader.read_u32_le()?,
-            counter: Guid::read_packed(&mut reader)?,
-            player: Guid::read_packed(&mut reader)?,
+            counter: Guid::read_packed(reader)?,
+            player: Guid::read_packed(reader)?,
             flags: reader.read_u32_le()?,
             occurred_at: PackedCalendarTime::from_bits(reader.read_u32_le()?),
             time_elapsed: reader.read_u32_le()?,
             time_elapsed_2: reader.read_u32_le()?,
-        };
-        reader.finish()?;
-        Ok(message)
+        })
     }
 
     /// Returns checked complete-body length.

@@ -1,15 +1,21 @@
 # SPEC-068: Full directional dispatch and compatibility gate
 
-Status: unimplemented.
+Status: unimplemented (partial dispatch implementation; completion gates remain).
 
-**Planning/evidence status:** final typed dispatch owns `SMSG_MULTIPLE_PACKETS`
-(`0x04CD`), whose recursive native envelope is established by build-12340 client
-disassembly. The canonical SPEC-064 `SMSG_CHECK_FOR_BOTS` (`0x0015`) codec is
-implemented with an independent synthetic fixture; SPEC-068 still must include
-it in typed server dispatch and the exhaustive manifest. Native short-input,
-suffix, and EOF behavior remain unproven. Packet captures are not required by
-this spec. Other implementation, source-evidence, fixture, and quality gates
-remain.
+**Planning/evidence status:** typed `SMSG_MULTIPLE_PACKETS` (`0x04CD`) dispatch,
+recursive envelope composition, and SPEC-013 compositions (`0x01F6`, `0x02FB`,
+`0x051E`) are implemented for currently admitted payloads. Typed server dispatch
+includes canonical SPEC-064 `SMSG_CHECK_FOR_BOTS` (`0x0015`), with an independent
+synthetic fixture. The prepared-body API and one-layer typed mini-child dispatch
+are implemented without changing SPEC-013 wire contracts. The hand-maintained
+dispatch manifest currently has 851 SPEC-013/SPEC-014/SPEC-015/SPEC-016/SPEC-017/SPEC-019/SPEC-020/SPEC-021/SPEC-022/SPEC-023/SPEC-024/SPEC-027/SPEC-028/SPEC-029/SPEC-030/SPEC-037/SPEC-039/SPEC-042/SPEC-043/SPEC-044/SPEC-045/SPEC-046/SPEC-047/SPEC-048/SPEC-049/SPEC-050/SPEC-051/SPEC-052/SPEC-053/SPEC-054/SPEC-055/SPEC-056/SPEC-057/SPEC-058/SPEC-059/SPEC-060/SPEC-061/SPEC-062/SPEC-065/SPEC-066
+world rows plus all 16 login rows (867 total; 392 C→S, 475 S→C); 218 of
+1,069 preliminary world directions remain outside this partial manifest. The
+exhaustive world manifest and final catalog review remain incomplete. Current routes and gates
+are tracked in `docs/bootstrap.md`, `.codex/spec-068-implementation-plan.md`,
+and the SPEC-068 fixture dossier. Native short-input, suffix, and EOF behavior
+remain unproven. Packet captures are not required by this spec; other
+implementation, source-evidence, fixture, and quality gates remain open.
 
 Prerequisites: [SPEC-067](SPEC-067-umsg-and-catalog-boundaries.md). Numeric implementation order still applies.
 

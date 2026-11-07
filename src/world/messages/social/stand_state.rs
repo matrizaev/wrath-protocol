@@ -69,11 +69,15 @@ impl SmsgStandStateUpdate {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SocialError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            state: reader.read_u8()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SocialError> {
+        Ok(Self {
+            state: reader.read_u8()?,
+        })
     }
 
     /// Returns exact one-byte body length.

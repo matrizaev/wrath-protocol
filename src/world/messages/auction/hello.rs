@@ -69,13 +69,17 @@ impl SmsgAuctionHello {
     /// Returns a typed truncation or trailing-byte error.
     pub fn decode_body(input: &[u8]) -> Result<Self, AuctionError> {
         let mut reader = Reader::new(input);
-        let value = Self {
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AuctionError> {
+        Ok(Self {
             auctioneer: Guid::new(reader.read_u64_le()?),
             auction_house: reader.read_u32_le()?,
             auction_house_enabled: reader.read_u8()?,
-        };
-        reader.finish()?;
-        Ok(value)
+        })
     }
 
     /// Returns exact body width.

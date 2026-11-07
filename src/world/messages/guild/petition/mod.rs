@@ -505,6 +505,12 @@ impl SmsgPetitionShowlist {
     /// Returns a count-limit, truncation, trailing-byte, or allocation error.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
         let npc = Guid::new(reader.read_u64_le()?);
         let count = usize::from(reader.read_u8()?);
         ensure_count(
@@ -533,7 +539,6 @@ impl SmsgPetitionShowlist {
                 required_signatures: reader.read_u32_le()?,
             });
         }
-        reader.finish()?;
         Ok(Self { npc, petitions })
     }
 
@@ -743,6 +748,12 @@ impl SmsgPetitionShowSignatures {
     /// Returns typed truncation, trailing-byte, or allocation errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
         let item = Guid::new(reader.read_u64_le()?);
         let owner = Guid::new(reader.read_u64_le()?);
         let petition_id = reader.read_u32_le()?;
@@ -764,7 +775,6 @@ impl SmsgPetitionShowSignatures {
                 unknown: reader.read_u32_le()?,
             });
         }
-        reader.finish()?;
         Ok(Self {
             item,
             owner,
@@ -889,10 +899,15 @@ impl SmsgPetitionSignResults {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
         let petition = Guid::new(reader.read_u64_le()?);
         let signer = Guid::new(reader.read_u64_le()?);
         let result = reader.read_u32_le()?;
-        reader.finish()?;
         Ok(Self {
             petition,
             signer,
@@ -945,8 +960,13 @@ impl MsgPetitionDecline {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::new(reader.read_u64_le()?);
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
+        let guid = Guid::new(reader.read_u64_le()?);
         Ok(Self { guid })
     }
 
@@ -1131,8 +1151,13 @@ impl SmsgTurnInPetitionResults {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
-        let result = reader.read_u32_le()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
+        let result = reader.read_u32_le()?;
         Ok(Self { result })
     }
 
@@ -1230,8 +1255,13 @@ impl SmsgPetitionQueryResponse {
     /// trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
-        let petition = PetitionRecord::read_from(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
+        let petition = PetitionRecord::read_from(reader)?;
         Ok(Self { petition })
     }
 
@@ -1277,8 +1307,13 @@ impl MsgTabardVendorActivate {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
-        let vendor = Guid::new(reader.read_u64_le()?);
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
+        let vendor = Guid::new(reader.read_u64_le()?);
         Ok(Self { vendor })
     }
 
@@ -1328,9 +1363,14 @@ impl MsgPetitionRename {
     /// trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
-        let petition = Guid::new(reader.read_u64_le()?);
-        let new_name = WireCString::read_from_reader_with_minimum_remaining(&mut reader, 0)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
+        let petition = Guid::new(reader.read_u64_le()?);
+        let new_name = WireCString::read_from_reader_with_minimum_remaining(reader, 0)?;
         Ok(Self { petition, new_name })
     }
 
@@ -1375,8 +1415,13 @@ impl SmsgOfferPetitionError {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
-        let target = Guid::new(reader.read_u64_le()?);
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
+        let target = Guid::new(reader.read_u64_le()?);
         Ok(Self { target })
     }
 

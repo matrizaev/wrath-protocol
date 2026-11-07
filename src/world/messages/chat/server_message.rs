@@ -197,25 +197,31 @@ impl SmsgMessageChat {
     /// allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChatError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    /// Decodes one message from a shared reader, leaving following bytes untouched.
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChatError> {
         let chat_type = reader.read_u8()?;
         let language = reader.read_u32_le()?;
         let sender = Guid::new(reader.read_u64_le()?);
         let flags = reader.read_u32_le()?;
-        let route = decode_route(chat_type, &mut reader)?;
+        let route = decode_route(chat_type, reader)?;
         let achievement_tail_len = if is_achievement_type(chat_type) {
             U32_LEN
         } else {
             0
         };
         let message_minimum = checked_add(TAG_LEN, achievement_tail_len, "chat message suffix")?;
-        let message = read_sized_nul(&mut reader, message_minimum)?;
+        let message = read_sized_nul(reader, message_minimum)?;
         let tag = reader.read_u8()?;
         let achievement_id = if is_achievement_type(chat_type) {
             Some(reader.read_u32_le()?)
         } else {
             None
         };
-        reader.finish()?;
         Self::try_new(
             chat_type,
             language,
@@ -656,6 +662,13 @@ impl SmsgGmMessageChat {
     /// allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChatError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    /// Decodes one message from a shared reader, leaving following bytes untouched.
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChatError> {
         let chat_type = reader.read_u8()?;
         let language = reader.read_u32_le()?;
         let sender = Guid::new(reader.read_u64_le()?);
@@ -666,27 +679,25 @@ impl SmsgGmMessageChat {
             let suffix = checked_add(suffix, MESSAGE_MIN_LEN, "GM sender-name suffix")?;
             let suffix = checked_add(suffix, TAG_LEN, "GM sender-name suffix")?;
             Some(WireSizedNul::read_u32_nul_with_minimum_remaining(
-                &mut reader,
-                suffix,
+                reader, suffix,
             )?)
         } else {
             None
         };
-        let route = decode_route(chat_type, &mut reader)?;
+        let route = decode_route(chat_type, reader)?;
         let achievement_tail_len = if is_achievement_type(chat_type) {
             U32_LEN
         } else {
             0
         };
         let message_minimum = checked_add(TAG_LEN, achievement_tail_len, "GM message suffix")?;
-        let message = read_sized_nul(&mut reader, message_minimum)?;
+        let message = read_sized_nul(reader, message_minimum)?;
         let tag = reader.read_u8()?;
         let achievement_id = if is_achievement_type(chat_type) {
             Some(reader.read_u32_le()?)
         } else {
             None
         };
-        reader.finish()?;
         Self::try_new(
             chat_type,
             language,

@@ -26,6 +26,12 @@ impl SmsgCalendarRaidLockoutRemoved {
     /// Returns truncation or trailing-byte failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CalendarError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CalendarError> {
         let map_id = CalendarMapId::new(reader.read_i32_le()?);
         let lockout = if map_id.value() < 0 {
             CalendarRemovedLockout::without_details(map_id)?
@@ -39,7 +45,6 @@ impl SmsgCalendarRaidLockoutRemoved {
                 },
             )?
         };
-        reader.finish()?;
         Ok(Self { lockout })
     }
 

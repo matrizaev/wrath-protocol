@@ -264,7 +264,7 @@ fn spec_062_remaining_rows_stay_unimplemented_in_their_catalogued_direction() {
             if opcode == 0x0002 {
                 "LayoutCandidate"
             } else {
-                "CatalogOnly"
+                "ReviewedCatalogOnly"
             }
         );
 

@@ -40,16 +40,20 @@ impl SmsgItemTextQueryResponse {
     /// primitive error if copying text into owned storage fails.
     pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
         let mut reader = Reader::new(input);
-        let message = if let Some(result) = NonZeroU8::new(reader.read_u8()?) {
-            Self::NoText { result }
-        } else {
-            Self::HasText {
-                guid: Guid::new(reader.read_u64_le()?),
-                text: WireCString::try_from_bytes(reader.c_string()?)?,
-            }
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QueryError> {
+        if let Some(result) = NonZeroU8::new(reader.read_u8()?) {
+            Ok(Self::NoText { result })
+        } else {
+            Ok(Self::HasText {
+                guid: Guid::new(reader.read_u64_le()?),
+                text: WireCString::try_from_bytes(reader.c_string()?)?,
+            })
+        }
     }
 
     /// Returns exact body length: one or ten plus text byte length.

@@ -79,21 +79,21 @@ impl SmsgServerFirstAchievement {
     /// errors. No bytes beyond the native name buffer are accepted as a name.
     pub fn decode_body(input: &[u8]) -> Result<Self, AchievementError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, AchievementError> {
         let name = WireCString::read_from_reader_with_wire_limit_and_minimum_remaining(
-            &mut reader,
+            reader,
             SERVER_FIRST_NAME_MAXIMUM_WIRE_BYTES,
             16,
         )?;
-        let player = Guid::read_full(&mut reader)?;
+        let player = Guid::read_full(reader)?;
         let achievement_id = reader.read_u32_le()?;
         let link_type = reader.read_u32_le()?;
-        reader.finish()?;
-        Ok(Self {
-            name,
-            player,
-            achievement_id,
-            link_type,
-        })
+        Self::try_new(name, player, achievement_id, link_type)
     }
 
     /// Returns checked complete-body length, including name terminator.

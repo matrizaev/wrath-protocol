@@ -132,26 +132,30 @@ impl SmsgRWhois {
     /// Returns typed errors for truncation, infeasible counts, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, SocialError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SocialError> {
         let raw_account_count = reader.read_u32_le()?;
         if raw_account_count == u32::MAX {
-            reader.finish()?;
             return Self::new(RWhoisResponse::Failure);
         }
         if raw_account_count == 0 {
-            reader.finish()?;
             return Self::new(RWhoisResponse::NotFound);
         }
 
         let account_count =
-            checked_count(&reader, raw_account_count, 9, "SMSG_RWHOIS account count")?;
+            checked_count(reader, raw_account_count, 9, "SMSG_RWHOIS account count")?;
         let mut accounts = Vec::new();
         reserve(&mut accounts, account_count)?;
         for _ in 0..account_count {
-            let account_name = read_cstring(&mut reader)?;
+            let account_name = read_cstring(reader)?;
             let raw_character_count = reader.read_u32_le()?;
             let current_character = reader.read_u32_le()?;
             let character_count = checked_count(
-                &reader,
+                reader,
                 raw_character_count,
                 1,
                 "SMSG_RWHOIS character count",
@@ -159,7 +163,7 @@ impl SmsgRWhois {
             let mut characters = Vec::new();
             reserve(&mut characters, character_count)?;
             for _ in 0..character_count {
-                characters.push(read_cstring(&mut reader)?);
+                characters.push(read_cstring(reader)?);
             }
             accounts.push(RWhoisAccount {
                 account_name,
@@ -167,7 +171,6 @@ impl SmsgRWhois {
                 characters,
             });
         }
-        reader.finish()?;
         Self::new(RWhoisResponse::Accounts(accounts))
     }
 
@@ -255,11 +258,15 @@ impl SmsgWhois {
     /// Returns typed errors for truncation, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, SocialError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            message: read_cstring_with_wire_limit(&mut reader, WHOIS_RESPONSE_MAX_WIRE_BYTES)?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SocialError> {
+        Ok(Self {
+            message: read_cstring_with_wire_limit(reader, WHOIS_RESPONSE_MAX_WIRE_BYTES)?,
+        })
     }
 
     /// Returns checked body length including message terminator.

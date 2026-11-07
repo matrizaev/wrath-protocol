@@ -44,8 +44,14 @@ impl SmsgItemPushResult {
     /// Returns typed truncation, primitive, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, InventoryError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            player_guid: Guid::read_full(&mut reader)?,
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, InventoryError> {
+        Ok(Self {
+            player_guid: Guid::read_full(reader)?,
             source: reader.read_u32_le()?,
             creation_type: reader.read_u32_le()?,
             alert_chat: reader.read_u32_le()?,
@@ -56,9 +62,7 @@ impl SmsgItemPushResult {
             item_random_property_id: reader.read_u32_le()?,
             item_count: reader.read_u32_le()?,
             item_count_in_inventory: reader.read_u32_le()?,
-        };
-        reader.finish()?;
-        Ok(value)
+        })
     }
 
     /// Returns exact body length.

@@ -22,9 +22,15 @@ impl SmsgVoiceParentalControls {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChannelError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    /// Decodes one message from a shared reader, leaving following bytes untouched.
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChannelError> {
         let voice_chat_value = reader.read_u8()?;
         let microphone_value = reader.read_u8()?;
-        reader.finish()?;
         Ok(Self {
             voice_chat_value,
             microphone_value,

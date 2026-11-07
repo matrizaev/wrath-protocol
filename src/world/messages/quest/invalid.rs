@@ -32,9 +32,15 @@ impl SmsgQuestgiverQuestInvalid {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
-        let reason = reader.read_u32_le()?;
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { reason })
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
+        Ok(Self {
+            reason: reader.read_u32_le()?,
+        })
     }
 
     /// Returns exact fixed body length.

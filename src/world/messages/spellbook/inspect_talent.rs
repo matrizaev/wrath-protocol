@@ -355,7 +355,13 @@ impl SmsgInspectTalent {
     /// checked-size errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellbookError> {
         let mut reader = Reader::new(input);
-        let player = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellbookError> {
+        let player = Guid::read_packed(reader)?;
         let unspent_talent_points = reader.read_u32_le()?;
         let spec_count = reader.read_u8()?;
         let active_spec = reader.read_u8()?;
@@ -377,11 +383,10 @@ impl SmsgInspectTalent {
                 source,
             })?;
         for _ in 0..spec_count {
-            specs.push(TalentInfoSpec::read(&mut reader)?);
+            specs.push(TalentInfoSpec::read(reader)?);
         }
 
-        let gear = InspectTalentGearSet::read(&mut reader)?;
-        reader.finish()?;
+        let gear = InspectTalentGearSet::read(reader)?;
         Self::try_new(player, unspent_talent_points, active_spec, specs, gear)
     }
 

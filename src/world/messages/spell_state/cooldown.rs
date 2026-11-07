@@ -96,7 +96,13 @@ impl SmsgSpellCooldown {
     /// errors. Each complete remaining entry belongs to this message body.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellStateError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellStateError> {
+        let guid = Guid::read_full(reader)?;
         let flags = reader.read_u8()?;
         let remaining = reader.remaining()?;
         let remainder = remaining
@@ -138,7 +144,6 @@ impl SmsgSpellCooldown {
                 reader.read_u32_le()?,
             ));
         }
-        reader.finish()?;
         Self::try_new(guid, flags, cooldowns)
     }
 

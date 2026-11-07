@@ -3,9 +3,10 @@
 Status: implemented.
 
 **Delivery record:** all 21 admitted directions have typed codecs and independent
-synthetic fixtures. Five implementation-stage catalog-only rows remain codec-free
-pending final bounded review. The fixture dossier records source findings and
-limits; no packet-capture, fuzz, or full-compatibility claim is made.
+synthetic fixtures. Five catalog-only rows remain codec-free; SPEC-068 assigned
+bounded `ReviewedCatalogOnly` dispositions after reviewing retained native/source
+evidence. This does not claim universal absence or a body layout. No
+packet-capture, fuzz, or full-compatibility claim is made.
 
 Prerequisites: [SPEC-058](SPEC-058-warden-wire-contract.md). Numeric implementation order still applies.
 

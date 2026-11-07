@@ -53,10 +53,15 @@ impl SmsgPetUpdateComboPoints {
     /// Returns typed truncation, malformed packed-GUID, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PetError> {
         let mut reader = Reader::new(input);
-        let unit = Guid::read_packed(&mut reader)?;
-        let target = Guid::read_packed(&mut reader)?;
-        let combo_points = reader.read_u8()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PetError> {
+        let unit = Guid::read_packed(reader)?;
+        let target = Guid::read_packed(reader)?;
+        let combo_points = reader.read_u8()?;
         Ok(Self {
             unit,
             target,

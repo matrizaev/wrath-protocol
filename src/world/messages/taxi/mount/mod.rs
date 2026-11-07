@@ -175,9 +175,12 @@ impl SmsgDismount {
     /// Returns GUID/truncation or trailing-byte failures.
     pub fn decode_body(input: &[u8]) -> Result<Self, TaxiError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(Guid::read_packed(&mut reader)?);
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, TaxiError> {
+        Ok(Self::new(Guid::read_packed(reader)?))
     }
     /// Encodes fresh canonical output; no partial bytes escape on failure.
     /// # Errors

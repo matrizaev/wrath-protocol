@@ -122,19 +122,25 @@ impl SmsgGuildQueryResponse {
     /// Returns typed truncation, bounded-terminator, allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GuildError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GuildError> {
         let guild_id = reader.read_u32_le()?;
-        let guild_name = read_string(&mut reader, Some(95))?;
+        let guild_name = read_string(reader, Some(95))?;
         let rank_names = [
-            read_string(&mut reader, Some(63))?,
-            read_string(&mut reader, Some(63))?,
-            read_string(&mut reader, Some(63))?,
-            read_string(&mut reader, Some(63))?,
-            read_string(&mut reader, Some(63))?,
-            read_string(&mut reader, Some(63))?,
-            read_string(&mut reader, Some(63))?,
-            read_string(&mut reader, Some(63))?,
-            read_string(&mut reader, Some(63))?,
-            read_string(&mut reader, Some(63))?,
+            read_string(reader, Some(63))?,
+            read_string(reader, Some(63))?,
+            read_string(reader, Some(63))?,
+            read_string(reader, Some(63))?,
+            read_string(reader, Some(63))?,
+            read_string(reader, Some(63))?,
+            read_string(reader, Some(63))?,
+            read_string(reader, Some(63))?,
+            read_string(reader, Some(63))?,
+            read_string(reader, Some(63))?,
         ];
         let emblem_style = reader.read_u32_le()?;
         let emblem_color = reader.read_u32_le()?;
@@ -142,7 +148,6 @@ impl SmsgGuildQueryResponse {
         let border_color = reader.read_u32_le()?;
         let background_color = reader.read_u32_le()?;
         let rank_count = reader.read_u32_le()?;
-        reader.finish()?;
         Self::try_new(
             guild_id,
             guild_name,

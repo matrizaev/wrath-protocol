@@ -56,15 +56,21 @@ impl SmsgMoveSetCollisionHgt {
     /// Returns typed GUID, nested movement, truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, MovementControlError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_packed(&mut reader)?;
-        let info =
-            MovementInfo::read(&mut reader).map_err(|source| MovementControlError::Movement {
-                opcode: u32::from(Self::OPCODE),
-                source,
-            })?;
-        let height = F32Bits::from_bits(reader.read_u32_le()?);
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Ok(Self { guid, info, height })
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MovementControlError> {
+        let guid = Guid::read_packed(reader)?;
+        let info = MovementInfo::read(reader).map_err(|source| MovementControlError::Movement {
+            opcode: u32::from(Self::OPCODE),
+            source,
+        })?;
+        let height = F32Bits::from_bits(reader.read_u32_le()?);
+        Self::try_new(guid, info, height)
     }
 
     /// Exact canonical body length, excluding opcode/header.

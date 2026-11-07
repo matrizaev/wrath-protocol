@@ -100,8 +100,14 @@ impl SmsgLfgPlayerInfo {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
         let dungeon_count = usize::from(reader.read_u8()?);
-        check_count_with_suffix(&reader, dungeon_count, 22, 4, "player dungeon count")?;
+        check_count_with_suffix(reader, dungeon_count, 22, 4, "player dungeon count")?;
         let mut dungeons = Vec::new();
         reserve_records(&mut dungeons, dungeon_count)?;
         let mut remaining_dungeons = dungeon_count;
@@ -132,7 +138,7 @@ impl SmsgLfgPlayerInfo {
                         field: "player reward suffix width",
                     })?;
             check_count_with_suffix(
-                &reader,
+                reader,
                 item_count,
                 12,
                 minimum_suffix_width,
@@ -141,7 +147,7 @@ impl SmsgLfgPlayerInfo {
             let mut rewards = Vec::new();
             reserve_records(&mut rewards, item_count)?;
             for _ in 0..item_count {
-                rewards.push(LfgRewardItem::read(&mut reader)?);
+                rewards.push(LfgRewardItem::read(reader)?);
             }
             dungeons.push(LfgPlayerDungeonInfo {
                 dungeon,
@@ -153,8 +159,7 @@ impl SmsgLfgPlayerInfo {
                 rewards,
             });
         }
-        let locks = read_lock_list(&mut reader, 0)?;
-        reader.finish()?;
+        let locks = read_lock_list(reader, 0)?;
         Ok(Self { dungeons, locks })
     }
 
@@ -281,15 +286,20 @@ impl SmsgLfgJoinResult {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
         let result = reader.read_u32_le()?;
         let reason = reader.read_u32_le()?;
         let party_members = if result == 6 {
             let count = usize::from(reader.read_u8()?);
-            Some(read_party_members(&mut reader, count)?)
+            Some(read_party_members(reader, count)?)
         } else {
             None
         };
-        reader.finish()?;
         Ok(Self {
             result,
             reason,
@@ -347,9 +357,14 @@ impl SmsgLfgPartyInfo {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
-        let count = usize::from(reader.read_u8()?);
-        let members = read_party_members(&mut reader, count)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
+        let count = usize::from(reader.read_u8()?);
+        let members = read_party_members(reader, count)?;
         Ok(Self { members })
     }
 

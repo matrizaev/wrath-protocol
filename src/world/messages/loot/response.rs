@@ -138,12 +138,17 @@ impl SmsgLootResponse {
     /// allocation errors. Unknown nonzero method and item field values survive.
     pub fn decode_body(input: &[u8]) -> Result<Self, LootError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_full(&mut reader)?;
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LootError> {
+        let guid = Guid::read_full(reader)?;
         let loot_method = reader.read_u8()?;
 
         let body = if loot_method == 0 {
             let error = reader.read_u8()?;
-            reader.finish()?;
             LootResponseBody::Error { error }
         } else {
             let gold = reader.read_u32_le()?;
@@ -155,7 +160,6 @@ impl SmsgLootResponse {
                 },
             )?;
             let record_bytes = reader.take(records_len)?;
-            reader.finish()?;
 
             let mut records = Reader::new(record_bytes);
             let mut items = Vec::new();

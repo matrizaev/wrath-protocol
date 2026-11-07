@@ -50,6 +50,12 @@ impl SmsgQueryNextMailTime {
     /// Returns typed truncation, allocation, count, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, MailError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, MailError> {
         let next_mail_time_bits = reader.read_u32_le()?;
         let count = reader.read_u32_le()?;
         let count = usize::try_from(count).map_err(|_| MailError::LengthOverflow {
@@ -67,9 +73,8 @@ impl SmsgQueryNextMailTime {
             .try_reserve_exact(count)
             .map_err(|source| crate::codec::ReadError::Allocation { source })?;
         for _ in 0..count {
-            mails.push(ReceivedMail::read(&mut reader)?);
+            mails.push(ReceivedMail::read(&mut *reader)?);
         }
-        reader.finish()?;
         Self::try_new(next_mail_time_bits, mails)
     }
 

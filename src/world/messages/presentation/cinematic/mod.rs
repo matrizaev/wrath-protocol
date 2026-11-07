@@ -82,11 +82,15 @@ impl SmsgTriggerCinematic {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, PresentationError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            sequence_id: CinematicSequenceId::new(reader.read_u32_le()?),
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, PresentationError> {
+        Ok(Self {
+            sequence_id: CinematicSequenceId::new(reader.read_u32_le()?),
+        })
     }
 
     /// Returns exact four-byte body length.

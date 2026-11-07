@@ -129,19 +129,25 @@ impl SmsgInventoryChangeFailure {
     /// Returns typed truncation, primitive, selector, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, InventoryError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, InventoryError> {
         let result = reader.read_u8()?;
         let details = if result == 0 {
             None
         } else {
-            let item1 = Guid::read_full(&mut reader)?;
-            let item2 = Guid::read_full(&mut reader)?;
+            let item1 = Guid::read_full(reader)?;
+            let item2 = Guid::read_full(reader)?;
             let bag_type_subclass = reader.read_u8()?;
             let extra = match result {
                 1 | 87 => InventoryFailureExtra::RequiredLevel(reader.read_u32_le()?),
                 81 => InventoryFailureExtra::AutoEquipBindConfirm {
-                    first_item: Guid::read_full(&mut reader)?,
+                    first_item: Guid::read_full(reader)?,
                     slot: reader.read_u32_le()?,
-                    second_item: Guid::read_full(&mut reader)?,
+                    second_item: Guid::read_full(reader)?,
                 },
                 84 | 85 | 89 => InventoryFailureExtra::LimitCategory(reader.read_u32_le()?),
                 _ => InventoryFailureExtra::None,
@@ -153,7 +159,6 @@ impl SmsgInventoryChangeFailure {
                 extra,
             })
         };
-        reader.finish()?;
         Self::try_new(InventoryChangeFailureFields { result, details })
     }
 

@@ -74,11 +74,16 @@ impl SmsgNotifyDestLocSpellCast {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellCastError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellCastError> {
         let caster = Guid::from_full_bytes(reader.read_array::<8>()?);
         let raw_middle = reader.read_array::<48>()?;
         let selector = reader.read_u8()?;
         let raw_suffix = reader.read_array::<7>()?;
-        reader.finish()?;
         Self::try_new(caster, raw_middle, selector, raw_suffix)
     }
 

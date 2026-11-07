@@ -69,6 +69,7 @@ captures and do not establish gameplay validity or authorization.
 | `S051-SC-0170-QUEUE-REMOVED-ZERO` `smsg-removed-from-pvp-queue-zero.hex` | `0x0170` S→C | 4 | Zero raw reason; `pvp_afk_queue_removed_and_empty_handlers_have_exact_layouts`. |
 | `S051-SC-0170-QUEUE-REMOVED-RAW` `smsg-removed-from-pvp-queue.hex` | `0x0170` S→C | 4 | Distinct raw reason `0xA1B2C3D4`; same named test. |
 | `S051-SC-03E5-AFK-RESULT` `smsg-report-pvp-afk-result.hex` | `0x03E5` S→C | 11 | Three raw result bytes plus GUID; `pvp_afk_queue_removed_and_empty_handlers_have_exact_layouts`. |
+| `S051-SC-046F-PVP-KILL-THREE-U32` `smsg-quest-pvp-kill-three-u32.hex` | `0x046F` S→C | 12 | Quest ID, current kill count, required count (`players_slain` in wowm); `quest_pvp_kill_decodes_exact_three_word_body`. |
 
 ## Malformed count regressions
 
@@ -92,10 +93,11 @@ Synthetic build-12340 bodies; each must fail feasibility validation before alloc
 
 `unresolved/msg-inspect-honor-server-six-u32-candidate.hex` (32 bytes) records
 the discarded six-`u32` interpretation. `unresolved/smsg-quest-pvp-kill-three-u32-candidate.hex`
-(12 bytes) records the wowm/AzerothCore writer candidate. Neither file is an
-accepted packet fixture, malformed-input expectation, or read by tests. The
-native `0x046F` handler reads only an 8-byte prefix and does not establish body
-length or EOF behavior; see the [SPEC-051 dossier](../../../docs/evidence/spec-051-review.md#reviewed-catalog-only-rows-13).
+(12 bytes) is retained as a comparative source literal; wowm, generated
+wow_messages, and AzerothCore agree on three `u32`s. Neither unresolved file is
+an accepted packet fixture, malformed-input expectation, or read by tests. The
+accepted `0x046F` body is 12 bytes; native consumes only the first two words and
+does not establish suffix rejection. See the [SPEC-051 dossier](../../../docs/evidence/spec-051-review.md#admitted-codec-rows).
 
 ## Evidence limits
 

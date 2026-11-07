@@ -24,6 +24,11 @@ impl SmsgChatWrongFaction {
         Ok(Self)
     }
 
+    /// Decodes the empty message without consuming shared-reader bytes.
+    pub(crate) fn decode_from_reader(_reader: &mut Reader<'_>) -> Self {
+        Self
+    }
+
     /// Empty body length.
     #[must_use]
     pub const fn encoded_body_len(&self) -> usize {

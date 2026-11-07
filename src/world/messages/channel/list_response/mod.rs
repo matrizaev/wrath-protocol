@@ -110,8 +110,15 @@ impl SmsgChannelList {
     /// Returns truncation, count infeasibility, allocation, native-string, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ChannelError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    /// Decodes one message from a shared reader, leaving following bytes untouched.
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ChannelError> {
         let display_mode = reader.read_u8()?;
-        let channel_name = read_native_cstring(&mut reader, CHANNEL_NAME_MAX_WIRE_LEN)?;
+        let channel_name = read_native_cstring(reader, CHANNEL_NAME_MAX_WIRE_LEN)?;
         let channel_flags = reader.read_u8()?;
         let member_count = reader.read_u32_le()?;
         let remaining = reader.remaining()?;
@@ -157,7 +164,6 @@ impl SmsgChannelList {
             let flags = reader.read_u8()?;
             members.push(ChannelMember { guid, flags });
         }
-        reader.finish()?;
         Ok(Self {
             display_mode,
             channel_name,

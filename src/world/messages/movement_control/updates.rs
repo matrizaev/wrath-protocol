@@ -44,9 +44,17 @@ impl CmsgMovementEvent {
         input: &[u8],
     ) -> Result<Self, MovementControlError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_packed(&mut reader)?;
-        let info = read_info(&mut reader, kind.opcode())?;
+        let message = Self::decode_from_reader(kind, &mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(
+        kind: ClientMovementKind,
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MovementControlError> {
+        let guid = Guid::read_packed(reader)?;
+        let info = read_info(reader, kind.opcode())?;
         Ok(Self::new(kind, guid, info))
     }
     /// Exact canonical body length.
@@ -103,9 +111,17 @@ impl SmsgMovementUpdate {
         input: &[u8],
     ) -> Result<Self, MovementControlError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_packed(&mut reader)?;
-        let info = read_info(&mut reader, u32::from(kind.opcode()))?;
+        let message = Self::decode_from_reader(kind, &mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(
+        kind: ServerMovementKind,
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MovementControlError> {
+        let guid = Guid::read_packed(reader)?;
+        let info = read_info(reader, u32::from(kind.opcode()))?;
         Ok(Self::new(kind, guid, info))
     }
     /// Exact canonical body length.
@@ -177,10 +193,18 @@ impl SmsgRateUpdate {
         input: &[u8],
     ) -> Result<Self, MovementControlError> {
         let mut reader = Reader::new(input);
-        let guid = Guid::read_packed(&mut reader)?;
-        let info = read_info(&mut reader, u32::from(kind.opcode()))?;
-        let parameter = F32Bits::from_bits(reader.read_u32_le()?);
+        let message = Self::decode_from_reader(kind, &mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(
+        kind: ServerRateUpdateKind,
+        reader: &mut Reader<'_>,
+    ) -> Result<Self, MovementControlError> {
+        let guid = Guid::read_packed(reader)?;
+        let info = read_info(reader, u32::from(kind.opcode()))?;
+        let parameter = F32Bits::from_bits(reader.read_u32_le()?);
         Ok(Self::new(kind, guid, info, parameter))
     }
     /// Exact canonical body length.

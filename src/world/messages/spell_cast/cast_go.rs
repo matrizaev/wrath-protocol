@@ -236,40 +236,46 @@ impl SmsgSpellGo {
     /// GUID, or conditional-layout errors. Failure exposes no partial message.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellCastError> {
         let mut reader = Reader::new(input);
-        let cast_item = Guid::read_packed(&mut reader)?;
-        let caster = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellCastError> {
+        let cast_item = Guid::read_packed(reader)?;
+        let caster = Guid::read_packed(reader)?;
         let extra_casts = reader.read_u8()?;
         let spell_id = SpellId::new(reader.read_u32_le()?);
         let flags = reader.read_u32_le()?;
         let timestamp = reader.read_u32_le()?;
 
         let hit_count = usize::from(reader.read_u8()?);
-        ensure_count_fits(&reader, hit_count, 8, 5, "spell hit targets")?;
+        ensure_count_fits(reader, hit_count, 8, 5, "spell hit targets")?;
         let mut hits = Vec::new();
         hits.try_reserve_exact(hit_count)
             .map_err(|source| allocation_error("spell hit targets", source))?;
         for _ in 0..hit_count {
-            hits.push(Guid::read_full(&mut reader)?);
+            hits.push(Guid::read_full(reader)?);
         }
 
         let miss_count = usize::from(reader.read_u8()?);
-        ensure_count_fits(&reader, miss_count, 9, 4, "spell miss targets")?;
+        ensure_count_fits(reader, miss_count, 9, 4, "spell miss targets")?;
         let mut misses = Vec::new();
         misses
             .try_reserve_exact(miss_count)
             .map_err(|source| allocation_error("spell miss targets", source))?;
         for _ in 0..miss_count {
-            misses.push(SpellMiss::read(&mut reader)?);
+            misses.push(SpellMiss::read(reader)?);
         }
 
-        let targets = SpellCastTargets::read(&mut reader)?;
+        let targets = SpellCastTargets::read(reader)?;
         let power = if flags & 0x0000_0800 != 0 {
             Some(reader.read_u32_le()?)
         } else {
             None
         };
         let rune_update = if flags & 0x0020_0000 != 0 {
-            Some(RuneCooldowns::read(&mut reader)?)
+            Some(RuneCooldowns::read(reader)?)
         } else {
             None
         };
@@ -299,7 +305,6 @@ impl SmsgSpellGo {
         } else {
             None
         };
-        reader.finish()?;
         Self::try_new(SpellGoFields {
             cast_item,
             caster,

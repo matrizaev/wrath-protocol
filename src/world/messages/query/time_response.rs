@@ -25,12 +25,16 @@ impl SmsgQueryTimeResponse {
     /// Rejects truncation and trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
         let mut reader = Reader::new(input);
-        let response = Self {
-            server_time: reader.read_u32_le()?,
-            time_until_daily_reset: reader.read_u32_le()?,
-        };
+        let response = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(response)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QueryError> {
+        Ok(Self {
+            server_time: reader.read_u32_le()?,
+            time_until_daily_reset: reader.read_u32_le()?,
+        })
     }
 
     /// Returns exact body length, eight.

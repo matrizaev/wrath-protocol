@@ -111,6 +111,12 @@ impl SmsgAccountDataTimes {
     /// Returns typed truncation, count-boundary, allocation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ClientSettingsError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ClientSettingsError> {
         let unix_time = reader.read_u32_le()?;
         let unknown = reader.read_u8()?;
         let mask = AccountDataCacheMask::new(reader.read_u32_le()?);
@@ -124,10 +130,8 @@ impl SmsgAccountDataTimes {
             .ok_or(ClientSettingsError::LengthOverflow {
                 field: "cache timestamp byte length",
             })?;
-        let record_bytes = reader.take(timestamp_bytes)?;
-        reader.finish()?;
+        reader.require_remaining(timestamp_bytes)?;
 
-        let mut records = Reader::new(record_bytes);
         let mut timestamps = Vec::new();
         timestamps
             .try_reserve_exact(count)
@@ -136,9 +140,8 @@ impl SmsgAccountDataTimes {
                 source,
             })?;
         for _ in 0..count {
-            timestamps.push(records.read_u32_le()?);
+            timestamps.push(reader.read_u32_le()?);
         }
-        records.finish()?;
 
         Ok(Self {
             unix_time,
@@ -521,9 +524,13 @@ impl SmsgUpdateAccountDataComplete {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ClientSettingsError> {
         let mut reader = Reader::new(input);
-        let value = Self::new(reader.read_u32_le()?, reader.read_u32_le()?);
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ClientSettingsError> {
+        Ok(Self::new(reader.read_u32_le()?, reader.read_u32_le()?))
     }
 
     /// Returns exact body length.

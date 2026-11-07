@@ -24,12 +24,16 @@ impl SmsgMinigameState {
     /// Returns a typed error for truncation or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, DanceMinigameError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            board: reader.read_array()?,
-            unknown: reader.read_u8()?,
-        };
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, DanceMinigameError> {
+        Ok(Self {
+            board: reader.read_array()?,
+            unknown: reader.read_u8()?,
+        })
     }
 
     /// Returns exact body length.

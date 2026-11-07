@@ -48,9 +48,14 @@ impl SmsgChannelUpdate {
     /// Returns typed read or packed-GUID errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellCastError> {
         let mut reader = Reader::new(input);
-        let caster = Guid::read_packed(&mut reader)?;
-        let remaining_ms = reader.read_u32_le()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellCastError> {
+        let caster = Guid::read_packed(reader)?;
+        let remaining_ms = reader.read_u32_le()?;
         Self::try_new(caster, remaining_ms)
     }
 

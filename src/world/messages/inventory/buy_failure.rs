@@ -29,13 +29,17 @@ impl SmsgBuyFailed {
     /// Returns typed truncation, primitive, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, InventoryError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            vendor_guid: Guid::read_full(&mut reader)?,
-            item_id: reader.read_u32_le()?,
-            result: reader.read_u8()?,
-        };
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, InventoryError> {
+        Ok(Self {
+            vendor_guid: Guid::read_full(reader)?,
+            item_id: reader.read_u32_le()?,
+            result: reader.read_u8()?,
+        })
     }
 
     /// Returns exact body length.

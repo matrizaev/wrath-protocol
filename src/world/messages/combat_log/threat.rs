@@ -83,9 +83,14 @@ impl SmsgThreatUpdate {
     /// Returns an error for malformed input, checked-size failure, or allocation failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let unit = Guid::read_packed(&mut reader)?;
-        let units = read_units(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let unit = Guid::read_packed(reader)?;
+        let units = read_units(reader)?;
         Self::try_new(unit, units)
     }
 
@@ -167,10 +172,15 @@ impl SmsgHighestThreatUpdate {
     /// Returns an error for malformed input, checked-size failure, or allocation failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let unit = Guid::read_packed(&mut reader)?;
-        let new_victim = Guid::read_packed(&mut reader)?;
-        let units = read_units(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let unit = Guid::read_packed(reader)?;
+        let new_victim = Guid::read_packed(reader)?;
+        let units = read_units(reader)?;
         Self::try_new(unit, new_victim, units)
     }
 
@@ -239,12 +249,16 @@ impl SmsgThreatRemove {
     /// Returns an error for malformed input, checked-size failure, or allocation failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let message = Self::new(
-            Guid::read_packed(&mut reader)?,
-            Guid::read_packed(&mut reader)?,
-        );
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        Ok(Self::new(
+            Guid::read_packed(reader)?,
+            Guid::read_packed(reader)?,
+        ))
     }
 
     /// Returns exact encoded body length.
@@ -298,9 +312,13 @@ impl SmsgThreatClear {
     /// Returns an error for malformed input, checked-size failure, or allocation failure.
     pub fn decode_body(input: &[u8]) -> Result<Self, CombatLogError> {
         let mut reader = Reader::new(input);
-        let message = Self::new(Guid::read_packed(&mut reader)?);
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        Ok(Self::new(Guid::read_packed(reader)?))
     }
 
     /// Returns exact encoded body length.

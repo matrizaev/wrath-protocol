@@ -42,12 +42,16 @@ impl SmsgExplorationExperience {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, ProgressionError> {
         let mut reader = Reader::new(input);
-        let message = Self {
-            area_id: reader.read_u32_le()?,
-            experience: reader.read_u32_le()?,
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, ProgressionError> {
+        Ok(Self {
+            area_id: reader.read_u32_le()?,
+            experience: reader.read_u32_le()?,
+        })
     }
 
     /// Returns fixed eight-byte body length.

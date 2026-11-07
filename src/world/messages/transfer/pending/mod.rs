@@ -56,14 +56,22 @@ impl SmsgTransferPending {
     /// # Errors
     /// Returns boundary failures for partial selected tails or extra bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, TeleportError> {
-        let mut r = Reader::new(input);
-        let map = r.read_u32_le()?;
-        let transport = if r.remaining()? == 0 {
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, TeleportError> {
+        let map = reader.read_u32_le()?;
+        let transport = if reader.remaining()? == 0 {
             None
         } else {
-            Some(TransferTransport::new(r.read_u32_le()?, r.read_u32_le()?))
+            Some(TransferTransport::new(
+                reader.read_u32_le()?,
+                reader.read_u32_le()?,
+            ))
         };
-        r.finish()?;
         Ok(Self::new(map, transport))
     }
     /// Exact body size without opcode/header.

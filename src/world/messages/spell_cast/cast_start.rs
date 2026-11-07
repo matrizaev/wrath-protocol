@@ -95,20 +95,26 @@ impl SmsgSpellStart {
     /// errors. Failure exposes no partially decoded message.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellCastError> {
         let mut reader = Reader::new(input);
-        let cast_item = Guid::read_packed(&mut reader)?;
-        let caster = Guid::read_packed(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellCastError> {
+        let cast_item = Guid::read_packed(reader)?;
+        let caster = Guid::read_packed(reader)?;
         let cast_count = reader.read_u8()?;
         let spell_id = SpellId::new(reader.read_u32_le()?);
         let flags = reader.read_u32_le()?;
         let timer = reader.read_u32_le()?;
-        let targets = SpellCastTargets::read(&mut reader)?;
+        let targets = SpellCastTargets::read(reader)?;
         let power = if flags & 0x0000_0800 != 0 {
             Some(reader.read_u32_le()?)
         } else {
             None
         };
         let rune_update = if flags & 0x0020_0000 != 0 {
-            Some(RuneCooldowns::read(&mut reader)?)
+            Some(RuneCooldowns::read(reader)?)
         } else {
             None
         };
@@ -122,7 +128,6 @@ impl SmsgSpellStart {
         } else {
             None
         };
-        reader.finish()?;
         Self::try_new(SpellStartFields {
             cast_item,
             caster,

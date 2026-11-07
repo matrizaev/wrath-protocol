@@ -1,8 +1,7 @@
 //! Wire message: `SMSG_REALM_SPLIT` (S→C, opcode 0x038B).
 
-use super::{
-    CharacterError, add_len, c_string_len, decode_with, encode_with, read_c_string, write_c_string,
-};
+use super::{CharacterError, add_len, c_string_len, encode_with, read_c_string, write_c_string};
+use crate::codec::reader::Reader;
 use crate::types::WireCString;
 
 /// Server realm-split status body, opcode `0x038B` (S→C).
@@ -25,12 +24,17 @@ impl SmsgRealmSplit {
     ///
     /// Returns [`CharacterError`] if input is truncated, malformed, or contains trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, CharacterError> {
-        decode_with(input, |r| {
-            Ok(Self {
-                realm_id: r.read_u32_le()?,
-                state: r.read_u32_le()?,
-                split_date: read_c_string(r)?,
-            })
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CharacterError> {
+        Ok(Self {
+            realm_id: reader.read_u32_le()?,
+            state: reader.read_u32_le()?,
+            split_date: read_c_string(reader)?,
         })
     }
     /// Returns the checked exact body size.

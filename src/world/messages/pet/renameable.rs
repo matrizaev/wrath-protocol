@@ -23,9 +23,14 @@ impl SmsgPetRenameable {
     /// # Errors
     /// Returns typed trailing-byte errors. Native EOF policy is unproven.
     pub fn decode_body(input: &[u8]) -> Result<Self, PetError> {
-        let reader = Reader::new(input);
+        let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader);
         reader.finish()?;
-        Ok(Self)
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(_reader: &mut Reader<'_>) -> Self {
+        Self
     }
 
     /// Returns exact body length.

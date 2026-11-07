@@ -156,6 +156,12 @@ impl SmsgBattlefieldList {
     /// allocation failures, or checked size and write errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, BattlegroundError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
         let battlemaster = Guid::new(reader.read_u64_le()?);
         let from_anywhere = reader.read_u8()?;
         let battleground_type = reader.read_u32_le()?;
@@ -187,7 +193,6 @@ impl SmsgBattlefieldList {
             })?,
             0,
         )?;
-        reader.finish()?;
         Ok(Self::new(
             battlemaster,
             from_anywhere,
@@ -423,10 +428,15 @@ impl SmsgBattlefieldStatus {
     /// allocation failures, or checked size and write errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, BattlegroundError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, BattlegroundError> {
         let queue_slot = reader.read_u32_le()?;
-        let queue_data = BattlefieldQueueData::read(&mut reader)?;
+        let queue_data = BattlefieldQueueData::read(reader)?;
         if queue_data.is_zero() {
-            reader.finish()?;
             return Self::new(queue_slot, queue_data, None);
         }
         let minimum_level = reader.read_u8()?;
@@ -453,7 +463,6 @@ impl SmsgBattlefieldStatus {
             },
             selector => BattlefieldStatusState::Other { selector },
         };
-        reader.finish()?;
         Self::new(
             queue_slot,
             queue_data,

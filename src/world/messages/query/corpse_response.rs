@@ -91,7 +91,13 @@ impl SmsgCorpseQuery {
     /// Returns typed truncation or trailing-byte error.
     pub fn decode_body(input: &[u8]) -> Result<Self, QueryError> {
         let mut reader = Reader::new(input);
-        let message = if let Some(result) = NonZeroU8::new(reader.read_u8()?) {
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QueryError> {
+        if let Some(result) = NonZeroU8::new(reader.read_u8()?) {
             let map_id = reader.read_u32_le()?;
             let position = [
                 F32Bits::from_bits(reader.read_u32_le()?),
@@ -100,12 +106,16 @@ impl SmsgCorpseQuery {
             ];
             let corpse_map_id = reader.read_u32_le()?;
             let unknown = reader.read_u32_le()?;
-            Self::found(result, map_id, position, corpse_map_id, unknown)
+            Ok(Self::found(
+                result,
+                map_id,
+                position,
+                corpse_map_id,
+                unknown,
+            ))
         } else {
-            Self::missing()
-        };
-        reader.finish()?;
-        Ok(message)
+            Ok(Self::missing())
+        }
     }
 
     /// Returns exact body length: one or 25 bytes.

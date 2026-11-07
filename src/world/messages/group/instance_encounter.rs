@@ -85,10 +85,16 @@ impl SmsgUpdateInstanceEncounterUnit {
     /// contract remains unknown and those selectors are explicitly rejected.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
         let frame = reader.read_u32_le()?;
-        let message = match frame {
+        Ok(match frame {
             0 => Self::Engage {
-                guid: Guid::read_packed(&mut reader)?,
+                guid: Guid::read_packed(reader)?,
                 parameter: reader.read_u8()?,
             },
             1 => Self::Disengage {
@@ -113,9 +119,7 @@ impl SmsgUpdateInstanceEncounterUnit {
             },
             7 => Self::RefreshFrames,
             value => return Err(GroupError::UnsupportedEncounterFrame { value }),
-        };
-        reader.finish()?;
-        Ok(message)
+        })
     }
 
     /// Returns exact body length for this frame.

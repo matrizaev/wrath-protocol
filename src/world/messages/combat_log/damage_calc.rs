@@ -194,8 +194,13 @@ impl SmsgDamageCalcLog {
     /// Returns typed truncation, allocation, missing-terminator string, or count errors.
     pub fn decode_body_prefix(input: &[u8]) -> Result<(Self, usize), CombatLogError> {
         let mut reader = Reader::new(input);
-        let guid1 = Guid::read_full(&mut reader)?;
-        let guid2 = Guid::read_full(&mut reader)?;
+        let message = Self::decode_from_reader(&mut reader)?;
+        Ok((message, reader.position()))
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, CombatLogError> {
+        let guid1 = Guid::read_full(reader)?;
+        let guid2 = Guid::read_full(reader)?;
         let unknown1 = reader.read_u32_le()?;
         let unknown2 = reader.read_u32_le()?;
         let entry_count = reader.read_i32_le()?;
@@ -217,20 +222,16 @@ impl SmsgDamageCalcLog {
             .try_reserve_exact(count)
             .map_err(|source| crate::codec::ReadError::Allocation { source })?;
         for _ in 0..count {
-            entries.push(DamageCalcLogEntry::read(&mut reader)?);
+            entries.push(DamageCalcLogEntry::read(reader)?);
         }
-        let consumed = reader.position();
-        Ok((
-            Self {
-                guid1,
-                guid2,
-                unknown1,
-                unknown2,
-                entry_count,
-                entries,
-            },
-            consumed,
-        ))
+        Ok(Self {
+            guid1,
+            guid2,
+            unknown1,
+            unknown2,
+            entry_count,
+            entries,
+        })
     }
 
     /// Decodes one complete body and rejects bytes after native count-driven entries.

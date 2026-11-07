@@ -39,19 +39,23 @@ impl SmsgLootRoll {
     /// Returns truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, LootError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            creature: Guid::read_full(&mut reader)?,
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LootError> {
+        Ok(Self {
+            creature: Guid::read_full(reader)?,
             loot_slot: reader.read_u32_le()?,
-            player: Guid::read_full(&mut reader)?,
+            player: Guid::read_full(reader)?,
             item_id: reader.read_u32_le()?,
             item_random_suffix: reader.read_u32_le()?,
             item_random_property: reader.read_u32_le()?,
             roll_number: reader.read_u8()?,
             vote: reader.read_u8()?,
             auto_pass: reader.read_u8()?,
-        };
-        reader.finish()?;
-        Ok(value)
+        })
     }
 
     /// Returns exact body length.

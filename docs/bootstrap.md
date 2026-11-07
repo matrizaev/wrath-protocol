@@ -1,136 +1,26 @@
-# Architecture bootstrap and implementer entry point
+# Shared foundations and current status
 
-[architecture.md](architecture.md) is binding. This page documents shared
-foundations, implementation conventions, and common tooling. See
-[specs/README.md](../specs/README.md) for lifecycle and numeric work order.
-Owning specs freeze feature contracts before implementation; fixture dossiers
-hold byte evidence and verification results. This page keeps no per-spec rollup.
+[Architecture](architecture.md) owns crate design and boundaries. The [shared contract](../specs/CONTRACT.md) owns wire validity and codec acceptance; [oracles](oracles.md) owns evidence review. This page records reusable implementation foundations and current repository-level gaps only.
 
-## Available shared foundations
+## Available foundations
 
-| Foundation | Location | Contract |
+| Foundation | Location | Current status |
 | --- | --- | --- |
-| Fixed target | `types::{CLIENT_BUILD, CLIENT_VERSION, LOGIN_PROTOCOL_VERSION}` | Build 12340, version 3.3.5, login 8; no version negotiation |
-| Structural guards | `tests/architecture.rs`, `tests/support/` | Cargo metadata, TOML/Rust AST, layout, visibility, dependency, test-backdoor, and lint-policy checks |
-| Completion command | `Makefile`: `make check` | Sole shared gate: nightly formatting, Clippy, tests, architecture tests, and doctests |
-| Hosted CI definition | `.github/workflows/check.yml` | Runs `make check` on push and pull requests; workflow presence does not prove a hosted run or branch protection |
-| Login payloads | `login::messages::*` | Protocol-8 challenge, proof, reconnect, realm-list, transfer, and survey wire codecs; see owner specs 001–006 |
-| Login framing | `login::framing` | Pure directional prefix/exact decoders and static dispatch for admitted login message pairs |
-| Login SRP boundary | `crypto::login` | Public `wow_srp` role adapters; no local replacement crypto or upstream panic recovery |
-| Shared codec kernel | `codec::{reader, writer}` | Checked bounded byte primitives reused by payload codecs; add primitives only with first approved use |
-| Shared wire types | `types::{guid, calendar, vector, packed, u48, string}` | Lossless protocol values, validated strings, and checked conversions; see SPEC-009 |
-| World opcode catalog | `world::opcode` | Directional raw opcode wrappers and codec availability; catalog availability is not native packet proof |
-| Dance and minigame payloads | `world::messages::dance_minigame` | Thirteen native-evidenced codecs; ten assigned rows remain implementation-stage catalog-only, with no typed body claims |
-| World framing | `world::framing` | Client/server header parsing, prepared plaintext frames, checked length limits, and directional dispatch boundaries |
-| Header cryptography | `crypto::header`, `world::framing::encrypted` | `wow_srp` Wrath header crypto with documented state/progress effects |
-| Compression/envelopes | `compression`, `world::envelope` | Bounded pure-Rust zlib and typed outer envelope boundaries; nested payloads remain with owning message specs |
-| Authentication/addons | `world::messages::authentication` | Typed auth challenge/session/response and compressed addon records |
-| Legacy redirection/control | `world::messages::redirection` | Six native-evidenced bodies; five provisional catalog candidates remain codec-free. SPEC-066 fixtures cover two phase-mapped encrypted sequences plus pre-encryption `0512` plaintext; custom-seed post-activation ciphertext is not claimed. See fixture dossier. |
+| Fixed target | `types::{CLIENT_BUILD, CLIENT_VERSION, LOGIN_PROTOCOL_VERSION}` | Build 12340, version 3.3.5, login protocol 8. |
+| Login payloads and dispatch | `login::messages`, `login::framing` | Protocol-8 payload codecs and directional framing/dispatch are implemented; message coverage is tracked in [COVERAGE.md](../specs/COVERAGE.md). |
+| Login SRP boundary | `crypto::login` | Adapters use the published `wow_srp` API. |
+| Shared codec kernel | `codec::{reader, writer}` | Checked byte primitives are shared by payload codecs. |
+| Shared wire types | `types::{guid, calendar, vector, packed, u48, string}` | Lossless protocol values, validated strings, and checked conversions. |
+| World opcode catalog | `world::opcode` | Directional raw opcode wrappers and codec availability; consult [COVERAGE.md](../specs/COVERAGE.md) for message dispositions. |
+| World framing | `world::framing` | Client/server headers, prepared plaintext frames, and directional dispatch boundaries. |
+| Header cryptography | `crypto::header`, `world::framing::encrypted` | Wrath header crypto integration with documented state effects. |
+| Compression and envelopes | `compression`, `world::envelope` | Bounded zlib streams and typed outer-envelope boundaries. |
 
-For message-family ownership and body contracts, use the numbered spec and
-[COVERAGE.md](../specs/COVERAGE.md). For implementation order, use numbered
-filenames and [specs/README.md](../specs/README.md); no status table is maintained
-here.
+## Repository-level gaps
 
-## Implementer checklist
+- SPEC-068 remains partial: a catalog-driven test counts 463 C→S and 606 S→C implemented catalog directions (1,069 total). Earlier prose counts of 476/616 lacked an exhaustive manifest and are withdrawn as support totals. Current count is one above the plan's 1,068-world-direction baseline after SPEC-051 added `0x046F`; plus 16 login directions gives preliminary 1,085 manifest keys. Treat these as catalog-status counts, not final full-coverage totals. The manifest now has 851 world rows across SPEC-013/014/015/016/017/019/020/021/022/023/024/027/028/029/030/037/039/042/043/044/045/046/047/048/049/050/051/052/053/054/055/056/057/058/059/060/061/062/065/066, plus all 16 login rows (867 total; 392 C→S and 475 S→C); 218 of 1,069 preliminary world directions remain outside this partial manifest. Final catalog review remains open for 74 runtime-unimplemented rows (73 `CatalogOnly`, one `LayoutCandidate`). Five candidates were reclassified from feature-dossier evidence, four SPEC-059, five SPEC-066, ten SPEC-061, and sixteen SPEC-062 rows received bounded final dispositions, and 68 stale fixture markers were synchronized to existing `COVERAGE.md` dispositions; 216 runtime rows now carry `ReviewedCatalogOnly` (the 1,310-row fixture also includes two documentation-only reviewed candidates). Each remaining row needs bounded, source-backed disposition; see [catalog review](evidence/spec-068-catalog-review.md). Public `SMSG_MULTIPLE_PACKETS` composition is implemented. All 23 ordinary SPEC-019 player-movement messages route in both directions, plus server-only `0x034A`; all 130 independent nested movement shapes exercise each route. All seven admitted SPEC-022 C→S and all ten S→C transfer/teleport directions route through canonical owners. Both admitted SPEC-026 S→C object-update/destruction directions, all three admitted SPEC-027 C→S and seven S→C gameobject directions, and all 32 admitted SPEC-020 C→S and 49 S→C movement-control directions route through owner codecs; 18 reviewed catalog-only rows remain codec-free. All 28 admitted SPEC-021 S→C spline/monster-movement directions and its one C→S spline-completion direction also route through owner codecs. All eight admitted SPEC-023 C→S and eight S→C taxi/mount directions route through owner codecs; five reviewed catalog-only rows remain codec-free. All eight admitted SPEC-024 C→S and two S→C vehicle directions route through owner codecs; three reviewed catalog-only rows remain codec-free. All four admitted SPEC-028 C→S and 20 S→C combat-control/duel directions route through owner codecs. All nine admitted SPEC-039 C→S and five S→C mail directions route through owner codecs. SPEC-017, SPEC-029, and SPEC-030 directions plus all 37 admitted SPEC-034, all 21 admitted SPEC-035, all 23 admitted SPEC-036, all 12 admitted SPEC-037, all 15 admitted SPEC-038, all 34 admitted SPEC-040, all seven admitted SPEC-041, and all 25 admitted SPEC-042 C→S and all 36 admitted SPEC-042 S→C directions, plus all 12 admitted SPEC-043 C→S and all 12 admitted SPEC-043 S→C directions, all eight admitted SPEC-044 C→S and all 16 admitted SPEC-044 S→C directions, and all 27 admitted SPEC-045 C→S and all 13 admitted SPEC-045 S→C directions, plus all 21 admitted SPEC-046 C→S and all ten admitted SPEC-046 S→C directions, and all 11 admitted SPEC-047 C→S and all four admitted SPEC-047 S→C directions, plus all ten admitted SPEC-048 C→S and all nine admitted SPEC-048 S→C directions, plus all 16 admitted SPEC-049 C→S and all 17 admitted SPEC-049 S→C directions, plus all three admitted SPEC-050 C→S and all nine admitted SPEC-050 S→C directions, and all 17 admitted SPEC-051 C→S and all 21 admitted SPEC-051 S→C directions, plus all 17 admitted SPEC-052 C→S and all 15 admitted SPEC-052 S→C directions, and all ten admitted SPEC-053 C→S and all 17 admitted SPEC-053 S→C directions, the admitted SPEC-054 C→S achievement query and all seven server achievement directions, all 15 admitted SPEC-055 C→S calendar directions and all 21 S→C directions, and all 13 admitted SPEC-056 C→S and six S→C client-settings directions, plus all five admitted SPEC-057 C→S and 17 S→C presentation directions; both SPEC-058 Warden directions; all 11 admitted SPEC-059 C→S and ten S→C support directions; both admitted SPEC-060 C→S and three S→C referral directions; all five admitted SPEC-061 C→S and eight S→C dance/minigame directions; both admitted SPEC-062 S→C console directions; both admitted SPEC-065 C→S legacy-service directions; and all three admitted SPEC-066 C→S and all three S→C redirection/control directions now route through their canonical owner codecs; reviewed catalog-only rows remain codec-free. All 39 admitted SPEC-031 directions, all 21 admitted SPEC-032 server directions, and all 16 SPEC-033 codec directions now route through their owner codecs, including native-reviewed `SMSG_INITIAL_SPELLS` (`0x012A`), whose codec provenance remains SPEC-070 provisional. `0x01F6`, `0x02FB`, and `0x051E` now use typed SPEC-013 envelope owners; direct update/destroy bodies and compressed update objects route through SPEC-026, and movement children have one-layer typed dispatch with raw unknown-record preservation. `PreparedServerBody` provides exact length from bytes after one compression pass. Final dispatch manifest and catalog review remain incomplete; a synthetic 131,072-wrapper regression now exercises stack-safe compound construction, encoding, decoding, equality, cloning, and drop. Coverage is synthetic; no packet-capture or native suffix/EOF behavior is claimed. Typed composition for `0x01F6`, `0x02FB`, and `0x051E` is implemented; the exhaustive manifest, remaining catalog review, and completion gates remain open. See `../.codex/spec-068-implementation-plan.md` §5 and [SPEC-068 fixtures](../tests/fixtures/spec_068/README.md) for limits.
+- Fuzz infrastructure and a reproducible fuzz smoke run are not established.
+- Live-client captures are not established by ordinary tests or source review.
+- Local check commands are defined in the [Makefile](../Makefile); this page does not restate them.
 
-1. Read `AGENTS.md`, [architecture.md](architecture.md), the selected spec,
-   [shared contract](../specs/CONTRACT.md), and
-   [known-oracle defects](../specs/KNOWN-ORACLE-BUGS.md).
-2. Follow [source comparison](oracles.md#mandatory-source-hierarchy-and-comparison)
-   and [row admission](../specs/CONTRACT.md#row-admission-and-nonblocking-catalog-only-dispositions).
-   Record row-specific evidence and fixtures in the owning spec; continue work
-   on independently evidenced codecs when a row is catalog-only.
-3. Place code in its canonical family. Feature-private helper files are allowed;
-   alternative generic cursors, endian utilities, framing, crypto, and compression
-   implementations are not.
-4. Reuse fixed-target constants from `types`. Document evidenced lengths,
-   count widths, and conditional/nested boundaries. Check count and length
-   feasibility against available bytes before allocation or iteration. Enforce
-   decompression output limits during expansion where relevant.
-5. Introduce private `codec::reader`/`codec::writer` helpers with their first
-   approved codec use, then extend them as needed. Add no unused primitive methods,
-   public parser framework, or stub functions. Introduce shared errors only for
-   implemented failures; feature errors retain typed shared/dependency sources.
-6. Define owned validated packet types and direction-explicit entry points.
-   Encode body/packet/frame length coverage explicitly. Protect coupled
-   flag/content/count invariants; leave application interpretation outside.
-7. Add independent public-codec fixtures, truncation/unknown/boundary and arbitrary
-   input tests. Test preparation/cipher progression where relevant. Introduce
-   fuzz targets and reproducible smoke commands through approved decoder scope;
-   record any absent fuzz infrastructure explicitly.
-8. Run focused tests, then the full completion command. Review macro expansions,
-   visibility/re-exports, wire bounds, evidence, and failure effects manually.
-   Do not change guards or architectural defaults merely to make a feature pass.
-
-## Structural enforcement scope
-
-`cargo test --test architecture` inspects Cargo metadata, parsed manifests, and
-parsed Rust source ASTs. It checks:
-
-- One standalone library, approved registry dependencies, crypto features, no
-  build scripts, and enabled/default-visible test/documentation targets.
-- Fixed root families, declared file graph, no orphan Rust sources, inline
-  modules, `#[path]`, source symlinks, or opaque local/include source macros.
-- Import/module/definition order and directory-module layout.
-- Production test predicates on items, fields, variants, expressions, and
-  expression-list macro inputs; external test-module/root lint exceptions only.
-- Runtime/reference/model imports, straightforward aliases and relative paths,
-  low-level dependency direction, crypto isolation, and private byte-engine
-  implementation modules/re-exports.
-- Cargo rustc/Clippy lint levels/priorities, assertion macro policy, root lint
-  guards, justified narrow expectations, and nightly formatter settings.
-
-Compiler visibility and Clippy remain part of enforcement. AST guards are not a
-full name resolver or macro-expansion/type-system proof. Review shadowing,
-transitive public re-exports, non-expression macro token grammars, and
-proc-macro output manually. Two-source review, native completeness, invariant
-protection, and wire bounds remain manual gates.
-
-## Dependencies and review
-
-Production dependencies are `wow_srp` 0.7, with default features disabled and
-`srp-default-math` plus `wrath-header`; `thiserror` 2 for typed protocol errors;
-and `flate2` 1 with default features disabled and the pure-Rust `rust_backend`
-for bounded zlib streams. No native zlib FFI is enabled. `crypto::login`
-delegates SRP and reconnect work to public wow_srp APIs; no upstream
-crypto/RNG hardening is claimed. Trust its implementation. Known dependency
-panic cases are documented and accepted without recovery or rollback guarantees.
-
-Development-only dependencies support architecture checks and property tests;
-none is a wire-format parser or protocol crypto. Further dependencies require a
-concrete owning spec and review.
-
-## Running checks
-
-From the repository root:
-
-```sh
-make check          # Default target; full gate
-make quality        # Format, Clippy, tests/doctests
-make architecture   # Focused structural tests
-make fmt
-make clippy
-make test
-```
-
-Before completion, also run the required direct checks from `AGENTS.md`:
-
-```sh
-cargo +nightly fmt --all --check
-cargo clippy --all-targets --all-features -- -D warnings
-cargo test --all-features
-```
-
-GNU Make, a POSIX shell, the installed Rust toolchain with Clippy, and nightly
-rustfmt are required. There are currently no crate features; adding one requires
-a documented supported feature matrix and corresponding gate commands.
-
-## Verification and infrastructure limits
-
-Per-feature local results and evidence gaps belong in the owning spec/dossier;
-this page does not roll them up. CI is configured to run `make check`, but a
-checked-in workflow does not prove hosted execution or branch protection. Fuzz
-infrastructure/smoke runs and live-client captures are not established by
-ordinary tests or source comparison. Report unavailable checks and assurance
-gaps explicitly for each change.
+Feature-specific byte evidence and verification results belong in their [fixture dossiers](../tests/fixtures/README.md), not in this shared status page.

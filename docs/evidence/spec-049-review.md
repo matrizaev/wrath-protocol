@@ -91,8 +91,8 @@ AzerothCore comparisons use pinned `azerothcore-wotlk/src/server/game/Handlers/P
 
 The catalog-only set is exactly `0x001C`, `0x0274`, `0x02F0`, `0x02F1`, and
 `0x047B`. These are not zero-byte contracts. `0x001C`, `0x0274`, and `0x047B`
-retain prior bounded review in `docs/evidence/spec-071-catalog-reference-triage.md`;
-this review rechecked numeric/name inventories. For `0x001C`, there are 1,926
+are linked from the [SPEC-071 catalog index](spec-071-catalog-reference-triage.md);
+this owner review contains their detailed evidence and rechecks numeric/name inventories. For `0x001C`, there are 1,926
 numeric hits: 1,528 arithmetic immediates, 141 other immediates, 99 compares,
 97 pushes, 57 moves, three `ba` byte-register forms, and one `bb` byte-register
 form in the cached disassembler's instruction classes. Direct handler-registration and

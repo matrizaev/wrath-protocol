@@ -2,7 +2,7 @@
 
 use super::LfgError;
 use super::wire::{
-    check_count, check_string_width, checked_add, checked_mul, count_u8, read_string_at_end,
+    check_count, check_string_width, checked_add, checked_mul, count_u8, read_string,
     reserve_records, write_string,
 };
 use crate::codec::reader::Reader;
@@ -57,6 +57,12 @@ impl SmsgLfgProposalUpdate {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
         let dungeon_id = reader.read_u32_le()?;
         let state = reader.read_u8()?;
         let proposal_id = reader.read_u32_le()?;
@@ -70,7 +76,7 @@ impl SmsgLfgProposalUpdate {
                 value: u64::from(raw_count),
             });
         }
-        check_count(&reader, count, 9, "proposal member count")?;
+        check_count(reader, count, 9, "proposal member count")?;
         let mut members = Vec::new();
         reserve_records(&mut members, count)?;
         for _ in 0..count {
@@ -83,7 +89,6 @@ impl SmsgLfgProposalUpdate {
                 accepted: reader.read_u8()?,
             });
         }
-        reader.finish()?;
         Ok(Self {
             dungeon_id,
             state,
@@ -171,12 +176,18 @@ impl SmsgLfgRoleCheckUpdate {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
         let state = reader.read_u32_le()?;
         let beginning = reader.read_u8()?;
         let slot_count = usize::from(reader.read_u8()?);
         let slots = reader.read_u32_vec(slot_count, 1)?;
         let member_count = usize::from(reader.read_u8()?);
-        check_count(&reader, member_count, 14, "role-check member count")?;
+        check_count(reader, member_count, 14, "role-check member count")?;
         let mut members = Vec::new();
         reserve_records(&mut members, member_count)?;
         for _ in 0..member_count {
@@ -187,7 +198,6 @@ impl SmsgLfgRoleCheckUpdate {
                 level: reader.read_u8()?,
             });
         }
-        reader.finish()?;
         Ok(Self {
             state,
             beginning,
@@ -268,6 +278,12 @@ impl SmsgLfgBootProposalUpdate {
     /// Returns `LfgError` for truncation, malformed fields, allocation failure, or trailing bytes.
     pub fn decode_body(input: &[u8]) -> Result<Self, LfgError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LfgError> {
         let in_progress = reader.read_u8()?;
         let did_vote = reader.read_u8()?;
         let my_vote = reader.read_u8()?;
@@ -276,8 +292,7 @@ impl SmsgLfgBootProposalUpdate {
         let agree_votes = reader.read_u32_le()?;
         let time_left = reader.read_u32_le()?;
         let votes_needed = reader.read_u32_le()?;
-        let reason = read_string_at_end(&mut reader, MAX_COMMENT_WIRE_LEN)?;
-        reader.finish()?;
+        let reason = read_string(reader, MAX_COMMENT_WIRE_LEN, 0)?;
         Ok(Self {
             in_progress,
             did_vote,

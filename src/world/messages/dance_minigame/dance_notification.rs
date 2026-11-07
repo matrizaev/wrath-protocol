@@ -69,6 +69,12 @@ impl SmsgNotifyDance {
     /// Returns a typed read/primitive error for malformed or incomplete input.
     pub fn decode_body(input: &[u8]) -> Result<Self, DanceMinigameError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, DanceMinigameError> {
         let flags = reader.read_u32_le()?;
         let notification = if flags & 8 != 0 {
             DanceNotification::Error {
@@ -76,7 +82,7 @@ impl SmsgNotifyDance {
             }
         } else {
             let dance_id = reader.read_u32_le()?;
-            let name = WireCString::read_from_reader_with_minimum_remaining(&mut reader, 4)?;
+            let name = WireCString::read_from_reader_with_minimum_remaining(reader, 4)?;
             let unknown = reader.read_u32_le()?;
             DanceNotification::Dance {
                 dance_id,
@@ -84,11 +90,7 @@ impl SmsgNotifyDance {
                 unknown,
             }
         };
-        reader.finish()?;
-        Ok(Self {
-            flags,
-            notification,
-        })
+        Self::try_new(flags, notification)
     }
 
     /// Returns exact selected-branch body length.

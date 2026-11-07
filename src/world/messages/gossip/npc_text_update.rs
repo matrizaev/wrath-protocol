@@ -69,31 +69,37 @@ impl SmsgNpcTextUpdate {
     /// Returns truncation, allocation, malformed `CString`, or trailing-byte
     /// errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GossipError> {
+        let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GossipError> {
         let minimum_len = Self::RECORD_COUNT
             .checked_mul(Self::RECORD_MIN_LEN)
             .and_then(|length| length.checked_add(Self::FIXED_PREFIX_LEN))
             .ok_or(GossipError::LengthOverflow {
                 field: "NPC text minimum body length",
             })?;
-        if input.len() < minimum_len {
+        let remaining = reader.remaining()?;
+        if remaining < minimum_len {
             return Err(GossipError::CountInfeasible {
                 field: "NPC text records",
                 count: Self::RECORD_COUNT,
                 needed: minimum_len,
-                remaining: input.len(),
+                remaining,
             });
         }
 
-        let mut reader = Reader::new(input);
         let text_id = reader.read_u32_le()?;
         let mut records = Vec::new();
         records
             .try_reserve_exact(Self::RECORD_COUNT)
             .map_err(|source: TryReserveError| GossipError::Allocation { source })?;
         for _ in 0..Self::RECORD_COUNT {
-            records.push(read_record(&mut reader)?);
+            records.push(read_record(reader)?);
         }
-        reader.finish()?;
         let texts = records
             .try_into()
             .map_err(|_| GossipError::LengthOverflow {

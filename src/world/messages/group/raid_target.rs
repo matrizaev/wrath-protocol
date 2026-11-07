@@ -150,19 +150,23 @@ impl SmsgRaidTargetUpdate {
     /// Returns truncation, trailing-byte, malformed-entry, or allocation errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GroupError> {
         let mut reader = Reader::new(input);
-        let marker = reader.read_u8()?;
-        let message = match NonZeroU8::new(marker) {
-            Some(marker) => Self::Full {
-                marker,
-                entries: read_entries(&mut reader, input)?,
-            },
-            None => Self::Partial {
-                setter: Guid::read_full(&mut reader)?,
-                entries: read_entries(&mut reader, input)?,
-            },
-        };
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GroupError> {
+        let marker = reader.read_u8()?;
+        match NonZeroU8::new(marker) {
+            Some(marker) => Ok(Self::Full {
+                marker,
+                entries: read_entries(reader)?,
+            }),
+            None => Ok(Self::Partial {
+                setter: Guid::read_full(reader)?,
+                entries: read_entries(reader)?,
+            }),
+        }
     }
 
     /// Returns exact body length with checked entry-count arithmetic.
@@ -210,16 +214,22 @@ impl SmsgRaidTargetUpdate {
     }
 }
 
-fn read_entries(reader: &mut Reader<'_>, input: &[u8]) -> Result<Vec<RaidTargetEntry>, GroupError> {
+fn read_entries(reader: &mut Reader<'_>) -> Result<Vec<RaidTargetEntry>, GroupError> {
     let remaining = reader.remaining()?;
     let remainder = remaining % ENTRY_LEN;
     if remainder != 0 {
-        let offset = input
-            .len()
+        let complete_bytes = remaining
             .checked_sub(remainder)
             .ok_or(ReadError::LengthOverflow {
-                field: "raid-target partial entry offset",
+                field: "raid-target complete entry bytes",
             })?;
+        let offset =
+            reader
+                .position()
+                .checked_add(complete_bytes)
+                .ok_or(ReadError::LengthOverflow {
+                    field: "raid-target partial entry offset",
+                })?;
         return Err(ReadError::Truncated {
             offset,
             needed: ENTRY_LEN,

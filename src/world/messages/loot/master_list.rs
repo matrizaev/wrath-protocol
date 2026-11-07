@@ -46,12 +46,17 @@ impl SmsgLootMasterList {
     /// allocation errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, LootError> {
         let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, LootError> {
         let count = usize::from(reader.read_u8()?);
         let records_len = count.checked_mul(8).ok_or(LootError::LengthOverflow {
             field: "master-loot GUID records",
         })?;
         let records = reader.take(records_len)?;
-        reader.finish()?;
 
         let mut players = Vec::new();
         players

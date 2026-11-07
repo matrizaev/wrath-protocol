@@ -1,6 +1,7 @@
 //! Server-to-client bodies: `SMSG_QUESTGIVER_STATUS` (`0x0183`),
 //! `SMSG_QUESTGIVER_QUEST_COMPLETE` (`0x0191`), `SMSG_QUESTUPDATE_COMPLETE`
-//! (`0x0198`), and `SMSG_QUESTUPDATE_ADD_KILL` (`0x0199`).
+//! (`0x0198`), `SMSG_QUESTUPDATE_ADD_KILL` (`0x0199`), and
+//! `SMSG_QUESTUPDATE_ADD_PVP_KILL` (`0x046F`).
 
 use super::QuestError;
 use crate::codec::reader::Reader;
@@ -27,12 +28,16 @@ impl SmsgQuestgiverStatus {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            guid: Guid::read_full(&mut reader)?,
-            status: reader.read_u8()?,
-        };
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
+        Ok(Self {
+            guid: Guid::read_full(reader)?,
+            status: reader.read_u8()?,
+        })
     }
 
     /// Returns exact body length.
@@ -78,12 +83,16 @@ impl SmsgQuestgiverQuestComplete {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            quest_id: reader.read_u32_le()?,
-            failure_reason: reader.read_u32_le()?,
-        };
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
+        Ok(Self {
+            quest_id: reader.read_u32_le()?,
+            failure_reason: reader.read_u32_le()?,
+        })
     }
 
     /// Returns exact body length.
@@ -125,11 +134,15 @@ impl SmsgQuestUpdateComplete {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
-        let value = Self {
-            quest_id: reader.read_u32_le()?,
-        };
+        let value = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
         Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
+        Ok(Self {
+            quest_id: reader.read_u32_le()?,
+        })
     }
 
     /// Returns exact body length.
@@ -178,15 +191,19 @@ impl SmsgQuestUpdateAddKill {
     /// Returns typed truncation or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
         let mut reader = Reader::new(input);
-        let value = Self {
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
+        Ok(Self {
             quest_id: reader.read_u32_le()?,
             creature_id: reader.read_u32_le()?,
             kill_count: reader.read_u32_le()?,
             required_kill_count: reader.read_u32_le()?,
-            guid: Guid::read_full(&mut reader)?,
-        };
-        reader.finish()?;
-        Ok(value)
+            guid: Guid::read_full(reader)?,
+        })
     }
 
     /// Returns exact body length.
@@ -209,6 +226,65 @@ impl SmsgQuestUpdateAddKill {
         writer.write_u32_le(self.kill_count)?;
         writer.write_u32_le(self.required_kill_count)?;
         writer.write_u64_le(self.guid.value())?;
+        Ok(writer.finish())
+    }
+}
+
+/// `PvP` quest-kill progress (`SMSG_QUESTUPDATE_ADD_PVP_KILL`, S→C, opcode
+/// `0x046F`). The native client consumes quest ID and current count; the third
+/// word carries required count (`players_slain` in wowm).
+#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
+#[must_use]
+pub struct SmsgQuestUpdateAddPvpKill {
+    /// Raw quest identifier.
+    pub quest_id: u32,
+    /// Raw current player-kill count.
+    pub kill_count: u32,
+    /// Raw required player-kill count (`players_slain` in wowm).
+    pub required_count: u32,
+}
+
+impl SmsgQuestUpdateAddPvpKill {
+    /// Server-to-client opcode.
+    pub const OPCODE: u16 = 0x046F;
+
+    /// Decodes one complete 12-byte body.
+    ///
+    /// # Errors
+    /// Returns typed truncation or trailing-byte errors.
+    pub fn decode_body(input: &[u8]) -> Result<Self, QuestError> {
+        let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
+        Ok(Self {
+            quest_id: reader.read_u32_le()?,
+            kill_count: reader.read_u32_le()?,
+            required_count: reader.read_u32_le()?,
+        })
+    }
+
+    /// Returns exact 12-byte body length.
+    ///
+    /// # Errors
+    /// This fixed-size body length cannot fail.
+    #[must_use = "the encoded body length result must be handled"]
+    pub const fn encoded_body_len(&self) -> Result<usize, QuestError> {
+        Ok(12)
+    }
+
+    /// Encodes the three words without opcode or frame header.
+    ///
+    /// # Errors
+    /// Returns output-allocation errors; no partial buffer escapes on failure.
+    pub fn encode_body(&self) -> Result<Vec<u8>, QuestError> {
+        let mut writer = Writer::with_capacity(12)?;
+        writer.write_u32_le(self.quest_id)?;
+        writer.write_u32_le(self.kill_count)?;
+        writer.write_u32_le(self.required_count)?;
         Ok(writer.finish())
     }
 }

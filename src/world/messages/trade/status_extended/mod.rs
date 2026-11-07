@@ -166,6 +166,12 @@ impl SmsgTradeStatusExtended {
     /// failure. The input is borrowed and never modified.
     pub fn decode_body(input: &[u8]) -> Result<Self, TradeError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, TradeError> {
         let side = reader.read_u8()?;
         let trade_id = reader.read_u32_le()?;
         let client_state_index = reader.read_u32_le()?;
@@ -181,7 +187,6 @@ impl SmsgTradeStatusExtended {
         }
         let item_count = record_bytes_len / TradeItem::ENCODED_BODY_LEN;
         let record_bytes = reader.take(record_bytes_len)?;
-        reader.finish()?;
         let mut records = Reader::new(record_bytes);
         let mut items = Vec::new();
         items

@@ -43,10 +43,13 @@ impl SmsgConvertRune {
     /// Returns an error if input is truncated, has trailing bytes, or violates the body layout.
     pub fn decode_body(input: &[u8]) -> Result<Self, SpellStateError> {
         let mut reader = Reader::new(input);
-        let index = reader.read_u8()?;
-        let new_type = reader.read_u8()?;
+        let message = Self::decode_from_reader(&mut reader)?;
         reader.finish()?;
-        Self::try_new(index, new_type)
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, SpellStateError> {
+        Self::try_new(reader.read_u8()?, reader.read_u8()?)
     }
 
     /// Returns fixed body length.

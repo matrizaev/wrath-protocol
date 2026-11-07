@@ -77,17 +77,22 @@ impl SmsgGmResponseReceived {
     /// Returns truncation, native-capacity, allocation, or trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, GameMasterError> {
         let mut reader = Reader::new(input);
+        let message = Self::decode_from_reader(&mut reader)?;
+        reader.finish()?;
+        Ok(message)
+    }
+
+    pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, GameMasterError> {
         let response_id = reader.read_u32_le()?;
         let ticket_id = reader.read_u32_le()?;
         let message =
-            WireCString::read_from_reader_with_wire_limit(&mut reader, MESSAGE_MAX_WIRE_BYTES)?;
+            WireCString::read_from_reader_with_wire_limit(reader, MESSAGE_MAX_WIRE_BYTES)?;
         let responses = [
-            WireCString::read_from_reader_with_wire_limit(&mut reader, RESPONSE_MAX_WIRE_BYTES)?,
-            WireCString::read_from_reader_with_wire_limit(&mut reader, RESPONSE_MAX_WIRE_BYTES)?,
-            WireCString::read_from_reader_with_wire_limit(&mut reader, RESPONSE_MAX_WIRE_BYTES)?,
-            WireCString::read_from_reader_with_wire_limit(&mut reader, RESPONSE_MAX_WIRE_BYTES)?,
+            WireCString::read_from_reader_with_wire_limit(reader, RESPONSE_MAX_WIRE_BYTES)?,
+            WireCString::read_from_reader_with_wire_limit(reader, RESPONSE_MAX_WIRE_BYTES)?,
+            WireCString::read_from_reader_with_wire_limit(reader, RESPONSE_MAX_WIRE_BYTES)?,
+            WireCString::read_from_reader_with_wire_limit(reader, RESPONSE_MAX_WIRE_BYTES)?,
         ];
-        reader.finish()?;
         Self::try_new(response_id, ticket_id, message, responses)
     }
 

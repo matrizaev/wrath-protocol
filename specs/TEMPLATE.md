@@ -2,108 +2,71 @@
 
 Status: unimplemented.
 
-Prerequisites: <Earlier numbered specs; numeric implementation order still applies.>
-
-Planning/evidence status: <Reviewed contract or explicit blocking evidence work.>
+Prerequisites: <feature-specific dependency, if any.>
 
 ## Goal
 
-<Observable build-12340 wire behavior and reason.>
+<Observable build-12340 wire behavior and purpose.>
 
 ## Scope
 
 ### Included
 
-- Direction and message/opcode:
-- Layout/codec behavior:
-- Exact message/direction rows owned in `COVERAGE.md`:
+- Message and direction:
+- Opcode and codec boundary (`body`, `packet`, or `frame`):
+- Exact `COVERAGE.md` rows owned:
 
 ### Excluded
 
 - ...
 
-## Architecture integration
+## Implementation integration
 
-Follow `docs/architecture.md` and `docs/bootstrap.md`; these choices are binding,
-not feature-local decisions.
+Follow the binding choices in [architecture.md](../docs/architecture.md). Record only feature-specific decisions here.
 
-- Canonical owning family and cohesive feature modules:
-- Existing shared `codec` helpers/types reused; necessary additions only:
-- Evidenced lengths/counts, checked arithmetic, and nested byte boundaries:
-- Decompression output limits, where relevant:
-- Concrete owned message types, coupled invariants, and explicit body/packet/frame API:
-- Typed owning errors retaining shared/dependency sources and raw values:
-- Framing/envelope/crypto preparation boundaries and failure progress, where relevant:
-- Dependencies/features/targets requiring concrete review and guard/matrix updates:
-- Architectural deviations needing explicit user approval (none by default):
-
-No feature-local generic byte engine, hidden cap, runtime/session framework,
-generated source, or production oracle dependency. Advanced helpers
-land only in numeric order; the shared bootstrap is not completion of later specs.
+- Canonical owning family and message modules:
+- Existing shared types/helpers reused:
+- New shared primitive needed and first concrete use:
+- Coupled invariants requiring validation:
+- Feature-specific error context or failure effects:
+- Dependencies or architectural changes requiring review:
 
 ## Wire contract
 
-Apply `CONTRACT.md`. Record a wire table for every admitted message direction;
-do not infer a second direction from an opcode name or a matching-looking
-layout. A shared table may be referenced by multiple directions only when the
-evidence for each direction is recorded separately. Source-layout candidates
-do not automatically establish a compatible wire contract.
-Use `MUST` and `MUST NOT` for requirements, and `SHOULD` and `MAY` for
-recommendations and optional behavior. Distinguish native-observed behavior from
-repository policy and unresolved interpretation.
-
-Use this shape for each message/direction, adding rows for every field and
-conditional branch. Offsets may be relative to a nested record or expressed as
-length formulas when preceding fields are conditional.
+Apply the [shared contract](CONTRACT.md) and [oracle policy](../docs/oracles.md). Record the reviewed behavior for each admitted direction; do not infer direction or layout from names or source declarations alone. Distinguish native-observed behavior from repository API policy and unresolved interpretation.
 
 ### `<message name>` — `<C→S or S→C>`
 
-- Opcode and admission status:
-- Boundary covered by the codec (`body`, `packet`, or `frame`):
+- Opcode and row disposition:
+- Codec boundary (`body`, `packet`, or `frame`):
 - Total length (fixed value, range, or formula):
+- Evidence record and fixture IDs:
 
 | Order / offset | Field | Wire representation | Presence / boundary | Read, write, and invalid-value behavior |
 | --- | --- | --- | --- | --- |
 |  |  |  |  |  |
 
-Record field order, widths, signedness, endianness, bit layout, conditional
-presence, nested byte boundaries, unknown-value handling and typed failures.
-Public Rustdoc describes the API contract; this table and its cited evidence
-remain the wire-layout record.
+Add rows for every field and conditional branch. Record widths, signedness, endianness, selectors, nested boundaries, unknown-value behavior, and typed failures. Public Rustdoc documents the API; this table documents the feature-specific wire contract.
 
 ## Protocol boundary
 
-- Protocol-specific types and validation:
+- Protocol-specific validation and representation:
 - Caller-owned interpretation and policy:
 
-## Acceptance tests
+## Feature-specific verification
 
-- Exact-byte read fixture:
-- Exact-byte write fixture:
-- Size/length and truncation cases:
-- Every admitted message/direction and conditional branch:
-- Differential/oracle check and independent evidence:
+List independent fixtures and named cases needed beyond the shared acceptance matrix in [CONTRACT.md](CONTRACT.md):
 
-## Evidence and completion gate
+- Read fixture IDs and expected public fields/errors:
+- Independently constructed write fixture IDs:
+- Branch-specific values, limits, and regressions:
+- Structured/arbitrary input cases, if relevant:
 
-Finish this contract and its acceptance criteria before Spec Loop implementation
-starts. Spec Loop plan mode may revise the implementation plan; implementation,
-checks, review, and repair do not edit the selected spec or approved plan in
-place. Resolve any contract changes before restarting implementation.
+## Evidence record
 
-- Row dispositions and evidence gaps: follow [CONTRACT.md](CONTRACT.md):
-- Four-source comparison, exact revisions/functions, and adjudicated differences: follow [docs/oracles.md](../docs/oracles.md):
-- Known-oracle-defect IDs and named local byte regressions:
-- Remaining actionable evidence leads and review limits:
-- Required project checks from `AGENTS.md` and `make check`, including architecture tests:
-- Decoder arbitrary-input tests, fuzz target/smoke run, and explicitly reported unavailable infrastructure:
-- Coverage row dispositions, frozen field tables, planned fixture IDs, and dossier links:
-
-No guessed layout, server policy, or opaque forwarding may replace an admitted
-codec contract. Evidence gaps and catalog-only rows follow `CONTRACT.md`; report
-coverage limits without claiming unsupported behavior.
+Record exact source revisions, native function ranges/instructions, helper paths, adjudicated differences, fixture derivations, and remaining evidence limits. Follow [docs/oracles.md](../docs/oracles.md); consult [known oracle defects](KNOWN-ORACLE-BUGS.md). Link the owning [coverage row](COVERAGE.md) and fixture dossier.
 
 ## References
 
-- <Exact wow_messages/AzerothCore revisions and source/test/manual-helper locations.>
-- <Captures or independently constructed fixtures with build/direction/opcode/conditions.>
+- <Pinned reference revisions and relevant source locations.>
+- <Native evidence and independently constructed fixtures.>

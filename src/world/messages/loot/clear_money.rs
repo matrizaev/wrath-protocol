@@ -18,8 +18,14 @@ impl SmsgLootClearMoney {
     /// # Errors
     /// Returns trailing-byte errors.
     pub fn decode_body(input: &[u8]) -> Result<Self, LootError> {
-        Reader::new(input).finish()?;
-        Ok(Self)
+        let mut reader = Reader::new(input);
+        let value = Self::decode_from_reader(&mut reader);
+        reader.finish()?;
+        Ok(value)
+    }
+
+    pub(crate) fn decode_from_reader(_reader: &mut Reader<'_>) -> Self {
+        Self
     }
 
     /// Returns exact empty-body length.
