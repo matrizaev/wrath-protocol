@@ -1,8 +1,12 @@
-//! SPEC-064 diagnostic catalog and `SMSG_CHECK_FOR_BOTS` codec regressions.
+//! SPEC-064 diagnostic catalog and source-evidenced body codec regressions.
 
 use proptest::prelude::*;
 use wrath_protocol::codec::ReadError;
-use wrath_protocol::world::messages::diagnostic::{DiagnosticError, SmsgCheckForBots};
+use wrath_protocol::types::{Guid, WireCString};
+use wrath_protocol::world::messages::diagnostic::{
+    CmsgBotDetected, CmsgBotDetected2, DiagnosticError, SmsgCheckForBots, SmsgCooldownCheat,
+    SmsgTestDropRateResult,
+};
 use wrath_protocol::world::opcode::{
     ClientOpcode, CodecStatus, DirectionClaim, OpcodeError, OpcodeValue, PacketDirection,
     ServerOpcode, opcode_info, resolve_client_opcode, resolve_server_opcode,
@@ -364,7 +368,13 @@ fn diagnostic_rows_keep_catalog_metadata_and_directional_codec_status() {
             .expect("each SPEC-064 row remains present in the public opcode catalog");
         assert_eq!(info.opcode(), opcode, "slot {opcode:#06X}");
         assert_eq!(info.canonical_name(), name, "slot {opcode:#06X}");
-        let expected_status = if opcode == SmsgCheckForBots::OPCODE {
+        let implemented = opcode == SmsgCheckForBots::OPCODE
+            || opcode == SmsgCooldownCheat::OPCODE
+            || opcode == SmsgTestDropRateResult::OPCODE
+            || opcode == 0x039B
+            || u32::from(opcode) == CmsgBotDetected2::OPCODE
+            || u32::from(opcode) == CmsgBotDetected::OPCODE;
+        let expected_status = if implemented {
             CodecStatus::Implemented
         } else {
             CodecStatus::Unimplemented
@@ -383,14 +393,22 @@ fn diagnostic_rows_keep_catalog_metadata_and_directional_codec_status() {
                     DirectionClaim::NotIndicated,
                     "server direction for {name}"
                 );
-                assert!(matches!(
-                    resolve_client_opcode(ClientOpcode::new(u32::from(opcode))),
-                    Err(OpcodeError::KnownUnimplemented {
-                        opcode: OpcodeValue::Client(raw),
-                        canonical_name,
-                        direction: PacketDirection::ClientToServer,
-                    }) if raw.value() == u32::from(opcode) && canonical_name == name
-                ));
+                if implemented {
+                    assert_eq!(
+                        resolve_client_opcode(ClientOpcode::new(u32::from(opcode)))
+                            .expect("source-evidenced client body is implemented"),
+                        info
+                    );
+                } else {
+                    assert!(matches!(
+                        resolve_client_opcode(ClientOpcode::new(u32::from(opcode))),
+                        Err(OpcodeError::KnownUnimplemented {
+                            opcode: OpcodeValue::Client(raw),
+                            canonical_name,
+                            direction: PacketDirection::ClientToServer,
+                        }) if raw.value() == u32::from(opcode) && canonical_name == name
+                    ));
+                }
                 assert!(matches!(
                     resolve_server_opcode(ServerOpcode::new(opcode)),
                     Err(OpcodeError::WrongDirection {
@@ -410,10 +428,10 @@ fn diagnostic_rows_keep_catalog_metadata_and_directional_codec_status() {
                     DirectionClaim::Catalogued,
                     "server direction for {name}"
                 );
-                if opcode == SmsgCheckForBots::OPCODE {
+                if implemented {
                     assert_eq!(
                         resolve_server_opcode(ServerOpcode::new(opcode))
-                            .expect("SPEC-064 admits this native server-to-client codec"),
+                            .expect("source-evidenced server body is implemented"),
                         info
                     );
                 } else {
@@ -446,6 +464,175 @@ fn fixture(text: &str) -> Vec<u8> {
     text.split_whitespace()
         .map(|octet| u8::from_str_radix(octet, 16).unwrap())
         .collect()
+}
+
+#[test]
+fn cmsg_bot_detected2_matches_native_sender_words() {
+    let body = fixture(include_str!(
+        "fixtures/spec_064/cmsg-bot-detected2-two-u32.hex"
+    ));
+    assert_eq!(body.len(), 8);
+    assert_eq!(CmsgBotDetected2::OPCODE, 0x0017);
+
+    let expected = CmsgBotDetected2 {
+        first_word: 0x1234_5678,
+        second_word: 0x2BD7_6673,
+    };
+    let decoded =
+        CmsgBotDetected2::decode_body(&body).expect("independent two-word body fixture decodes");
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.encoded_body_len(), 8);
+    assert_eq!(expected.encode_body().expect("two raw words encode"), body);
+}
+
+#[test]
+fn cmsg_bot_detected_matches_native_sender_fields() {
+    let body = fixture(include_str!(
+        "fixtures/spec_064/cmsg-bot-detected-three-bytes-digest.hex"
+    ));
+    assert_eq!(body.len(), 23);
+    assert_eq!(CmsgBotDetected::OPCODE, 0x03C0);
+
+    let (check_bytes, digest) = body.split_at(3);
+    let expected = CmsgBotDetected {
+        check_bytes: check_bytes
+            .try_into()
+            .expect("fixture has three leading sender bytes"),
+        digest: digest
+            .try_into()
+            .expect("fixture has twenty trailing raw bytes"),
+    };
+    let decoded =
+        CmsgBotDetected::decode_body(&body).expect("independent 23-byte body fixture decodes");
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.encoded_body_len(), 23);
+    assert_eq!(expected.encode_body().expect("raw fields encode"), body);
+}
+
+#[test]
+fn source_evidenced_client_diagnostics_reject_local_prefix_and_suffix_errors() {
+    let two_words = fixture(include_str!(
+        "fixtures/spec_064/cmsg-bot-detected2-two-u32.hex"
+    ));
+    for prefix_length in 0..two_words.len() {
+        assert!(matches!(
+            CmsgBotDetected2::decode_body(&two_words[..prefix_length]),
+            Err(DiagnosticError::Read(ReadError::Truncated { .. }))
+        ));
+    }
+    let mut two_words_with_suffix = two_words;
+    two_words_with_suffix.push(0);
+    assert!(matches!(
+        CmsgBotDetected2::decode_body(&two_words_with_suffix),
+        Err(DiagnosticError::Read(ReadError::TrailingBytes {
+            offset: 8,
+            remaining: 1,
+        }))
+    ));
+
+    let raw_fields = fixture(include_str!(
+        "fixtures/spec_064/cmsg-bot-detected-three-bytes-digest.hex"
+    ));
+    for prefix_length in 0..raw_fields.len() {
+        assert!(matches!(
+            CmsgBotDetected::decode_body(&raw_fields[..prefix_length]),
+            Err(DiagnosticError::Read(ReadError::Truncated { .. }))
+        ));
+    }
+    let mut raw_fields_with_suffix = raw_fields;
+    raw_fields_with_suffix.push(0);
+    assert!(matches!(
+        CmsgBotDetected::decode_body(&raw_fields_with_suffix),
+        Err(DiagnosticError::Read(ReadError::TrailingBytes {
+            offset: 23,
+            remaining: 1,
+        }))
+    ));
+}
+
+#[test]
+fn smsg_cooldown_cheat_matches_native_full_guid_fixture() {
+    let body = fixture(include_str!(
+        "fixtures/spec_064/smsg-cooldown-cheat-guid.hex"
+    ));
+    let expected = SmsgCooldownCheat {
+        guid: Guid::new(0x0123_4567_89AB_CDEF),
+    };
+    let decoded =
+        SmsgCooldownCheat::decode_body(&body).expect("native full-GUID body fixture decodes");
+
+    assert_eq!(SmsgCooldownCheat::OPCODE, 0x01E1);
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.encoded_body_len(), 8);
+    assert_eq!(decoded.encode_body().expect("full GUID encodes"), body);
+}
+
+#[test]
+fn smsg_test_drop_rate_result_matches_native_bounded_raw_cstring() {
+    let body = fixture(include_str!(
+        "fixtures/spec_064/smsg-test-drop-rate-result-cstring.hex"
+    ));
+    let expected = SmsgTestDropRateResult::try_new(
+        WireCString::try_from_bytes(b"native drop rate").expect("fixture string is valid"),
+    )
+    .expect("native destination capacity admits fixture string");
+    let decoded = SmsgTestDropRateResult::decode_body(&body)
+        .expect("native bounded C-string body fixture decodes");
+
+    assert_eq!(SmsgTestDropRateResult::OPCODE, 0x0295);
+    assert_eq!(decoded, expected);
+    assert_eq!(decoded.text().as_bytes(), b"native drop rate");
+    assert_eq!(
+        decoded.encoded_body_len().expect("bounded string length"),
+        body.len()
+    );
+    assert_eq!(decoded.encode_body().expect("raw C string encodes"), body);
+
+    for prefix_length in 0..body.len() {
+        assert!(matches!(
+            SmsgTestDropRateResult::decode_body(&body[..prefix_length]),
+            Err(DiagnosticError::Primitive(_))
+        ));
+    }
+    let mut with_suffix = body.clone();
+    with_suffix.push(0x4D);
+    assert!(matches!(
+        SmsgTestDropRateResult::decode_body(&with_suffix),
+        Err(DiagnosticError::Read(ReadError::TrailingBytes {
+            offset,
+            remaining: 1,
+        })) if offset == body.len()
+    ));
+
+    let too_long = vec![b'a'; SmsgTestDropRateResult::MAX_TEXT_WIRE_LEN];
+    let too_long_text = WireCString::try_from_bytes(&too_long)
+        .expect("synthetic over-capacity string has no interior NUL");
+    assert!(matches!(
+        SmsgTestDropRateResult::try_new(too_long_text),
+        Err(DiagnosticError::FieldTooLong {
+            actual: 0x401,
+            maximum: 0x400,
+            ..
+        })
+    ));
+    let mut too_long_body = too_long;
+    too_long_body.push(0);
+    assert!(matches!(
+        SmsgTestDropRateResult::decode_body(&too_long_body),
+        Err(DiagnosticError::Primitive(_))
+    ));
+
+    let maximum = vec![b'a'; SmsgTestDropRateResult::MAX_TEXT_WIRE_LEN - 1];
+    let maximum_text =
+        WireCString::try_from_bytes(&maximum).expect("maximum native string has no interior NUL");
+    let maximum_message = SmsgTestDropRateResult::try_new(maximum_text)
+        .expect("native 0x400-byte destination includes terminator");
+    assert_eq!(
+        maximum_message
+            .encoded_body_len()
+            .expect("maximum bounded string length"),
+        0x400
+    );
 }
 
 #[test]
@@ -505,6 +692,45 @@ proptest! {
             prop_assert_eq!(message.key.as_slice(), input.as_slice());
             prop_assert_eq!(message.encoded_body_len().expect("fixed body length"), 16);
             prop_assert_eq!(message.encode_body().expect("decoded key re-encodes"), input);
+        }
+    }
+
+    #[test]
+    fn arbitrary_cmsg_bot_detected2_inputs_never_panic(input in prop::collection::vec(any::<u8>(), 0..=32)) {
+        if let Ok(message) = CmsgBotDetected2::decode_body(&input) {
+            prop_assert_eq!(input.len(), 8);
+            prop_assert_eq!(message.encoded_body_len(), 8);
+            prop_assert_eq!(message.encode_body().expect("decoded words re-encode"), input);
+        }
+    }
+
+    #[test]
+    fn arbitrary_cmsg_bot_detected_inputs_never_panic(input in prop::collection::vec(any::<u8>(), 0..=64)) {
+        if let Ok(message) = CmsgBotDetected::decode_body(&input) {
+            prop_assert_eq!(input.len(), 23);
+            prop_assert_eq!(message.encoded_body_len(), 23);
+            prop_assert_eq!(message.encode_body().expect("decoded fields re-encode"), input);
+        }
+    }
+
+    #[test]
+    fn arbitrary_smsg_cooldown_cheat_inputs_never_panic(input in prop::collection::vec(any::<u8>(), 0..=32)) {
+        if let Ok(message) = SmsgCooldownCheat::decode_body(&input) {
+            prop_assert_eq!(input.len(), 8);
+            prop_assert_eq!(message.encoded_body_len(), 8);
+            prop_assert_eq!(message.encode_body().expect("decoded GUID re-encodes"), input);
+        }
+    }
+
+    #[test]
+    fn arbitrary_smsg_drop_rate_result_inputs_never_panic(input in prop::collection::vec(any::<u8>(), 0..=2048)) {
+        if let Ok(message) = SmsgTestDropRateResult::decode_body(&input) {
+            prop_assert!(input.len() <= SmsgTestDropRateResult::MAX_TEXT_WIRE_LEN);
+            prop_assert_eq!(
+                message.encoded_body_len().expect("bounded string length"),
+                input.len()
+            );
+            prop_assert_eq!(message.encode_body().expect("decoded C string re-encodes"), input);
         }
     }
 }

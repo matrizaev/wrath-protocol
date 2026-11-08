@@ -45,7 +45,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x0398, "SMSG_LFG_DISABLED", S2C),
     OpcodeInfo::unimplemented(0x0399, "CMSG_ACTIVE_PVP_CHEAT", C2S),
     OpcodeInfo::unimplemented(0x039A, "CMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY", C2S),
-    OpcodeInfo::unimplemented(0x039B, "SMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY_RESPONSE", S2C),
+    OpcodeInfo::implemented(0x039B, "SMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY_RESPONSE", S2C),
     OpcodeInfo::unimplemented(
         0x039C,
         "SMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY_RESPONSE_WRITE_FILE",
@@ -90,7 +90,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::implemented(0x03BD, "CMSG_COMMENTATOR_EXIT_INSTANCE", C2S),
     OpcodeInfo::implemented(0x03BE, "CMSG_COMMENTATOR_INSTANCE_COMMAND", C2S),
     OpcodeInfo::implemented(0x03BF, "SMSG_CLEAR_TARGET", S2C),
-    OpcodeInfo::unimplemented(0x03C0, "CMSG_BOT_DETECTED", C2S),
+    OpcodeInfo::implemented(0x03C0, "CMSG_BOT_DETECTED", C2S),
     OpcodeInfo::implemented(0x03C1, "SMSG_CROSSED_INEBRIATION_THRESHOLD", S2C),
     OpcodeInfo::unimplemented(0x03C2, "CMSG_CHEAT_PLAYER_LOGIN", C2S),
     OpcodeInfo::unimplemented(0x03C3, "CMSG_CHEAT_PLAYER_LOOKUP", C2S),

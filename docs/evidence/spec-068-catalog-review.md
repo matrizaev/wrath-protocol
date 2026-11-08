@@ -3,10 +3,18 @@
 This review reclassifies five runtime-unimplemented candidates, assigns bounded
 dispositions to four SPEC-059, five SPEC-066, ten SPEC-061, and sixteen
 SPEC-062 catalog-only rows, and synchronizes 68 fixture evidence markers to dispositions already
-recorded in `specs/COVERAGE.md`. It does not close SPEC-068 catalog review,
-establish universal absence, admit empty bodies, or change codec counts.
-`0x0002` remains the sole runtime `LayoutCandidate`; 73 runtime `CatalogOnly`
-rows still need bounded dispositions.
+recorded in `specs/COVERAGE.md`. It does not establish universal absence or
+admit empty bodies. All 65 previously provisional SPEC-064 rows and the sole
+SPEC-062 `0x0002` layout candidate now have bounded `ReviewedCatalogOnly`
+dispositions; all remain codec-free with catalog direction metadata retained. The
+three former `DirectionReviewRequired` markers (`0x038E`, `0x03AE`, `0x03DF`)
+are now `ReviewedCatalogOnly` for their unadmitted reverse directions; supported
+codec directions and direction claims are unchanged.
+Five additional source-evidenced SPEC-064 routes now have typed coverage: four
+new codecs (`0x0017`, `0x03C0`, `0x01E1`, `0x0295`) and shared item-parser
+route `0x039B`. Three generic-handler/stub rows (`0x03A9`, `0x0406`, `0x04FC`)
+received bounded `ReviewedCatalogOnly` dispositions without body or empty-layout
+claims.
 
 ## Source identities
 
@@ -16,15 +24,41 @@ rows still need bounded dispositions.
 - AzerothCore: `015976f5298ad374c4e6f8a8d22665946cb4ec32`.
 - wow_messages: `c649e09477528a36472f8c05baff60c0fc7db4d6`.
 
+## gtker gap crosswalk
+
+`tests/fixtures/spec_068/gtker-opcode-map.tsv` records all 907 values in the
+pinned `opcode_to_name.rs` map. `tests/spec_068_source_gap_audit.rs` derives the
+403 catalog values absent from that map, then checks each against its individual
+`COVERAGE.md` owner row, canonical name, catalogued direction claims, codec
+status, layout field, and source rationale. This closes the inventory
+crosswalk—not native-runtime membership or universal-absence review. The 65 former `CatalogOnly` rows and sole former
+`LayoutCandidate` now have bounded dispositions; new concrete endpoint/body
+Evidence must reopen a row rather than be masked by these statuses.
+
 For each bounded disposition below, wowdecomp contains only an opcode enum
 entry (including alternate names where noted), not an operational body
 reader/writer. AzerothCore registrations and wowm declarations are comparison
 evidence, not proof of build-12340 client use. Rows retain direction metadata,
 remain unimplemented, and make no body or traffic-absence claim.
 
-A separate focused SPEC-064 pass found eight native endpoint/body candidates;
-these remain unimplemented and undispositioned, so all 73 runtime
-`CatalogOnly` rows still need owner review. See the [SPEC-064 dossier](../../tests/fixtures/spec_064/README.md).
+A separate focused SPEC-064 pass found eight native endpoint/body candidates.
+Five rows (`0x0017`, `0x03C0`, `0x01E1`, `0x0295`, `0x039B`) now have typed
+routes; the three registered generic-handler/stub rows and all 65 other
+SPEC-064 catalog-only rows now have bounded `ReviewedCatalogOnly` dispositions.
+The `0x0002` wowm CString remains an unadmitted candidate, not a body contract.
+See the [SPEC-064 dossier](../../tests/fixtures/spec_064/README.md).
+
+## Reviewed SPEC-042 reverse-direction candidates
+
+The fixture evidence marker for each row now matches the bounded review already
+recorded by SPEC-042. `0x038E` retains its native C→S sender; no S→C reader or
+writer was found in the focused review, so that direction remains unadmitted.
+`0x03AE` and `0x03DF` retain their native S→C codecs; their C→S candidates are
+reviewed catalog-only, with ready-check requests routed on `0x0322` and no
+client squelch writer found. No direction, codec, or wire body changed. See the
+[SPEC-042 dossier](spec-042-review.md) and corresponding `COVERAGE.md` rows.
+These are bounded direction dispositions, not universal-absence or no-traffic
+claims.
 
 ## Bounded dispositions
 
@@ -38,6 +72,50 @@ these remain unimplemented and undispositioned, so all 73 runtime
 
 The source and native results support these bounded review statuses, not
 universal-absence claims. Reopen rows if concrete endpoint/body evidence appears.
+
+## SPEC-064 remaining row review
+
+[`catalog-row-review.tsv`](../../tests/fixtures/spec_068/catalog-row-review.tsv)
+records all 68 unimplemented SPEC-064 rows plus `0x0002` under SPEC-062, with
+prior evidence marker, direction claims, native literal/name-candidate counts,
+handler-map count, four-source findings, and final disposition. The 65 former
+`CatalogOnly` markers and `0x0002`'s former `LayoutCandidate` now become
+`ReviewedCatalogOnly`; the three previously reviewed `0x03A9`, `0x0406`, and
+`0x04FC` rows remain included for owner-set parity. No row gains a codec or body
+contract.
+
+The exact native immediate-index findings are adjudicated per row. `0x000C`'s
+91 hits were classified in its dossier. The remaining nonzero literal hits
+include connection/frame constants (`0x001F`, `0x0024`, `0x0028`), Rain render
+values (`0x0025`, `0x0400`), and character-create/result/stamp values
+(`0x002E`, `0x002F`, `0x0030`). The two `0x002E` references initialize/log
+character-create state while the nearby request writes `0x0036`; the `0x002F`
+reference compares a result byte. Function-name candidates for `0x0028` and
+`0x0221` resolve to other registered messages (`0x01E1` and `0x04D8`), not
+senders for those client candidates. `0x02B5`/`0x02B6` matches are generic
+script APIs, including direction-conflicting sends; `0x04CA` matches local
+profile-file helpers. These indexes are bounded leads, not exhaustive endpoint
+proof; zero hits do not prove absence.
+
+The pinned wowdecomp names are enum-only except reviewed generic handler/stub
+routes. AzerothCore registers the client candidates as `STATUS_NEVER` /
+`Handle_NULL` and server candidates as `STATUS_NEVER` without writers. The
+pinned 907-name wow_messages map omits all 65 SPEC-064 values. `0x0002` retains
+wowm's lower-priority CString candidate as explicitly unadmitted. These findings
+support codec-free bounded review, not universal absence, empty bodies, or no
+traffic. Reopen on concrete source evidence.
+
+## SPEC-064 generic-handler and stub dispositions
+
+The focused native registrations for `0x03A9` and `0x0406` target generic
+`Packet_Group_9`. The bounded switch in wowdecomp `Player_C.cpp` contains no
+case for either opcode and its default returns `0`; this does not establish an
+empty body or server production. `0x04FC` targets a native stub that returns `1`
+without reading the datastore; this likewise does not establish an empty body.
+All three remain codec-free with catalog direction metadata unchanged. Their
+bounded `ReviewedCatalogOnly` status means only that reviewed evidence yields no
+admitted body contract; reopen if message-specific body or writer evidence
+appears. See the [SPEC-064 dossier](../../tests/fixtures/spec_064/README.md).
 
 ## Additional SPEC-059 catalog-only dispositions
 
@@ -137,26 +215,25 @@ endpoints. For these 16, wowdecomp `Types.h` contains enum metadata but no
 operational body path; AzerothCore has registration metadata without body
 readers/writers; wow_messages has no matching body declaration. The bounded
 review does not prove universal absence or no traffic. Direction metadata stays
-unchanged and all rows remain unimplemented. `0x0002 CMSG_DBLOOKUP` remains a
-`LayoutCandidate`, since its lower-priority CString candidate is not resolved by
-this evidence.
+unchanged and all rows remain unimplemented. `0x0002 CMSG_DBLOOKUP` now has a
+bounded `ReviewedCatalogOnly` disposition; its lower-priority CString candidate
+remains unadmitted.
 
 Separately, 68 fixture rows whose `COVERAGE.md` codec disposition already said
 `reviewed catalog-only` were synchronized from evidence marker `CatalogOnly` to
 `ReviewedCatalogOnly`; no direction or codec state changed. Their row-level
 rationales remain in `COVERAGE.md` and linked owner dossiers.
 
-## Remaining layout candidate: `0x0002 CMSG_DBLOOKUP`
+## Reviewed candidate: `0x0002 CMSG_DBLOOKUP`
 
-Keep `LayoutCandidate`. wowm declares a CString, but pinned wowdecomp has only
-the enum in `WoW/Source/Net/Types.h:10–57`; AzerothCore registers
-`STATUS_NEVER`/`Handle_NULL` and has no body reader/writer. Context review of
-native `WowConnection__Send` (`0x004675F0`) confirms the two `0x0002`
-immediate hits at `0x0046761C`/`0x00467635` assign local return/status value 2;
-they are not message-opcode writes. The broader cached numeric index still
-contains generic references and does not establish a message-specific client
-sender, receiver, or body contract. Evidence remains insufficient to adopt the
-lower-priority CString candidate or close the row as reviewed catalog-only.
-See [SPEC-062 source review](../../tests/fixtures/spec_062/README.md), the
-retained [native pseudocode](../../.upstream/native-12340/rea/protocol-candidate-pseudocode.jsonl),
+The row now has a bounded `ReviewedCatalogOnly` disposition and no codec.
+wowm's CString remains an unadmitted candidate; pinned wowdecomp has only the
+enum in `WoW/Source/Net/Types.h:10–57`, and AzerothCore registers
+`STATUS_NEVER`/`Handle_NULL` without a body reader/writer. Context review of
+native `WowConnection__Send` (`0x004675F0`) confirms immediate hits at
+`0x0046761C`/`0x00467635` assign local return/status value 2, not a packet opcode.
+The broader cached index contains generic references but no established
+message-specific endpoint or body. This review neither adopts the CString nor
+claims an empty body or absent traffic. See [SPEC-062 source review](../../tests/fixtures/spec_062/README.md),
+the retained [native pseudocode](../../.upstream/native-12340/rea/protocol-candidate-pseudocode.jsonl),
 and [`COVERAGE.md`](../../specs/COVERAGE.md#world-opcode-inventory).

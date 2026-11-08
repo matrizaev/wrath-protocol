@@ -95,7 +95,9 @@ use crate::world::messages::death::{
     SmsgPlayerBindError, SmsgPreResurrect, SmsgResurrectFailed, SmsgResurrectRequest,
     SmsgSpiritHealerConfirm,
 };
-use crate::world::messages::diagnostic::SmsgCheckForBots;
+use crate::world::messages::diagnostic::{
+    SmsgCheckForBots, SmsgCooldownCheat, SmsgTestDropRateResult,
+};
 use crate::world::messages::gamemaster::{
     SmsgGmResponseDbError, SmsgGmResponseReceived, SmsgGmResponseStatusUpdate, SmsgGmTicketCreate,
     SmsgGmTicketDeleteTicket, SmsgGmTicketGetTicket, SmsgGmTicketStatusUpdate,
@@ -355,6 +357,13 @@ impl<'a> ServerDecodeCursor<'a> {
 pub enum ServerWorldPayload {
     /// `SMSG_CHECK_FOR_BOTS` (`0x0015`), owned by SPEC-064.
     SmsgCheckForBots(SmsgCheckForBots),
+    /// `SMSG_COOLDOWN_CHEAT` (`0x01E1`), owned by SPEC-064.
+    SmsgCooldownCheat(SmsgCooldownCheat),
+    /// `SMSG_TEST_DROP_RATE_RESULT` (`0x0295`), owned by SPEC-064.
+    SmsgTestDropRateResult(SmsgTestDropRateResult),
+    /// `SMSG_CHEAT_DUMP_ITEMS_DEBUG_ONLY_RESPONSE` (`0x039B`), owned by SPEC-064.
+    /// Native shares `ReceiveSingleItem` parser with SPEC-017 `0x0058`.
+    SmsgCheatDumpItemsDebugOnlyResponse(SmsgItemQuerySingleResponse),
     /// `SMSG_FORCEACTIONSHOW` (`0x001B`), owned by SPEC-062.
     SmsgForceActionShow(SmsgForceActionShow),
     /// `SMSG_GODMODE` (`0x0023`), owned by SPEC-062.
@@ -1454,6 +1463,9 @@ impl ServerWorldPayload {
     pub const fn opcode(&self) -> ServerOpcode {
         match self {
             Self::SmsgCheckForBots(_) => ServerOpcode::new(SmsgCheckForBots::OPCODE),
+            Self::SmsgCooldownCheat(_) => ServerOpcode::new(SmsgCooldownCheat::OPCODE),
+            Self::SmsgTestDropRateResult(_) => ServerOpcode::new(SmsgTestDropRateResult::OPCODE),
+            Self::SmsgCheatDumpItemsDebugOnlyResponse(_) => ServerOpcode::new(0x039B),
             Self::SmsgForceActionShow(_) => ServerOpcode::new(SmsgForceActionShow::OPCODE),
             Self::SmsgGodmode(_) => ServerOpcode::new(SmsgGodmode::OPCODE),
             Self::SmsgMovementUpdate(message) => ServerOpcode::new(message.kind().opcode()),
@@ -2307,6 +2319,15 @@ impl ServerWorldPayload {
         match opcode.value() {
             SmsgCheckForBots::OPCODE => Ok(Self::SmsgCheckForBots(
                 SmsgCheckForBots::decode_from_reader(reader)?,
+            )),
+            SmsgCooldownCheat::OPCODE => Ok(Self::SmsgCooldownCheat(
+                SmsgCooldownCheat::decode_from_reader(reader)?,
+            )),
+            SmsgTestDropRateResult::OPCODE => Ok(Self::SmsgTestDropRateResult(
+                SmsgTestDropRateResult::decode_from_reader(reader)?,
+            )),
+            0x039B => Ok(Self::SmsgCheatDumpItemsDebugOnlyResponse(
+                SmsgItemQuerySingleResponse::decode_from_reader(reader)?,
             )),
             SmsgForceActionShow::OPCODE => Ok(Self::SmsgForceActionShow(
                 SmsgForceActionShow::decode_from_reader(reader)?,
@@ -3219,6 +3240,10 @@ impl ServerWorldPayload {
         }
         match self {
             Self::SmsgCheckForBots(message) => Ok(message.encode_body()?),
+            Self::SmsgCooldownCheat(message) => Ok(message.encode_body()?),
+            Self::SmsgTestDropRateResult(message) => Ok(message.encode_body()?),
+            Self::SmsgCheatDumpItemsDebugOnlyResponse(message)
+            | Self::SmsgItemQuerySingleResponse(message) => Ok(message.encode_body()?),
             Self::SmsgForceActionShow(message) => Ok(message.encode_body()?),
             Self::SmsgGodmode(message) => Ok(message.encode_body()?),
             Self::SmsgMovementUpdate(message) => Ok(message.encode_body()?),
@@ -3579,7 +3604,6 @@ impl ServerWorldPayload {
             Self::SmsgItemTextQueryResponse(message) => Ok(message.encode_body()?),
             Self::SmsgGameobjectQueryResponse(message) => Ok(message.encode_body()?),
             Self::SmsgCreatureQueryResponse(message) => Ok(message.encode_body()?),
-            Self::SmsgItemQuerySingleResponse(message) => Ok(message.encode_body()?),
             Self::SmsgInspectResultsUpdate(message) => Ok(message.encode_body()?),
             Self::SmsgItemQueryMultipleResponse(message) => Ok(message.encode_body()?),
             Self::SmsgUpdateObject(message) => Ok(message.encode_body()?),

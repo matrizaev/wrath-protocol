@@ -133,6 +133,21 @@ const REVIEWED_CATALOG_ONLY_ROWS: &[(u16, &str, PacketDirection)] = &[
         "CMSG_GET_CHANNEL_MEMBER_COUNT",
         PacketDirection::ClientToServer,
     ),
+    (
+        0x03A9,
+        "SMSG_IGNORE_REQUIREMENTS_CHEAT",
+        PacketDirection::ServerToClient,
+    ),
+    (
+        0x0406,
+        "SMSG_IGNORE_DIMINISHING_RETURNS_CHEAT",
+        PacketDirection::ServerToClient,
+    ),
+    (
+        0x04FC,
+        "SMSG_DEBUG_SERVER_GEO",
+        PacketDirection::ServerToClient,
+    ),
     (0x0449, "CMSG_SAVE_DANCE", PacketDirection::ClientToServer),
     (0x044D, "CMSG_LOAD_DANCES", PacketDirection::ClientToServer),
     (0x0454, "CMSG_DELETE_DANCE", PacketDirection::ClientToServer),
@@ -190,11 +205,11 @@ fn every_implemented_catalog_direction_has_a_static_dispatch_arm() {
         })
         .count();
     assert_eq!(
-        client_direction_count, 463,
+        client_direction_count, 465,
         "update catalog C→S codec count"
     );
     assert_eq!(
-        server_direction_count, 606,
+        server_direction_count, 609,
         "update catalog S→C codec count"
     );
     let bidirectional_slot_count = opcode_catalog()
@@ -205,8 +220,8 @@ fn every_implemented_catalog_direction_has_a_static_dispatch_arm() {
         })
         .count();
     assert_eq!(bidirectional_slot_count, 51);
-    assert_eq!(client_direction_count + server_direction_count, 1_069);
-    assert_eq!(client_direction_count + server_direction_count + 16, 1_085);
+    assert_eq!(client_direction_count + server_direction_count, 1_074);
+    assert_eq!(client_direction_count + server_direction_count + 16, 1_090);
 
     for info in opcode_catalog() {
         if info.codec_status() != CodecStatus::Implemented {
@@ -269,16 +284,16 @@ fn remaining_unimplemented_runtime_catalog_rows_are_counted_by_evidence_status()
         }
     }
 
-    assert_eq!(catalog_only, 73);
-    assert_eq!(layout_candidates, 1);
-    assert_eq!(catalog_only + layout_candidates, 74);
+    assert_eq!(catalog_only, 0);
+    assert_eq!(layout_candidates, 0);
+    assert_eq!(catalog_only + layout_candidates, 0);
 }
 
 #[test]
 fn bounded_catalog_only_reviews_remain_codec_free() {
     let fixture = include_str!("fixtures/spec_010/catalog.tsv");
 
-    assert_eq!(REVIEWED_CATALOG_ONLY_ROWS.len(), 40);
+    assert_eq!(REVIEWED_CATALOG_ONLY_ROWS.len(), 43);
 
     for (opcode, canonical_name, packet_direction) in REVIEWED_CATALOG_ONLY_ROWS {
         let prefix = format!("{opcode:04X}|");

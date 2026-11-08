@@ -73,6 +73,7 @@ use crate::world::messages::death::{
     CmsgHearthAndResurrect, CmsgReclaimCorpse, CmsgResurrectResponse, CmsgSelfRes,
     CmsgSpiritHealerActivate,
 };
+use crate::world::messages::diagnostic::{CmsgBotDetected, CmsgBotDetected2};
 use crate::world::messages::gamemaster::{
     CmsgBug, CmsgGmReportLag, CmsgGmResponseResolve, CmsgGmSurveySubmit, CmsgGmTicketCreate,
     CmsgGmTicketDeleteTicket, CmsgGmTicketGetTicket, CmsgGmTicketSystemStatus,
@@ -315,6 +316,10 @@ pub enum ClientWorldMessage {
     GameObjectReportUse(CmsgGameObjectReportUse),
     /// `CMSG_AUTH_SESSION` (`0x01ED`), owned by SPEC-014.
     AuthSession(CmsgAuthSession),
+    /// `CMSG_BOT_DETECTED2` (`0x0017`), owned by SPEC-064.
+    BotDetected2(CmsgBotDetected2),
+    /// `CMSG_BOT_DETECTED` (`0x03C0`), owned by SPEC-064.
+    BotDetected(CmsgBotDetected),
     /// `CMSG_QUERY_INSPECT_ACHIEVEMENTS` (`0x046B`), owned by SPEC-054.
     QueryInspectAchievements(CmsgQueryInspectAchievements),
     /// `CMSG_TUTORIAL_FLAG` (`0x00FE`), owned by SPEC-056.
@@ -1182,6 +1187,8 @@ impl ClientWorldMessage {
             Self::AreaTrigger(_) => ClientOpcode::new(CmsgAreaTrigger::OPCODE),
             Self::GameObjectReportUse(_) => ClientOpcode::new(CmsgGameObjectReportUse::OPCODE),
             Self::AuthSession(_) => ClientOpcode::new(CmsgAuthSession::OPCODE),
+            Self::BotDetected2(_) => ClientOpcode::new(CmsgBotDetected2::OPCODE),
+            Self::BotDetected(_) => ClientOpcode::new(CmsgBotDetected::OPCODE),
             Self::QueryInspectAchievements(_) => {
                 ClientOpcode::new(CmsgQueryInspectAchievements::OPCODE)
             }
@@ -1671,6 +1678,8 @@ impl ClientWorldMessage {
             Self::AuthSession(_) | Self::UpdateAccountData(_) | Self::GmTicketCreate(_) => {
                 return Ok(None);
             }
+            Self::BotDetected2(message) => message.encoded_body_len(),
+            Self::BotDetected(message) => message.encoded_body_len(),
             Self::PlayerLogout(message) => message.encoded_body_len()?,
             Self::LogoutRequest(message) => message.encoded_body_len()?,
             Self::LogoutCancel(message) => message.encoded_body_len()?,
@@ -2173,6 +2182,8 @@ impl ClientWorldMessage {
             Self::GameObjectUse(message) => Ok(message.encode_body()?),
             Self::AreaTrigger(message) => Ok(message.encode_body()?),
             Self::GameObjectReportUse(message) => Ok(message.encode_body()?),
+            Self::BotDetected2(message) => Ok(message.encode_body()?),
+            Self::BotDetected(message) => Ok(message.encode_body()?),
             Self::AuthSession(message) => {
                 let body = message.prepare_body(compression_level)?.into_bytes();
                 validate_client_body_length(body.len())?;
@@ -2745,6 +2756,12 @@ pub fn decode_client_body(
         )),
         CmsgRemoveGlyph::OPCODE => Ok(ClientWorldMessage::RemoveGlyph(
             CmsgRemoveGlyph::decode_body(body)?,
+        )),
+        CmsgBotDetected2::OPCODE => Ok(ClientWorldMessage::BotDetected2(
+            CmsgBotDetected2::decode_body(body)?,
+        )),
+        CmsgBotDetected::OPCODE => Ok(ClientWorldMessage::BotDetected(
+            CmsgBotDetected::decode_body(body)?,
         )),
         CmsgAuthSession::OPCODE => Ok(ClientWorldMessage::AuthSession(
             CmsgAuthSession::decode_body(body, limits.decompressed_output_limit)?,

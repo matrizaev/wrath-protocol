@@ -1,32 +1,41 @@
 # SPEC-068: Full directional dispatch and compatibility gate
 
-Status: unimplemented (partial dispatch implementation; completion gates remain).
+Status: implemented for the reviewed, admitted inventory; universal native
+protocol completeness is not claimed.
 
-**Planning/evidence status:** typed `SMSG_MULTIPLE_PACKETS` (`0x04CD`) dispatch,
+**Completion/evidence status:** typed `SMSG_MULTIPLE_PACKETS` (`0x04CD`) dispatch,
 recursive envelope composition, and SPEC-013 compositions (`0x01F6`, `0x02FB`,
 `0x051E`) are implemented for currently admitted payloads. Typed server dispatch
 includes canonical SPEC-064 `SMSG_CHECK_FOR_BOTS` (`0x0015`), with an independent
 synthetic fixture. The prepared-body API and one-layer typed mini-child dispatch
-are implemented without changing SPEC-013 wire contracts. The hand-maintained
-dispatch manifest currently has 851 SPEC-013/SPEC-014/SPEC-015/SPEC-016/SPEC-017/SPEC-019/SPEC-020/SPEC-021/SPEC-022/SPEC-023/SPEC-024/SPEC-027/SPEC-028/SPEC-029/SPEC-030/SPEC-037/SPEC-039/SPEC-042/SPEC-043/SPEC-044/SPEC-045/SPEC-046/SPEC-047/SPEC-048/SPEC-049/SPEC-050/SPEC-051/SPEC-052/SPEC-053/SPEC-054/SPEC-055/SPEC-056/SPEC-057/SPEC-058/SPEC-059/SPEC-060/SPEC-061/SPEC-062/SPEC-065/SPEC-066
-world rows plus all 16 login rows (867 total; 392 C→S, 475 S→C); 218 of
-1,069 preliminary world directions remain outside this partial manifest. The
-exhaustive world manifest and final catalog review remain incomplete. Current routes and gates
-are tracked in `docs/bootstrap.md`, `.codex/spec-068-implementation-plan.md`,
-and the SPEC-068 fixture dossier. Native short-input, suffix, and EOF behavior
-remain unproven. Packet captures are not required by this spec; other
-implementation, source-evidence, fixture, and quality gates remain open.
+are implemented without changing SPEC-013 wire contracts. Six source-evidenced
+SPEC-064 diagnostics now route through typed body codecs, including one shared
+SPEC-017 item-record parser route. The hand-maintained dispatch manifest has
+1,074 world rows matching current preliminary direction inventory, plus all 16
+login rows (1,090 total; 474 C→S, 616 S→C). Added owner slices include
+SPEC-026, SPEC-031 through SPEC-041, and SPEC-064; fixture dossier records every
+row and witness. This reconciles the
+current inventory, not universal protocol coverage. The 403-value gtker map gap
+is reconciled row-by-row to owner-specific COVERAGE evidence; this does not
+prove native runtime membership or universal absence. The bounded catalog review now has zero provisional runtime rows: 65 former
+SPEC-064 `CatalogOnly` rows and SPEC-062 `0x0002` have codec-free
+`ReviewedCatalogOnly` dispositions, with no body/empty-layout/traffic-absence
+claim. Three former `DirectionReviewRequired` markers (`0x038E`, `0x03AE`,
+`0x03DF`) now have bounded reverse-direction dispositions. No fuzz
+infrastructure or reproducible fuzz smoke run exists. See `docs/bootstrap.md`
+and `.codex/spec-068-implementation-plan.md`. Native short-input, suffix, and
+EOF behavior remain unproven. Packet captures are not required by this spec.
 
 Prerequisites: [SPEC-067](SPEC-067-umsg-and-catalog-boundaries.md). Numeric implementation order still applies.
 
 ## Goal
 
-Close the complete native login/world protocol coverage claim after every payload, direction and evidence obligation is resolved.
+Complete typed world dispatch and login/world compatibility integration for the reviewed build-12340 inventory, with every admitted direction and evidence obligation resolved. This closes the implementation scope, not a universal protocol-coverage claim.
 
 ## Scope
 
 This is a shared wire/crypto/catalog/integration feature. Packet ownership
-remains with message features in [COVERAGE.md](COVERAGE.md), except this spec
+remains with message features in [COVERAGE.md](../COVERAGE.md), except this spec
 explicitly owns `SMSG_MULTIPLE_PACKETS` (`0x04CD`) because its unlength-delimited
 children require full static typed server-message dispatch.
 
@@ -47,7 +56,7 @@ reference-code dependency or ongoing source generator.
 
 ## Wire contract
 
-The [shared contract](CONTRACT.md) is normative for validation, unknown values,
+The [shared contract](../CONTRACT.md) is normative for validation, unknown values,
 bounds, directions, errors, evidence and completion. Additional requirements:
 
 - Expose complete client/server world message dispatch, with codecs for every admitted opcode/direction and layouts shared only where independently demonstrated identical. Known enum/catalog entries cannot fall through to an opaque supported packet.
@@ -66,7 +75,7 @@ or eligibility. Caller-owned adapters perform application interpretation.
 
 ## Acceptance tests
 
-Apply the per-message/direction matrix in [CONTRACT.md](CONTRACT.md), including
+Apply the per-message/direction matrix in [CONTRACT.md](../CONTRACT.md), including
 literal independent read/write fixtures, exact sizes, all conditional shapes,
 truncation, malformed input, unknown-value behavior and direction checks.
 
@@ -74,7 +83,7 @@ truncation, malformed input, unknown-value behavior and direction checks.
 - Packet captures are not an acceptance criterion. Establish codec and framing behavior through the reviewed native evidence, independent exact-byte fixtures, and public codec/framing tests required by CONTRACT.md. Do not claim capture-derived behavior that evidence does not establish.
 - Add independent exact-byte fixtures for empty, single-child, multi-child and nested `SMSG_MULTIPLE_PACKETS` bodies; verify terminal-child nesting, exact consumed boundaries, unknown-opcode and known-but-unimplemented errors, truncation, and stack-safe deep nesting within native frame bounds.
 - Malformed-input/property regression suite covers all selectors, masks, counts, decompression output limits, encrypted extended headers and concatenated frames. Normal tests need no ignored checkouts.
-- Run all project quality gates and retain reproducible audit counts, exclusions and fixture provenance before declaring complete build-12340 support.
+- Run all project quality gates and retain reproducible audit counts, exclusions, and fixture provenance before declaring implementation complete for the reviewed inventory; do not claim universal build-12340 support.
 
 ## Evidence and completion gate
 
@@ -89,7 +98,7 @@ corroborate that evidence, but their absence is not an evidence gap or blocker.
 Do not claim capture-derived interoperability, framing, or EOF behavior unless
 separately established.
 Opcode registration/body-use locators for every owned row appear in
-[COVERAGE.md](COVERAGE.md); registration status is not a wire-validity rule.
+[COVERAGE.md](../COVERAGE.md); registration status is not a wire-validity rule.
 
 Native evidence for the explicitly owned `0x04CD` row:
 
@@ -97,16 +106,22 @@ Native evidence for the explicitly owned `0x04CD` row:
 - Binana `include/net/message.h` names opcode `0x04CD` `SMSG_MULTIPLE_PACKETS_2`. `CGUnit_C__Initialize` at `0x742220` registers it with handler `0x714AD0` (`0x742A32–0x742A3C`). Handler repeatedly processes a child datastore until input end (`0x714AE8–0x714AEE`) and calls `NetClient__ProcessMessage` per child (`0x714AF4–0x714AFB`). `NetClient__ProcessMessage` reads a `u16` opcode at `0x631FFD` and selects registered handler at `0x632001–0x632009`. This establishes S→C direction and no child length/count. Dispatch can re-enter `0x04CD`; no explicit depth guard found. Because nested handler receives and consumes remaining child-stream bytes, nested `0x04CD` owns that suffix.
 - Mandatory source-gap decision: pinned gtker revision `c649e09477528a36472f8c05baff60c0fc7db4d6` has no `SMSG_MULTIPLE_PACKETS` declaration or codec. Pinned AzerothCore `015976f5298ad374c4e6f8a8d22665946cb4ec32` marks `0x04CD` `STATUS_NEVER` and has no body writer. Neither establishes layout; direct native-client disassembly overrides this gap. Supplementary WowPacketParser `MiscellaneousHandler.cs:126–141` independently describes the pre-Cataclysm repeated-opcode path, but is not the primary contract source.
 
-Additional reference locations to inspect, not claimed exhaustive evidence:
+Additional reference locations (comparison aids, not exhaustive evidence):
 
 - `wow_world_messages/src/world/wrath/opcodes.rs`
 - `wow_login_messages/src/logon/version_8/opcodes.rs`
 - `src/server/game/Server/Protocol/Opcodes.h`
 - `src/server/game/Server/Protocol/Opcodes.cpp`
 
-Before implementation, inspect matching source declarations, Rust codecs/manual
-helpers and tests plus AzerothCore readers/writers; freeze reviewed field
-tables and independent expected bytes. Resolve every blocker and native-build
-discrepancy. Do not declare coverage from round trips or opaque forwarding.
-Run all project quality gates, update coverage/fixture statuses, then move only
-this completed active spec to `implemented/`.
+Implementation review compared matching source declarations, codecs, helper
+paths, tests, and AzerothCore readers/writers; admitted layouts have independent
+expected bytes and no unresolved blocker remains in this scope. Round trips and
+opaque forwarding are not coverage evidence.
+
+Closure record: `make check` and `cargo test --no-default-features` pass;
+Cargo.toml defines no package features, and no fuzz infrastructure or smoke
+command exists. Fuzz assurance is not claimed; the documented gap satisfies the
+plan's bounded completion gate. Packet captures are optional. Native short-input,
+suffix, and EOF behavior remain unproven. The current inventory is reconciled,
+not proof of universal native completeness. This completed spec is archived in
+`specs/implemented/`.

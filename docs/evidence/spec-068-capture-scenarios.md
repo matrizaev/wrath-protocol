@@ -4,7 +4,7 @@ Status: optional corroboration guide. **SPEC-068 does not require packet capture
 for implementation, acceptance, or closure. No usable build-12340 capture corpus
 was found; that absence is not a blocker. This guide adds no evidence criteria
 and does not change the required native-trace, source-comparison, and
-independent-fixture evidence in [SPEC-068](../../specs/SPEC-068-full-dispatch-and-compatibility-gate.md)
+independent-fixture evidence in [SPEC-068](../../specs/implemented/SPEC-068-full-dispatch-and-compatibility-gate.md)
 and [`specs/CONTRACT.md`](../../specs/CONTRACT.md).
 
 Use these examples only if targeted capture corroboration is useful. A capture

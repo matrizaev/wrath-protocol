@@ -25,7 +25,7 @@ pub(super) static ENTRIES: &[OpcodeInfo] = &[
     OpcodeInfo::unimplemented(0x0014, "CMSG_CREATEGAMEOBJECT", C2S),
     OpcodeInfo::implemented(0x0015, "SMSG_CHECK_FOR_BOTS", S2C),
     OpcodeInfo::unimplemented(0x0016, "CMSG_MAKEMONSTERATTACKGUID", C2S),
-    OpcodeInfo::unimplemented(0x0017, "CMSG_BOT_DETECTED2", C2S),
+    OpcodeInfo::implemented(0x0017, "CMSG_BOT_DETECTED2", C2S),
     OpcodeInfo::unimplemented(0x0018, "CMSG_FORCEACTION", C2S),
     OpcodeInfo::unimplemented(0x0019, "CMSG_FORCEACTIONONOTHER", C2S),
     OpcodeInfo::unimplemented(0x001A, "CMSG_FORCEACTIONSHOW", C2S),

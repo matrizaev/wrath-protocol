@@ -181,8 +181,8 @@ fn login_rows() -> Vec<Row<'static>> {
     let all_rows: Vec<&str> = lines.collect();
     assert_eq!(
         all_rows.len(),
-        867,
-        "manifest currently has 851 world and 16 login rows"
+        1090,
+        "manifest currently has 1,074 world and 16 login rows"
     );
     all_rows
         .into_iter()

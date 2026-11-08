@@ -259,14 +259,7 @@ fn spec_062_remaining_rows_stay_unimplemented_in_their_catalogued_direction() {
         let info = opcode_info(u32::from(opcode)).unwrap();
         assert_eq!(info.canonical_name(), name);
         assert_eq!(info.codec_status(), CodecStatus::Unimplemented);
-        assert_eq!(
-            fixture_evidence_status(opcode),
-            if opcode == 0x0002 {
-                "LayoutCandidate"
-            } else {
-                "ReviewedCatalogOnly"
-            }
-        );
+        assert_eq!(fixture_evidence_status(opcode), "ReviewedCatalogOnly");
 
         match direction {
             PacketDirection::ClientToServer => {

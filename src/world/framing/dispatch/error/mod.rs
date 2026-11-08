@@ -18,6 +18,7 @@ use crate::world::messages::client_settings::ClientSettingsError;
 use crate::world::messages::combat_control::CombatControlError;
 use crate::world::messages::dance_minigame::DanceMinigameError;
 use crate::world::messages::death::DeathError;
+use crate::world::messages::diagnostic::DiagnosticError;
 use crate::world::messages::gamemaster::GameMasterError;
 use crate::world::messages::gameobject::GameObjectError;
 use crate::world::messages::gossip::GossipError;
@@ -94,6 +95,9 @@ pub enum DispatchError {
     /// An owning client authentication codec failed.
     #[error("world client authentication codec failed: {0}")]
     ClientAuthentication(#[from] AuthenticationError),
+    /// An owning client diagnostic codec failed.
+    #[error("world client diagnostic codec failed: {0}")]
+    ClientDiagnostic(#[from] DiagnosticError),
     /// An owning client battleground or `PvP` codec failed.
     #[error("world client battleground codec failed: {0}")]
     ClientBattleground(#[from] BattlegroundError),

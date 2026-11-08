@@ -1,18 +1,41 @@
 # SPEC-068 compound-envelope fixtures
 
-`dispatch-manifest.tsv` currently contains 851 world directions: three from
-SPEC-013, four from SPEC-014, 22 from SPEC-015, 14 from SPEC-016, 26 from
-SPEC-017, 47 from SPEC-019, 81 from SPEC-020, 29 from SPEC-021, 17 from SPEC-022, 16 from SPEC-023, ten from SPEC-024, ten from SPEC-027, 24 from SPEC-028, 12 from SPEC-029, 20 from SPEC-030, 11 from SPEC-037, 14 from
-SPEC-039, 60 from SPEC-042, 24 from SPEC-043, 24 from SPEC-044, 40 from
-SPEC-045, 31 from SPEC-046, 15 from SPEC-047, 19 from SPEC-048, 33 from
-SPEC-049, 12 from SPEC-050, 38 from SPEC-051, 32 from SPEC-052, 27 from
-SPEC-053, eight from SPEC-054, 36 from SPEC-055, 19 from SPEC-056, 22 from
-SPEC-057, two from SPEC-058, 21 from SPEC-059, five from SPEC-060, 13 from
-SPEC-061, two from SPEC-062, two from SPEC-065, and six from SPEC-066, plus
-all 16 login directions. Total 867 rows (392 C→S, 475 S→C). The manifest
-still omits 218 of 1,069 preliminary world directions; no exhaustive-coverage
-claim follows from this slice.
-`tests/spec_068_channel_manifest.rs` checks all 40 SPEC-045 directions through
+`dispatch-manifest.tsv` contains 1,074 world directions matching current
+preliminary inventory, plus all 16 login directions (1,090 total; 474 C→S,
+616 S→C). World rows: three from SPEC-013, four from SPEC-014, 22 from SPEC-015,
+14 from SPEC-016, 26 from SPEC-017, 47 from SPEC-019, 81 from SPEC-020, 29 from
+SPEC-021, 17 from SPEC-022, 16 from SPEC-023, ten from SPEC-024, two from
+SPEC-026, ten from SPEC-027, 24 from SPEC-028, 12 from SPEC-029, 20 from
+SPEC-030, 39 from SPEC-031, 21 from SPEC-032, 16 from SPEC-033, 37 from
+SPEC-034, 21 from SPEC-035, 23 from SPEC-036, 12 from SPEC-037, 15 from
+SPEC-038, 14 from SPEC-039, 34 from SPEC-040, seven from SPEC-041, 60 from
+SPEC-042, 24 from SPEC-043, 24 from SPEC-044, 40 from SPEC-045, 31 from
+SPEC-046, 15 from SPEC-047, 19 from SPEC-048, 33 from SPEC-049, 12 from
+SPEC-050, 38 from SPEC-051, 32 from SPEC-052, 27 from SPEC-053, eight from
+SPEC-054, 36 from SPEC-055, 19 from SPEC-056, 22 from SPEC-057, two from
+SPEC-058, 21 from SPEC-059, five from SPEC-060, 13 from SPEC-061, two from
+SPEC-062, six from SPEC-064, two from SPEC-065, six from SPEC-066, and one
+from SPEC-068. Dispatch implementation is complete for this reconciled
+inventory, not universal protocol coverage. All former provisional catalog rows now have codec-free bounded
+`ReviewedCatalogOnly` dispositions; this does not prove native membership or
+universal absence. The 403-slot gtker map gap has row-by-row owner/COVERAGE
+reconciliation. `make check` and `cargo test --no-default-features` pass; Cargo
+defines no package features. Fuzz infrastructure/smoke command is unavailable,
+so no fuzz assurance is claimed.
+`gtker-opcode-map.tsv` is an extract from pinned gtker revision
+`c649e09477528a36472f8c05baff60c0fc7db4d6` with all 907 opcode names.
+`tests/spec_068_source_gap_audit.rs` derives the 403 missing slots against the
+1,310-row catalog and matches each gap opcode to its owner-specific COVERAGE
+row, catalogued directions, codec status, layout evidence, and source rationale.
+This crosswalk does not prove native membership or universal absence.
+`catalog-row-review.tsv` records all 68 codec-free SPEC-064 rows plus SPEC-062
+`0x0002`; `tests/spec_068_catalog_review.rs` checks row identity, direction,
+owner, codec-free status, and bounded four-source dispositions.
+`tests/spec_068_reconciled_manifest.rs` checks all 1,074 world direction keys
+against implemented coverage rows and validates 167 SPEC-026/SPEC-033..041 rows
+against source declarations, owner fixtures, and public dispatch. Dedicated
+SPEC-031/SPEC-032 manifest tests cover all 39 spell-state and 21 combat-log
+rows, including referenced branch fixtures. `tests/spec_068_channel_manifest.rs` checks all 40 SPEC-045 directions through
 public dispatch with canonical witnesses; `tests/spec_068_channel_routes.rs`
 also exercises all admitted client fixtures, voice-body siblings, and selector
 branches.
@@ -60,7 +83,7 @@ public dispatch with one canonical owner fixture per direction; conditional
 branches remain covered by owner tests and `tests/spec_068_chat_routes.rs`.
 `tests/spec_068_manifest.rs` tests SPEC-052/SPEC-054 rows;
 `tests/spec_068_lfg_manifest.rs` tests all 47 SPEC-053 fixture branches;
-`tests/spec_068_trade_manifest.rs` tests all 17 SPEC-037 fixtures;
+`tests/spec_068_trade_manifest.rs` tests all 18 SPEC-037 fixtures;
 `tests/spec_068_client_settings_manifest.rs` tests all 27 listed SPEC-056
 fixtures; `tests/spec_068_mail_manifest.rs` tests all 15 listed SPEC-039
 fixtures; `tests/spec_068_calendar_manifest.rs` routes one canonical witness
@@ -81,8 +104,9 @@ and `tests/spec_068_dance_manifest.rs` checks all 13 SPEC-061 directions and
 five fixtures. `tests/spec_068_login_manifest.rs` tests all 69 login fixtures
 through public dispatch. These tests check typed variants, opcodes, directions,
 bytes, and lengths, alongside owner tests that independently construct values
-for exact encoding checks. Remaining world routes and catalog-only dispositions
-are not implied by these rows; do not use them as SPEC-068 completion evidence.
+for exact encoding checks. These rows reconcile the current preliminary
+inventory, not universal protocol coverage; outstanding catalog dispositions
+remain outside their scope.
 
 This dossier records synthetic fixtures for partial typed
 `SMSG_MULTIPLE_PACKETS` (`0x04CD`, S→C), server dispatch, and SPEC-013 movement
@@ -176,7 +200,7 @@ SPEC-062 console dispatch is covered in
 [`tests/spec_068_console_routes.rs`](../../../tests/spec_068_console_routes.rs):
 both admitted server directions reuse independent owner fixtures, verify exact
 bytes, and append logout-complete to check shared-reader boundaries. Its 17
-sixteen bounded `ReviewedCatalogOnly` rows remain codec-free; `0x0002` remains a `LayoutCandidate`.
+all 17 codec-free SPEC-062 rows have bounded `ReviewedCatalogOnly` dispositions; `0x0002` retains an unadmitted CString candidate.
 
 SPEC-019 player-movement dispatch is covered in
 [`tests/spec_068_player_movement_routes.rs`](../../../tests/spec_068_player_movement_routes.rs):
@@ -274,7 +298,7 @@ resolvers reject each row as unresolved; no codec or successful-route manifest
 row is added. This is not a universal absence or traffic claim.
 
 Native evidence for `0x04CD` is frozen in
-[SPEC-068 §4](../../specs/SPEC-068-full-dispatch-and-compatibility-gate.md)
+[SPEC-068 §4](../../specs/implemented/SPEC-068-full-dispatch-and-compatibility-gate.md)
 and the approved implementation plan. In brief: children begin with a
 little-endian u16 server opcode and have no generic length/count; nested
 `0x04CD` consumes the remaining child stream. This establishes child boundaries,
@@ -416,20 +440,23 @@ not native packet EOF policy. No capture behavior is claimed.
 
 Tests load these files as byte sources and exercise public
 `SmsgMultiplePackets` construction, decode, access, encode, and prepared server
-frame paths. A catalog-driven test counts 463 C→S and 606 S→C implemented
-catalog directions (1,069 total, or 1,085 with 16 login pairs) and checks each
+frame paths. A catalog-driven test counts 465 C→S and 609 S→C implemented
+catalog directions (1,074 total, or 1,090 with 16 login pairs) and checks each
 reaches a dispatch arm. Earlier prose counts of 476/616 lacked an exhaustive
-manifest and are withdrawn as support totals. Current catalog count is one above
-the plan's 1,068-world-direction baseline because SPEC-051 added `0x046F`.
-These are catalog-status counts, not final full-coverage totals. Final catalog
-review remains open for 74 runtime-unimplemented slots: 73 have `CatalogOnly`
-and one has a `LayoutCandidate` evidence marker. Five candidates were
-reclassified from feature-dossier evidence, four SPEC-059, five SPEC-066, ten
-SPEC-061, and sixteen SPEC-062 rows received bounded final dispositions, and 68
-stale fixture markers were synchronized to existing `COVERAGE.md` dispositions.
-The fixture now has 216 runtime `ReviewedCatalogOnly` rows; its 1,310 rows
-include two additional documentation-only reviewed candidates. Each remaining row still needs bounded,
-source-backed disposition. See [the catalog review](../../../docs/evidence/spec-068-catalog-review.md). The nested-child inventory includes SPEC-064 `SMSG_CHECK_FOR_BOTS`; SPEC-014
+manifest and are withdrawn as support totals. Current catalog count is six above the plan's 1,068-world-direction baseline:
+SPEC-051 added `0x046F`, and SPEC-064 added five source-evidenced diagnostic
+codecs plus shared item-parser route `0x039B`. These are catalog-status counts,
+not universal coverage. No provisional runtime catalog row remains: 65 former
+SPEC-064 `CatalogOnly` rows and SPEC-062 `0x0002` now have bounded
+`ReviewedCatalogOnly` dispositions; three SPEC-064 handler/stub rows retain
+separate reviewed dispositions. All remain codec-free, with no empty-body or
+traffic-absence claim. Five candidates were reclassified from feature-dossier
+evidence, four SPEC-059, five SPEC-066, ten SPEC-061, and sixteen SPEC-062 rows
+received bounded final dispositions, and 68 stale fixture markers were
+synchronized to existing `COVERAGE.md` dispositions. The fixture now has 288
+runtime `ReviewedCatalogOnly` rows; its 1,310 rows include two additional
+documentation-only reviewed candidates. Reopen any row if concrete body or
+endpoint evidence appears. See [the catalog review](../../../docs/evidence/spec-068-catalog-review.md). The nested-child inventory includes SPEC-064 `SMSG_CHECK_FOR_BOTS`, `CMSG_BOT_DETECTED2`, and `CMSG_BOT_DETECTED`; SPEC-014
 `SMSG_AUTH_CHALLENGE`, `SMSG_AUTH_RESPONSE`, and contextual `SMSG_ADDON_INFO`;
 SPEC-015's twelve implemented replies, including count-bounded character
 enumeration, NUL-bounded realm split, and result-conditioned services; SPEC-016's seven listed server liveness messages; SPEC-022 `SMSG_TRANSFER_PENDING`;
@@ -445,4 +472,4 @@ SPEC-014 `CMSG_AUTH_SESSION`,
 ten SPEC-015 C→S character messages, seven SPEC-016 C→S liveness messages,
 five SPEC-029 C→S death/resurrection messages, seven SPEC-030 C→S spell messages, all eight admitted SPEC-031 C→S spell-state messages, seven admitted SPEC-033 C→S spellbook messages, SPEC-034 `CMSG_USE_ITEM`, `CMSG_OPEN_ITEM`, `CMSG_READ_ITEM`, ground/bag item movement, all 21 admitted SPEC-034 C→S item directions, all 13 admitted SPEC-035 C→S vendor/bank/trainer directions, all nine admitted SPEC-036 C→S loot directions, all ten admitted SPEC-037 C→S trade directions, and all six admitted SPEC-038 C→S auction directions, all 14 admitted SPEC-040 C→S quest directions, both admitted SPEC-041 C→S gossip requests, all 25 admitted SPEC-042 C→S group/raid requests, all 12 admitted SPEC-043 C→S social requests, all 27 admitted SPEC-045 C→S channel/voice requests, all 21 admitted SPEC-046 C→S guild requests, all 11 admitted SPEC-047 C→S guild-bank requests, all ten admitted SPEC-048 C→S petition/tabard requests and all 16 admitted SPEC-049 C→S pet/stable requests, all three admitted SPEC-050 C→S faction requests, all 17 admitted SPEC-051 C→S battleground/PvP requests, all 17 admitted SPEC-052 C→S arena/commentator requests, all ten admitted SPEC-053 C→S LFG/meetingstone requests, the one admitted SPEC-054 C→S achievement query, all 13 admitted SPEC-056 C→S client-settings requests, all five admitted SPEC-057 C→S presentation requests, SPEC-058 `CMSG_WARDEN_DATA`, all 11 admitted SPEC-059 support client directions, both admitted SPEC-060 referral client directions, all five admitted SPEC-061 dance/minigame client directions, both admitted SPEC-065 legacy-service client directions, all three admitted SPEC-066 redirection/control client directions, and all seven admitted SPEC-022 transfer client directions and all 23 ordinary SPEC-019 movement client directions, thirteen SPEC-017 C→S query messages, nine SPEC-039 C→S mail messages, plus
 `0x04CD`; it rejects catalogued implemented but unrouted opcodes explicitly.
-A catalog-driven regression now asserts every `CodecStatus::Implemented` direction reaches a dispatch arm rather than `CodecNotRouted`. The exhaustive direction-to-type/fixture manifest and final catalog audit remain incomplete; route-arm presence does not prove every direction has its independent fixture witness. A synthetic 131,072-wrapper regression exercises iterative construction, encoding, decoding, sequence access, equality, cloning, and drop without a giant checked-in fixture.
+A catalog-driven regression now asserts every `CodecStatus::Implemented` direction reaches a dispatch arm rather than `CodecNotRouted`. The manifest now reconciles 1,074 current preliminary world directions plus 16 login directions; this is not universal coverage. No provisional runtime catalog row remains; all former candidates have bounded `ReviewedCatalogOnly` dispositions. The 403-slot gtker gap crosswalk is row-checked but does not prove native membership. Route-arm presence alone does not prove independent fixture coverage. A synthetic 131,072-wrapper regression exercises iterative construction, encoding, decoding, sequence access, equality, cloning, and drop without a giant checked-in fixture.

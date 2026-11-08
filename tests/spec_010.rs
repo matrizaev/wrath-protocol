@@ -94,10 +94,10 @@ fn complete_catalog_matches_independent_metadata_fixture() {
 }
 
 fn assert_catalog_metadata_counts(catalog: &[&OpcodeInfo]) {
-    assert_eq!(fixture_evidence_count("LayoutCandidate"), 859);
-    assert_eq!(fixture_evidence_count("CatalogOnly"), 151);
-    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 218);
-    assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 3);
+    assert_eq!(fixture_evidence_count("LayoutCandidate"), 858);
+    assert_eq!(fixture_evidence_count("CatalogOnly"), 83);
+    assert_eq!(fixture_evidence_count("ReviewedCatalogOnly"), 290);
+    assert_eq!(fixture_evidence_count("DirectionReviewRequired"), 0);
     assert_eq!(fixture_evidence_count("CorrectionRequired"), 79);
     assert_eq!(fixture_evidence_count("DirectionDisputed"), 0);
     assert_eq!(
@@ -105,14 +105,14 @@ fn assert_catalog_metadata_counts(catalog: &[&OpcodeInfo]) {
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Implemented)
             .count(),
-        1_018
+        1_023
     );
     assert_eq!(
         catalog
             .iter()
             .filter(|info| info.codec_status() == CodecStatus::Unimplemented)
             .count(),
-        290
+        285
     );
     for opcode in [0x040C, 0x040E] {
         assert_eq!(opcode_info(opcode), None);
@@ -125,8 +125,11 @@ fn assert_catalog_metadata_counts(catalog: &[&OpcodeInfo]) {
     }
     assert!(CATALOG_FIXTURE.lines().skip(1).all(|line| {
         let fields: Vec<_> = line.split('|').collect();
+        let reviewed_direction_only =
+            matches!(fields.first().copied(), Some("038E" | "03AE" | "03DF"));
         fields.get(4).copied() != Some("ReviewedCatalogOnly")
             || fields.get(5).copied() == Some("Unimplemented")
+            || (reviewed_direction_only && fields.get(5).copied() == Some("Implemented"))
     }));
 }
 
@@ -135,7 +138,7 @@ fn every_implemented_catalog_codec_resolves_for_its_catalogued_direction() {
     let available: Vec<_> = opcode_catalog()
         .filter(|info| info.codec_status() == CodecStatus::Implemented)
         .collect();
-    assert_eq!(available.len(), 1_018);
+    assert_eq!(available.len(), 1_023);
 
     for info in available {
         if info.direction().client_to_server() == DirectionClaim::Catalogued {

@@ -150,8 +150,12 @@ fn client_variant_matches(message: &ClientWorldMessage, opcode: u16) -> bool {
     }
 }
 
-fn server_variant_matches(payload: &ServerWorldPayload) -> bool {
-    matches!(payload, ServerWorldPayload::SmsgTradeStatus(_))
+fn server_variant_matches(payload: &ServerWorldPayload, opcode: u16) -> bool {
+    match opcode {
+        0x0120 => matches!(payload, ServerWorldPayload::SmsgTradeStatus(_)),
+        0x0121 => matches!(payload, ServerWorldPayload::SmsgTradeStatusExtended(_)),
+        _ => false,
+    }
 }
 
 fn expected_fixtures(opcode: u16) -> &'static [(&'static str, &'static str)] {
@@ -205,6 +209,10 @@ fn expected_fixtures(opcode: u16) -> &'static [(&'static str, &'static str)] {
             ("TRADE-STATUS-16", "tests/fixtures/spec_037/status-16.hex"),
             ("TRADE-STATUS-17", "tests/fixtures/spec_037/status-17.hex"),
         ],
+        0x0121 => &[(
+            "S037-0121-SC-UPDATE-EMPTY-ITEMS",
+            "tests/fixtures/spec_037/trade-update-empty-items.hex",
+        )],
         _ => panic!("unknown SPEC-037 opcode {opcode:#06x}"),
     }
 }
@@ -221,9 +229,9 @@ fn fixture_body(path: &str) -> Vec<u8> {
 #[test]
 fn every_spec_037_manifest_direction_routes_its_independent_fixtures() {
     let rows = trade_rows();
-    assert_eq!(rows.len(), 11);
+    assert_eq!(rows.len(), 12);
     assert_eq!(rows.iter().filter(|row| row.direction == "C2S").count(), 10);
-    assert_eq!(rows.iter().filter(|row| row.direction == "S2C").count(), 1);
+    assert_eq!(rows.iter().filter(|row| row.direction == "S2C").count(), 2);
 
     let limits = WorldDecodeLimits::new(1024);
     let server_context = ServerDecodeContext {
@@ -270,14 +278,19 @@ fn every_spec_037_manifest_direction_routes_its_independent_fixtures() {
             "S2C" => {
                 assert_eq!(row.width, "16");
                 assert_eq!(row.context, "empty");
-                assert_eq!(
-                    row.payload_type,
-                    "wrath_protocol::world::messages::trade::SmsgTradeStatus"
-                );
-                assert_eq!(
-                    row.variant,
-                    "wrath_protocol::world::envelope::server_payload::ServerWorldPayload::SmsgTradeStatus"
-                );
+                let (payload_type, variant) = match opcode {
+                    0x0120 => (
+                        "wrath_protocol::world::messages::trade::SmsgTradeStatus",
+                        "wrath_protocol::world::envelope::server_payload::ServerWorldPayload::SmsgTradeStatus",
+                    ),
+                    0x0121 => (
+                        "wrath_protocol::world::messages::trade::SmsgTradeStatusExtended",
+                        "wrath_protocol::world::envelope::server_payload::ServerWorldPayload::SmsgTradeStatusExtended",
+                    ),
+                    _ => panic!("unknown SPEC-037 server opcode {opcode:#06x}"),
+                };
+                assert_eq!(row.payload_type, payload_type);
+                assert_eq!(row.variant, variant);
                 for (_, path) in listed {
                     let body = fixture_body(path);
                     let decoded = decode_server_body(
@@ -290,7 +303,7 @@ fn every_spec_037_manifest_direction_routes_its_independent_fixtures() {
                     let ServerWorldMessage::Payload(payload) = &decoded else {
                         panic!("ordinary trade route became compound envelope");
                     };
-                    assert!(server_variant_matches(payload));
+                    assert!(server_variant_matches(payload, opcode));
                     assert_eq!(decoded.opcode().value(), opcode);
                     assert_eq!(
                         decoded
@@ -306,6 +319,6 @@ fn every_spec_037_manifest_direction_routes_its_independent_fixtures() {
         }
     }
 
-    assert_eq!(direction_keys.len(), 11);
-    assert_eq!(fixture_count, 17);
+    assert_eq!(direction_keys.len(), 12);
+    assert_eq!(fixture_count, 18);
 }

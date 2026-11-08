@@ -3,9 +3,9 @@
 Status: implemented.
 
 **Planning/evidence status:** two native-evidenced S→C codecs are implemented;
-16 other assigned rows have bounded `ReviewedCatalogOnly` dispositions from
-SPEC-068, while `0x0002` remains a `LayoutCandidate`. This is not a claim of
-completed compatibility.
+All 17 codec-free assigned rows have bounded `ReviewedCatalogOnly`
+dispositions from SPEC-068; `0x0002` retains an unadmitted lower-priority
+CString candidate. This is not a claim of completed compatibility.
 
 Prerequisites: [SPEC-061](SPEC-061-dance-and-minigame-catalog.md). Numeric implementation order still applies.
 
@@ -18,27 +18,27 @@ Resolve database/zone/developer/force-action/world-state console packet layouts 
 Own the following 19 world opcode slots, including catalog-only rows.
 Encode and decode every independently admitted direction.
 
-| Opcode | Message / aliases | Direction evidence | Layout evidence |
+| Opcode | Message / aliases | Direction metadata / evidence | Layout evidence |
 | --- | --- | --- | --- |
-| `0x0002` | `CMSG_DBLOOKUP` | C→S | gt-layout |
-| `0x0003` | `SMSG_DBLOOKUP` | S→C | catalog-only |
-| `0x000A` | `CMSG_ZONE_MAP` | C→S | catalog-only |
-| `0x000B` | `SMSG_ZONE_MAP` | S→C | catalog-only |
-| `0x000F` | `CMSG_RECHARGE` | C→S | catalog-only |
-| `0x0011` | `CMSG_CREATEMONSTER` | C→S | catalog-only |
-| `0x0012` | `CMSG_DESTROYMONSTER` | C→S | catalog-only |
-| `0x0016` | `CMSG_MAKEMONSTERATTACKGUID` | C→S | catalog-only |
-| `0x0018` | `CMSG_FORCEACTION` | C→S | catalog-only |
-| `0x0019` | `CMSG_FORCEACTIONONOTHER` | C→S | catalog-only |
-| `0x001A` | `CMSG_FORCEACTIONSHOW` | C→S | catalog-only |
+| `0x0002` | `CMSG_DBLOOKUP` | C→S catalog claim; no native direction admitted | ReviewedCatalogOnly; wowm CString remains unadmitted; no body/empty-layout claim |
+| `0x0003` | `SMSG_DBLOOKUP` | S→C catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x000A` | `CMSG_ZONE_MAP` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x000B` | `SMSG_ZONE_MAP` | S→C catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x000F` | `CMSG_RECHARGE` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x0011` | `CMSG_CREATEMONSTER` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x0012` | `CMSG_DESTROYMONSTER` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x0016` | `CMSG_MAKEMONSTERATTACKGUID` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x0018` | `CMSG_FORCEACTION` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x0019` | `CMSG_FORCEACTIONONOTHER` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x001A` | `CMSG_FORCEACTIONSHOW` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
 | `0x001B` | `SMSG_FORCEACTIONSHOW` | S→C | catalog-only |
-| `0x0020` | `CMSG_UNDRESSPLAYER` | C→S | catalog-only |
-| `0x0021` | `CMSG_BEASTMASTER` | C→S | catalog-only |
-| `0x0022` | `CMSG_GODMODE` | C→S | catalog-only |
+| `0x0020` | `CMSG_UNDRESSPLAYER` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x0021` | `CMSG_BEASTMASTER` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x0022` | `CMSG_GODMODE` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
 | `0x0023` | `SMSG_GODMODE` | S→C | catalog-only |
-| `0x0027` | `CMSG_SET_WORLDSTATE` | C→S | catalog-only |
-| `0x002D` | `CMSG_SEND_EVENT` | C→S | catalog-only |
-| `0x0031` | `CMSG_ADVANCE_SPAWN_TIME` | C→S | catalog-only |
+| `0x0027` | `CMSG_SET_WORLDSTATE` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x002D` | `CMSG_SEND_EVENT` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
+| `0x0031` | `CMSG_ADVANCE_SPAWN_TIME` | C→S catalog claim; ReviewedCatalogOnly | no body admitted; codec-free; no empty-layout claim |
 
 Excluded: socket/runtime/session orchestration, application conversions,
 persistence and gameplay policy; unrelated feature opcodes. No production
