@@ -434,47 +434,35 @@ fn fixed_quest_result_literals_match_native_widths() {
     assert_eq!(expected.encode_body().unwrap(), bytes);
     assert_fixed_boundaries(&bytes, SmsgQuestgiverStatus::decode_body);
 
-    for (name, text, expected) in [
-        (
-            "zero",
-            include_str!("fixtures/spec_040/questgiver-quest-complete-zero.hex"),
-            SmsgQuestgiverQuestComplete {
-                quest_id: 0,
-                failure_reason: 0,
-            },
-        ),
-        (
-            "raw-words",
-            include_str!("fixtures/spec_040/questgiver-quest-complete-raw-words.hex"),
-            SmsgQuestgiverQuestComplete {
-                quest_id: 0x0102_0304,
-                failure_reason: 0xDEAD_BEEF,
-            },
-        ),
-        (
-            "maximum",
-            include_str!("fixtures/spec_040/questgiver-quest-complete-max.hex"),
-            SmsgQuestgiverQuestComplete {
-                quest_id: u32::MAX,
-                failure_reason: u32::MAX,
-            },
-        ),
-    ] {
-        let bytes = fixture(text);
-        let decoded = SmsgQuestgiverQuestComplete::decode_body(&bytes).unwrap();
-        assert_eq!(decoded, expected, "{name}");
-        assert_eq!(expected.encoded_body_len().unwrap(), bytes.len(), "{name}");
-        assert_eq!(expected.encode_body().unwrap(), bytes, "{name}");
-        assert_fixed_boundaries(&bytes, SmsgQuestgiverQuestComplete::decode_body);
-    }
-
     let source_shaped = fixture(include_str!(
         "fixtures/spec_040/questgiver-quest-complete-azerothcore-six-u32.hex"
     ));
-    assert!(matches!(
-        SmsgQuestgiverQuestComplete::decode_body(&source_shaped),
-        Err(QuestError::Read(ReadError::TrailingBytes { .. }))
-    ));
+    let expected = SmsgQuestgiverQuestComplete {
+        quest_id: 0x0102_0304,
+        experience: 0x5566_7788,
+        money: 0x99AA_BBCC,
+        honor: 0x8000_0000,
+        talents: 0x1122_3344,
+        arena_points: 1,
+    };
+    let decoded = SmsgQuestgiverQuestComplete::decode_body(&source_shaped).unwrap();
+    assert_eq!(SmsgQuestgiverQuestComplete::OPCODE, 0x0191);
+    assert_eq!(decoded, expected);
+    assert_eq!(expected.encoded_body_len().unwrap(), source_shaped.len());
+    assert_eq!(expected.encode_body().unwrap(), source_shaped);
+    assert_fixed_boundaries(&source_shaped, SmsgQuestgiverQuestComplete::decode_body);
+
+    for text in [
+        include_str!("fixtures/spec_040/questgiver-quest-complete-zero.hex"),
+        include_str!("fixtures/spec_040/questgiver-quest-complete-raw-words.hex"),
+        include_str!("fixtures/spec_040/questgiver-quest-complete-max.hex"),
+    ] {
+        let native_route_witness = fixture(text);
+        assert!(matches!(
+            SmsgQuestgiverQuestComplete::decode_body(&native_route_witness),
+            Err(QuestError::Read(ReadError::Truncated { .. }))
+        ));
+    }
 
     let bytes = fixture(include_str!("fixtures/spec_040/quest-update-complete.hex"));
     let expected = SmsgQuestUpdateComplete {

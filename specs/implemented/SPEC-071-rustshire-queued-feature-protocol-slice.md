@@ -1,6 +1,6 @@
 # SPEC-071 — Rustshire queued-feature protocol slice
 
-**Status:** Implemented as bounded out-of-order slice. All 64 retained codec-work rows are delivered, with three SPEC-034 reuses and two reviewed catalog-only dispositions. Four quest rows (`0x0187`, `0x0190`, `0x0193`, `0x019A`) were explicitly deferred—not declared absent—and assigned to canonical SPEC-040. SPEC-040 has since resolved them as reviewed catalog-only/nonblocking dispositions; see its [final evidence dossier](../../docs/evidence/spec-040-review.md). User approved a bounded source-consensus exception for `0x018B`, `0x018D`, `0x018F`, and `0x0192`: pinned wowdecomp body layouts agree with matching AzerothCore 3.3.5 writers, so existing codecs are accepted despite native table routing those registered opcodes to no-read returns and assigning readers to adjacent slots. This accepts body layouts, not native opcode/body association or absence. Native-driven corrections for `0x02C6` and reused `0x0191` remain implemented. Exhaustive per-row trace, exact opcode census, full Rustshire binding inventory, `0x0205` coverage reconciliation, and capture/client/fuzz assurance are outside this slice; no complete native-compatibility claim. Canonical-owner completion remains separate. See [SPEC-071 evidence ledger](../../docs/evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint). Runtime `CodecStatus` reports codec availability only. Eight SPEC-044/SPEC-049 owner-backlog rows remain outside retained scope. User-approved out-of-order slice.
+**Status:** Implemented as bounded out-of-order slice. All 64 retained codec-work rows are delivered, with three SPEC-034 reuses and two reviewed catalog-only dispositions. Four quest rows (`0x0187`, `0x0190`, `0x0193`, `0x019A`) were explicitly deferred—not declared absent—and assigned to canonical SPEC-040. SPEC-040 has since resolved them as reviewed catalog-only/nonblocking dispositions; see its [final evidence dossier](../../docs/evidence/spec-040-review.md). The raw `OnQuestGiverEvent` table was re-decoded: `0x018B` and `0x018D` directly select their matching readers, while `0x018F`, `0x0191`, and `0x0192` conflict with symbolic/source bindings. The reused `0x0191` codec follows the six-u32 completion body agreed by the named native completion callback, AzerothCore, and wowm; its numeric native route remains unresolved. Native-driven correction for `0x02C6` remains implemented. Exhaustive per-row trace, exact opcode census, full Rustshire binding inventory, `0x0205` coverage reconciliation, and capture/client/fuzz assurance are outside this slice; no complete native-compatibility claim. Canonical-owner completion remains separate. See [SPEC-071 evidence ledger](../../docs/evidence/spec-071-source-binding-map.md#spec-071-native-trace-completion-checkpoint). Runtime `CodecStatus` reports codec availability only. Eight SPEC-044/SPEC-049 owner-backlog rows remain outside retained scope. User-approved out-of-order slice.
 **Canonical ownership:** Existing feature specs retain ownership of every
 opcode. SPEC-071 covers protocol messages established as required by queued
 Rustshire SPEC-096–117 and the current audits; it does not complete or transfer
@@ -17,11 +17,11 @@ SPEC-036 implementation.
 **Coverage target:** Deliver codecs for audit-named rows except the four
 user-deferred quest rows and two reviewed catalog-only dispositions. General
 evidence priority remains native > wowdecomp > AzerothCore > wow_messages.
-User approved one bounded exception: for `0x018B`, `0x018D`, `0x018F`, and
-`0x0192`, accept body layouts where pinned wowdecomp and matching AzerothCore
-3.3.5 writers agree, while recording native opcode/body-routing discrepancies
-without claiming native association or absence. This exception does not alter
-evidence priority for other work. Exhaustive native-row tracing, catalog census,
+The original bounded source-consensus exception covered `0x018B`, `0x018D`,
+`0x018F`, and `0x0192`. The corrected raw table confirms native body routes for
+`0x018B` and `0x018D`; `0x018F` and `0x0192` remain source-consensus layouts with
+native opcode mismatches. Reused `0x0191` follows the source-consensus six-u32
+completion contract with numeric native binding unresolved. Exhaustive native-row tracing, catalog census,
 and full compatibility audit are outside this slice. The four deferrals were not absence findings in this slice; canonical SPEC-040
 later resolved them as reviewed catalog-only/nonblocking for build 12340 without
 claiming universal absence. This covers protocol dependencies, not Rustshire gameplay, persistence, session
@@ -162,19 +162,16 @@ remains untraced. Full native paths for `0x01B6`, `0x02AF`, `0x0475`, and
 actions establish valid empty bodies under the active-handler rule; transport
 EOF and trailing-byte policy remain untraced.
 
-Registered `OnQuestGiverEvent` routes for `0x018B`, `0x018D`, `0x018F`, and
-`0x0192` select unhandled returns without datastore reads; this establishes
-neither empty bodies nor native layouts. Native table selects request-items
-leaf `0x006D08F0` from unregistered slot `0x018A`, offer-reward leaf
-`0x006D0AB0` from `0x018C`, one-u32 invalid leaf `0x006CD7C0` from `0x018E`,
-and two-u32 failed leaf `0x006CDA70` for `0x0191`. wowdecomp reconstructed
-switches and matching AzerothCore 3.3.5 writers associate the corresponding
-bodies with `0x018B`, `0x018D`, `0x018F`, and `0x0192`. Under the user-approved
-bounded exception, those source-consensus layouts are accepted; native binding
-remains an explicit discrepancy, not an absence finding. The `0x02C6` runtime codec
-now models the native/wowdecomp conditional u32 tail for feedback values 2/3.
-Reused SPEC-040 `0x0191` now follows its native two-u32 route as quest ID plus
-raw failure reason; ACore/wowm six-reward-u32 shape remains discrepant. The
+The raw `OnQuestGiverEvent` table maps registered `0x018B` to the request-items
+reader and `0x018D` to the offer-reward reader. It maps `0x018F` to the six-u32
+completion callback, `0x0191` to the two-u32 failure reader, and `0x0192` to a
+status reader. This conflicts with symbolic opcode and source bindings for the
+last three rows; it does not establish empty bodies. The bounded source-consensus
+layouts for quest-invalid `0x018F` and quest-failed `0x0192` remain accepted with
+native binding recorded as discrepant. The `0x02C6` runtime codec now models the
+native/wowdecomp conditional u32 tail for feedback values 2/3. Reused SPEC-040
+`0x0191` follows the six-u32 completion body agreed by the named native callback,
+AzerothCore, and wowm; its numeric dispatcher route remains unresolved. The
 deferred `0x019A` remains canonical-owner follow-up. Details and trace limits
 are in quest/pet reviews. No catalog entries changed.
 
@@ -295,9 +292,9 @@ rows unless already delivered by the canonical owner.
 
 | Opcode | Message | Direction | Requirement |
 | --- | --- | --- | --- |
-| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | Required; delivered under the user-approved source-consensus exception: wowdecomp body and ACore 3.3.5 writer agree. Native registered callback returns unhandled; reader `0x006D08F0` is selected by unregistered slot `0x018A`; native opcode/body association remains discrepant; see [quest review](../../docs/evidence/spec-071-quest-review.md) |
-| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | Required; delivered one-u32 layout under the user-approved source-consensus exception: wowdecomp body and ACore 3.3.5 writer agree. Native table routes registered `0x018F` to no-read return and selects the reader from `0x018E`; native opcode/body association remains discrepant |
-| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | Required; delivered two-u32 layout under the user-approved source-consensus exception: wowdecomp body and ACore 3.3.5 writer agree. Native table routes registered `0x0192` to no-read return and selects this reader for `0x0191`; native opcode/body association remains discrepant |
+| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | Required; native table selects reader `0x006D08F0`; wowdecomp and ACore 3.3.5 agree on the body; see [quest review](../../docs/evidence/spec-071-quest-review.md) |
+| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | Required; accepted one-u32 source-consensus body. Corrected native table instead selects the six-u32 completion callback at `0x006D1110`; native opcode/body association remains discrepant |
+| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | Required; accepted two-u32 source-consensus body. Corrected native table selects the u64-plus-u8 status reader at `0x006D11C0`; native opcode/body association remains discrepant |
 | `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | Delivered by canonical SPEC-040 as valid empty body under active-handler rule; native event action reaches handled return without datastore reads; EOF untraced |
 | `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | Required by audit; complete native `OnQuestUpdate` reader/return trace consumes one u32 only; provisional raw-u32 codec under SPEC-040/wowm; no ACore writer found; EOF untraced |
 | `0x0197` | `SMSG_QUESTUPDATE_FAILEDTIMER` | S→C | Required; complete native `OnQuestUpdate` reader/return trace consumes one u32 only; provisional raw-u32 codec under SPEC-040; EOF untraced |

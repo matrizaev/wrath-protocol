@@ -61,23 +61,30 @@ impl SmsgQuestgiverStatus {
     }
 }
 
-/// Native body routed for `SMSG_QUESTGIVER_QUEST_COMPLETE` (S→C, opcode
-/// `0x0191`). Despite this opcode's symbolic name, native dispatch selects the
-/// quest-failure reader, which consumes a quest ID and raw failure-reason word.
+/// Quest reward summary (`SMSG_QUESTGIVER_QUEST_COMPLETE`, S→C, opcode
+/// `0x0191`).
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 #[must_use]
 pub struct SmsgQuestgiverQuestComplete {
-    /// Raw quest identifier read by the native handler.
+    /// Completed quest identifier.
     pub quest_id: u32,
-    /// Raw second word consumed as the quest-failure reason by the native handler.
-    pub failure_reason: u32,
+    /// Experience awarded for the quest.
+    pub experience: u32,
+    /// Signed copper reward represented as raw u32 bits.
+    pub money: u32,
+    /// Honor awarded for the quest.
+    pub honor: u32,
+    /// Talent points awarded for the quest.
+    pub talents: u32,
+    /// Arena points awarded for the quest.
+    pub arena_points: u32,
 }
 
 impl SmsgQuestgiverQuestComplete {
     /// Server-to-client opcode.
     pub const OPCODE: u16 = 0x0191;
 
-    /// Decodes one complete 8-byte native body.
+    /// Decodes one complete 24-byte reward summary.
     ///
     /// # Errors
     /// Returns typed truncation or trailing-byte errors.
@@ -91,7 +98,11 @@ impl SmsgQuestgiverQuestComplete {
     pub(crate) fn decode_from_reader(reader: &mut Reader<'_>) -> Result<Self, QuestError> {
         Ok(Self {
             quest_id: reader.read_u32_le()?,
-            failure_reason: reader.read_u32_le()?,
+            experience: reader.read_u32_le()?,
+            money: reader.read_u32_le()?,
+            honor: reader.read_u32_le()?,
+            talents: reader.read_u32_le()?,
+            arena_points: reader.read_u32_le()?,
         })
     }
 
@@ -101,7 +112,7 @@ impl SmsgQuestgiverQuestComplete {
     /// This fixed-size body length cannot fail.
     #[must_use = "the encoded body length result must be handled"]
     pub const fn encoded_body_len(&self) -> Result<usize, QuestError> {
-        Ok(8)
+        Ok(24)
     }
 
     /// Encodes the body without opcode or frame header.
@@ -109,9 +120,13 @@ impl SmsgQuestgiverQuestComplete {
     /// # Errors
     /// Returns output-allocation errors; no partial buffer escapes on failure.
     pub fn encode_body(&self) -> Result<Vec<u8>, QuestError> {
-        let mut writer = Writer::with_capacity(8)?;
+        let mut writer = Writer::with_capacity(24)?;
         writer.write_u32_le(self.quest_id)?;
-        writer.write_u32_le(self.failure_reason)?;
+        writer.write_u32_le(self.experience)?;
+        writer.write_u32_le(self.money)?;
+        writer.write_u32_le(self.honor)?;
+        writer.write_u32_le(self.talents)?;
+        writer.write_u32_le(self.arena_points)?;
         Ok(writer.finish())
     }
 }

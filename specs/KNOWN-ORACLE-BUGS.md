@@ -2663,46 +2663,42 @@ Owner: [SPEC-040](implemented/SPEC-040-quests.md). Pins: AzerothCore
 - Native `NetClient::ProcessMessage` (`0x00631FE0`) reads the u16 message ID
   and passes that same value to the callback. `OnQuestGiverEvent`
   (`0x006D7F10..0x006D7FED`) subtracts `0x0183` and indexes byte table
-  `0x006D8018..0x006D802A`. For registered opcode `0x0191`, native table
-  selects `0x006CDA70`, which reads two u32 words and returns handled. For
-  registered `0x018B`, `0x018D`, `0x018F`, and `0x0192`, native table selects
-  default return `0x006D7FE9` without datastore reads. These unhandled returns
-  do not establish empty bodies or packet boundaries.
-- Other table slots select request-items reader `0x006D08F0` at `0x018A`, offer-
-  reward reader `0x006D0AB0` at `0x018C`, one-u32 invalid leaf `0x006CD7C0` at
-  `0x018E`, and six-u32 complete leaf `0x006D1110` at `0x0190`. Those values
-  are not registered to this callback. Pinned wowdecomp's body code at these
-  addresses has the corresponding reads, but its reconstructed `Packet_Group_12`
-  switch associates several leaves with neighboring opcode values. This is an
-  opcode-to-leaf discrepancy; native instructions control registration and
-  routing, while matching reads at the same function address are corroborated.
-- wowdecomp and matching AzerothCore 3.3.5 writers agree on body layouts for
-  `0x018B` (request-items), `0x018D` (offer-reward), `0x018F` (one-u32 invalid),
-  and `0x0192` (quest ID plus reason). Native registered routes do not select
-  those readers and instead return without datastore reads; the native table
-  selects corresponding readers from adjacent slots. User approved a bounded
-  SPEC-071 exception accepting these four source-consensus layouts while
-  retaining the native opcode/body discrepancy. This does not establish native
-  binding or absence. Native `0x0191` does select a two-u32 reader, conflicting
-  with ACore/wowm's six-u32 reward body. Keep the native-selected `0x0191` codec.
+  `0x006D8018..0x006D802A`. The raw byte sequence is
+  `00 09 01 09 09 02 09 09 03 09 04 09 05 09 06 07 09 09 08`; the prior
+  SPEC-071 transcription omitted one `0x09`. Correct decoding routes `0x018B`
+  to request-items reader `0x006D08F0`, `0x018D` to offer-reward reader
+  `0x006D0AB0`, `0x018F` to the six-u32 completion body `0x006D1110`, `0x0191`
+  to the two-u32 failure reader `0x006CDA70`, and `0x0192` to the u64-plus-u8
+  status reader `0x006D11C0`.
+- The corrected native table conflicts with symbolic opcode names and source
+  bindings for `0x018F`, `0x0191`, and `0x0192`. The named
+  `OnQuestGiverQuestComplete` body at `0x006D1110`, AzerothCore, and wowm agree
+  on the six-u32 reward summary for `0x0191`; the runtime codec follows that
+  source-consensus body while retaining the numeric native route as unresolved.
+  The two-u32 route witnesses are rejected as truncated completion bodies.
+- AzerothCore and wowm declare two u32 words for `0x0192`, and the matching
+  body at `0x006CDA70` reads both; native table routing selects it for `0x0191`.
+  The bounded SPEC-071 source-consensus exception accepts the two-u32
+  `0x0192` body without claiming native opcode association. wowm's generated
+  reader narrows `QuestFailedReason` through `TryFrom`, rejecting raw values
+  emitted by AzerothCore; retain the raw u32 field.
 - Pinned wowm generated readers convert `QuestFailedReason` through `TryFrom`
   and reject unnamed values in their source-shaped candidate. That narrowing
   remains a source-quality issue; it cannot establish native opcode binding or
   override native routing.
 
-The corrected `0x0191` runtime codec follows the native registered two-u32
-route: quest ID plus raw failure-reason word, as identified by wowdecomp's body
-at the same address. ACore/wowm six-u32 reward shape is retained only as a
-source-disagreement witness and rejected by the exact-body decoder. Under the
-bounded SPEC-071 exception, `0x018F` one-u32 and `0x0192` two-u32 source-consensus
-layouts are accepted, without claiming native opcode association. The same
-exception covers `0x018B` and `0x018D`. Fixtures
+The `0x0191` runtime codec follows the six-u32 completion body agreed by the
+named native completion callback, AzerothCore, and wowm; numeric native routing
+remains discrepant. Under the bounded SPEC-071 exception, `0x018F` one-u32 and
+`0x0192` two-u32 source-consensus layouts are accepted without claiming native
+opcode association. `0x018B` and `0x018D` are directly routed to their matching
+native body readers. Fixtures
 `S040-018F-SC-QUEST-INVALID-ZERO/RAW/MAX`,
 `S040-0192-SC-QUEST-FAILED-ZERO/MAX/RAW-REASON`,
 `S040-0191-SC-QUEST-COMPLETE-NATIVE-ZERO/RAW-WORDS/MAX`, and
-`S040-0191-SC-QUEST-COMPLETE-ACORE-SIX-U32-SOURCE-WITNESS` exercise accepted
-source-consensus bodies and the explicit `0x0191` mismatch. Static evidence
-establishes no captures or native EOF/trailing-byte policy.
+`S040-0191-SC-QUEST-COMPLETE-REWARD-SIX-U32` exercise accepted bodies and the
+explicit `0x0191` route mismatch. Static evidence establishes no captures or
+native EOF/trailing-byte policy.
 
 ## ORACLE-038: Auction notification width and command-result tails
 

@@ -31,7 +31,7 @@ value to the registered callback at `0x0063202A`; no opcode adjustment occurs.
 The reviewed byte table at `0x006D8018..0x006D802A` is:
 
 ```text
-00 09 01 09 09 02 09 03 09 04 09 05 09 06 07 09 09 09 08
+00 09 01 09 09 02 09 09 03 09 04 09 05 09 06 07 09 09 08
 ```
 
 Decoding those bytes yields:
@@ -41,21 +41,21 @@ Decoding those bytes yields:
 | `0x0183` | `0x006D11C0` | u64, then u8 |
 | `0x0185` | `0x006D0240` | quest-list reader |
 | `0x0188` | `0x006D0460` | quest-details reader |
-| `0x018B` | default return `0x006D7FE9` | returns 0 without datastore reads; body not established |
-| `0x018D` | default return `0x006D7FE9` | returns 0 without datastore reads; body not established |
-| `0x018F` | default return `0x006D7FE9` | returns 0 without datastore reads; body not established |
+| `0x018B` | `0x006D08F0` | request-items reader |
+| `0x018D` | `0x006D0AB0` | offer-reward reader |
+| `0x018F` | `0x006D1110` | six-u32 quest-completion reader |
 | `0x0191` | `0x006CDA70` | two u32 reads at `0x006CDA7D`, `0x006CDA89`; handled return `0x006CDB3A` |
-| `0x0192` | default return `0x006D7FE9` | returns 0 without datastore reads; body not established |
+| `0x0192` | `0x006D11C0` | u64, then u8 status reader |
 | `0x0195` | `0x006D7FCA` fallback | table index `0x12` selects local event `0xA6`; return `0x006D7FDD`, no datastore reads |
 | `0x0418` | explicit equality branch to `0x006D1230` | u32 count, then count repetitions of u64 + u8; return `0x006D12B4` |
 
-The byte table also sends unregistered slots `0x018A` to request-items reader
-`0x006D08F0`, `0x018C` to offer-reward reader `0x006D0AB0`, `0x018E` to the
-one-u32 leaf `0x006CD7C0`, and `0x0190` to the six-u32 leaf `0x006D1110`.
-These slots do not establish those layouts for adjacent registered opcode
-values. The `0x0418` equality branch at `0x006D7F45..0x006D7F50` bypasses byte-
-table dispatch. For `0x0195`, index `0x12` selects local event `0xA6` at
-`0x006D7FCA`, which returns without reading message data. Reusable native artifacts are
+The unregistered table slots `0x018A`, `0x018C`, `0x018E`, and `0x0190` select
+the default return without datastore reads. The `0x0418` equality branch at
+`0x006D7F45..0x006D7F50` bypasses byte-table dispatch. For `0x0195`, index
+`0x12` selects local event `0xA6` at `0x006D7FCA`, which returns without reading
+message data. The six-u32 reader at `0x006D1110` is reached by registered
+`0x018F`, while registered `0x0191` reaches the two-u32 failure reader at
+`0x006CDA70`; both disagree with the symbolic/source association. Reusable native artifacts are
 `.upstream/native-12340/message-handler-excerpts/0x006D7F10_OnQuestGiverEvent.asm`,
 `.upstream/native-12340/spec-070/functions/006D7FF0_unlabeled_OnQuestGiverEvent_dispatch_tables_reviewed-dispatch-tables.asm`,
 and the pinned full disassembly. A callback return of 0 without reads does not
@@ -323,13 +323,10 @@ address as a native/wowdecomp layout conflict.
 
 ## `SMSG_QUESTGIVER_QUEST_INVALID` (`0x018F`, S→C)
 
-- `0x018F` is registered to `OnQuestGiverEvent`, but its byte-table slot
-  selects default return `0x006D7FE9`; callback returns 0 without datastore
-  reads. This does not establish an empty body or packet-boundary policy.
-  Pinned wowdecomp's reconstructed switch associates `0x018F` with
-  `OnQuestGiverQuestInvalid` at `0x006CD7C0`, which reads one u32; native table
-  routes that leaf from unregistered slot `0x018E`, not registered `0x018F`.
-  Native and reconstructed opcode-to-leaf association disagree.
+- `0x018F` is registered to `OnQuestGiverEvent`; the corrected raw byte-table
+  decode selects `0x006D1110`, the six-u32 `OnQuestGiverQuestComplete` body, not
+  the one-u32 invalid-quest reader at `0x006CD7C0`. Native routing therefore
+  disagrees with the symbolic opcode and source contract for this row.
 - AzerothCore `Player::SendCanTakeQuestResponse` in
   `Entities/Player/PlayerQuest.cpp:2475–2481` assigns `QuestFailedReason`;
   `QuestGiverQuestInvalid::Write` in `Server/Packets/QuestPackets.cpp:54–58`
@@ -338,22 +335,20 @@ address as a native/wowdecomp layout conflict.
   one `QuestFailedReason` u32. Generated Wrath codec validates enum through
   `TryFrom`; retain raw u32 to avoid narrowing values accepted by the ACore
   field/writer.
-- ACore and wowm declare one u32, matching the reconstructed one-u32 leaf.
-  Under the user-approved bounded SPEC-071 exception, accept this source-
-  consensus body layout. Native opcode binding remains discrepant; do not call
-  it natively validated or absent. Fixtures
+- ACore and wowm declare one u32, matching the body of
+  `OnQuestGiverQuestInvalid` at `0x006CD7C0`. Under the bounded SPEC-071
+  source-consensus exception, accept this body while retaining the native
+  opcode mismatch. Fixtures
   `S040-018F-SC-QUEST-INVALID-ZERO/RAW/MAX` and test
   `questgiver_invalid_preserves_raw_reason_word` exercise the selected shape.
 
 ## `SMSG_QUESTGIVER_QUEST_FAILED` (`0x0192`, S→C)
 
-- `0x0192` is registered to `OnQuestGiverEvent`, but its byte-table slot
-  selects default return `0x006D7FE9`; callback returns 0 without datastore
-  reads. This does not establish an empty body. Pinned wowdecomp's reconstructed
-  switch associates `0x0192` with `OnQuestGiverQuestFailed` at `0x006CDA70`,
-  which reads two u32 values; native byte-table dispatch selects that same leaf
-  for registered opcode `0x0191`, not `0x0192`. This is an opcode-to-leaf
-  discrepancy, not a native nine-byte `0x0192` trace.
+- `0x0192` is registered to `OnQuestGiverEvent`; the corrected raw table
+  selects `0x006D11C0`, which reads a u64 and u8 status. This does not establish
+  the symbolic quest-failed body. Pinned wowdecomp and AzerothCore associate the
+  two-u32 failure reader at `0x006CDA70` with `0x0192`; native table routing
+  instead selects that reader for `0x0191`.
 - AzerothCore `WorldSession::SendQuestFailed` in
   `Entities/Player/PlayerQuest.cpp:2454–2463` sets `QuestId` and raw
   `FailureReason`; `WorldPackets::Quest::QuestGiverQuestFailed::Write` in
@@ -368,30 +363,26 @@ address as a native/wowdecomp layout conflict.
   [ORACLE-040-QUEST-FAILED-RAW-REASON](../../specs/KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason).
 - AzerothCore and wowm declare two u32 words for `0x0192`, as does the
   reconstructed body function at `0x006CDA70`; native routing selects that
-  function for `0x0191`, not `0x0192`. Under the user-approved bounded SPEC-071
-  exception, accept the source-consensus two-u32 layout for `0x0192`, while
-  retaining native opcode binding as discrepant and unproven. Independent
+  function for `0x0191`. Under the bounded SPEC-071 source-consensus exception,
+  accept the two-u32 layout for `0x0192`, while retaining native opcode binding
+  as discrepant and unproven. Independent
   fixtures `S040-0192-SC-QUEST-FAILED-ZERO/MAX/RAW-REASON` and public test
   `questgiver_failed_preserves_unknown_raw_reason_word` cover zero, maximum,
   unlisted reason, every strict prefix, and trailing data.
 
 ## Existing SPEC-040 reuse affected by dispatcher trace: `0x0191`
 
-`SMSG_QUESTGIVER_QUEST_COMPLETE` (`0x0191`) is not one of SPEC-071's 64 retained new
-codec-work rows, but its existing SPEC-040 codec is a reused dependency. Native
-byte-table dispatch for registered `0x0191` selects `0x006CDA70`, which reads
-two u32 words and returns at `0x006CDB3A` without further datastore reads.
-Wowdecomp's body at this same address also reads two u32s, but its reconstructed
-switch associates that function with opcode `0x0192`; its `0x0191` case selects
-six-u32 `0x006D1110`, which native table data places at unregistered slot
-`0x0190`. Native opcode-to-leaf mapping controls. AzerothCore/wowm use six reward u32s for numeric opcode `0x0191`, contrary to
-the native registered route. The runtime codec now follows the native eight-byte
-reader as raw quest ID plus raw failure-reason u32; those semantics are named by
-the matching wowdecomp function at the same address. Native body-end policy and
-unread-suffix handling remain unresolved. Fixtures
-`S040-0191-SC-QUEST-COMPLETE-NATIVE-ZERO/RAW-WORDS/MAX` verify the corrected
-body, and `S040-0191-SC-QUEST-COMPLETE-ACORE-SIX-U32-SOURCE-WITNESS` verifies
-rejection of the lower-source 24-byte shape.
+`SMSG_QUESTGIVER_QUEST_COMPLETE` (`0x0191`) reuses a SPEC-040 codec. The
+corrected raw table maps registered `0x0191` to `0x006CDA70`, whose body reads
+two u32 words; it maps registered `0x018F` to the six-u32 body at `0x006D1110`.
+This numeric routing conflicts with symbolic opcode names and source bindings.
+The named `OnQuestGiverQuestComplete` body at `0x006D1110` reads quest ID,
+experience, money, honor, talents, and arena points. AzerothCore's writer and
+wow_messages agree on that 24-byte field order for `0x0191`, so the runtime
+codec follows the source-consensus completion contract while recording native
+numeric binding as unresolved. The two-u32 route witnesses are rejected as
+truncated completion messages. No packet capture or native body-end policy is
+claimed.
 
 ## `SMSG_QUESTUPDATE_FAILED` (`0x0196`, S→C)
 
@@ -438,19 +429,13 @@ rejection of the lower-source 24-byte shape.
   `quest_update_failed_timer_preserves_raw_quest_id` exercise exact bytes,
   strict prefixes, and trailing data.
 
-## `SMSG_QUESTGIVER_REQUEST_ITEMS` (`0x018B`, S→C) — accepted source-consensus body; native binding discrepancy
+## `SMSG_QUESTGIVER_REQUEST_ITEMS` (`0x018B`, S→C)
 
-- `0x018B` is registered to `OnQuestGiverEvent`, but its native byte-table
-  slot selects default return `0x006D7FE9`, with no datastore reads. The body
-  reader `0x006D08F0` is selected by table slot `0x018A`, which is not registered
-  to this callback. Pinned wowdecomp's reconstructed switch associates
-  `0x018B` with that reader, so native byte-table routing and reconstruction
-  disagree on opcode-to-leaf association. The reader's instructions establish
-  what that function reads, not a wire layout for registered opcode `0x018B`.
-- The unregistered table slot `0x018A` selects `0x006D08F0`; that leaf uses
-  signed `jle`/`jl` loop branches. A high-bit u32 count follows its no-item
-  loop path. These are reader-function observations, not established
-  `0x018B` semantics. String helper destinations are 0x200 and 0xBB8 bytes;
+- `0x018B` is registered to `OnQuestGiverEvent`; the corrected raw table
+  selects request-items reader `0x006D08F0`, matching the symbolic opcode and
+  reconstructed switch. That leaf uses signed `jle`/`jl` loop branches. A
+  high-bit u32 count follows its no-item loop path. String helper destinations
+  are 0x200 and 0xBB8 bytes;
   these local buffers are not protocol length limits.
 - AzerothCore `PlayerMenu::SendQuestGiverRequestItems`,
   `Entities/Creature/GossipDef.cpp:752–840`, writes the same 3.3.5 fields:
@@ -462,12 +447,11 @@ rejection of the lower-source 24-byte shape.
   are not codec validation rules; preserve raw u32 values. The two CStrings and
   count/items remain bounded by input feasibility, with checked arithmetic
   before allocation or iteration.
-- Accepted body contract under the bounded SPEC-071 exception: full GUID and
+- Body contract: full GUID and
   quest ID; two NUL-terminated byte strings; six raw u32 words; raw u32 item
   count; `QuestItemRequirement` triples (three u32 words each); four trailing
   raw u32 words. The high-bit-count behavior follows the shared reader
-  reconstruction/native function at `0x006D08F0`; binding that reader to
-  `0x018B` is the explicit source-consensus exception. Positive counts are
+  native function at `0x006D08F0`. Positive counts are
   checked against remaining record-plus-tail bytes before allocation; native
   string buffer sizes are not adopted as limits. Raw values remain unvalidated.
 - Public codec: `world::messages::quest::SmsgQuestgiverRequestItems` under
@@ -484,19 +468,17 @@ rejection of the lower-source 24-byte shape.
   EOF policy is established. Static native reads establish field operations and
   branch behavior only.
 
-## `SMSG_QUESTGIVER_OFFER_REWARD` (`0x018D`, S→C) — accepted source-consensus body; native binding discrepancy
+## `SMSG_QUESTGIVER_OFFER_REWARD` (`0x018D`, S→C)
 
-- Native registered opcode `0x018D` takes the no-read default return. Native
-  table selects body reader `0x006D0AB0` from unregistered slot `0x018C`.
-  wowdecomp's reconstructed switch associates the reader with `0x018D`.
+- Native registered opcode `0x018D` selects body reader `0x006D0AB0` in the
+  corrected byte-table decode, matching wowdecomp's reconstructed switch.
 - The reader consumes full GUID, quest ID, two CStrings, u8 auto-finish, raw
   flags and suggested-player words, counted emotes, counted choice/item rewards,
   then fixed reward words and three five-u32 arrays. AzerothCore
   `PlayerMenu::SendQuestGiverOfferReward` (`GossipDef.cpp:647–749`) and wowm's
   3.3.5 declaration agree on field order and widths.
-- Under the user-approved bounded SPEC-071 exception, accept the existing
-  `SmsgQuestgiverOfferReward` body. Native opcode/body association remains
-  discrepant; no native absence or compatibility claim. Fixtures
+- The native reader, wowdecomp, and AzerothCore agree on the existing
+  `SmsgQuestgiverOfferReward` body. Fixtures
   `S040-018D-SC-QUEST-OFFER-EMPTY/ALL-FIELDS` and public codec tests cover
   exact bytes, counts, truncation, and trailing input. Native EOF/unread-suffix
   behavior remains unestablished.

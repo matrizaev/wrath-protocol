@@ -452,10 +452,12 @@ quest data and terminates on nonpositive emote; native reads the transmitted
 u32 count and does not enforce wow_messages' 0–4 range. Codec preserves all
 wire-feasible counts. This closes the earlier AzerothCore source-gap note.
 
-Opcode `0x0191` selects `0x006D7FA9` → `CGPlayer_C__OnQuestGiverQuestComplete`
-(`0x006D1110..0x006D11BB`). Reads six u32 fields: quest ID, experience, money,
-honor, talent, arena points. AzerothCore `QuestGiverQuestComplete::Write`,
-`QuestPackets.cpp:27–34`, writes same 24-byte body; matches wow_messages.
+`CGPlayer_C__OnQuestGiverQuestComplete` (`0x006D1110..0x006D11BB`) reads six
+u32 fields: quest ID, experience, money, honor, talent, and arena points.
+AzerothCore `QuestGiverQuestComplete::Write`, `QuestPackets.cpp:27–34`, writes
+the same 24-byte body and wow_messages declares the same fields. This establishes
+the named completion body's shape; SPEC-071's later raw dispatcher audit records
+an unresolved numeric opcode-to-handler mismatch for `0x0191`.
 
 ## Reviewed quest-query response
 

@@ -49,14 +49,14 @@ Encode and decode every independently admitted direction.
 | `0x0188` | `SMSG_QUESTGIVER_QUEST_DETAILS` | S→C | gt-layout |
 | `0x0189` | `CMSG_QUESTGIVER_ACCEPT_QUEST` | C→S | gt-layout |
 | `0x018A` | `CMSG_QUESTGIVER_COMPLETE_QUEST` | C→S | gt-layout |
-| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | SPEC-071 user-approved bounded exception accepts wowdecomp and ACore 3.3.5 matching body; registered native callback returns unhandled without reads and table selects reader `0x006D08F0` from unregistered slot `0x018A`. Native opcode/body association remains discrepant; no absence claim |
+| `0x018B` | `SMSG_QUESTGIVER_REQUEST_ITEMS` | S→C | Native table selects reader `0x006D08F0`; wowdecomp and ACore 3.3.5 agree on the body |
 | `0x018C` | `CMSG_QUESTGIVER_REQUEST_REWARD` | C→S | gt-layout |
-| `0x018D` | `SMSG_QUESTGIVER_OFFER_REWARD` | S→C | SPEC-071 user-approved bounded exception accepts wowdecomp and ACore 3.3.5 matching body; registered native callback returns unhandled without reads and table selects reader `0x006D0AB0` from unregistered slot `0x018C`. Native opcode/body association remains discrepant; no absence claim |
+| `0x018D` | `SMSG_QUESTGIVER_OFFER_REWARD` | S→C | Native table selects reader `0x006D0AB0`; wowdecomp and ACore 3.3.5 agree on the body |
 | `0x018E` | `CMSG_QUESTGIVER_CHOOSE_REWARD` | C→S | gt-layout |
-| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | SPEC-071 user-approved bounded exception accepts matching wowdecomp/ACore 3.3.5 one-u32 body; native registered callback returns unhandled and table selects reader `0x006CD7C0` from unregistered slot `0x018E`. Native opcode/body association remains discrepant; no absence claim |
+| `0x018F` | `SMSG_QUESTGIVER_QUEST_INVALID` | S→C | Source-consensus one-u32 body; corrected native table instead selects the six-u32 completion callback at `0x006D1110`, so opcode/body association remains discrepant |
 | `0x0190` | `CMSG_QUESTGIVER_CANCEL` | C→S catalog metadata | reviewed catalog-only / nonblocking; wowm empty candidate and ACore no-read handler lack native endpoint/body contract |
-| `0x0191` | `SMSG_QUESTGIVER_QUEST_COMPLETE` | S→C | User-approved correction under SPEC-071: native route reads quest ID and raw failure-reason u32 (8 bytes); wowdecomp body agrees at target address but reconstructed switch associates it with `0x0192`. ACore/wowm six-u32 reward body is not native-compatible |
-| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | SPEC-071 user-approved bounded exception accepts matching wowdecomp/ACore 3.3.5 two-u32 body; native registered callback returns unhandled and table selects its reader `0x006CDA70` for `0x0191`. Native opcode/body association remains discrepant; no absence claim |
+| `0x0191` | `SMSG_QUESTGIVER_QUEST_COMPLETE` | S→C | 24-byte six-u32 reward summary; named native completion body, ACore, and wowm agree. Corrected raw table routes numeric `0x0191` to the two-u32 failure reader, so opcode binding remains unresolved |
+| `0x0192` | `SMSG_QUESTGIVER_QUEST_FAILED` | S→C | Source-consensus two-u32 body; corrected native table routes numeric `0x0192` to the u64-plus-u8 status reader, so opcode/body association remains discrepant |
 | `0x0193` | `CMSG_QUESTLOG_SWAP_QUEST` | C→S catalog metadata | reviewed catalog-only / nonblocking; two-u8 wowm/ACore candidate lacks native sender trace |
 | `0x0195` | `SMSG_QUESTLOG_FULL` | S→C | Valid empty body; native and wowdecomp handlers display quest-log-full error without body reads; AzerothCore sends zero-field packet; wowm declares empty; native EOF policy untraced |
 | `0x0196` | `SMSG_QUESTUPDATE_FAILED` | S→C | implemented under SPEC-071 owner review: native/wowm raw-u32 quest ID; no ACore writer found |
@@ -615,11 +615,11 @@ talent_reward: u32
 arena_point_reward: u32
 ```
 
-Despite the symbolic name and source-shaped 24-byte candidate, native registered
-opcode `0x0191` routes to `0x006CDA70`, which reads quest ID plus raw
-failure-reason u32. wowdecomp's body at that address agrees, although its
-reconstructed switch assigns the leaf to `0x0192`; ACore/wowm six-u32 layout is
-not used for `0x0191`. Runtime codec follows the native 8-byte route. See
+The named native completion body at `0x006D1110` reads six u32 fields and
+matches AzerothCore and wowm's 24-byte `0x0191` reward summary. The corrected
+native dispatcher table routes numeric `0x0191` to a two-u32 failure reader and
+numeric `0x018F` to the completion body; this opcode-to-handler mismatch remains
+unresolved. The codec follows the source-consensus completion contract. See
 [ORACLE-040](../KNOWN-ORACLE-BUGS.md#oracle-040-quest-failed-raw-reason) and
 [SPEC-071 quest review](../../docs/evidence/spec-071-quest-review.md).
 

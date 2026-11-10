@@ -9,8 +9,8 @@ relevant sender/receiver path. Partial searches, handler-map entries, isolated
 read instructions, and no-read excerpts remain **untraced** until control flow
 and the full body contract are followed. Untraced is a work state, not evidence
 that a sender, receiver, or body does not exist. This ledger makes no native absence conclusions. Runtime changes require an
-approved numbered spec and canonical-owner scheduling; approved `0x0191` and
-`0x02C6` corrections are recorded below.
+approved numbered spec and canonical-owner scheduling; the `0x0191` source-
+consensus codec and `0x02C6` native-route correction are recorded below.
 
 ## Build-12340 world-opcode census status
 
@@ -46,20 +46,21 @@ removed. The `0x01B3` row remains a separate SPEC-035 trace gap.
 ## SPEC-071 quest source-consensus exception and native routing discrepancies
 
 The four deferred quest rows above remain canonical-owner follow-ups and are
-not absence findings. Registered `0x018B`, reused `0x018D`, `0x018F`, and
-`0x0192` routes return 0 without datastore reads; this is not evidence of empty
-bodies. wowdecomp and matching AzerothCore 3.3.5 writers agree on the existing
-body layouts. User approved a bounded SPEC-071 exception accepting those source
-layouts while retaining native opcode/body routing as discrepant. Native-driven
-corrections for reused SPEC-040 `0x0191` and SPEC-049 `0x02C6` remain in force.
+not absence findings. The corrected native table directly selects the request-
+items and offer-reward readers for `0x018B` and `0x018D`. Source-consensus
+layouts for `0x018F`, `0x0191`, and `0x0192` remain accepted under the bounded
+SPEC-071 exception despite opcode-to-reader discrepancies. The six-u32
+`0x0191` completion codec follows the named completion body, AzerothCore, and
+wowm, while its numeric native route selects the two-u32 failure reader. The
+`0x02C6` correction follows its native route.
 
 | Opcode | Native route/body evidence | Status at this ledger checkpoint |
 | --- | --- | --- |
-| `0x018B` `SMSG_QUESTGIVER_REQUEST_ITEMS` | Registered callback returns 0 without reads; body reader `0x006D08F0` is selected by unregistered table slot `0x018A`; wowdecomp switch and ACore writer associate its layout with `0x018B`. | Existing body accepted by bounded source-consensus exception; native association remains discrepant. |
-| `0x018D` `SMSG_QUESTGIVER_OFFER_REWARD` (existing owner row) | Registered callback returns 0 without reads; offer-reward reader `0x006D0AB0` is selected by unregistered table slot `0x018C`; wowdecomp switch and ACore writer associate its layout with `0x018D`. | Existing body accepted by bounded source-consensus exception; native association remains discrepant. |
-| `0x018F` `SMSG_QUESTGIVER_QUEST_INVALID` | Registered callback returns 0 without reads; wowdecomp's one-u32 leaf is selected by unregistered slot `0x018E`; ACore writer agrees. | One-u32 body accepted by bounded source-consensus exception; native association remains discrepant. |
-| `0x0191` `SMSG_QUESTGIVER_QUEST_COMPLETE` (existing reuse) | Registered route selects `0x006CDA70`, which reads quest ID and raw failure-reason u32; wowdecomp body at that address agrees but reconstructed switch assigns it to `0x0192`. | Codec corrected to native 8-byte body; ACore/wowm six-u32 reward shape remains discrepant. |
-| `0x0192` `SMSG_QUESTGIVER_QUEST_FAILED` | Registered callback returns 0 without reads; wowdecomp's two-u32 leaf is selected by native table for `0x0191`; ACore writer agrees with the `0x0192` source layout. | Two-u32 body accepted by bounded source-consensus exception; native association remains discrepant. |
+| `0x018B` `SMSG_QUESTGIVER_REQUEST_ITEMS` | Corrected native table directly selects reader `0x006D08F0`; wowdecomp and the ACore writer agree on the body. | Native route and body agree. |
+| `0x018D` `SMSG_QUESTGIVER_OFFER_REWARD` (existing owner row) | Corrected native table directly selects reader `0x006D0AB0`; wowdecomp and the ACore writer agree on the body. | Native route and body agree. |
+| `0x018F` `SMSG_QUESTGIVER_QUEST_INVALID` | Native table selects the six-u32 completion reader `0x006D1110`; the source-associated invalid body is one u32. | One-u32 source body remains accepted by the bounded exception; native opcode/body association differs. |
+| `0x0191` `SMSG_QUESTGIVER_QUEST_COMPLETE` (existing reuse) | Native table selects `0x006CDA70`, which reads quest ID and raw failure-reason u32; the named completion reader is `0x006D1110` and reads six u32s. | Six-u32 codec follows the named completion body, ACore, and wowm; numeric route remains unresolved. |
+| `0x0192` `SMSG_QUESTGIVER_QUEST_FAILED` | Native table selects status reader `0x006D11C0` (u64 plus u8); the source-associated failure body is two u32s. | Two-u32 source body remains accepted by the bounded exception; native opcode/body association differs. |
 | `0x02C6` `SMSG_PET_ACTION_FEEDBACK` | Receiver reads u8, then u32 iff feedback is 2 or 3, through handled return; wowdecomp at same address agrees. | Codec corrected to raw feedback byte plus selector-matched optional u32. |
 
 At this ledger checkpoint, `0x019A` remained a SPEC-040 follow-up outside
@@ -73,7 +74,7 @@ SPEC-071 is implemented under its bounded user-approved scope and source-
 consensus exception. This ledger remains a partial native-trace record; exact
 opcode census and exhaustive row audit are outside SPEC-071, not proven complete.
 General source priority remains native disassembly, pinned wowdecomp, AzerothCore,
-then wow_messages, except the four explicitly approved quest layouts above.
+then wow_messages, except the three explicitly approved quest layouts above.
 Source silence never establishes native absence.
 
 The `0x0325 SMSG_PET_DISMISS_SOUND` registration, u32/three-f32 reads, and
@@ -84,9 +85,10 @@ handler path through return are traced in [pet review](spec-071-pet-review.md).
 These findings record observed native routing and fields consumed. A handler
 return without reads does not establish empty-body validity. Traces do not
 establish packet captures, transport EOF policy, or trailing-byte rejection.
-The `0x0191` and `0x02C6` runtime codecs now follow reviewed native routes;
-other provisional codecs remain unchanged until their evidence and owner gates
-close.
+The `0x02C6` runtime codec follows its reviewed native route. The `0x0191`
+completion codec follows the six-u32 source-consensus contract despite its
+unresolved numeric native route; other provisional codecs remain unchanged
+until their evidence and owner gates close.
 
 | Opcode | Native trace result | Evidence |
 | --- | --- | --- |
@@ -94,11 +96,11 @@ close.
 | `0x01B6` `SMSG_PLAYERBINDERROR` | Registered `OnPlayerEvent` dispatch-table route followed through return; local event path consumes no datastore fields. | `0x006E2E90..0x006E418F`, tables `0x006E4190..0x006E42EF`; [source map](spec-071-source-binding-map.md) |
 | `0x02AF` `SMSG_PET_BROKEN` | Registered handler followed through handled return; local event path consumes no datastore fields. | `0x005D3120..0x005D3133`; [pet review](spec-071-pet-review.md) |
 | `0x0475` `SMSG_PET_RENAMEABLE` | Registered handler followed through handled return; local event path consumes no datastore fields. | `0x005D3140..0x005D3155`; [pet review](spec-071-pet-review.md) |
-| `0x018F` `SMSG_QUESTGIVER_QUEST_INVALID` | Registered callback selects default return without datastore reads; native body not established. | [quest review](spec-071-quest-review.md) |
+| `0x018F` `SMSG_QUESTGIVER_QUEST_INVALID` | Native table selects six-u32 completion reader `0x006D1110`; this differs from the one-u32 source-associated invalid body. | [quest review](spec-071-quest-review.md) |
 | `0x0191` `SMSG_QUESTGIVER_QUEST_COMPLETE` (SPEC-040 reuse) | Dispatcher and leaf followed through return; two u32 reads and no further datastore reads. | [quest review](spec-071-quest-review.md) |
-| `0x0192` `SMSG_QUESTGIVER_QUEST_FAILED` | Registered callback selects default return without datastore reads; native body not established. | [quest review](spec-071-quest-review.md) |
+| `0x0192` `SMSG_QUESTGIVER_QUEST_FAILED` | Native table selects status reader `0x006D11C0` (u64 plus u8); this differs from the two-u32 source-associated failure body. | [quest review](spec-071-quest-review.md) |
 | `0x0195` `SMSG_QUESTLOG_FULL` | Dispatcher selects local event `0xA6` and returns handled without datastore reads; valid empty body under active-handler rule, EOF untraced. | [quest review](spec-071-quest-review.md) |
-| `0x018B` `SMSG_QUESTGIVER_REQUEST_ITEMS` | Registered callback selects default return without reads; request-items reader `0x006D08F0` is selected by unregistered table slot `0x018A`. Native opcode/body association unresolved. | [quest review](spec-071-quest-review.md); `0x006D7F10..0x006D7FED`, `0x006D08F0..0x006D0AA2` |
+| `0x018B` `SMSG_QUESTGIVER_REQUEST_ITEMS` | Native table selects request-items reader `0x006D08F0`; body reads followed through return. | [quest review](spec-071-quest-review.md); `0x006D7F10..0x006D7FED`, `0x006D08F0..0x006D0AA2` |
 | `0x0196` `SMSG_QUESTUPDATE_FAILED` | Registered `OnQuestUpdate`; one common u32 read, opcode branch through handled return without further reads. | [quest review](spec-071-quest-review.md); `0x006D8030..0x006D8353` |
 | `0x0197` `SMSG_QUESTUPDATE_FAILEDTIMER` | Registered `OnQuestUpdate`; one common u32 read, timer branch through handled return without further reads. | [quest review](spec-071-quest-review.md); `0x006D8030..0x006D8353` |
 | `0x0198` `SMSG_QUESTUPDATE_COMPLETE` (existing owner row) | Registered `OnQuestUpdate`; one common u32 read, completion branch through handled return without further reads. | [quest review](spec-071-quest-review.md); `0x006D8030..0x006D8353` |

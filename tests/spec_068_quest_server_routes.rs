@@ -169,7 +169,7 @@ fn admitted_fixed_server_quest_replies_route_through_owner_codecs() {
         ),
         (
             SmsgQuestgiverQuestComplete::OPCODE,
-            include_str!("fixtures/spec_040/questgiver-quest-complete-raw-words.hex"),
+            include_str!("fixtures/spec_040/questgiver-quest-complete-azerothcore-six-u32.hex"),
         ),
         (
             SmsgQuestgiverQuestFailed::OPCODE,
@@ -235,7 +235,7 @@ fn fixed_quest_children_leave_compound_logout_siblings_at_exact_boundaries() {
         ),
         (
             SmsgQuestgiverQuestComplete::OPCODE,
-            include_str!("fixtures/spec_040/questgiver-quest-complete-raw-words.hex"),
+            include_str!("fixtures/spec_040/questgiver-quest-complete-azerothcore-six-u32.hex"),
         ),
         (
             SmsgQuestgiverQuestFailed::OPCODE,
